@@ -548,7 +548,7 @@ session, and both the webhook and the return endpoint resolve by
 
 The webhook is a machine-to-machine call that lands on the public schema,
 since Viva knows nothing about the tenant boundary
-(`src/order/views/viva_webhook.py: viva_wallet_webhook`). A GET is Viva's
+(`src/order/webhooks/viva.py: viva_wallet_webhook`). A GET is Viva's
 verification handshake and returns the tenant's
 `webhook_verification_key` when set, otherwise fetches one from Viva and
 returns that — the stored key is a cache, not a requirement. A POST
@@ -629,7 +629,7 @@ gift-card purchase's (`StripePaymentProvider.process_payment`, behind
 `confirm_agent_payment`. dj-stripe receives webhooks on a per-tenant, UUID-routed
 endpoint, so django-tenants selects the schema and dj-stripe verifies
 against that schema's `WebhookEndpoint` secret. Handlers live in
-`src/order/signals/handlers.py`: `payment_intent.succeeded`,
+`src/order/webhooks/stripe.py`: `payment_intent.succeeded`,
 `payment_intent.payment_failed`, `payment_intent.requires_action`,
 `charge.succeeded` / `charge.updated` (the fee, `handle_stripe_charge_fee`),
 `refund.created` / `refund.updated` (one handler, `handle_stripe_refund_made`),
@@ -715,8 +715,8 @@ placeholder) and a cancel URL on this store.
   button on the account's order page
   (`app/components/Storefront/Account/OrderDetail.vue`) and on the order
   confirmation (`CheckoutSuccess.vue`, both designs). A failed payment sends
-  no email (`src/order/signals/handlers.py: handle_stripe_payment_failed`,
-  `src/order/views/viva_webhook.py: _handle_payment_failed`). A canceled
+  no email (`src/order/webhooks/stripe.py: handle_stripe_payment_failed`,
+  `src/order/webhooks/viva.py: _handle_payment_failed`). A canceled
   payment returns to the order's page.
 - **When it is offered** (`app/utils/orderPayment.ts: offersPaymentLink`):
   `paymentHoldExpiresAt` is set (only while the order is PENDING, online and
@@ -1026,9 +1026,10 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/country/filters.py` | `?shippable=true` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | Required `country_id`, `free_threshold_value`, `CartQuoteRequestSerializer` |
 | `grooveshop-django-api/src/order/payments/payment.py` | `PaymentProvider` capabilities, `StripePaymentProvider` (`create_checkout_session`, `process_payment` for a gift-card purchase), `VivaWalletPaymentProvider` (`landed_charges`), `_PROVIDERS` registry, `money_from_minor_units`, `provider_amount` |
-| `grooveshop-django-api/src/order/views/viva_webhook.py` | Verification handshake, tenant candidate resolution, event handlers 1796/1797/1798 and the dispute event 2054 (`_handle_account_transaction_event`), `_verify_viva_reversal` |
+| `grooveshop-django-api/src/order/webhooks/viva.py` | Verification handshake, tenant candidate resolution, event handlers 1796/1797/1798 and the dispute event 2054 (`_handle_account_transaction_event`), `_verify_viva_reversal` |
 | `grooveshop-django-api/src/order/models/viva_webhook_event.py` | Viva idempotency table |
-| `grooveshop-django-api/src/order/signals/handlers.py` | Every dj-stripe receiver and the order signal chain |
+| `grooveshop-django-api/src/order/webhooks/stripe.py` | Every dj-stripe receiver |
+| `grooveshop-django-api/src/order/signals/handlers.py` | The order signal chain |
 | `grooveshop-django-api/src/order/checkout/attribution.py` | `classify`, the `KNOWN_SOURCES` / `CLICK_ID_PARAMS` registries, `source_label` |
 | `grooveshop-django-api/src/order/models/attribution.py` | `OrderAttribution` |
 | `grooveshop-django-api/src/order/enum/attribution.py` | `OrderSourceType` |
