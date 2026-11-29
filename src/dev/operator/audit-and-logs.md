@@ -27,7 +27,7 @@ merchant what to ask for is
 | Order Item History | `order.OrderItemHistory` | the same module, per line | none |
 | BoxNow Events | `shipping_boxnow.BoxNowParcelEvent` | the BoxNow webhook and the tracking poll (`src/shipping_boxnow/services.py`, `src/shipping_boxnow/tasks.py`) | events tab on the BoxNow shipment (`BoxNowParcelEventInline`) |
 | ACS Tracking Events | `shipping_acs.AcsTrackingEvent` | the tracking poll only (`src/shipping_acs/services.py`); ACS pushes nothing | events tab on the ACS shipment (`AcsTrackingEventInline`) |
-| Viva Webhook Events | `order.VivaWebhookEvent` | `src/order/views/viva_webhook.py`, one row per applied delivery | none |
+| Viva Webhook Events | `order.VivaWebhookEvent` | `src/order/webhooks/viva.py`, one row per applied delivery | none |
 | Meta CAPI Event Log | `meta_capi.MetaCapiEventLog` | `src/meta_capi/tasks.py` | none |
 | User Data Exports | `user.UserDataExport` | `src/user/services/gdpr.py`, `src/user/tasks.py` | none; the customer downloads from the storefront |
 
@@ -135,7 +135,7 @@ Expired.
 | `grooveshop-django-api/src/order/models/stock_log.py` | `StockLog`, operation choices |
 | `grooveshop-django-api/src/order/models/history.py` | `OrderHistory`, `OrderItemHistory`, change types |
 | `grooveshop-django-api/src/order/models/viva_webhook_event.py` | `VivaWebhookEvent`, event-type and outcome choices |
-| `grooveshop-django-api/src/order/views/viva_webhook.py` | Where outcomes are written |
+| `grooveshop-django-api/src/order/webhooks/viva.py` | Where outcomes are written |
 | `grooveshop-django-api/src/order/inventory/stock.py` | `StockManager` |
 | `grooveshop-django-api/src/product/admin/stock_history.py` | `StockLogDataset` (store-side stock tab) and the product's stock-history report page |
 | `grooveshop-django-api/src/shipping_boxnow/admin.py` | `BoxNowParcelEventAdmin`, `BoxNowParcelEventInline` |
