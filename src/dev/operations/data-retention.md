@@ -18,7 +18,7 @@ own `tasks.py`), `src/settings/schedule.py`
 (`CELERY_BEAT_SCHEDULE`), `src/settings/domain.py` and `src/settings/integrations.py` (the retention constants), `src/settings/store_settings.py` (`EXTRA_SETTINGS_DEFAULTS`),
 `src/shipping_acs/tasks.py`, `src/shipping_acs/models/voucher_hold.py`,
 `src/shipping_acs/voucher_hold.py`, `src/shipping_boxnow/tasks.py`,
-`src/recommendation/tasks.py`, `src/order/tasks.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
+`src/recommendation/tasks.py`, `src/order/tasks/periodic.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
 `src/emails/tasks.py`, `src/builder/tasks.py`,
 `src/search/tasks.py`, `src/search/middleware.py`.
 

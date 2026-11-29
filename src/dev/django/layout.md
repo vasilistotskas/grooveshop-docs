@@ -37,9 +37,12 @@ it. The code wins over this page; the per-app map is
   `serializers`, `signals`, `views`. order creation lives in
   `src/order/checkout/service.py` (`CheckoutService`) and payment settlement in
   `src/order/payments/service.py` (`PaymentSettlementService`).
-  `src/order/tasks.py` and `src/order/admin.py` are still single modules;
-  the programme splits them next (Django #568 to #574), and the pages that
-  cite them change with each split.
+  `src/order/admin.py` is still a single module; the programme splits it next
+  (Django #568 to #574), and the pages that cite it change with the split.
+  `order.tasks` is a package: `src/order/tasks/email.py` (order emails),
+  `src/order/tasks/fiscal.py` (receipts, invoices, credits, myDATA) and
+  `src/order/tasks/periodic.py` (the beat sweeps). Registered task names
+  (`order.tasks.<fn>`) are unchanged.
 - **Carriers share one HTTP policy.** `src/shipping/carrier_http.py` builds
   the session both `shipping_acs.client.AcsClient` and
   `shipping_boxnow.client.BoxNowClient` send through: a request that never
@@ -78,6 +81,9 @@ pull request.
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService` |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation and checkout validation |
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: payment polling, provider events, cash on delivery, tracking |
+| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks |
+| `grooveshop-django-api/src/order/tasks/fiscal.py` | Receipts, invoices, credits and myDATA |
+| `grooveshop-django-api/src/order/tasks/periodic.py` | The order beat sweeps |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `carrier_session`, the carriers' retry policy |
 | `grooveshop-django-api/src/order/views/order.py` | `shipment_label`, `shipment_cancel` |
 | `grooveshop-django-api/src/core/client_ip.py` | `edge_client_ip`, `client_ip_or_peer` |
