@@ -51,7 +51,7 @@ code is attached, and the checkout quote (`OrderQuoteService.quote` in
 `src/order/checkout/quote.py`), which `POST /cart/quote` runs unlocked and
 `create_order_from_cart` runs with `lock=True`. The order's total and the
 recorded discount are not two calls: they are one locked evaluation, whose
-result feeds both `OrderService._require_quoted_total` and
+result feeds both `CheckoutService._require_quoted_total` and
 `record_redemptions`. **All of them must agree to the cent**: an order whose
 locked total is not the client's `expectedTotal` is refused 409
 `total_changed`, and one whose own sum is not the quote's is rolled back.
@@ -603,7 +603,7 @@ cards can settle, **smallest balance first** so near-empty cards drain, and
 returns a `RedemptionPlan`. `OrderQuoteService.quote` calls it
 (`src/order/checkout/quote.py`), against what is due after loyalty, so the same
 maths runs in `POST /cart/quote`, in the locked quote of order creation and
-at the actual redemption, and `OrderService._require_quoted_total` refuses an
+at the actual redemption, and `CheckoutService._require_quoted_total` refuses an
 order whose own sum is not the quote's.
 
 Two refusals are worth knowing:
@@ -902,7 +902,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/views.py` | `PublicPromotionListView`, `ProductPromotionListView`, and their two gates |
 | `grooveshop-django-api/src/cart/views/cart.py` | `apply_coupon`, `remove_coupon`, `list_coupons`, `quote` |
 | `grooveshop-django-api/src/giftcard/throttles.py` | `GiftCardCheckThrottle`, `GiftCardCodeThrottle`, `gift_card_code_throttles` |
-| `grooveshop-django-api/src/order/services.py` | Locked evaluation, `record`, `clear_after_order` |
+| `grooveshop-django-api/src/order/checkout/service.py` | Where order creation runs the locked evaluation, `record_redemptions` and `clear_after_order` |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.quote`, `threshold_value`, `free_shipping_progress`, `FreeShippingProgress` |
 | `grooveshop-django-api/src/shipping/services.py` | `free_threshold_rates`, `initial_country_code` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | `free_shipping_progress`, `promotion_near_miss` (with `freeShipping`) |

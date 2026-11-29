@@ -34,7 +34,9 @@ it. The code wins over this page; the per-app map is
 - **`order` is one Django app split into subpackages**: `accounting`,
   `checkout` (`quote.py`: `OrderQuoteService`), `communications`, `enum`,
   `inventory`, `lifecycle`, `payments`, `refunds`, `reporting`, `models`,
-  `serializers`, `signals`, `views`. `src/order/services.py`,
+  `serializers`, `signals`, `views`. order creation lives in
+  `src/order/checkout/service.py` (`CheckoutService`) and payment settlement in
+  `src/order/payments/service.py` (`PaymentSettlementService`).
   `src/order/tasks.py` and `src/order/admin.py` are still single modules;
   the programme splits them next (Django #568 to #574), and the pages that
   cite them change with each split.
@@ -74,6 +76,8 @@ pull request.
 | `grooveshop-django-api/pyproject.toml` | `[tool.importlinter]` contracts |
 | `grooveshop-django-api/src/settings/__init__.py` | The settings package |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation and checkout validation |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: payment polling, provider events, cash on delivery, tracking |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `carrier_session`, the carriers' retry policy |
 | `grooveshop-django-api/src/order/views/order.py` | `shipment_label`, `shipment_cancel` |
 | `grooveshop-django-api/src/core/client_ip.py` | `edge_client_ip`, `client_ip_or_peer` |

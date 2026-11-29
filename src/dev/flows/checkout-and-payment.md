@@ -7,7 +7,7 @@ description: "Cart to paid order: stock reservation, country-aware address and p
 
 There is exactly one order-creation endpoint and one way through it,
 whatever the payment method: **the order is created first, and paid
-afterwards** (`src/order/services.py: OrderService.create_order_from_cart`).
+afterwards** (`src/order/checkout/service.py: CheckoutService.create_order_from_cart`).
 An offline pay way (cash on delivery, BoxNow's terminal, bank transfer) is
 collected later; an online one (Viva Wallet, Stripe) is paid on the
 provider's hosted page for the order that already exists. So the locked
@@ -60,7 +60,7 @@ sequenceDiagram
 Every price the shopper sees and every price the order is built from
 comes from the same cart row. Before any total is computed, order
 creation re-locks the cart and re-binds wholesale pricing
-(`src/order/services.py: create_order_from_cart`, step 2.4 of its locked
+(`src/order/checkout/service.py: CheckoutService.create_order_from_cart`, step 2.4 of its locked
 half `_create_order_locked`, calling `B2BPricingService.bind_cart`). The binding runs on **every**
 materialisation, never once — see [B2B](/dev/flows/b2b).
 
@@ -109,7 +109,7 @@ The `reservation_ids` in the answer are informational: the ids from an
 earlier answer are already released. The storefront calls it as step 1 of
 `app/composables/useCheckoutSubmit.ts: onSubmit`.
 
-At order creation `OrderService._consume_stock_for_order` takes the cart's
+At order creation `CheckoutService._consume_stock_for_order` takes the cart's
 holds by cart (every unconsumed reservation whose `session_id` is the cart
 UUID), never by id, and reconciles them against the cart rather than
 converting them blindly: a
@@ -153,7 +153,7 @@ uses it and no phone library of its own:
 The storefront always submits E.164; `PHONENUMBER_DEFAULT_REGION` on the
 Django side only matters for input that is not.
 
-Django re-validates in `OrderService.validate_shipping_address`: the nine
+Django re-validates in `CheckoutService.validate_shipping_address`: the nine
 required fields, an email format check, a phone length band, a country
 check, **an active shipping rate for the chosen carrier, kind and
 country**, and then whatever the chosen carrier adds through
@@ -314,7 +314,7 @@ quote) shows the new total for the shopper to accept with the next submit.
 
 `POST /api/v1/order` (`OrderViewSet.create`, `src/order/views/order.py`)
 validates the body and the pay way, then calls
-`OrderService.create_order_from_cart` for every pay way. The body carries
+`CheckoutService.create_order_from_cart` for every pay way. The body carries
 no payment; the cart comes from `X-Cart-Id`. The order is created
 `status=PENDING, payment_status=PENDING`; an online one gets no `payment_id`
 until its payment is booked, and keeps the cart until it is paid
@@ -354,20 +354,20 @@ and what the order stores).
   reported on the quote (`blockingCoupon`). Order creation takes the
   customer's and gift-card locks before the lines and products.
 - **The order is built from the quote's rows**
-  (`OrderService._quote_under_lock`). `Order.calculate_order_total_amount()`
-  still decides what is stored, and `OrderService._require_quoted_total` rolls
+  (`CheckoutService._quote_under_lock`). `Order.calculate_order_total_amount()`
+  still decides what is stored, and `CheckoutService._require_quoted_total` rolls
   the creation back (400 `invalid_order_data`, logged at ERROR) when that sum
   is not the quote's `amount_due`, so "one total" is enforced, not assumed.
 - **The delivery is priced before the transaction.** A carrier's live price
   is an HTTP call (ACS: a 15 s timeout) that would hold the cart,
   promotion, customer and gift-card rows. Order creation calls
-  `OrderService._resolve_live_shipping` ahead of its transaction, where the
+  `CheckoutService._resolve_live_shipping` ahead of its transaction, where the
   carrier's adapter caches the answer; the locked quote prices with
   `cached_only` and never calls out. A parcel the cache has no answer for
   (the cart changed in between, or the entry expired) rolls the creation back
   with `ShippingPriceUnresolvedError`; the cart is priced again with nothing
   locked and answered as 409 `total_changed` carrying that quote
-  (`OrderService._refuse_unpriced`). This 409 is a separate refusal from the
+  (`CheckoutService._refuse_unpriced`). This 409 is a separate refusal from the
   `expectedTotal` comparison below, and its quote is the one the order would
   have been created at. ACS's live price is cached per country, region and
   weight bracket for five minutes (`src/shipping_acs/carrier.py:
@@ -437,7 +437,7 @@ and what the order stores).
   `expectedTotal` (`{amount, currency}`, minor units, as the quote returned it;
   `OrderCreateFromCartSerializer.expected_total`, `src/order/serializers/order.py`):
   an order without it is refused 400 on the field, and
-  `OrderService.create_order_from_cart` needs it, so no order is placed
+  `CheckoutService.create_order_from_cart` needs it, so no order is placed
   without the total check. It is compared,
   exactly, with the amount due computed under the cart lock and before
   anything is written. A difference creates nothing (no points, card balance,
@@ -500,7 +500,7 @@ repeatable): one provider payment settles one order.
 **Products are locked in primary-key order.** Order creation locks every
 product the order touches (cart lines, the session's reservations,
 free-gift products) in one statement ordered by pk
-(`OrderService._lock_order_products` calling
+(`CheckoutService._lock_order_products` calling
 `src/order/inventory/stock.py: StockManager.lock_products`), before the first
 `OrderItem` insert; the cart-item query locks only the cart lines
 (`of=("self",)`). Two carts holding the same products in different line
@@ -516,7 +516,7 @@ no longer locks products through its join.
 
 Before it creates anything, order creation refuses an online-settled
 order from a customer who already has `ORDER_MAX_UNPAID_ONLINE_ORDERS`
-unpaid online orders waiting (`OrderService._enforce_unpaid_order_limit`,
+unpaid online orders waiting (`CheckoutService._enforce_unpaid_order_limit`,
 per-store setting, default 5, `0` off; the customer is the account, or the
 guest email). The orders counted are
 `src/order/managers/order.py: holding_stock_for_online_payment`: PENDING,
@@ -591,7 +591,7 @@ follows from the ledger's sums (`src/order/payments/payment_ledger.py:
 PaymentLedger.refund_status`). A refund that leaves a never-confirmed
 PENDING order holding none of the customer's money (`PaymentLedger.held`)
 cancels it; one that leaves part held flags the order
-(`OrderService.flag_payment_mismatch`). An order already waiting for review
+(`PaymentSettlementService.flag_payment_mismatch`). An order already waiting for review
 is left to the store. A reversal whose parent cannot be read or is not the
 order's is answered 200 and recorded nowhere, so Viva's own event still
 applies. The
@@ -664,7 +664,7 @@ advances PENDING to PROCESSING
 (`AcsService._advance_pending_order_to_processing`). Payment stays
 `PENDING` until ACS remits, which the nightly reconcile detects —
 measured lag is around four days. That is by design, not a stuck order.
-The reconcile settles the order through `OrderService.settle_cod_payment`,
+The reconcile settles the order through `PaymentSettlementService.settle_cod_payment`,
 which writes `payment_status=COMPLETED` and a `COD_COLLECTION` ledger row
 in one atomic step under the order lock; see
 [Shipping](/dev/flows/shipping). That collection counts as money
@@ -690,7 +690,7 @@ no remittance reconcile on this path, and no multi-day wait.
 
 **Bank transfer.** Settlement `offline_transfer` exists (order creation
 stamps it an `offline_<uuid>` payment id like any non-online settlement,
-and `OrderService.confirm_offline_payment` books the transfer), but **no
+and `PaymentSettlementService.confirm_offline_payment` books the transfer), but **no
 bank-transfer pay-way row is seeded**. `src/pay_way/migrations/0019_seed_default_pay_ways.py`
 seeds only cash on delivery (active), Viva Wallet and Stripe (both
 inactive until credentials land). A merchant who wants bank transfer
@@ -778,7 +778,7 @@ arrived through a real checkout — see
   (section 5); order creation itself takes no payment.
 - **The same checkout again.** A shopper who goes back and orders the same
   thing again gets the cart's unpaid online order back, `201`, instead of a
-  second order holding the same stock: `OrderService._resume_same_checkout`,
+  second order holding the same stock: `CheckoutService._resume_same_checkout`,
   under the cart lock and before the cart is validated, compares the
   checkout's fingerprint (`src/order/checkout/resume.py`) with the order's. A
   changed checkout places a new order.
@@ -861,7 +861,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 - **Every order is created before its payment.** One creation path for
   every pay way; what follows it depends on `PaySettlement(pay_way.settlement)`
   and the provider's capabilities (`provider_supports(code, ...)`), never on a
-  provider name (`src/order/views/order.py`, `src/order/services.py`).
+  provider name (`src/order/views/order.py`, `src/order/checkout/service.py`).
 - **Credentials never fall back to platform settings.** An unconfigured
   provider is hidden from the pay-way list, refused at order creation
   and refused at checkout-session creation
@@ -869,7 +869,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
   [Multi-tenancy](/dev/platform/multi-tenancy).
 - **Shipping never falls back to settings.** No active `ShippingRate`
   means no option, no quote and a 400 at order creation, on both sides
-  (`src/shipping/services.py`, `src/order/services.py`,
+  (`src/shipping/services.py`, `src/order/checkout/service.py`,
   `app/composables/useCheckoutForm.ts`).
 - **One order per provider payment.** `Order.payment_id` is unique when
   non-empty (`order_payment_id_unique`).
@@ -879,10 +879,10 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
   never calls out.
 - **One total.** The quote and order creation read
   `OrderQuoteService.quote`; `_require_quoted_total` refuses an order whose
-  own sum differs from it (`src/order/services.py`).
+  own sum differs from it (`src/order/checkout/service.py`).
 - **No carrier call under the order-create locks.** The live shipping price
   is resolved before the transaction; the locked quote only reads its cache
-  (`OrderService._resolve_live_shipping`).
+  (`CheckoutService._resolve_live_shipping`).
 - **Product rows are locked in ascending pk order, in one statement,
   before the first row that references a product is inserted**
   (`StockManager.lock_products`); a cart-item lock never joins the
@@ -994,7 +994,8 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/order/views/order.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`), the checkout-session and agent-payment actions, `_payment_start_refusal`, `viva_return` |
-| `grooveshop-django-api/src/order/services.py` | `create_order_from_cart`, `_create_order_locked`, `_enforce_unpaid_order_limit`, `_lock_order_products`, `_consume_stock_for_order`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping`, `_refuse_unpriced`, `validate_shipping_address`, `settle_cod_payment` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService.create_order_from_cart`, `_create_order_locked`, `_enforce_unpaid_order_limit`, `_lock_order_products`, `_consume_stock_for_order`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping`, `_refuse_unpriced`, `validate_shipping_address` |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.settle_cod_payment`, `flag_payment_mismatch`, `confirm_offline_payment` |
 | `grooveshop-django-api/src/order/checkout/attribution_service.py` | `OrderAttributionService`: `input_from_request`, `classify_for_store`, `record` |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService`: `quote`, `shipping_cost`, `threshold_value`, `free_shipping_progress`, `calculate_payment_method_fee`, `offered_pay_ways`, `delivery_kind`, `resolve_live_shipping`; `CheckoutQuote`, `ExpectedTotal` |
 | `grooveshop-django-api/src/order/serializers/quote.py` | `CartQuoteSerializer`, the quote's response |

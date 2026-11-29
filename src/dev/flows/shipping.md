@@ -27,16 +27,18 @@ no label, no tracking).
 
 ```mermaid
 sequenceDiagram
-  participant O as OrderService
+  participant C as CheckoutService
+  participant P as PaymentSettlementService
   participant SS as ShippingService
   participant A as Carrier adapter
   participant W as Celery worker
   participant API as Carrier API
+  participant O as Order
 
-  O->>SS: create_shipment_row_for_order
+  C->>SS: create_shipment_row_for_order
   SS->>A: create_shipment_row (sync)
-  Note over O,SS: order commits
-  O->>SS: dispatch_create_shipment_task
+  Note over C,SS: order commits
+  P->>SS: dispatch_create_shipment_task (once paid; cash on delivery at creation)
   SS->>SS: capture schema, on_commit
   SS->>A: dispatch_create_shipment_task
   A->>W: enqueue with schema header
@@ -173,7 +175,7 @@ Resolution is one module, `src/shipping/zones.py`:
 Every gate below reads `destination_rates`, and the quote and both
 order-creation paths pass the order's region for a home delivery. The quote
 resolves the carrier once and hands it to the order
-(`CheckoutQuote.shipping_choice`, `OrderService._assign_shipping_provider`),
+(`CheckoutQuote.shipping_choice`, `CheckoutService._assign_shipping_provider`),
 so the price charged and the carrier assigned come from the same zone, and
 the automatic pick considers only carriers the quote's gate takes
 (`carrier_offers`). A carrier that has the rate elsewhere in the country but not in
@@ -1133,7 +1135,7 @@ below.
 
 **The status flip and its ledger row are one step.**
 `_mark_cod_order_paid_if_pending` calls
-`src/order/services.py: OrderService.settle_cod_payment`, which locks the
+`src/order/payments/service.py: PaymentSettlementService.settle_cod_payment`, which locks the
 order, re-reads its payment status under the lock and, only if it is still
 PENDING, runs `mark_as_paid` and writes a `COD_COLLECTION` row on the
 payment ledger (provider `acs_cod`, the voucher number, the voucher's
@@ -1304,7 +1306,7 @@ misconfiguration would freeze parcel state silently.
 `delivered` is proof of payment for `carrier_terminal` orders:
 `_mark_cod_order_paid_on_delivery` moves the order's **payment status**
 from PENDING to COMPLETED with `payment_method="boxnow_cod"`, through
-`OrderService.settle_cod_payment` like ACS, so the status and its
+`PaymentSettlementService.settle_cod_payment` like ACS, so the status and its
 `COD_COLLECTION` ledger row (provider `boxnow_cod`, the parcel id,
 `amount_to_be_collected`) are written together or not at all, and
 `order_paid` is sent only by the call that settled it. It does not
@@ -1328,7 +1330,7 @@ move `Order.status`, which the carrier events drive separately.
   options, quotes, promo free shipping, the shippable-country filter and
   order validation cannot disagree about what a store ships.
 - **`OrderQuoteService.shipping_cost` and
-  `OrderService._resolve_shipping_provider` resolve `home_delivery` through
+  `CheckoutService._assign_shipping_provider` resolve `home_delivery` through
   `resolve_home_delivery_provider`**, so the price charged and the carrier
   assigned always agree; a missing `shippingKind` is a home delivery for both
   (`OrderQuoteService.delivery_kind`).
@@ -1372,7 +1374,7 @@ move `Order.status`, which the carrier events drive separately.
   refused.
 - **A COD order's payment status and its `COD_COLLECTION` ledger row are
   written in one atomic step under the order lock**
-  (`OrderService.settle_cod_payment`), with the status read under that
+  (`PaymentSettlementService.settle_cod_payment`), with the status read under that
   lock. A failed insert rolls the status back, so a payout retry never
   skips an order that is paid but unrecorded, and two callers settle one
   order once.
@@ -1482,7 +1484,8 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping/carriers/flat_rate.py` | Merchant-fulfilled, lifecycle-only adapter |
 | `grooveshop-django-api/src/country/filters.py` | `?shippable=true` |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.shipping_cost`, `threshold_value`, `delivery_kind`, `resolve_live_shipping` |
-| `grooveshop-django-api/src/order/services.py` | `OrderService._resolve_shipping_provider`, `_resolve_live_shipping`, `settle_cod_payment` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._assign_shipping_provider`, `_resolve_live_shipping` |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.settle_cod_payment` |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.record_cod_collection` |
 | `grooveshop-django-api/src/shipping/factories.py` | `django_get_or_create = ("code",)` — the defaults trap |
 | `grooveshop-django-api/src/shipping/alerts.py`, `src/shipping/emails.py`, `src/shipping_acs/emails.py` | The two carrier alerts (`alert_admins_*`) and the ops email types they and the ACS tasks send |

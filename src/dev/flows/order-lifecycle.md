@@ -92,10 +92,10 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 
 | From → To | Moved by | Code path |
 |---|---|---|
-| PENDING → PROCESSING | Online payment webhook | `OrderService.handle_payment_succeeded`, `viva_webhook._handle_payment_created`, `handle_stripe_checkout_completed` |
+| PENDING → PROCESSING | Online payment webhook | `PaymentSettlementService.handle_payment_succeeded`, `viva_webhook._handle_payment_created`, `handle_stripe_checkout_completed` |
 | PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsService._advance_pending_order_to_processing`, `BoxNowService._advance_pending_order_to_processing` |
 | PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsService._apply_order_status_transition`, `AcsService._has_left_sender`, `BoxNowService._apply_order_status_transition` |
-| PENDING/PROCESSING → SHIPPED | Admin attaching tracking | `OrderService.add_tracking_info`, `POST /api/v1/order/{id}/add_tracking` |
+| PENDING/PROCESSING → SHIPPED | Admin attaching tracking | `PaymentSettlementService.add_tracking_info`, `POST /api/v1/order/{id}/add_tracking` |
 | SHIPPED → DELIVERED | Carrier event | Both carriers' `_apply_order_status_transition` |
 | DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
 | SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsService.order_status_for_shipment_state` |
@@ -356,9 +356,9 @@ delivery the provider repeats records nothing the second time, and the
 
 | Kind | Writers |
 |---|---|
-| CHARGE | `OrderService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_webhook._handle_payment_created` (the verified amount), and `PaymentLedger.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
-| COD_COLLECTION | `OrderService.settle_cod_payment`, in the same atomic step as the payment status (see [Shipping](/dev/flows/shipping)) |
-| OFFLINE_COLLECTION | `OrderService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `PaymentLedger.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
+| CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_webhook._handle_payment_created` (the verified amount), and `PaymentLedger.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
+| COD_COLLECTION | `PaymentSettlementService.settle_cod_payment`, in the same atomic step as the payment status (see [Shipping](/dev/flows/shipping)) |
+| OFFLINE_COLLECTION | `PaymentSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `PaymentLedger.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
 | REFUND | `RefundService.refund_order` (step 3 through `RefundService.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva_webhook._handle_reversal_created`, through `PaymentLedger.record_refund`; cash or a confirmed transfer the merchant paid back through `PaymentLedger.record_cod_refund` (`is_cash_collection` covers both) |
 | REFUND_REVERSAL | `handle_stripe_refund_failed` (`refund.failed`, `refund.updated`, `charge.refund.updated`), through `PaymentLedger.record_refund_reversal` |
 | CHARGEBACK | `PaymentLedger.record_chargeback`, from `handle_stripe_dispute_closed` (a lost dispute) and `viva_webhook._record_viva_chargeback` (a 1797 of a Refund Claimed type, or a lost-dispute status) |
@@ -827,7 +827,7 @@ on the lines it covers, not on every line: the engine splits each applied
 promotion over the cart lines in its scope
 (`src/promotion/engine/stacking.py: clamp`, reported as
 `CartDiscountResult.line_discounts`), both checkout paths freeze that on the
-order lines (`src/order/services.py: OrderService._snapshot_line_discounts`), and
+order lines (`src/order/checkout/service.py: CheckoutService._snapshot_line_discounts`), and
 the loyalty redemption, being order-wide, is spread over the value left on
 every line (`src/order/checkout/discounts.py: spread_by_remaining_value`). One rule
 (`src/order/checkout/discounts.py: allocate_capped`, largest remainder to the cent)
@@ -942,7 +942,7 @@ A second Stripe intent is booked through its order binding:
 `payment_intent.succeeded` finds the order by `payment_id`, and an intent the
 order does not name (a second payment, made through a link the order no
 longer records) is found by the binding metadata the server wrote on it
-(`OrderService._bound_order_uuid`: purpose `order`, this order's uuid, this
+(`PaymentSettlementService._bound_order_uuid`: purpose `order`, this order's uuid, this
 tenant), so it is booked and flagged like any second payment. The staff **Return and refund** action plans a refund against the order's payments oldest
 first (`PaymentLedger.plan_refund`), so it cannot target the second payment
 by itself. The refund and
@@ -1029,7 +1029,7 @@ online payment. Nothing happens at the moment the payment fails.
 
 Because an unpaid online order holds stock for the whole never-completed
 window, how many one customer can have waiting is bounded per store:
-`OrderService._enforce_unpaid_order_limit`, step 2.3 of
+`CheckoutService._enforce_unpaid_order_limit`, step 2.3 of
 `create_order_from_cart`, refuses a new order with an online
 settlement when the account (or, for a guest, the email, compared
 case-insensitively among guest orders) already has
@@ -1114,10 +1114,11 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 - **Read status with `values()`, not `refresh_from_db(fields=...)`.**
   The latter leaves other columns deferred and `Order.__init__` lazy-loads
   them while snapshotting `_original_tracking_number`, which recurses
-  through the manager. Every hot path in `src/order/services.py`,
+  through the manager. Every hot path in `src/order/checkout/service.py`,
+  `src/order/payments/service.py`,
   `src/shipping_acs/services.py` and `src/order/tasks.py` follows this.
 - **A settled payment state is final.** `SETTLED_PAYMENT_STATUSES` is
-  enforced in `OrderService.handle_payment_failed`,
+  enforced in `PaymentSettlementService.handle_payment_failed`,
   `_apply_polled_payment_status`, `PayWayService.check_payment_status`,
   the Viva handlers and `handle_stripe_checkout_completed`. Providers do
   not guarantee event order, and a refunded Stripe intent still reports
@@ -1276,7 +1277,8 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/models/order.py` | `Order.save()` timestamp rules, `mark_as_paid`, `can_be_canceled`, `can_be_canceled_by_customer`, `awaits_online_payment`, `calculate_order_total_amount`, `AMOUNT_MISMATCH_FLAG` |
 | `grooveshop-django-api/src/order/managers/order.py` | `with_shipments`, `for_list`, `refund_owed`, `holding_stock_for_online_payment` |
 | `grooveshop-django-api/src/order/lifecycle/service.py` | `OrderLifecycleService`: `update_order_status` and `ALLOWED_TRANSITIONS`, `suppress_customer_status_notifications`, `maybe_advance_to_completed`, `cancel_order`, `_ask_courier_to_cancel`, `_note_shipment_canceled_without_order`, `cancel_attached_shipment`, `cancel_for_dead_shipment`, `_refund_canceled_order`, `reorder_to_cart` |
-| `grooveshop-django-api/src/order/services.py` | `confirm_offline_payment`, `add_tracking_info` |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.confirm_offline_payment`, `add_tracking_info` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._snapshot_line_discounts`, the line discounts frozen at creation |
 | `grooveshop-django-api/src/order/refunds/service.py` | `RefundService`: `refund_order`, `_claim_refund`, `_allocate_claim`, `_allocate_lines_claim`, `_waiting_error`, `reason_text`, `_attempts_to_resume`, `_pending_request_shares`, `unresumable_reason`, `_require_resumable`, `resumes_a_refund`, `_make_refund`, `book_share`, `_return_stored_value`, `RefundResult`, `_note_refund_declined` |
 | `grooveshop-django-api/src/order/payments/payment.py` | `refund_payment` per provider (Stripe writes `metadata.refund_attempt`), `find_refunds` and `confirm_refund` per provider, `StripePaymentProvider.retrieve_refund`, `refund_attempt_key`, `_ACCEPTED_REFUND_STATUSES`, `money_from_minor_units`, `VIVA_REFUND_TRANSACTION_TYPE_IDS` |
 | `grooveshop-django-api/src/order/views/viva_webhook.py` | `_verify_viva_reversal`, `_handle_reversal_created`, `_record_viva_chargeback` |
