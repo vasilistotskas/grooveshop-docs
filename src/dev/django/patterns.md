@@ -396,8 +396,9 @@ class CustomDjangoModelFactory(
 `auto_translations` creates a translation for every configured language on
 parler models; `unique_model_fields` generates collision-free values;
 `@factory.post_generation` hooks add images, reviews and cart items.
-`src/core/helpers/factory.py: get_or_create_instance()` resolves a model or
-factory by name.
+`src/tag/factories/tagged_item.py: get_or_create_instance()` gives a tagged
+item a random existing row of the tagged model, or makes one with that model's
+factory, resolved by name.
 
 ## Invariants
 

@@ -60,6 +60,14 @@ test('a bare path found nowhere fails although a repository is not checked out',
   assert.match(output, /page\.md:1 {2}path does not exist: tests\/integration\/admin\/test_action_permissions\.py/)
 })
 
+test('a path cited with a symbol or a line after a colon is checked too', () => {
+  const ok = runGate({ page: 'See `src/app.module.ts: AppModule` and `src/app.module.ts:12`.\n', repos: CODE })
+  assert.equal(ok.status, 0)
+  const { status, output } = runGate({ page: 'See `src/order/admin.py: OrderHistoryInline`.\n', repos: CODE })
+  assert.equal(status, 1)
+  assert.match(output, /page\.md:1 {2}path does not exist: src\/order\/admin\.py/)
+})
+
 test('the failure says to name the repository when the path may belong to the one not checked out', () => {
   const { output } = runGate({ page: 'See `manifests/app-root.yaml`.\n', repos: CODE })
   assert.match(output, /cite it as `grooveshop-infrastructure\/<its full path from that repository's root>`/)

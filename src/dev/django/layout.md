@@ -37,8 +37,8 @@ it. The code wins over this page; the per-app map is
   `serializers`, `signals`, `views`. order creation lives in
   `src/order/checkout/service.py` (`CheckoutService`) and payment settlement in
   `src/order/payments/service.py` (`PaymentSettlementService`).
-  `src/order/admin.py` is still a single module; the programme splits it next
-  (Django #568 to #574), and the pages that cite it change with the split.
+  `src/order/admin/` is a package, one module per model admin
+  (`order.py` holds `OrderAdmin`).
   `order.tasks` is a package: `src/order/tasks/email.py` (order emails),
   `src/order/tasks/fiscal.py` (receipts, invoices, credits, myDATA) and
   `src/order/tasks/periodic.py` (the beat sweeps). Registered task names

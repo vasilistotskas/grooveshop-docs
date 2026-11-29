@@ -69,7 +69,7 @@ unremitted-COD email (03:00, after `ACS_COD_REMITTANCE_ALERT_DAYS`, default
 
 ## Receipt Counter and Credit Counter
 
-`src/order/admin.py: InvoiceCounterAdmin` and `CreditCounterAdmin`, over
+`src/order/admin/invoice_counter.py: InvoiceCounterAdmin` and `src/order/admin/credit_counter.py: CreditCounterAdmin`, over
 `src/order/models/invoice.py: InvoiceCounter` and
 `src/order/models/retail_credit.py: CreditCounter`. One row per year with
 **Year** (unique) and **Next Number**. `allocate()` takes the row with
@@ -94,6 +94,7 @@ gapless.
 | `grooveshop-django-api/src/shipping_acs/services.py` | `reconcile_cod_payout`, `issue_daily_pickup_list` |
 | `grooveshop-django-api/src/shipping_acs/tasks.py` | `reconcile_acs_cod_payouts`, `alert_unremitted_cod_payouts`, `issue_daily_acs_pickup_list` |
 | `grooveshop-django-api/src/shipping_acs/attention.py` | `cod_remittance_days`, the dashboard rules |
-| `grooveshop-django-api/src/order/admin.py` | `InvoiceCounterAdmin`, `CreditCounterAdmin` |
+| `grooveshop-django-api/src/order/admin/invoice_counter.py` | `InvoiceCounterAdmin` |
+| `grooveshop-django-api/src/order/admin/credit_counter.py` | `CreditCounterAdmin` |
 | `grooveshop-django-api/src/order/models/invoice.py` | `InvoiceCounter.allocate` |
 | `grooveshop-django-api/src/order/models/retail_credit.py` | `CreditCounter.allocate` |
