@@ -692,7 +692,7 @@ total, over the order's life. The provider refund only ever covers the
 provider-charged remainder.
 
 A refund of a gift-card **purchase** is a Viva 1797 against the purchase
-(`src/order/views/viva_webhook.py: _process_gift_card_purchase_event`),
+(`src/order/webhooks/viva.py: _process_gift_card_purchase_event`),
 verified by the same `_verify_viva_reversal` as an order refund but bound
 to the purchase's own order code, since that code is visible to the buyer.
 A Refund Claimed type (the cardholder's bank taking the money back) voids
@@ -913,7 +913,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `handle_purchase_reversal`, expiry, `sync_pause` |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
-| `grooveshop-django-api/src/order/views/viva_webhook.py` | `_process_gift_card_purchase_event`: purchase refunds accumulated, card voided at the purchase amount |
+| `grooveshop-django-api/src/order/webhooks/viva.py` | `_process_gift_card_purchase_event`: purchase refunds accumulated, card voided at the purchase amount |
 | `grooveshop-django-api/src/giftcard/tasks.py` | Delivery, receipts, reminders, expiry, refund credit |
 | `grooveshop-django-api/src/giftcard/admin.py` | `save_model` issuing, Resend delivery action |
 | `grooveshop-django-api/src/giftcard/views.py` | `check`, `purchase`, `purchase_status`, `mine` |
