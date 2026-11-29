@@ -101,7 +101,7 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsService.order_status_for_shipment_state` |
 | → CANCELED | Customer, staff, the cleanup task, or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderLifecycleService.cancel_order`, `OrderLifecycleService.cancel_for_dead_shipment` |
 | RETURNED → REFUNDED | Staff, manually; refused with `RefundOutstandingError` while `PaymentLedger.refund_open` holds. The admin action reports the refusal; `update_status` answers `409 refund_outstanding` naming what is left | `POST /api/v1/order/{id}/update_status`, the `mark_as_refunded` admin action |
-| Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it) | `OrderViewSet.update_status`, admin bulk actions in `src/order/admin.py` |
+| Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it) | `OrderViewSet.update_status`, admin bulk actions in `src/order/admin/order.py` |
 
 Carriers can skip steps. A parcel that goes from PROCESSING straight to
 DELIVERED or RETURNED between two polls is bridged through SHIPPED first,
@@ -213,7 +213,7 @@ Entry points:
 | Caller | Route | `customer_initiated` |
 |---|---|---|
 | Customer or guest | `POST /api/v1/order/{id}/cancel` (`OrderViewSet.cancel`; guests authorise with `?uuid=`, for `GUEST_ORDER_ACCESS_DAYS` after the order) | `True` |
-| Store staff | The same action (the view passes `not is_store_staff(user)`), or the `mark_as_canceled` bulk action in `src/order/admin.py` | `False` |
+| Store staff | The same action (the view passes `not is_store_staff(user)`), or the `mark_as_canceled` bulk action in `src/order/admin/order.py` | `False` |
 | Automatic | `auto_cancel_stuck_pending_orders`, always with `refund_payment=False` | `False` |
 | Carrier-driven | `OrderLifecycleService.cancel_for_dead_shipment`, called only by the ACS status sync for a retired voucher. BoxNow never calls it: a `canceled` parcel event leaves the order as it is, and `src/order/lifecycle/follow_up.py` flags it only while it is PENDING or PROCESSING and not awaiting its online payment (see [Shipping](/dev/flows/shipping)). Always `refund_payment=False` | `False` |
 
@@ -358,7 +358,7 @@ delivery the provider repeats records nothing the second time, and the
 |---|---|
 | CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva._handle_payment_created` (the verified amount), and `PaymentLedger.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
 | COD_COLLECTION | `PaymentSettlementService.settle_cod_payment`, in the same atomic step as the payment status (see [Shipping](/dev/flows/shipping)) |
-| OFFLINE_COLLECTION | `PaymentSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `PaymentLedger.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
+| OFFLINE_COLLECTION | `PaymentSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `PaymentLedger.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
 | REFUND | `RefundService.refund_order` (step 3 through `RefundService.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva._handle_reversal_created`, through `PaymentLedger.record_refund`; cash or a confirmed transfer the merchant paid back through `PaymentLedger.record_cod_refund` (`is_cash_collection` covers both) |
 | REFUND_REVERSAL | `handle_stripe_refund_failed` (`refund.failed`, `refund.updated`, `charge.refund.updated`), through `PaymentLedger.record_refund_reversal` |
 | CHARGEBACK | `PaymentLedger.record_chargeback`, from `handle_stripe_dispute_closed` (a lost dispute) and `viva._record_viva_chargeback` (a 1797 of a Refund Claimed type, or a lost-dispute status) |
@@ -401,7 +401,7 @@ could not reconstruct.
 
 | Path | Effect |
 |---|---|
-| The staff **Return and refund** detail action (`src/order/admin.py: OrderAdmin.refund_payment`, form `ReturnOrderForm`) | Offered wherever `PaymentLedger.refund_open` holds, whatever the order's status, to staff with the order's change permission (`has_refund_permission`); a CANCELED order whose automatic refund was declined is refunded here too. The staff member picks units per order line and the shipping (a [refund by lines](#refund-by-lines)), or a **Goodwill amount** instead (a bare `amount`, never both), a `RefundReason` and a note; the amount help text says how the remaining value splits between the provider and the gift cards and points. A **How it was paid back** field appears only while collected cash is left, and is required when the plan reaches it and the request does not resume a claim (`RefundService.resumes_a_refund`). It reports one of three outcomes (all of it, part and the rest declined, nothing) and writes an admin log entry whenever value moved, because a staff identity lives in the platform schema and cannot be a foreign key on the tenant's rows. It never changes the order status, and changes the stock only through its restock switch, after a complete refund (`OrderAdmin._restock`) |
+| The staff **Return and refund** detail action (`src/order/admin/order.py: OrderAdmin.refund_payment`, form `ReturnOrderForm`) | Offered wherever `PaymentLedger.refund_open` holds, whatever the order's status, to staff with the order's change permission (`has_refund_permission`); a CANCELED order whose automatic refund was declined is refunded here too. The staff member picks units per order line and the shipping (a [refund by lines](#refund-by-lines)), or a **Goodwill amount** instead (a bare `amount`, never both), a `RefundReason` and a note; the amount help text says how the remaining value splits between the provider and the gift cards and points. A **How it was paid back** field appears only while collected cash is left, and is required when the plan reaches it and the request does not resume a claim (`RefundService.resumes_a_refund`). It reports one of three outcomes (all of it, part and the rest declined, nothing) and writes an admin log entry whenever value moved, because a staff identity lives in the platform schema and cannot be a foreign key on the tenant's rows. It never changes the order status, and changes the stock only through its restock switch, after a complete refund (`OrderAdmin._restock`) |
 | A cancel (`cancel_order` → `_refund_canceled_order`) | After the cancel has committed, `refund_order(amount=None)`: everything still refundable, for an order with a `payment_id` and a pay way that is paid or still holds refundable money. A refusal before any provider call (a dispute open, nothing left, no credentials) is written to the order's history in plain words and returned as `refund_info["refunded"] = False`; `refund_info["dispute_open"]` says the refund waits for the dispute |
 | The admin's `mark_as_canceled` bulk action | The same path. It calls `cancel_order(order, customer_initiated=False)` with no `refund_payment` argument, and the parameter **defaults to `True`**, so bulk-cancelling a paid order does refund it |
 | `POST /api/v1/order-items/{id}/restock` (`src/order/views/item.py: restock`) and the **Restock returned items** detail action (`OrderAdmin.restock_returned`, `RestockReturnedForm`) | Staff only, on a DELIVERED, COMPLETED or RETURNED order (`RETURN_HANDLING_STATUSES`). Puts returned units back in stock and records them on the line (`refunded_quantity`, `is_refunded`), both through `OrderItem.refund` (`src/order/models/item.py`), which the return dialog's restock switch calls too. It **moves no money**: a line's snapshot price is not what the customer paid for it (tax, shared discounts, shipping), so money is decided at order level |
@@ -552,7 +552,7 @@ must not go out with money still held.
 declined leaves the order CANCELED with its payment COMPLETED, or
 PARTIALLY_REFUNDED part-way, and the reason in a staff NOTE. The order
 list's **Refund** filter, value "Cancelled but still paid"
-(`src/order/admin.py: RefundOwedFilter`, `OrderQuerySet.refund_owed`), lists
+(`src/order/admin/order.py: RefundOwedFilter`, `OrderQuerySet.refund_owed`), lists
 exactly those orders, and the staff **Return and refund** action refunds them.
 
 #### Refund by lines
@@ -696,7 +696,7 @@ the allocation):
    `PENDING`. An attempt that raises is logged and counted unresolved, and
    the rest go on.
 3. **Staff**: the order's **Record refund outcome** detail action
-   (`src/order/admin.py: OrderAdmin.record_refund_outcome`,
+   (`src/order/admin/order.py: OrderAdmin.record_refund_outcome`,
    `RecordRefundOutcomeForm`), offered only while an attempt of the order is
    overdue (`has_record_refund_outcome_permission`), calls
    `refund_reconciliation.record_outcome`. It refuses an attempt that is not
@@ -883,7 +883,7 @@ edited. So no surface edits one:
   false, so there is no "Add order": an order is placed by checkout, which
   prices it, takes the stock, reserves the discounts and writes the VAT
   lines. `shipping_price` and `amount_due` are read-only on the order form,
-  like the discounts and the gift-card amount (`src/order/admin.py`).
+  like the discounts and the gift-card amount (`src/order/admin/order.py`).
 - **The API.** The staff write routes of `order-items` (`POST`, `PUT`,
   `PATCH`, `DELETE`) were removed; `src/order/urls.py` mounts only `GET` list and
   detail and `POST order-items/{id}/restock`. The one change made to a line
@@ -992,7 +992,7 @@ one in practice. Orders carrying `AMOUNT_MISMATCH_FLAG` that are still undecided
 COMPLETED, a refund in full or in part included) are excluded from both
 buckets and listed in a warning — a charged customer must not be
 auto-cancelled without a refund. The same set is the store's worklist: the
-admin's `payment_review=yes` filter (`src/order/admin.py:
+admin's `payment_review=yes` filter (`src/order/admin/order.py:
 PaymentReviewFilter`) and the dashboard's `payments_to_review` count
 (`src/admin/dashboard/store/queries.py: attention_counts`). The flag is
 never cleared, so a flagged order the store has since accepted, fulfilled
@@ -1294,7 +1294,9 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/product/models/product.py` | `Product.vat`: NOT NULL, `on_delete=PROTECT` |
 | `grooveshop-django-api/src/order/line_snapshot.py`, `src/order/management/commands/backfill_line_snapshots.py` | The line name and SKU backfill |
 | `grooveshop-django-api/src/admin/dashboard/store/widgets.py` | The "Orders paid twice" row; `StoreAlerts`: `_unknown_refunds`, `_unfinished_returns`, `_deferred_receipts`, `_reversed_credits`, `_uncovered_refunds`, `_understated_receipts` |
-| `grooveshop-django-api/src/order/admin.py` | `refund_payment`, `ReturnOrderForm`, `_restock`, `restock_returned`, `RestockReturnedForm`, `has_refund_permission`, `RefundOwedFilter`, `PaymentTransactionInline`; `mark_as_canceled` and its courier and refund error messages; `OrderItemAdmin` freezing `vat_rate` once the invoice has a MARK; `OverchargedFilter`; `BooksFilter`, `ChargebackDecisionFilter`; `record_refund_outcome`, `RecordRefundOutcomeForm`, `acknowledge_uncovered`, `decide_chargeback`, `issue_receipt_now` and its deferral message; no add on `OrderAdmin`, read-only `OrderItemInline` and `OrderItemAdmin` |
+| `grooveshop-django-api/src/order/admin/order.py` | `refund_payment`, `_restock`, `restock_returned`, `has_refund_permission`, `RefundOwedFilter`, `PaymentTransactionInline`; `mark_as_canceled` and its courier and refund error messages; `OverchargedFilter`; `BooksFilter`, `ChargebackDecisionFilter`; `record_refund_outcome`, `acknowledge_uncovered`, `decide_chargeback`, `issue_receipt_now` and its deferral message; no add on `OrderAdmin`, read-only `OrderItemInline` |
+| `grooveshop-django-api/src/order/admin/forms.py` | `ReturnOrderForm`, `RestockReturnedForm`, `RecordRefundOutcomeForm` |
+| `grooveshop-django-api/src/order/admin/order_item.py` | `OrderItemAdmin` freezing `vat_rate` once the invoice has a MARK |
 | `grooveshop-django-api/src/order/models/item.py` | `OrderItem.vat_rate`, `product_name`, `sku` and their snapshot in `save()`; `product_name_for`; `OrderItem.refund`, the one restock path |
 | `grooveshop-django-api/src/order/accounting/taxation.py` | `order_vat_lines`, `split_gross`, `_rate_weights` |
 | `grooveshop-django-api/src/order/checkout/discounts.py` | `allocate_capped`, `discounted_line_gross`, `spread_by_remaining_value` |
@@ -1316,7 +1318,7 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/payments/viva_settlement.py` | `settle_landed_payment` (Viva), `_flag_for_review`, `apply_event` and its `EventRead`, `handle_payment_created` |
 | `grooveshop-django-api/src/order/payments/stripe_settlement.py` | `settle_landed_payment` (Stripe: the PaymentIntent, then the recorded Checkout Session), `_what_settled` |
 | `grooveshop-django-api/src/admin/dashboard/store/queries.py` | `attention_counts`: the `payments_to_review` count |
-| `grooveshop-django-api/src/order/admin.py` | `PaymentReviewFilter` (`payment_review=yes`) |
+| `grooveshop-django-api/src/order/admin/order.py` | `PaymentReviewFilter` (`payment_review=yes`) |
 | `grooveshop-django-api/src/order/payments/payment_hold.py` | The hold and sweep definitions: `expired_unpaid_online_orders`, `payment_review_orders`, `awaits_payment_review`, `swept_orders`, `decided_by` |
 | `grooveshop-django-api/src/loyalty/signals.py` | Earn on COMPLETED; reverse on CANCELED, on REFUNDED reached through `order_refunded` or `order_stored_value_returned`, on the REFUNDED status, and on `order_charged_back` once everything received is returned |
 | `grooveshop-django-api/src/settings/store_settings.py` | `EXTRA_SETTINGS_DEFAULTS`: the merchant-editable order windows and thresholds |
