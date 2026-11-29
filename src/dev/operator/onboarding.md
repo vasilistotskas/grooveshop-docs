@@ -266,7 +266,7 @@ the platform admin. Onboarding needs no ConfigMap change and — see step 5
 `src/tenant/credentials.py: _get_tenant_field` with a `settings_fallback`.
 
 **Third-party credentials do not.** Every Stripe, Viva Wallet, ACS,
-BoxNow and Meta CAPI value, plus the analytics ids, the chat key and the
+BoxNow and Meta CAPI value, plus the analytics ids, the AI profile and the
 ACP token, is tenant-only: `_get_tenant_field` is called with no
 fallback, so empty means *this provider is not available for this store*.
 The module docstring states the policy — a merchant's payment, shipping
@@ -577,7 +577,7 @@ Applications.
 | `grooveshop-django-api/src/order/webhooks/viva.py` | The Viva events the webhook processes: 1796, 1797, 1798, and 2054 for disputes (`_handle_account_transaction_event`) |
 | `grooveshop-django-api/src/core/urls.py` | allauth mounted at `accounts/` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts` | Social login posts to the tenant's own API origin |
-| `grooveshop-agent-gateway/internal/chat/handler.go` | Chat is off, not broken, when the tenant has no chat key |
+| `grooveshop-agent-gateway/internal/chat/handler.go` | Chat is off, not broken, when the tenant has no AI profile |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/tenants/TEMPLATE/` | Ingress template, kustomization, onboarding checklist |
 | `grooveshop-infrastructure/manifests/app-directory/appset-grooveshop-tenants.yaml` | Per-tenant Application generator |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-tenant-catchall.yaml` | Unmapped-host behaviour |
