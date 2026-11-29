@@ -564,9 +564,11 @@ bare `X-Forwarded-For` entry. Idempotency is a database row, not metadata:
 `(transaction_id, event_type_id)`.
 
 Event 1796 checks `StatusId == "F"`, then verifies the transaction
-belongs to this order, then currency, then amount within one cent. A
-verified charge whose amount disagrees stamps `AMOUNT_MISMATCH_FLAG` on
-the order and refuses to mark it paid. From then on the order detail serves
+belongs to this order, then currency, then a readable positive amount; the
+rest is `PaymentSettlementService.settle_paid`, shared with Stripe. A
+verified charge whose amount is not the order's (within one cent) is booked
+on the ledger, stamps `AMOUNT_MISMATCH_FLAG` on the order and refuses to
+mark it paid. From then on the order detail serves
 `paymentAwaitsReview: true` (`src/order/payments/payment_hold.py:
 awaits_payment_review`, `src/order/serializers/order.py:
 OrderDetailSerializer.payment_awaits_review`) while the order is still
@@ -948,8 +950,8 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
   concurrent outside a transaction; a failed concurrent build drops its
   own INVALID index.
 - **Shopper pays on a stale Viva tab after the total moved.** The
-  webhook verifies a real charge whose amount disagrees, so it refuses
-  to mark the order paid and stamps `AMOUNT_MISMATCH_FLAG`.
+  webhook verifies a real charge whose amount disagrees, so it books it on
+  the ledger, refuses to mark the order paid and stamps `AMOUNT_MISMATCH_FLAG`.
   `auto_cancel_stuck_pending_orders` selects through `swept_orders()`,
   which leaves out `payment_review_orders()` (flagged and still
   undecided), so it never cancels the order — it needs a human. The order
@@ -1018,6 +1020,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/payments/payment_hold.py` | `payment_review_orders`, `awaits_payment_review`, `swept_orders`, `decided_by` |
 | `grooveshop-django-api/src/order/payments/viva_settlement.py` | `apply_event` and its `EventRead` (Viva read before the order lock), `handle_payment_created`, `ledger_charge` |
 | `grooveshop-django-api/src/order/payments/stripe_settlement.py` | `settle_paid_checkout_session`, `settle_landed_payment` |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.settle_paid`, `SettleResult`: the one rule a paid event from any provider goes through |
 | `grooveshop-django-api/src/product/services.py` | `ProductService.set_discount` and `clear_discount`: the bulk discount, saved in pk order under row locks |
 | `grooveshop-django-api/src/core/validators/address.py` | `address_errors`, `ADDRESS_FIELDS`, the region-in-country check |
 | `grooveshop-django-api/src/shipping/services.py` | `quote`, `assert_available`, `available_options` |

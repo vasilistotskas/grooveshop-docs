@@ -92,7 +92,7 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 
 | From → To | Moved by | Code path |
 |---|---|---|
-| PENDING → PROCESSING | Online payment webhook | `PaymentSettlementService.handle_payment_succeeded`, `viva._handle_payment_created`, `handle_stripe_checkout_completed` |
+| PENDING → PROCESSING | Online payment webhook | `PaymentSettlementService.handle_payment_succeeded`, `viva_settlement.handle_payment_created`, `handle_stripe_checkout_completed`, all through `PaymentSettlementService.settle_paid` |
 | PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsService._advance_pending_order_to_processing`, `BoxNowService._advance_pending_order_to_processing` |
 | PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsService._apply_order_status_transition`, `AcsService._has_left_sender`, `BoxNowService._apply_order_status_transition` |
 | PENDING/PROCESSING → SHIPPED | Admin attaching tracking | `PaymentSettlementService.add_tracking_info`, `POST /api/v1/order/{id}/add_tracking` |
@@ -119,7 +119,7 @@ unwound.
 | Event | Side effects |
 |---|---|
 | Order created | `order_created` → history note, cart clear unless `awaits_online_payment`, and, for an order with nothing left to pay online (offline, or already paid), `OrderLifecycleService.confirm` (`src/order/lifecycle/service.py`). A card order still to pay is announced to no one yet. An order the agent gateway places stores its checkout's id (`Order.agent_checkout`, `agentCheckout` on the request, unique when set), and a repeat of that creation is answered with the first order without running any of this again |
-| Payment succeeded | A CHARGE row on the payment ledger (written before any guard, so a stale or repeated event and a charge on a CANCELED order still leave theirs), `mark_as_paid`, PROCESSING advance with the customer notification suppressed, carrier dispatch on commit, `OrderLifecycleService.confirm`, Redis payment-status publish |
+| Payment succeeded | `PaymentSettlementService.settle_paid`, the one rule behind a Stripe intent, a paid Checkout Session and a Viva 1796: a CHARGE row on the payment ledger (written before any guard, so a stale or repeated event, a charge on a CANCELED order and a charge of another amount still leave theirs), then the guards (already settled by this payment, a charge on a CANCELED order, a second payment, a refunded or canceled status, an amount that is not the order's total), then `mark_as_paid`, the cart's lines cleared, one payment history row, the PROCESSING advance with the customer notification suppressed, carrier dispatch on commit while the order is PENDING or PROCESSING, Redis payment-status publish, and `OrderLifecycleService.confirm` by the caller |
 | Order confirmed | `order_confirmed`, once per order (`Order.confirmed_at`, never for a CANCELED order) → confirmation email, merchant new-order email, one toast (`notify_payment_confirmed_live` for an order paid online, `notify_order_created_live` otherwise), recommendation attach (`src/order/signals/handlers.py: handle_order_confirmed`, `src/recommendation/signals.py`) |
 | Payment failed | `payment_status=FAILED` and a history row. No email, no toast, no stock movement |
 | → PROCESSING | `order_paid` when already paid → cart clear, Meta CAPI Purchase. No customer email, no toast |
@@ -356,7 +356,7 @@ delivery the provider repeats records nothing the second time, and the
 
 | Kind | Writers |
 |---|---|
-| CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva._handle_payment_created` (the verified amount), and `PaymentLedger.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
+| CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_settlement.handle_payment_created` (the verified amount); each books it through `settle_paid`, and `PaymentLedger.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
 | COD_COLLECTION | `PaymentSettlementService.settle_cod_payment`, in the same atomic step as the payment status (see [Shipping](/dev/flows/shipping)) |
 | OFFLINE_COLLECTION | `PaymentSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `PaymentLedger.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
 | REFUND | `RefundService.refund_order` (step 3 through `RefundService.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva._handle_reversal_created`, through `PaymentLedger.record_refund`; cash or a confirmed transfer the merchant paid back through `PaymentLedger.record_cod_refund` (`is_cash_collection` covers both) |
@@ -928,8 +928,8 @@ credit document (see [Credit allocation](#credit-allocation)). On
 the change from clear to set it logs ERROR, writes a note on the order and
 sends the `ops.overcharged` operational email once (`src/order/emails.py`); a
 redelivered provider row is not new and never reaches it. Both CHARGE rows
-stay, the order keeps its first `payment_id` (Viva `_handle_payment_created`
-and Stripe `checkout.session.completed` stop after booking the second
+stay, the order keeps its first `payment_id` (`settle_paid`, for
+Viva and both Stripe events, stops after booking the second
 payment, so there is no second confirmation email), and nothing is refunded
 automatically: which payment to give back is a person's call. Staff see the
 "Orders paid twice" dashboard row (`src/admin/dashboard/store/widgets.py`), the
