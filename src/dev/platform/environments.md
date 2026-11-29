@@ -68,13 +68,18 @@ Set Django's `AGENT_GATEWAY_INTERNAL_SECRET` to the **same value** as the
 gateway's `INTERNAL_EVENTS_SECRET` (and `AGENT_GATEWAY_INTERNAL_URL` to the
 gateway's address). Django's `.env.example` leaves the secret empty, and Django
 then does not recognise the gateway on `tenant/resolve`
-(`src/tenant/internal.py: is_internal_caller`): it leaves the store's chat key and ACP bearer
-out of the answer, so `/chat`, `/acp` and the page editor's assistant
-(`/builder/assistant`) answer 503 for every store, and the
-gateway logs an error line (`Django did not recognise the gateway's
-internal token` once per cached answer, then `tenant credentials unavailable`
-once per decision). The same secret
-authenticates the order-event push the other way.
+(`src/tenant/internal.py: is_internal_caller`): it leaves the store's AI
+profile and ACP bearer out of the answer, and the gateway logs one error line
+per cached answer (`Django did not recognise the gateway's internal token`,
+`internal/tenant/resolver.go`). A gateway pod that still holds a store's
+credentials from an earlier answer serves `/chat`, `/acp` and the page editor's
+assistant (`/builder/assistant`) with them, marked
+`Stale`, until twice `TENANT_CACHE_TTL` after it fetched them; every other store,
+and every store after that, gets 503 there
+([Tenant resolution is one path](/dev/flows/agentic-commerce#tenant-resolution-is-one-path)).
+The gateway's own routes on Django (the AI usage record, its internal order
+read, the domains feed) answer it 404. The same secret authenticates the
+order-event push the other way.
 
 ## Staging
 
