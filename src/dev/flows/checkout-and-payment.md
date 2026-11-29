@@ -643,7 +643,8 @@ the platform provisions subscribes every event (`src/tenant/provisioning.py`,
 order's ledger, because `charge.refunded` books none. Each except
 the fee and refund handlers marks
 `metadata["webhook_processed_<event_id>"]` under a row lock before doing
-any work. The refund handlers are guarded by the payment ledger instead:
+any work (`src/order/webhooks/idempotency.py: already_processed`,
+`mark_processed`). The refund handlers are guarded by the payment ledger instead:
 a refund is one REFUND row and a failed refund one `REFUND_REVERSAL` row,
 both keyed on the Stripe refund id, so every event type and redelivery
 books once, and both read the refund's current status from Stripe rather
