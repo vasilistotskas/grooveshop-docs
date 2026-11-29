@@ -58,7 +58,9 @@ If your store has AI set up, the editor has an **Assistant**. It suggests change
 1. Open **Content → Edit storefront** and click a section in the outline.
 2. Press **Assistant** in the top bar (or **Ask the assistant** on the section's toolbar), or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
 3. Press one of the suggestions, such as **Shorter text**, **Warmer tone** or **3 ideas for this section**, or write your own request. The suggestions depend on what the section holds: text, images, links, or items that can be put in another order.
-4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
+4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. A move shows as, for example, **Move: Question 1**. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
+   - A change that puts something into a new section says, for example, **Needs Newsletter sign-up first**, and its **Keep** stays off until you have kept that section. **Keep all** keeps both.
+   - When you ask about one section, the assistant offers changes inside that section only.
 5. With **3 ideas for this section**, pick an idea to see it on the page, then **Keep** or **Discard** it.
 
 Once you keep a change it is saved like any other edit of yours, you can undo it, and the page's history shows it as **AI via the assistant**, so you can go back to the page as it was before.
@@ -67,6 +69,9 @@ Good to know:
 
 - **You can carry on editing while the assistant works.** If you change the same section meanwhile, its suggestions are marked **Out of date** and cannot be kept; press **Try again on the current version** to ask again. A change somewhere else on the page does not matter.
 - **No AI set up, or the month's budget used up.** The panel says so. The Owner and the Administrator get a button to the admin page where AI is set up; others are asked to have it set up. When the budget is used up, the panel says the day it renews. Everything you made is safe.
+- **The changes belong to the page you asked about.** If you open another page, the panel says which page they are for and offers **Open** followed by that page's name, for example **Open Home page**; **Keep** is off until you are back on it. **Undo** still works from anywhere.
+- **Nothing is kept while your own earlier changes are not saved.** If the page could not be saved a moment ago, the panel says **Nothing was kept**; the save is retried, and you can press **Keep** once it has gone through.
+- **The assistant may be unreachable.** The panel then says it can't be reached right now and that the page is unchanged. Try again in a moment.
 - **Only the Owner and the Administrator can use it.** Staff, who can only look, are not offered it.
 
 ## Change the colours, corners and fonts
