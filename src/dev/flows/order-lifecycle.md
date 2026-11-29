@@ -1285,7 +1285,7 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_post_save` fan-out, `handle_order_refunded`, `handle_order_stored_value_returned`, `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed` and every other domain receiver |
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
-| `grooveshop-django-api/src/order/tasks/email.py` | Every order email task, `send_refund_confirmation_email` and `_claim_refund_email` |
+| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones (in `fiscal.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
 | `grooveshop-django-api/src/order/tasks/fiscal.py` | `generate_order_invoice` and `set_receipt_deferred` |
 | `grooveshop-django-api/src/order/views/order.py` | `cancel` and its 400/503 refusals, `update_status`, `add_tracking`, permission map |
 | `grooveshop-django-api/src/order/serializers/order.py` | `can_be_canceled` sourced from `can_be_canceled_by_customer`; `OrderDetailSerializer.payment_awaits_review` and `payment_decided_by` |

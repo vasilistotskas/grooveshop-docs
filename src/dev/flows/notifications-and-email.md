@@ -845,7 +845,7 @@ so a staging refresh cannot email real customers. See
 | `grooveshop-django-api/src/emails/sender.py` | `from_address`, `reply_to`, `store_reply_to` |
 | `grooveshop-django-api/src/emails/recipients.py` | `store_operators`, `store_operator_addresses` (the store's own inbox list) |
 | `grooveshop-django-api/src/emails/headers.py` | `build_list_unsubscribe_headers`, `build_transactional_list_headers` |
-| `grooveshop-django-api/src/order/tasks/email.py` | Every order email task and its reservation helpers, `_claim_refund_email`, `alert_payment_without_order_task` |
+| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones, their reservation helpers, `_claim_refund_email`, `alert_payment_without_order_task` |
 | `grooveshop-django-api/src/order/tasks/fiscal.py` | The invoice and credit email tasks (`send_invoice_email`, `send_credit_email`) |
 | `grooveshop-django-api/src/order/emails.py` | The order email types and builders (subject, context), `ORDER_EMAIL_KEYS` |
 | `grooveshop-django-api/src/contact/tasks.py` | The store's contact-form and feedback notifications |
