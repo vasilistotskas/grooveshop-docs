@@ -126,7 +126,7 @@ then hydrates `useTenantStore()` from that context
 and explicitly ignores `X-Forwarded-Host`. The resolver checks process
 memory, then Redis `ag:tenant:{host}`, then Django, with singleflight, a
 negative cache and stale-if-error. Routes that authenticate against a
-per-tenant credential (`/chat`, `/acp`) use `MiddlewareWithSecrets`, which
+per-tenant credential (`/chat`, `/acp`, `/builder/assistant`) use `MiddlewareWithSecrets`, which
 tops the cached public config up with the secret fields.
 
 **Media stream.** Tenancy is in the path (`media/:tenantSchema/uploads/…`),

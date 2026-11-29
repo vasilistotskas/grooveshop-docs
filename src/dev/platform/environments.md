@@ -68,8 +68,9 @@ Set Django's `AGENT_GATEWAY_INTERNAL_SECRET` to the **same value** as the
 gateway's `INTERNAL_EVENTS_SECRET` (and `AGENT_GATEWAY_INTERNAL_URL` to the
 gateway's address). Django's `.env.example` leaves the secret empty, and Django
 then does not recognise the gateway on `tenant/resolve`
-(`src/tenant/views.py: _is_gateway`): it leaves the store's chat key and ACP bearer
-out of the answer, so `/chat` and `/acp` answer 503 for every store, and the
+(`src/tenant/internal.py: is_internal_caller`): it leaves the store's chat key and ACP bearer
+out of the answer, so `/chat`, `/acp` and the page editor's assistant
+(`/builder/assistant`) answer 503 for every store, and the
 gateway logs an error line (`Django did not recognise the gateway's
 internal token` once per cached answer, then `tenant credentials unavailable`
 once per decision). The same secret

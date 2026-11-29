@@ -1,11 +1,11 @@
 ---
 title: Store-admin tools over MCP
-description: "How a store's owner and staff connect their own AI app to /mcp/admin: the staff OAuth issuer on the connect host, tokens bound to one store, role and scope checks on every call, and the read-only tools."
+description: "How a store's owner and staff connect their own AI app to /mcp/admin: the staff OAuth issuer on the connect host, tokens bound to one store, role and scope checks on every call, the read tools and the page-builder draft tools, and the page editor's assistant that runs the same page tools."
 ---
 
 # Store-admin tools over MCP
 
-A store's owner and staff connect their own AI app (Claude, ChatGPT, Gemini and other MCP clients) to `https://<store>/mcp/admin` and ask it about the store: orders, sales, profit, products and stock, customers, reviews and contact messages. What they see follows their role in the store. **Every tool only reads.** Write tools are proposed below and wait for the owner's approval.
+A store's owner and staff connect their own AI app (Claude, ChatGPT, Gemini and other MCP clients) to `https://<store>/mcp/admin` and ask it about the store: orders, sales, profit, products and stock, customers, reviews and contact messages. What they see follows their role in the store. The app can also edit drafts of the store's pages (the page-builder tools, below), but **nothing publishes**: a person publishes in the editor. Every other write tool is proposed below and waits for the owner's approval. The page editor's own AI assistant runs the same page tools on a copy of the page ([below](#the-page-editor-s-assistant)).
 
 **The store turns it on.** `STAFF_AI_ACCESS_ENABLED` is a store feature, `staff_ai_access` (`src/tenant/features.py`, `IsStaffAiAccessEnabled` in `src/tenant/permissions.py`). It is declared off, because what the app reads goes to its provider and the store, as controller, decides that. It is served as `TenantConfig.features.staffAiAccess`.
 
@@ -71,7 +71,12 @@ sequenceDiagram
 | `list_reviews` | `agent/staff/reviews` | `admin:reviews:read` | `product.view_productreview` | ✓ | ✓ | ✓ |
 | `list_messages` | `agent/staff/messages` | `admin:messages:read` | `contact.view_contact` | ✓ | ✓ | ✓ |
 
-The scope table is `STAFF_SCOPE_PERMISSIONS` (`src/agent/staff.py`). The role columns follow `src/tenant/role_scopes.py`, because the check is the same one the admin makes. Every tool is annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`. Lists are capped at `STAFF_AGENT_LIST_LIMIT`. Reports default to the last `STAFF_AGENT_REPORT_DEFAULT_DAYS` days.
+| `list_pages`, `get_page`, `list_blocks`, `get_block`, `find_link_targets`, `find_media`, `list_versions` | `builder/documents`, `catalogue`, `link-search`, `media`, `versions` | `admin:builder:read` (or `:write`) | builder `view` | ✓ | ✓ | ✓ |
+| `add_section`, `update_section`, `move_section`, `remove_section`, `set_texts`, `set_theme`, `restore_version`, `preview_link`, `check_page` | `PUT builder/documents/{key}/draft` with `If-Match`, `restore`, `preview-links`, `publish/check` | `admin:builder:write` | builder `change` | | ✓ | ✓ |
+
+The builder rows are checked by `AgentBuilderAccess` (`src/agent/staff_auth.py`) on the page builder's own routes, and the builder's services refuse an AI app every publish and every media-library change. The gateway validates every draft write against the block's schema from `GET builder/catalogue` before it sends it, with the revision the model read (`grooveshop-agent-gateway/internal/adminmcp/builder_tools.go`, `.claude/rules/adminmcp.md`). The page tools are annotated as adding or changing, never destructive, and none calls a publish, schedule or delete route.
+
+The scope table is `STAFF_SCOPE_PERMISSIONS` (`src/agent/staff.py`). The role columns follow `src/tenant/role_scopes.py`, because the check is the same one the admin makes. Every read tool is annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`. Lists are capped at `STAFF_AGENT_LIST_LIMIT`. Reports default to the last `STAFF_AGENT_REPORT_DEFAULT_DAYS` days.
 
 ## Invariants
 
@@ -99,9 +104,63 @@ The scope table is `STAFF_SCOPE_PERMISSIONS` (`src/agent/staff.py`). The role co
 | A superuser with no authenticator yet | Asked to set one up in the admin first |
 | Django down | Gateway 503 on verification; `unavailable` on a tool |
 
+## The page editor's assistant
+
+The editor's own AI assistant ([The AI assistant](/dev/flows/page-builder-editor#_19-the-ai-assistant) on the storefront side) is served by the gateway's `POST /builder/assistant` (`grooveshop-agent-gateway/internal/builderassistant/service.go`). It is not an outside AI app, so neither `staff_ai_access` nor a staff OAuth token is involved: the store's AI profile gates it, and the person's builder session authorizes it.
+
+```mermaid
+sequenceDiagram
+  participant Ed as Editor (browser)
+  participant SF as Storefront server
+  participant GW as Gateway /builder/assistant
+  participant API as Store API (Django)
+  participant M as The store's AI provider
+  Ed->>SF: POST /api/builder/assistant (working copy, node, mode, message)
+  SF->>GW: same body, Authorization: StaffBearer, in the cluster
+  GW->>API: GET builder/staff-session (who, which role)
+  GW->>API: GET tenant/ai-usage (budget, cached 60 s)
+  GW->>M: model loop over the page tools on the turn's copy
+  GW->>API: GET builder/catalogue, link-search, media (StaffBearer)
+  GW-->>SF: SSE: delta, tool, proposal, ideas, error, done
+  SF-->>Ed: the stream as it comes
+  GW->>API: POST tenant/ai-usage (feature builder)
+```
+
+**Route.** `POST /builder/assistant` on the store's host (the store from the real `Host` header). Only the storefront's server calls it, in the cluster; no ingress routes it. It skips the gateway's per-client rate limiter as `/internal/*` does (`exceptInCluster`, `internal/server/routes.go`), because every editor arrives from the storefront pods' addresses and would share one bucket.
+
+**Before the stream**, in this order, each refusal JSON `{error, code}` with the message in the request's `locale` (the 404 and a 400 in the store's default):
+
+| Check | Refusal |
+|---|---|
+| The store's AI profile is valid | 404 `assistant_unavailable` |
+| The body: one JSON object of known fields, `documentKey` a page, template or group, `document.draft` present, `nodeId` null or a node it holds, `mode` `change` or `ideas` (with a node), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, `locale` a language tag, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES` | 400 `bad_request` |
+| `Authorization: StaffBearer <token>` present, and Django's `GET /api/v1/builder/staff-session` accepts it | 401 `session_expired` |
+| The person still holds a role, and it is `admin`, `owner` or `superuser` | 403 `cannot_edit` |
+| Django throttled the check | 429 `rate_limited`, its `Retry-After` |
+| The turn quota: `BUILDER_ASSISTANT_STORE_TURNS_PER_HOUR` per store per clock hour and `BUILDER_ASSISTANT_STAFF_TURNS_PER_DAY` per staff member per store per UTC day, in Redis (`ai.Quota`, `ag:{schema}:builder:quota:…`), counted only for a valid turn | 429 `rate_limited`, `Retry-After` until the window resets |
+| The store's monthly AI budget (`ai.Budget`, shared with the chat) | 403 `budget_exhausted` with `resetsAt`, Django's renewal date |
+| Redis or Django failed in any check | 503 `unavailable` |
+
+**The turn.** `adminmcp.EditorTurn` (`internal/adminmcp/editor.go`) holds a copy of the page the editor sent; Django is never asked for it. The model loop (`internal/modelloop/loop.go`, shared with the chat) offers `get_page`, `list_blocks`, `get_block`, `find_link_targets` and `find_media`, and in `change` mode the draft writes `add_section`, `update_section`, `move_section`, `remove_section` and `set_texts`; in `ideas` mode `offer_ideas` instead, which offers one to three versions of the selected node. These are the `/mcp/admin` handlers themselves, with the same checks. The catalogue, link and media reads go to Django with the session token; a draft save replaces the copy and moves its revision by one, and nothing reaches a Django write route. With a node selected, a write outside it is the tool error `outside_selection`, which the model reads and corrects. Limits: `BUILDER_ASSISTANT_MAX_ITERATIONS` model calls of `BUILDER_ASSISTANT_MAX_TOKENS` within `BUILDER_ASSISTANT_TURN_TIMEOUT`.
+
+**The stream**, `text/event-stream`:
+
+| Event | Data | When |
+|---|---|---|
+| `delta` | `{text}` | The assistant's words, as they stream |
+| `tool` | `{name, status: running\|done\|error, nodeId?}` | Before and after each tool call; `nodeId` is the node it names |
+| `proposal` | `{draft, i18n}` | The whole copy after each write that succeeded |
+| `ideas` | `{options: [{title, summary, draft, i18n}]}` | After `offer_ideas`, the whole page per option |
+| `error` | `{message, code, retryAfter?}` | `rate_limited` (the provider throttled; `retryAfter` its wait), `provider_error`, `turn_timeout`, `shutting_down`, `turn_failed` |
+| `done` | `{}` | The turn finished |
+
+A stream that ends without `done` or `error` is a failed turn; a caller that leaves cancels the model call. After the last event the turn's tokens are reported to Django as feature `builder`, on a context the shutdown cannot end, bounded by `UPSTREAM_TIMEOUT`: the same tail as the chat's, so the shutdown window needs nothing more. The person keeps a change in the editor, which saves it with `assistant: true`.
+
+The full contract is `grooveshop-agent-gateway/.claude/rules/builder-assistant-sse.md`.
+
 ## Write tools: proposed, not built
 
-Writes need the owner's approval, tool by tool. Each would carry `destructiveHint: true` and `_meta["anthropic/requiresUserInteraction"]: true`. Those are hints: MCP does not make a client ask, so the server must enforce the approval itself before a write runs (the design note proposes how). A client that does prompt, or supports form elicitation, asks in addition. Each would get its own `admin:<area>:write` scope, call the service the admin uses, and record django-simple-history with the staff member and the AI app. The proposed list:
+Writes outside page-builder drafts need the owner's approval, tool by tool. Each would carry `destructiveHint: true` and `_meta["anthropic/requiresUserInteraction"]: true`. Those are hints: MCP does not make a client ask, so the server must enforce the approval itself before a write runs (the design note proposes how). A client that does prompt, or supports form elicitation, asks in addition. Each would get its own `admin:<area>:write` scope, call the service the admin uses, and record django-simple-history with the staff member and the AI app. The proposed list:
 - product published state;
 - review status;
 - stock adjustment;
@@ -119,7 +178,9 @@ Refunds, payment capture or cancellation, order cancellation, deletions, custome
 | The two issuers | `grooveshop-django-api/src/agent/oidc.py`, `src/settings/application.py` (`SHARED_APPS`), `src/settings/domain.py` (`STAFF_CONNECT_HOST`) |
 | Connect host routing and pages | `grooveshop-django-api/src/tenant/middleware.py`, `src/agent/urls_connect.py`, `src/agent/staff_connect.py`, `src/core/templates/agent/staff_connect/` |
 | Staff API | `grooveshop-django-api/src/agent/staff_auth.py`, `src/agent/staff_views.py`, `src/agent/staff_serializers.py`, `src/agent/urls.py` |
-| Gateway server | `grooveshop-agent-gateway/internal/adminmcp/`, `internal/django/client_staff.go`, `internal/server/routes.go` |
+| Gateway server | `grooveshop-agent-gateway/internal/adminmcp/`, `internal/django/client_staff.go`, `internal/django/client_builder.go`, `internal/server/routes.go` |
+| The editor's assistant | `grooveshop-agent-gateway/internal/builderassistant/`, `internal/adminmcp/editor.go`, `internal/adminmcp/pages.go`, `internal/modelloop/`, `internal/ai/quota.go`, `.claude/rules/builder-assistant-sse.md`; Django's `grooveshop-django-api/src/builder/session_api.py` (`GET builder/staff-session`) |
+| Assistant tests | `grooveshop-agent-gateway/internal/builderassistant/service_test.go`, `internal/adminmcp/editor_test.go`, `internal/integration/builder_assistant_test.go`, `internal/server/routes_test.go` |
 | Routes | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/*/ingress-connect.yaml`, the stores' ingresses |
 | Tests | `grooveshop-django-api/tests/unit/agent/test_staff_agent_api.py`, `tests_mt/test_staff_agent_schema_binding.py`, `grooveshop-agent-gateway/internal/adminmcp/adminmcp_test.go`, `internal/realstack/staff_test.go` |
 | Runbook | `grooveshop-agent-gateway/docs/agent-protocols-runbook.md` §7 |

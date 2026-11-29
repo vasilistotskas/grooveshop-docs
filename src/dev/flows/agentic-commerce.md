@@ -989,7 +989,9 @@ called, and again inside the turn:
 - Traefik's `rate-limit-chat`, per IP.
 - The gateway's own per-pod limiter on `(host, IP)`, stricter than the global
   one (`CHAT_RATE_LIMIT_PER_MIN`, `CHAT_RATE_LIMIT_BURST`).
-- A Redis turn quota shared by every pod (`internal/chat/quota.go`):
+- A Redis turn quota shared by every pod (`ai.Quota`, `internal/ai/quota.go`,
+  keys `ag:{schema}:chat:quota:…`; the page editor's assistant has its own
+  family, [Store-admin tools over MCP](/dev/flows/staff-mcp#the-page-editor-s-assistant)):
   `CHAT_STORE_TURNS_PER_HOUR` per store per clock hour and
   `CHAT_VISITOR_TURNS_PER_DAY` per client IP per store per UTC day, counted only
   for a valid request and a loadable conversation. A turn is taken from both
@@ -997,7 +999,9 @@ called, and again inside the turn:
   store's hour. A refused turn is 429 with the store's localized `rate_limited`
   message and a `Retry-After` until the full window resets.
 
-Inside a turn (`internal/chat/turn.go`, `internal/chat/modelerror.go`):
+Inside a turn (`internal/chat/turn.go`, over the model loop the editor's
+assistant shares, `internal/modelloop/loop.go`, with provider failures read
+in `internal/modelloop/failure.go`):
 
 - At most `CHAT_MAX_ITERATIONS` model calls. The last one is sent
   `tool_choice: none`, and tool calls a provider returns there anyway are not
@@ -1075,7 +1079,8 @@ and every `add_to_cart` of the turn sends it as `attribution` on
 first fills, so a cart the assistant fills keeps the visit's paid or social
 source. A turn without `attribution` sends none.
 
-`internal/chat/bridge.go` connects an in-process MCP client to the chat's own
+`internal/chat/bridge.go` connects an in-process MCP client
+(`modelloop.Bridge`, `internal/modelloop/bridge.go`) to the chat's own
 tool server (`mcpsrv.NewChatServer`) over in-memory transports. It is built from
 the same toolset as `/mcp`, so the chatbot's tool definitions derive from the
 server's own schemas and the two can never drift. It also serves the chat-only
@@ -1103,7 +1108,8 @@ The service writes named events through `sseWriter` (`internal/chat/sse.go`,
 which also defines the `error` and `done` payloads). The turn loop emits `delta`,
 `tool` and `products` (`internal/chat/turn.go`), the handler emits `done` and
 the shutdown `error` (`internal/chat/handler.go`), and a failed turn's `error` is
-built from the provider's failure in `internal/chat/modelerror.go`. Each event is `event: <name>` plus one JSON `data:`
+built from the provider's failure (`modelloop.Describe`,
+`internal/modelloop/failure.go`; `internal/chat/failure.go`). Each event is `event: <name>` plus one JSON `data:`
 line:
 
 | Event | Data | When |
@@ -1646,8 +1652,9 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-agent-gateway/internal/httphdr/httphdr.go` | `If-None-Match` and `Accept-Encoding` per RFC 9110 |
 | `grooveshop-agent-gateway/internal/obs/metrics.go` | `gateway_feed_generation_failures_total` |
 | `grooveshop-agent-gateway/internal/media/url.go` | Asset origin fallback |
-| `grooveshop-agent-gateway/internal/chat/handler.go`, `grooveshop-agent-gateway/internal/chat/request.go`, `grooveshop-agent-gateway/internal/chat/turn.go`, `grooveshop-agent-gateway/internal/chat/sse.go`, `grooveshop-agent-gateway/internal/chat/modelerror.go`, `grooveshop-agent-gateway/internal/chat/quota.go` | Chatbot: the handler and its checks, request parsing, the turn loop and its bounds, the SSE writer and events, provider errors, the turn quota |
-| `grooveshop-agent-gateway/internal/chat/bridge.go` | The in-process MCP client and the withheld tools |
+| `grooveshop-agent-gateway/internal/chat/handler.go`, `grooveshop-agent-gateway/internal/chat/request.go`, `grooveshop-agent-gateway/internal/chat/turn.go`, `grooveshop-agent-gateway/internal/chat/sse.go`, `grooveshop-agent-gateway/internal/chat/failure.go` | Chatbot: the handler and its checks, request parsing, its turn, the SSE writer and events, the failed turn's event |
+| `grooveshop-agent-gateway/internal/modelloop/loop.go`, `grooveshop-agent-gateway/internal/modelloop/failure.go`, `grooveshop-agent-gateway/internal/modelloop/usage.go`, `grooveshop-agent-gateway/internal/ai/quota.go` | The model loop and its bounds, provider errors and the usage report the AI surfaces share; the turn quota |
+| `grooveshop-agent-gateway/internal/chat/bridge.go`, `grooveshop-agent-gateway/internal/modelloop/bridge.go` | The in-process MCP client and the withheld tools |
 | `grooveshop-agent-gateway/internal/chat/products.go` | The `products` event: extractors, dedup, card cap |
 | `grooveshop-agent-gateway/internal/chat/prompt.go` | The system prompt: turn language, grounding, policies |
 | `grooveshop-agent-gateway/internal/django/language.go` | `WithLanguage`, `Language`, `ServedLocales` |
