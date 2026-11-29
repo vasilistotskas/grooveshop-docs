@@ -181,7 +181,7 @@ that carry an existing context onto a re-materialised instance:
 | Where | What it does |
 |---|---|
 | `src/cart/services.py: CartService._bind_pricing` | Both materialisation methods route through here, so every instance a cart view receives is bound: retrieve, update, destroy, coupon apply and remove, the quote |
-| `src/order/services.py: create_order_from_cart` | `bind_cart(cart, user)` at the top of the transaction, before any pricing maths |
+| `src/order/checkout/service.py: CheckoutService.create_order_from_cart` | `bind_cart(cart, user)` at the top of the transaction, before any pricing maths |
 | `src/cart/views/cart.py: _carry_b2b_pricing` (three call sites) | The `for_detail()` reloads exist for prefetching; a fresh instance would price at retail, so the context is transplanted when the primary keys match — and the prefetched items are re-pointed at the bound cart, because `CartItem.objects.for_list()`'s `select_related("cart")` hands every line its own unbound cart |
 | `src/cart/views/item.py: _repoint_to_bound_cart` (two call sites) | Same problem on the item endpoints, for `get_object` and `list`; only items of the request's own cart are re-pointed, so staff listings of other carts stay untouched |
 
@@ -396,7 +396,7 @@ points-earned promise and the redemption widget.
 | `grooveshop-django-api/src/cart/views/item.py` | `_repoint_to_bound_cart` |
 | `grooveshop-django-api/src/cart/models/item.py` | `_b2b_resolved`, `price`, `final_price` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | The `b2bPricing` payload |
-| `grooveshop-django-api/src/order/services.py` | Binding, loyalty suppression, minimum gate, metadata marker |
+| `grooveshop-django-api/src/order/checkout/service.py` | Binding, loyalty suppression, minimum gate, metadata marker |
 | `grooveshop-django-api/src/order/urls.py` | `order-items`: read-only, so a placed wholesale order's lines are never repriced |
 | `grooveshop-django-api/src/order/models/order.py` | Billing snapshot columns |
 | `grooveshop-django-api/src/order/serializers/order.py` | Invoice cross-field validation |

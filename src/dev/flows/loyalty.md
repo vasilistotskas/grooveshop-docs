@@ -207,7 +207,7 @@ fail on balance), enforces **one redemption per order** under that lock, writes
 the negative `REDEEM` row, and stores `loyalty_points_redeemed` and
 `loyalty_discount` in the order metadata.
 
-Two entry points reach it: order creation (`src/order/services.py`, both paths,
+Two entry points reach it: order creation (`src/order/checkout/service.py`, both paths,
 where the points to redeem arrive with the checkout payload) and
 `POST /api/v1/loyalty/redeem`, which additionally requires the order to belong
 to the caller and to still be `PENDING` — redeeming against a settled order
@@ -432,7 +432,7 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/tenant/celery.py` | `run_for_all_tenants`, `TenantTask` schema entry |
 | `grooveshop-django-api/src/tenant/permissions.py` | `IsLoyaltyEnabled` |
 | `grooveshop-django-api/src/b2b/services.py` | `loyalty_allowed`, `suppresses_loyalty` |
-| `grooveshop-django-api/src/order/services.py` | Redemption at order create, wholesale suppression |
+| `grooveshop-django-api/src/order/checkout/service.py` | Redemption at order create, wholesale suppression |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService._loyalty_discount`, `_redeemable_points`: the cap and the one price of a redemption |
 | `grooveshop-django-api/src/cart/views/cart.py` | `quote`: the redemption priced before the order |
 | `grooveshop-django-api/src/settings/store_settings.py`, `grooveshop-django-api/src/settings/schedule.py` | `LOYALTY_*` defaults (`LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` included), beat schedule |

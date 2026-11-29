@@ -34,7 +34,9 @@ it. The code wins over this page; the per-app map is
 - **`order` is one Django app split into subpackages**: `accounting`,
   `checkout` (`quote.py`: `OrderQuoteService`), `communications`, `enum`,
   `inventory`, `lifecycle`, `payments`, `refunds`, `reporting`, `models`,
-  `serializers`, `signals`, `views`. `src/order/services.py`,
+  `serializers`, `signals`, `views`. order creation lives in
+  `src/order/checkout/service.py` (`CheckoutService`) and payment settlement in
+  `src/order/payments/service.py` (`PaymentSettlementService`).
   `src/order/tasks.py` and `src/order/admin.py` are still single modules;
   the programme splits them next (Django #568 to #574), and the pages that
   cite them change with each split.

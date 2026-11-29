@@ -409,7 +409,7 @@ not, so a type the store does not send today keeps its opt-out and
 ### Language selection
 
 `Order.language_code` is captured at creation from the active request
-locale (`OrderService._seed_language_code`, validated against
+locale (`CheckoutService._seed_language_code`, validated against
 `settings.LANGUAGES`). Every customer-facing order email wraps its render
 in `translation.override(get_order_language(order))`
 (`src/core/utils/i18n.py`), which falls back to the user's language and then

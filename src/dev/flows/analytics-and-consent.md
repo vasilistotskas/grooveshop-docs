@@ -388,7 +388,7 @@ Meta's event matching, so a caller who forges it spoils the attribution of
 their own events and nothing else — it is never used for a security
 decision (that is `src/core/client_ip.py` in Django).
 
-`src/order/services.py: _sanitise_meta_context` filters the incoming dict to a
+`src/order/checkout/service.py: CheckoutService._sanitise_meta_context` filters the incoming dict to a
 closed key set — `fbp`, `fbc`, `client_user_agent`, `client_ip_address`,
 `event_ids`, `consent` — caps raw strings at 512 characters, restricts
 `event_ids` to `purchase`, `initiate_checkout` and `add_payment_info`, and
@@ -608,7 +608,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
-| `grooveshop-django-api/src/order/services.py` | `_sanitise_meta_context`, the closed key set |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._sanitise_meta_context`, the closed key set |
 | `grooveshop-django-api/src/order/serializers/order.py` | `metaEventIds` on the order payload |
 | `grooveshop-django-api/src/meta_capi/services.py` | Event building, `is_capi_enabled`, consent check |
 | `grooveshop-django-api/src/meta_capi/signals.py` | Which domain events dispatch which CAPI events |

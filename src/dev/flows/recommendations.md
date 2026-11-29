@@ -292,7 +292,7 @@ runs end to end:
    `recommendationImpressionId`, landing on
    `src/cart/models/item.py: CartItem.recommendation_impression_id`.
 3. Order creation copies it onto `src/order/models/item.py:
-   OrderItem.recommendation_impression_id` (`src/order/services.py`, both
+   OrderItem.recommendation_impression_id` (`src/order/checkout/service.py`, both
    creation paths).
 4. `record_attach_events` reads `order.items.values_list("product_id",
    "recommendation_impression_id")` and matches `Q(impression_id=…,
