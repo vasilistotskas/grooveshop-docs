@@ -76,6 +76,8 @@ pull request.
 | `grooveshop-django-api/pyproject.toml` | `[tool.importlinter]` contracts |
 | `grooveshop-django-api/src/settings/__init__.py` | The settings package |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation and checkout validation |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: payment polling, provider events, cash on delivery, tracking |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `carrier_session`, the carriers' retry policy |
 | `grooveshop-django-api/src/order/views/order.py` | `shipment_label`, `shipment_cancel` |
 | `grooveshop-django-api/src/core/client_ip.py` | `edge_client_ip`, `client_ip_or_peer` |
