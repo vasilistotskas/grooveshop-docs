@@ -131,7 +131,11 @@ Expired.
 |---|---|
 | `grooveshop-django-api/src/admin/navigation.py` | `store_sidebar`, the superuser-only **System** group |
 | `grooveshop-django-api/src/admin/mixins.py` | `IsSuperuserOnlyModelAdmin` |
-| `grooveshop-django-api/src/order/admin.py` | `StockLogAdmin`, `OrderHistoryAdmin`, `OrderItemHistoryAdmin`, `VivaWebhookEventAdmin`, `OrderHistoryInline` |
+| `grooveshop-django-api/src/order/admin/stock_log.py` | `StockLogAdmin` |
+| `grooveshop-django-api/src/order/admin/order_history.py` | `OrderHistoryAdmin` |
+| `grooveshop-django-api/src/order/admin/order_item_history.py` | `OrderItemHistoryAdmin` |
+| `grooveshop-django-api/src/order/admin/viva_webhook_event.py` | `VivaWebhookEventAdmin` |
+| `grooveshop-django-api/src/order/admin/order.py` | `OrderHistoryInline` |
 | `grooveshop-django-api/src/order/models/stock_log.py` | `StockLog`, operation choices |
 | `grooveshop-django-api/src/order/models/history.py` | `OrderHistory`, `OrderItemHistory`, change types |
 | `grooveshop-django-api/src/order/models/viva_webhook_event.py` | `VivaWebhookEvent`, event-type and outcome choices |
