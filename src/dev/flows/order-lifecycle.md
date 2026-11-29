@@ -953,7 +953,7 @@ of [the payment ledger page](/dev/django/reference/order/payment-ledger).
 
 ### Auto-cancel of stuck pending orders
 
-`src/order/tasks.py: auto_cancel_stuck_pending_orders` runs every 15 minutes
+`src/order/tasks/periodic.py: auto_cancel_stuck_pending_orders` runs every 15 minutes
 through the tenant fanout (`src/settings/schedule.py`, beat entry
 `auto-cancel-stuck-pending-orders`). Two buckets, and only the second is
 restricted to online settlement:
@@ -1116,7 +1116,7 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
   them while snapshotting `_original_tracking_number`, which recurses
   through the manager. Every hot path in `src/order/checkout/service.py`,
   `src/order/payments/service.py`,
-  `src/shipping_acs/services.py` and `src/order/tasks.py` follows this.
+  `src/shipping_acs/services.py` and the modules of `src/order/tasks/` follows this.
 - **A settled payment state is final.** `SETTLED_PAYMENT_STATUSES` is
   enforced in `PaymentSettlementService.handle_payment_failed`,
   `_apply_polled_payment_status`, `PayWayService.check_payment_status`,
@@ -1284,7 +1284,9 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/views/viva_webhook.py` | `_verify_viva_reversal`, `_handle_reversal_created`, `_record_viva_chargeback` |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_post_save` fan-out, `handle_order_refunded`, `handle_order_stored_value_returned`, `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed` and every other domain receiver |
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
-| `grooveshop-django-api/src/order/tasks.py` | `auto_cancel_stuck_pending_orders`, every email task, `send_refund_confirmation_email` and `_claim_refund_email`, `generate_order_invoice` and `_set_receipt_deferred`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
+| `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
+| `grooveshop-django-api/src/order/tasks/email.py` | Every order email task, `send_refund_confirmation_email` and `_claim_refund_email` |
+| `grooveshop-django-api/src/order/tasks/fiscal.py` | `generate_order_invoice` and `set_receipt_deferred` |
 | `grooveshop-django-api/src/order/views/order.py` | `cancel` and its 400/503 refusals, `update_status`, `add_tracking`, permission map |
 | `grooveshop-django-api/src/order/serializers/order.py` | `can_be_canceled` sourced from `can_be_canceled_by_customer`; `OrderDetailSerializer.payment_awaits_review` and `payment_decided_by` |
 | `grooveshop-django-api/src/order/views/item.py`, `src/order/urls.py` | `OrderItemViewSet`: read-only list and detail, and `restock` |

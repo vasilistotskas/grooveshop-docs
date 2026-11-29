@@ -423,7 +423,7 @@ else the store's language.
 **Emails to the store render in the store's language**, subject included:
 `send_admin_new_order_email`, the B2B application, dispute, low-stock,
 review-pending and stale-ACS alerts all wrap their render in
-`translation.override(store_language())` (`src/order/tasks.py`,
+`translation.override(store_language())` (`src/order/tasks/email.py`,
 `src/b2b/tasks.py`, `src/product/tasks.py`, `src/shipping_acs/tasks.py`), never in
 the worker's active locale. So do the contact-form and feedback
 notifications (`src/contact/tasks.py`), which also set the submitter's address
@@ -489,7 +489,7 @@ It cleared links that pointed at a host outside the tenant's domains.
 
 ### What the order-received email says
 
-`send_order_confirmation_email` (`src/order/tasks.py`) sends
+`send_order_confirmation_email` (`src/order/tasks/email.py`) sends
 `order_payment_confirmed` for an online payment that has completed, and
 `order_received` otherwise. The second states only what is true when it
 is sent:
@@ -845,7 +845,8 @@ so a staging refresh cannot email real customers. See
 | `grooveshop-django-api/src/emails/sender.py` | `from_address`, `reply_to`, `store_reply_to` |
 | `grooveshop-django-api/src/emails/recipients.py` | `store_operators`, `store_operator_addresses` (the store's own inbox list) |
 | `grooveshop-django-api/src/emails/headers.py` | `build_list_unsubscribe_headers`, `build_transactional_list_headers` |
-| `grooveshop-django-api/src/order/tasks.py` | Every order email task and its reservation helpers, `_claim_refund_email` |
+| `grooveshop-django-api/src/order/tasks/email.py` | Every order email task and its reservation helpers, `_claim_refund_email`, `alert_payment_without_order_task` |
+| `grooveshop-django-api/src/order/tasks/fiscal.py` | The invoice and credit email tasks (`send_invoice_email`, `send_credit_email`) |
 | `grooveshop-django-api/src/order/emails.py` | The order email types and builders (subject, context), `ORDER_EMAIL_KEYS` |
 | `grooveshop-django-api/src/contact/tasks.py` | The store's contact-form and feedback notifications |
 | `grooveshop-django-api/src/emails/views.py` | The unsubscribe endpoints (one-click, "all", and the GET redirect to the confirm page) |

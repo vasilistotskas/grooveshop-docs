@@ -37,9 +37,12 @@ it. The code wins over this page; the per-app map is
   `serializers`, `signals`, `views`. order creation lives in
   `src/order/checkout/service.py` (`CheckoutService`) and payment settlement in
   `src/order/payments/service.py` (`PaymentSettlementService`).
-  `src/order/tasks.py` and `src/order/admin.py` are still single modules;
-  the programme splits them next (Django #568 to #574), and the pages that
-  cite them change with each split.
+  `src/order/admin.py` is still a single module; the programme splits it next
+  (Django #568 to #574), and the pages that cite it change with the split.
+  `order.tasks` is a package: `src/order/tasks/email.py` (order emails),
+  `src/order/tasks/fiscal.py` (receipts, invoices, credits, myDATA) and
+  `src/order/tasks/periodic.py` (the beat sweeps). Registered task names
+  (`order.tasks.<fn>`) are unchanged.
 - **Carriers share one HTTP policy.** `src/shipping/carrier_http.py` builds
   the session both `shipping_acs.client.AcsClient` and
   `shipping_boxnow.client.BoxNowClient` send through: a request that never
