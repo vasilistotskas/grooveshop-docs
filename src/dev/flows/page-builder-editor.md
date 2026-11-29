@@ -196,15 +196,19 @@ the library store's target (`useBuilderLibraryStore`: a document and a
   until the media picker, and is not offered (`gallery_image`, `hero_slide`).
 - **A block whose store feature is off.** The published pages leave it out
   (`parseDocument` skips it as `feature_disabled`, with a warning), so turning a
-  feature off never leaves a dead section live. A draft that holds one is refused
-  on save; the inspector says so on that node, with the feature's name and a
-  one-click "Remove". For ADMIN and OWNER it also offers "Turn on" and the feature's name,
-  which opens the store admin's page for the first setting that is off in a new
-  tab: `GET /api/builder/features` (Django's `builder/features`, staff only, never
-  cached: `{ features: { <name>: { on, turnOnUrl } } }`), asked once a node is
-  refused for its feature. `turnOnUrl` is null when the plan keeps the feature
-  off (only the platform can change that) or for any other role, and then only
-  "Remove" is offered.
+  feature off never leaves a dead section live. A node already stored on the
+  document no longer blocks a save or a publish — only introducing a new one is
+  refused (`grooveshop-django-api/src/builder/validation.py: validate_document`).
+  Whenever the selected node's feature is off, the inspector
+  (`app/components/Builder/Inspector.vue`, through `storeFeatureOn`) shows a
+  note on that node with the feature's name and a one-click "Remove". For ADMIN
+  and OWNER it also offers "Turn on" and the feature's name, which opens the
+  store admin's page for the first setting that is off in a new tab:
+  `GET /api/builder/features` (Django's `builder/features`, staff only, never
+  cached: `{ features: { <name>: { on, turnOnUrl } } }`), asked only when a
+  selected node's feature is off. `turnOnUrl` is null when the plan keeps the
+  feature off (only the platform can change that) or for any other role, and
+  then only "Remove" is offered.
 
 ### 8. Settings
 
