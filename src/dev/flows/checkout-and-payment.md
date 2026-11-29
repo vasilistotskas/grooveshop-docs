@@ -425,14 +425,15 @@ and what the order stores).
 - **The cart digest** (Django #765, refined by #770; it is not part of the pickup change). A quote with a delivery chosen also returns
   `cartDigest`, an HMAC over what the order would be made of (each of the quote's `lines`, the
   promotions with their codes and amounts, the delivery with its pickup point; not the pay way, so a changed pay way does not change it, and not the shipping charge, fee, loyalty or gift-card amounts, which `expectedTotal` holds);
-  `POST /api/v1/order` takes an optional `expectedCartDigest` and, on a
-  difference, creates nothing and answers 409 `cart_changed` with the fresh
+  `POST /api/v1/order` requires `expectedCartDigest` (an order without it is
+  refused 400 on the field; `CheckoutService.create_order_from_cart` needs it
+  too) and, on a difference, creates nothing and answers 409 `cart_changed` with the fresh
   quote. It catches what the total cannot, such as a line swapped for one at
   the same price or another locker at the same rate
   (`OrderQuoteService.cart_digest`, `order.enum.create_error.CART_CHANGED_CODE`).
   Like `total_changed` it is a `code` under `error.type` `invalid_order_data`,
-  and Django still accepts an order without it, though the storefront and
-  the gateway send it on every order.
+  and the storefront and the gateway send it on every order (a quote that
+  has an `expectedTotal` always has a digest).
 - **The expected total.** `POST /api/v1/order` requires
   `expectedTotal` (`{amount, currency}`, minor units, as the quote returned it;
   `OrderCreateFromCartSerializer.expected_total`, `src/order/serializers/order.py`):
