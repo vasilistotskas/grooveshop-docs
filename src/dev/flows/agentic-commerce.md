@@ -95,7 +95,7 @@ per host per negative TTL, by `internal/tenant/resolver.go`:
   recognise the gateway's internal token", and cached as a public config, never
   as a store without credentials. Once Django recognises the token again,
   credentials load within one negative TTL.
-- A rotated ACP bearer or chat key is refused by a pod within one TTL while
+- A rotated ACP bearer or AI key is refused by a pod within one TTL while
   Django answers, and within two while it cannot.
 
 Every tenant-scoped Django call then sends `X-Forwarded-Host: <tenant
