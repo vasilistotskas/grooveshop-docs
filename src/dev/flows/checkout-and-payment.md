@@ -564,7 +564,7 @@ bare `X-Forwarded-For` entry. Idempotency is a database row, not metadata:
 `(transaction_id, event_type_id)`.
 
 Event 1796 checks `StatusId == "F"`, then verifies the transaction
-belongs to this order, then currency, then a readable positive amount; the
+belongs to this order, then that it states a currency and a readable positive amount (a currency other than the order's is flagged and booked nowhere, as on Stripe); the
 rest is `PaymentSettlementService.settle_paid`, shared with Stripe. A
 verified charge whose amount is not the order's (within one cent) is booked
 on the ledger, stamps `AMOUNT_MISMATCH_FLAG` on the order and refuses to
