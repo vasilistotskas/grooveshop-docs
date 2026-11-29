@@ -23,7 +23,7 @@ merchant what to ask for is
 | Menu entry | Model | Written by | Store-side view |
 |---|---|---|---|
 | Stock Logs | `order.StockLog` | `src/order/inventory/stock.py: StockManager` (reserve, release, decrement, increment); `src/product/signals.py` for a manual stock edit | **Stock activity** tab on the product (`src/product/admin/stock_history.py: StockLogDataset`) |
-| Order History | `order.OrderHistory` | `OrderHistory.log_*` helpers (`src/order/models/history.py`), called from the order services, webhooks and tasks | **Order History** tab on the order (`src/order/admin.py: OrderHistoryInline`) |
+| Order History | `order.OrderHistory` | `OrderHistory.log_*` helpers (`src/order/models/history.py`), called from the order services, webhooks and tasks | **Order History** tab on the order (`src/order/admin/order.py: OrderHistoryInline`) |
 | Order Item History | `order.OrderItemHistory` | the same module, per line | none |
 | BoxNow Events | `shipping_boxnow.BoxNowParcelEvent` | the BoxNow webhook and the tracking poll (`src/shipping_boxnow/services.py`, `src/shipping_boxnow/tasks.py`) | events tab on the BoxNow shipment (`BoxNowParcelEventInline`) |
 | ACS Tracking Events | `shipping_acs.AcsTrackingEvent` | the tracking poll only (`src/shipping_acs/services.py`); ACS pushes nothing | events tab on the ACS shipment (`AcsTrackingEventInline`) |
