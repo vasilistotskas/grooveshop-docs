@@ -715,6 +715,18 @@ h1 is `sr-only`: read by search engines and screen readers, never seen, since
 the hero sections own the visible top of the page. A store with no `heading`
 keeps its name as the h1, as before.
 
+### 19. The AI assistant
+
+The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the same component in the narrow screen's drawer). Entries: the top bar's labelled button (icon only below `xl`, with an avatar while it works), the section toolbar's "Ask the assistant", and Ctrl/Cmd+K (`defineShortcuts` in `Builder/Editor.vue`). The store's own search shortcut has no owner on the canvas surface (`useSearchShortcut`), and the canvas bridge forwards the key as its `assistant` message, so the assistant opens wherever the focus is. STAFF are offered none of it.
+
+**The ask.** `useBuilderAssistantStore` (`app/stores/builderAssistant.ts`) holds the conversation (sent back with every ask: the gateway holds none), the stream and the result. `POST /api/builder/assistant` validates the body (`ZodBuilderAssistantRequest`: the working copy of the document with unsaved edits, the selected node or `null`, `mode` `change` or `ideas`, the message, the history, the editor's locale) and calls the agent gateway's `POST /builder/assistant` with `callGatewayAssistant` (`server/utils/builderAssistant.ts`): `node:http(s)`, because the gateway names the store by the real `Host` header and `fetch` cannot set it, with `Authorization: StaffBearer <token>`. The base URL is `NUXT_AGENT_GATEWAY_URL`, required at boot. The answer goes to the browser as it comes: a `text/event-stream` of `delta`, `tool`, `proposal`, `ideas`, `error`, `done` (`ZodBuilderAssistantPayloads`; a stream that ends without `done` or `error` is a failed turn), or a JSON refusal `{ error, code }` before it starts (`resetsAt` for `budget_exhausted`, `Retry-After` for `rate_limited`). A gateway 5xx never forwards its body; closing the response destroys the upstream request. What the assistant can do comes from `GET /api/builder/assistant` (Django's `builder/assistant`: `available`, `settingsUrl` for a role that may change the AI profile, `budget: { exhausted, resetsAt }`), which gives the panel its no-profile and budget states; the renewal date is printed as Django wrote it (`builderAssistantRenewalDate`).
+
+**What is asked.** The suggested asks come from the selected block's definition and the store's design (`builderAssistantAsks`, `app/utils/builderAssistant.ts`): text where a setting `builderSettingsFields(definition, design)` offers is translatable, images where it holds media, links where it holds a link, order where the block has children or a list. Never from a design's name: webside's `hero_carousel`, whose design draws no translatable setting, gets no text asks.
+
+**The assistant proposes, the person's Keep writes.** It answers whole copies (`proposal` after each write, up to three `ideas`). `builderAssistantChanges` turns them into changes against the document AS SENT (settings with every language's text, visibility, nodes added or removed, order), so an edit the person makes elsewhere is never reverted by a Keep. The panel lists them field by field. The canvas draws what keeping would make in place of the editor's copy (`Builder/Canvas.vue`; the `changed` command outlines the sections), which stays untouched. **Keep** applies the kept changes to the copy the person holds now through `store.change` (so undo works), then `useBuilderAutosaveStore().keepFromAssistant` saves at once with `assistant: true` after the pending saves, and keeps the mark through retries. Django keeps the draft it replaces as a version and records the new one as kept from the assistant, shown in the history as "AI via the assistant".
+
+**Out of date.** The result turns **Out of date** when the node asked about (with its children and translations), or the whole document when none was selected, differs from what the assistant read (`builderAssistantSnapshot`): its Keep buttons go and "Try again on the current version" asks again. An edit elsewhere does not. Nothing is locked; the section shows a soft "working" marker while the stream runs.
+
 ## Invariants
 
 - No editor code in the public bundle: the page renders inside `<ClientOnly>`,
@@ -748,6 +760,8 @@ keeps its name as the h1, as before.
 - A share link shows only what was saved when it was made, is read without any
   staff session, and is never cached or indexed.
 - A presence heartbeat never blocks or changes a save.
+- The assistant never writes: its answer is a proposal, and only the person's Keep changes a document, through the editor's own change and save.
+- A Keep changes only what the assistant changed: an edit elsewhere on the page is never undone by it.
 
 ## Failure modes
 
@@ -765,6 +779,9 @@ keeps its name as the h1, as before.
 | A share link says "This link is no longer valid" | Expired, revoked or unknown token, or the page is in neither the link nor the release. |
 | No "is editing" notice though two people are in | The heartbeat fails (logged once as `presence heartbeat failed`), or Django's `BUILDER_PRESENCE_TTL_SECONDS` is below two beats. |
 | The preview stays on "Drawing the preview" | The framed page never said `ready`: framing refused (an expired staff session answers `frame-ancestors 'none'`) or its bridge did not start. |
+| "The assistant didn't finish the change" | The gateway refused (`session_expired`, `cannot_edit`, `rate_limited`, `provider_error`, `turn_timeout`, `shutting_down`) or the stream ended without `done`; the page is unchanged. Logged as `builder:assistant`. |
+| The assistant panel says the store has set up no AI, or its budget is used up | `GET /api/builder/assistant` says `available: false` or `budget.exhausted`; the gateway checks both again on every ask. |
+| Ctrl+K opens another palette in development | Nuxt DevTools binds it and swallows it; use the top bar's button. A production build has none. |
 | A setting says it isn't valid | Its value fails the block's schema; the save that follows is refused by Django and the field names its problem. |
 
 ## Source
@@ -859,3 +876,11 @@ keeps its name as the h1, as before.
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/PresenceNotice.vue` | The heartbeat and the notice |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/builderPresence.ts` | Who else is on the documents |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/presence/index.post.ts` | The heartbeat |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Assistant.vue` | The assistant tab: asks, conversation, review, ideas |
+| `grooveshop-storefront-ui-node-nuxt/app/stores/builderAssistant.ts` | The conversation, the stream, the result |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderAssistant.ts` | Asks from a block, changes between two copies, applying the kept ones, out of date |
+| `grooveshop-storefront-ui-node-nuxt/app/stores/builderAutosave.ts` | `keepFromAssistant`: the save marked as kept from the assistant |
+| `grooveshop-storefront-ui-node-nuxt/server/api/builder/assistant.post.ts` | The ask, streamed from the agent gateway |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/builderAssistant.ts` | The call to the gateway with the store's Host |
+| `grooveshop-storefront-ui-node-nuxt/server/api/builder/assistant.get.ts` | What the assistant can do in this store |
+| `grooveshop-storefront-ui-node-nuxt/shared/schemas/builderAssistant.ts` | The ask, the stream's events, a refusal |

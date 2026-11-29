@@ -21,6 +21,7 @@ In the editor you can:
 - add, move, hide and remove sections, and build new pages;
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
+- ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
 
 ## Choose a picture
 
@@ -49,6 +50,24 @@ If a colleague has saved one of those since your last save, the editor cannot sa
 - **Load the saved one** replaces your version with the one your colleague saved. Your unsaved changes to it are lost, and so is the undo history you had for it.
 
 Choose one to carry on. If the saved version cannot be read, the dialog says so and **Load the saved one** is not available; you can still **Keep mine**.
+
+## Ask the assistant to change a section
+
+If your store has AI set up, the editor has an **Assistant**. It suggests changes to the section you picked, and you decide what to keep. It never changes your page by itself.
+
+1. Open **Content → Edit storefront** and click a section in the outline.
+2. Press **Assistant** in the top bar (or **Ask the assistant** on the section's toolbar), or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
+3. Press one of the suggestions, such as **Shorter text**, **Warmer tone** or **3 ideas for this section**, or write your own request. The suggestions depend on what the section holds: text, images, links, or items that can be put in another order.
+4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
+5. With **3 ideas for this section**, pick an idea to see it on the page, then **Keep** or **Discard** it.
+
+Once you keep a change it is saved like any other edit of yours, you can undo it, and the page's history shows it as **AI via the assistant**, so you can go back to the page as it was before.
+
+Good to know:
+
+- **You can carry on editing while the assistant works.** If you change the same section meanwhile, its suggestions are marked **Out of date** and cannot be kept; press **Try again on the current version** to ask again. A change somewhere else on the page does not matter.
+- **No AI set up, or the month's budget used up.** The panel says so. The Owner and the Administrator get a button to the admin page where AI is set up; others are asked to have it set up. When the budget is used up, the panel says the day it renews. Everything you made is safe.
+- **Only the Owner and the Administrator can use it.** Staff, who can only look, are not offered it.
 
 ## Change the colours, corners and fonts
 
