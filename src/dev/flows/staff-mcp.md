@@ -128,17 +128,18 @@ sequenceDiagram
 
 **Route.** `POST /builder/assistant` on the store's host (the store from the real `Host` header). Only the storefront's server calls it, in the cluster; no ingress routes it. It skips the gateway's per-client rate limiter as `/internal/*` does (`exceptInCluster`, `internal/server/routes.go`), because every editor arrives from the storefront pods' addresses and would share one bucket.
 
-**Before the stream**, in this order, each refusal JSON `{error, code}` with the message in the request's `locale` (the 404 and a 400 in the store's default):
+**Before the stream**, in this order, each refusal JSON `{error, code}` with the message in the request's `locale`; the 404, and the 400 for a body that does not decode or fails its field checks, speak the store's default:
 
 | Check | Refusal |
 |---|---|
 | The store's AI profile is valid | 404 `assistant_unavailable` |
-| The body: one JSON object of known fields, `documentKey` a page, template or group, `document.draft` present, `nodeId` null or a node it holds, `mode` `change` or `ideas` (with a node), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, `locale` a language tag, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES` | 400 `bad_request` |
+| The body: one JSON object of known fields, `documentKey` and `document.draft` present, `nodeId` null or non-empty, `mode` `change` or `ideas` (with a node), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, `locale` a language tag, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES` | 400 `bad_request` |
 | `Authorization: StaffBearer <token>` present, and Django's `GET /api/v1/builder/staff-session` accepts it | 401 `session_expired` |
 | The person still holds a role, and it is `admin`, `owner` or `superuser` | 403 `cannot_edit` |
 | Django throttled the check | 429 `rate_limited`, its `Retry-After` |
-| The turn quota: `BUILDER_ASSISTANT_STORE_TURNS_PER_HOUR` per store per clock hour and `BUILDER_ASSISTANT_STAFF_TURNS_PER_DAY` per staff member per store per UTC day, in Redis (`ai.Quota`, `ag:{schema}:builder:quota:…`), counted only for a valid turn | 429 `rate_limited`, `Retry-After` until the window resets |
+| The document: `documentKey` a page, template or group, a draft that decodes, `nodeId` a node it holds (`adminmcp.NewEditorTurn`) | 400 `bad_request`, in `locale` |
 | The store's monthly AI budget (`ai.Budget`, shared with the chat) | 403 `budget_exhausted` with `resetsAt`, Django's renewal date |
+| The turn quota: `BUILDER_ASSISTANT_STORE_TURNS_PER_HOUR` per store per clock hour and `BUILDER_ASSISTANT_STAFF_TURNS_PER_DAY` per staff member per store per UTC day, in Redis (`ai.Quota`, `ag:{schema}:builder:quota:…`), spent only for a turn every check above lets through, so no refusal costs a turn | 429 `rate_limited`, `Retry-After` until the window resets |
 | Redis or Django failed in any check | 503 `unavailable` |
 
 **The turn.** `adminmcp.EditorTurn` (`internal/adminmcp/editor.go`) holds a copy of the page the editor sent; Django is never asked for it. The model loop (`internal/modelloop/loop.go`, shared with the chat) offers `get_page`, `list_blocks`, `get_block`, `find_link_targets` and `find_media`, and in `change` mode the draft writes `add_section`, `update_section`, `move_section`, `remove_section` and `set_texts`; in `ideas` mode `offer_ideas` instead, which offers one to three versions of the selected node. These are the `/mcp/admin` handlers themselves, with the same checks. The catalogue, link and media reads go to Django with the session token; a draft save replaces the copy and moves its revision by one, and nothing reaches a Django write route. With a node selected, a write outside it is the tool error `outside_selection`, which the model reads and corrects. Limits: `BUILDER_ASSISTANT_MAX_ITERATIONS` model calls of `BUILDER_ASSISTANT_MAX_TOKENS` within `BUILDER_ASSISTANT_TURN_TIMEOUT`.
