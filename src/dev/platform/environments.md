@@ -72,7 +72,8 @@ then does not recognise the gateway on `tenant/resolve`
 profile and ACP bearer out of the answer, and the gateway logs one error line
 per cached answer (`Django did not recognise the gateway's internal token`,
 `internal/tenant/resolver.go`). A gateway pod that still holds a store's
-credentials from an earlier answer serves `/chat` and `/acp` with them, marked
+credentials from an earlier answer serves `/chat`, `/acp` and the page editor's
+assistant (`/builder/assistant`) with them, marked
 `Stale`, until twice `TENANT_CACHE_TTL` after it fetched them; every other store,
 and every store after that, gets 503 there
 ([Tenant resolution is one path](/dev/flows/agentic-commerce#tenant-resolution-is-one-path)).
