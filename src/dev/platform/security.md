@@ -195,18 +195,25 @@ provider appears anywhere; see [Maps](/dev/operations/maps).
 
 No storefront page may be framed: `frame-ancestors 'none'` in the policy and
 `X-Frame-Options: DENY` (set by `server/middleware/3.csp.ts` on every
-response it sees, the API's included). The one exception is the page
-editor's preview (the editor itself is in [Page builder foundation](/dev/flows/page-builder)),
-which shows the store's real pages in an iframe of the editor. A request
-gets `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` only when
-both hold (`builderCanvasFraming`, `server/utils/builderSession.ts`):
+response it sees, the API's included). One function decides the exceptions
+(`builderFraming`, `server/utils/builderSession.ts`), and it is called on the
+request itself:
 
-- it asks for the page as the preview: the `builder-canvas` query parameter
-  (`BUILDER_CANVAS_QUERY`), and
-- it carries a live staff session (the `__Host-` builder cookie,
-  SameSite=Strict).
+- **The page editor's preview** (the editor itself is in [Page builder foundation](/dev/flows/page-builder))
+  shows the store's real pages in an iframe of the editor. A request gets
+  `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` only when both
+  hold: it asks for the page as the preview (the `builder-canvas` query
+  parameter, `BUILDER_CANVAS_QUERY`), and it carries a live staff session
+  (the `__Host-` builder cookie, SameSite=Strict).
+- **A share-preview link** (`/_builder/preview/<token>`, with or without a
+  language prefix, `isBuilderSharePath`) gets `frame-ancestors https:` and
+  no `X-Frame-Options` at all, which cannot say "any HTTPS site". The
+  merchant's AI app shows a draft by framing its share link (agent gateway
+  #218). The page is read-only and gated by its token, and whoever frames it
+  already holds the token. It has no controls to click, so a framer gains
+  nothing the link does not give.
 
-Why this is not a clickjacking opening:
+Why the editor's preview is not a clickjacking opening:
 
 - **Only the store frames it.** `'self'` admits the store's own pages, the
   editor among them. No other site can frame a store page, the preview
@@ -223,9 +230,11 @@ Why this is not a clickjacking opening:
   Cloudflare rule follows the origin, so nothing from it is stored at the
   edge either.
 
-The ingress's `frameDeny` stays on the storefront until a storefront
-release carrying this is live. It then comes off the storefront routers, so
-the storefront owns the header; it stays on every other host.
+The storefront's routers use the ingress middleware
+`security-headers-storefront`, which has no `frameDeny`: Traefik writes its
+headers with `Header.Set`, so a `frameDeny` there would replace the
+storefront's own answer. Every other host keeps `frameDeny`
+(`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/ingress-traefik.yaml`).
 
 ## Ingress
 
@@ -233,7 +242,7 @@ Traefik middlewares in `grooveshop-infrastructure/.../base/`:
 
 | Middleware | Applied to |
 |---|---|
-| `redirect-https`, `security-headers` (HSTS, nosniff, frame deny, referrer and permissions policies; `geolocation=(self)` so the locker map can find the shopper, camera and microphone off) | Every host |
+| `redirect-https`, `security-headers` (HSTS, nosniff, frame deny, referrer and permissions policies; `geolocation=(self)` so the locker map can find the shopper, camera and microphone off) | Every host; the storefront's routers take `security-headers-storefront` and the Django admin's `security-headers-backend`, the same headers without frame deny, since the app owns framing there |
 | `rate-limit-api` | API hosts, asset hosts, the control plane, the docs |
 | `rate-limit-agent`, `rate-limit-chat` | The gateway paths on storefront hosts; chat is the strictest because it pays per token |
 | `limit-attachment-body` | The contact-attachment upload path |
