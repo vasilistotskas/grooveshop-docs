@@ -78,8 +78,11 @@ The storefront's catalogue entry for each block supplies the settings JSON
 Schema, the allowed children, limits, where it may be placed, which settings
 are translatable or references, a feature gate and the rich-text settings.
 Django adds the store's own limits (settings), that a reference exists in this
-schema (checked at publish, so a draft can outlive a deleted product), that a
-feature-gated block's feature is on, and that rich text survives the sanitiser
+schema (checked at publish, so a draft can outlive a deleted product), that any
+newly introduced feature-gated block's feature is on (a node already stored on
+the document, under the same id and the same block type, is kept without
+blocking saves or publishes, and left out on the storefront until the feature
+is on; a stored node whose type changed counts as new), and that rich text survives the sanitiser
 policy. Every problem is `{path, code, message}`, the path a JSON pointer into
 what was sent.
 
