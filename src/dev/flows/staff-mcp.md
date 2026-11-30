@@ -94,7 +94,8 @@ sequenceDiagram
   GW->>API: PUT builder/documents/{key}/draft, If-Match N
   GW-->>H: {page, revision N+1}
   H->>V: ui/notifications/tool-input, tool-result
-  V->>H: tools/call preview_link (revision N+1)
+  Note over V: "Show preview" (no call yet)
+  V->>H: on Show preview: tools/call preview_link (revision N+1)
   H->>GW: preview_link
   GW-->>V: share-preview URL on https://<store>
   Note over V: framed if the host approved the origin, else "Open preview"
@@ -105,7 +106,7 @@ sequenceDiagram
 
 1. **The tools name the view.** `preview_link`, `add_section`, `update_section`, `move_section`, `remove_section`, `set_texts`, `set_theme` and `restore_version` carry `_meta.ui.resourceUri` = `ui://admin/draft-preview`, with visibility left at the default (model and app), so the view may call tools itself (`grooveshop-agent-gateway/internal/adminmcp/server.go`, through `surface.draftView` in `internal/adminmcp/pages.go`). The editor's assistant's servers name no view and serve none (`internal/adminmcp/editor.go`).
 2. **The resource.** `internal/adminmcp/draft_view.go` serves one self-contained HTML document (`internal/adminmcp/draft_view.html`, embedded) as `text/html;profile=mcp-app`. Its `resources/read` `_meta.ui.csp` declares one origin, the store's primary domain (`storefront.Origin(t.PrimaryHost())`), as `frameDomains`, the origin `preview_link` builds the share link on. No resource, connect or base-uri domain is declared: the script and style are inline, and the host's restrictive default holds for the rest.
-3. **The preview.** On the tool's result the view asks `preview_link` for the write's revision. It frames the link only when the host lists that origin in `hostCapabilities.sandbox.csp.frameDomains`. Otherwise it offers **Open preview**, which asks the host to open the link (`ui/open-link`). claude.ai allows no nested frame in a view today, so it shows the button. The storefront's share-preview page lets any https page frame it (`grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts`, `builderFraming`; [Security, Framing](/dev/platform/security#framing)).
+3. **The preview.** On the tool's result the view shows a **Show preview** button and calls nothing: `preview_link` runs only when the person presses it, for the write's revision. Every call makes a new share link, and Django caps a store's open AI-app links (`BUILDER_MAX_AGENT_PREVIEW_LINKS`, store-wide, one hour each), so a view that asked by itself would use them up and block the model's own `preview_link` (`TestTheDraftViewMakesAPreviewLinkOnlyWhenAsked`). It frames the link only when the host lists that origin in `hostCapabilities.sandbox.csp.frameDomains`. Otherwise it offers **Open preview**, which asks the host to open the link (`ui/open-link`). claude.ai allows no nested frame in a view today, so it shows the button. The storefront's share-preview page lets any https page frame it (`grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts`, `builderFraming`; [Security, Framing](/dev/platform/security#framing)).
 4. **Keep** calls no tool. The draft stays a draft, and the view tells the model so through `ui/update-model-context`.
 5. **Undo** takes back exactly the app's last write. Django keeps the draft an app's write replaces as the version just before the app's own (`grooveshop-django-api/src/builder/services.py`, `save_draft` and `_keep_before_ai`). The view reads `list_versions`, requires the newest version to be an app's checkpoint, and calls `restore_version` on the version before it, with the write's revision as `If-Match`.
 6. **The language** of the view's labels follows the host's `locale` (Greek or English).
@@ -117,10 +118,11 @@ sequenceDiagram
 | The newest version is not an app's checkpoint (a person published since, for one) | Refused before any write: the page changed since; use the editor's version history |
 | A save since moved the draft | `restore_version` answers `revision_conflict`: the view says the page changed since, nothing is undone |
 | `list_versions` or `restore_version` fails for another reason (unavailable, throttled) | Nothing changed: the view says Undo failed and keeps **Keep** and **Undo** for another try |
-| The preview after a successful Undo cannot be made | The view says the change was undone and the preview could not be refreshed, and drops the frame and the link of the replaced draft |
+| A successful Undo | The view says the change was undone, drops the frame and the link of the replaced draft, and offers **Show preview** again |
+| Show preview fails | The view says the preview could not be made and offers **Show preview** again |
 | The host cannot call tools (`serverTools` missing) | No preview and no Undo; the view asks to request a preview link in the chat |
 
-Only the newest preview request may change the view, so the write's preview, still on its way when Undo asks for the restored one, cannot replace it. The view calls only `preview_link`, `list_versions` and `restore_version` (`TestTheDraftViewCallsOnlyOurDraftTools`), so nothing in it publishes.
+Only the newest preview request may change the view: a preview still on its way when Undo succeeds, or when a newer result arrives, is ignored. The view calls only `preview_link`, `list_versions` and `restore_version` (`TestTheDraftViewCallsOnlyOurDraftTools`), so nothing in it publishes.
 
 ## Invariants
 
