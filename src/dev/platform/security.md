@@ -233,7 +233,10 @@ Why the editor's preview is not a clickjacking opening:
 The storefront's routers use the ingress middleware
 `security-headers-storefront`, which has no `frameDeny`: Traefik writes its
 headers with `Header.Set`, so a `frameDeny` there would replace the
-storefront's own answer. Every other host keeps `frameDeny`
+storefront's own answer. The Django admin's routers (`*-ingress-api`,
+`*-ingress-platform`) use `security-headers-backend`, also without
+`frameDeny`, because Django sets `X-Frame-Options` itself. Every other host,
+the docs and the asset hosts among them, keeps `frameDeny`
 (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/ingress-traefik.yaml`).
 
 ## Ingress
@@ -335,7 +338,7 @@ views (`src/settings/api.py: DEFAULT_THROTTLE_RATES`).
 | `grooveshop-django-api/src/agent/views.py`, `src/agent/oidc.py` | Agent resources and OIDC adapter |
 | `grooveshop-django-api/docs/api-staff-identity.md` | Design record for staff identity |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | CSP builder |
-| `grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts` | `builderCanvasFraming`: who may frame the editor's preview |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts` | `builderFraming`: who may frame a response (the editor's preview, a share-preview link) |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/edgeCache.ts`, `server/plugins/edge-cache.ts` | `isBuilderCanvasResponse` detects the preview; the plugin sets `private, no-store` on it |
 | `grooveshop-storefront-ui-node-nuxt/server/middleware/3.csp.ts`, `server/plugins/csp-nonce.ts` | Nonce policy; framing headers |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/auth.ts` | Forwarded headers, client IP |
