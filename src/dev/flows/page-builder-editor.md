@@ -574,6 +574,11 @@ The address is `/_builder/preview/<token>?page=<slug>`
   banner, `robots: false`, out of the sitemap, in no route rule so
   `private, no-store` like the editor, and the data route adds
   `X-Robots-Tag: noindex, nofollow`.
+- Any HTTPS site may frame it (`frame-ancestors https:`, no
+  `X-Frame-Options`; [Security, Framing](/dev/platform/security#framing)), so
+  the merchant's AI app can show the draft inline. Every other store page
+  stays unframeable, except as the editor's own preview for a live staff
+  session.
 - Django answers 404 `preview_link_expired` for a token that is unknown,
   revoked or past its time (one answer, so a probe learns nothing) and
   `page_not_published` for a page neither the link nor the release has; the
