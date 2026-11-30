@@ -45,7 +45,7 @@ Ask the app for a change in plain words, for example "add a questions section to
 Some apps can show the change right in the conversation. Under each change they then show the draft page with two buttons:
 
 - **Keep** leaves the change in the draft. Nothing is published.
-- **Undo** puts the draft back to how it was just before that change. If the page changed since (you or a colleague saved it, or it was published), Undo does nothing and says so: go back through the page's history in the page builder instead.
+- **Undo** puts the draft back to how it was just before that change. If the page changed since (you or a colleague saved it, or it was published), Undo does nothing and says so: go back through the page's history in the page builder instead. If Undo fails for another reason, nothing changes, it says so, and you can press it again.
 
 An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
 

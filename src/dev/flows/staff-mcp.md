@@ -116,9 +116,11 @@ sequenceDiagram
 | The result came from `restore_version` or `preview_link`, or the host named no tool (`hostContext.toolInfo`) | No Undo offered |
 | The newest version is not an app's checkpoint (a person published since, for one) | Refused before any write: the page changed since; use the editor's version history |
 | A save since moved the draft | `restore_version` answers `revision_conflict`: the view says the page changed since, nothing is undone |
+| `list_versions` or `restore_version` fails for another reason (unavailable, throttled) | Nothing changed: the view says Undo failed and keeps **Keep** and **Undo** for another try |
+| The preview after a successful Undo cannot be made | The view says the change was undone and the preview could not be refreshed, and drops the frame and the link of the replaced draft |
 | The host cannot call tools (`serverTools` missing) | No preview and no Undo; the view asks to request a preview link in the chat |
 
-The view calls only `preview_link`, `list_versions` and `restore_version` (`TestTheDraftViewCallsOnlyOurDraftTools`), so nothing in it publishes.
+Only the newest preview request may change the view, so the write's preview, still on its way when Undo asks for the restored one, cannot replace it. The view calls only `preview_link`, `list_versions` and `restore_version` (`TestTheDraftViewCallsOnlyOurDraftTools`), so nothing in it publishes.
 
 ## Invariants
 
