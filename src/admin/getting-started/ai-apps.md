@@ -1,13 +1,13 @@
 ---
 title: Connect your AI app
-description: Ask Claude, ChatGPT or another AI app about your store's orders, sales, stock, customers, reviews and messages, with the access your role gives you. It can look, never change.
+description: Ask Claude, ChatGPT or another AI app about your store's orders, sales, stock, customers, reviews and messages, and have it edit drafts of your pages, with the access your role gives you. It never publishes and never changes anything else.
 ---
 
 # Connect your AI app
 
 You and your team can connect your own AI app (Claude, ChatGPT and others that support connectors) to your store. You then ask it questions in plain words: "which orders are still waiting to ship?", "how did sales go last month compared to the month before?", "which products are about to run out?".
 
-The app can **only look**. It cannot change an order, a price, stock or anything else in your store.
+The app **looks**, and the app of an Owner or Administrator can also **edit drafts of your pages**. It never publishes them: visitors see a change only once a person publishes it in the page builder. It cannot change an order, a price, stock or anything else in your store.
 
 It is **off until your store turns it on**, because what the app reads goes to the company behind it.
 
@@ -26,8 +26,28 @@ Each person sees only what their [role](/admin/getting-started/roles-and-team) a
 | Contact messages | yes | yes | yes |
 | Sales and turnover, as in the **Turnover** report | no | yes | yes |
 | Profit and costs, as in the **Profit** report | no | no | yes |
+| Your pages, their drafts and the media library | yes | yes | yes |
+| Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
+
+## Edit your pages from the app
+
+Ask the app for a change in plain words, for example "add a questions section to the About page, in Greek and English". It changes the page's **draft**, never what visitors see:
+
+- Each change is kept in the page's history as **AI via** and the app's name, so you can always go back to the page as it was.
+- If you or a colleague saved the page in the meantime, the app's change is refused and it is told to read the page again. It never saves over someone else's work.
+- To see the change, ask the app for a preview link. It opens the draft as visitors would see it, and expires soon.
+- To publish, open the page in <span class="sidebar-path">Content → Page builder</span> and publish it yourself.
+
+### See the change in the conversation
+
+Some apps can show the change right in the conversation. Under each change they then offer **Show preview**, which shows the draft page there (each preview is a new link, so it is made only when you ask), and two buttons:
+
+- **Keep** leaves the change in the draft. Nothing is published.
+- **Undo** puts the draft back to how it was just before that change. If the page changed since (you or a colleague saved it, or it was published), Undo does nothing and says so: go back through the page's history in the page builder instead. If Undo fails for another reason, nothing changes, it says so, and you can press it again.
+
+After an Undo, press **Show preview** again to see the restored draft. An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Προβολή προεπισκόπησης**, **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
 
 ## Turn it on for your store
 
@@ -64,3 +84,4 @@ Every person on your team connects with their own account, so each one sees only
 
 - [Roles & team](/admin/getting-started/roles-and-team)
 - [Sign-in & password](/admin/getting-started/sign-in)
+- [Page builder](/admin/content/page-builder)
