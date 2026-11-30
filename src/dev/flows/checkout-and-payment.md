@@ -564,11 +564,12 @@ bare `X-Forwarded-For` entry. Idempotency is a database row, not metadata:
 `(transaction_id, event_type_id)`.
 
 Event 1796 checks `StatusId == "F"`, then verifies the transaction
-belongs to this order, then that it states a currency and a readable positive amount (a currency other than the order's is flagged and booked nowhere, as on Stripe); the
+belongs to this order and that Viva reports it completed (one that is not is skipped before anything can be flagged), then that it states a currency and a readable positive amount (a currency other than the order's is flagged and booked nowhere, as on Stripe); the
 rest is `PaymentSettlementService.settle_paid`, shared with Stripe. A
 verified charge whose amount is not the order's (within one cent) is booked
 on the ledger, stamps `AMOUNT_MISMATCH_FLAG` on the order and refuses to
-mark it paid. From then on the order detail serves
+mark it paid; staff are alerted once per payment, for good
+(`payment_mismatch_alerted_ids`). From then on the order detail serves
 `paymentAwaitsReview: true` (`src/order/payments/payment_hold.py:
 awaits_payment_review`, `src/order/serializers/order.py:
 OrderDetailSerializer.payment_awaits_review`) while the order is still
@@ -629,7 +630,10 @@ purpose `order`, the order's uuid, the tenant), so a
 order by it. The only client-confirmed PaymentIntent Django still mints is a
 gift-card purchase's (`StripePaymentProvider.process_payment`, behind
 `supports_payment_intent`); an agent's delegated card is charged by
-`confirm_agent_payment`. dj-stripe receives webhooks on a per-tenant, UUID-routed
+`confirm_agent_payment`, which settles through the same `settle_paid` and
+answers `COMPLETED` only when that payment settled the order
+(`SETTLED_BY_PAYMENT`); after a mismatch, a cancel, a second payment or a
+stale one it answers `PENDING`, the money booked for staff to reconcile. dj-stripe receives webhooks on a per-tenant, UUID-routed
 endpoint, so django-tenants selects the schema and dj-stripe verifies
 against that schema's `WebhookEndpoint` secret. Handlers live in
 `src/order/webhooks/stripe.py`: `payment_intent.succeeded`,
