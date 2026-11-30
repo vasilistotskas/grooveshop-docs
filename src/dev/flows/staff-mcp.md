@@ -1,11 +1,11 @@
 ---
 title: Store-admin tools over MCP
-description: "How a store's owner and staff connect their own AI app to /mcp/admin: the staff OAuth issuer on the connect host, tokens bound to one store, role and scope checks on every call, the read tools and the page-builder draft tools, and the page editor's assistant that runs the same page tools."
+description: "How a store's owner and staff connect their own AI app to /mcp/admin: the staff OAuth issuer on the connect host, tokens bound to one store, role and scope checks on every call, the read tools and the page-builder draft tools with their MCP Apps draft view (Keep and Undo), and the page editor's assistant that runs the same page tools."
 ---
 
 # Store-admin tools over MCP
 
-A store's owner and staff connect their own AI app (Claude, ChatGPT, Gemini and other MCP clients) to `https://<store>/mcp/admin` and ask it about the store: orders, sales, profit, products and stock, customers, reviews and contact messages. What they see follows their role in the store. The app can also edit drafts of the store's pages (the page-builder tools, below), but **nothing publishes**: a person publishes in the editor. Every other write tool is proposed below and waits for the owner's approval. The page editor's own AI assistant runs the same page tools on a copy of the page ([below](#the-page-editor-s-assistant)).
+A store's owner and staff connect their own AI app (Claude, ChatGPT, Gemini and other MCP clients) to `https://<store>/mcp/admin` and ask it about the store: orders, sales, profit, products and stock, customers, reviews and contact messages. What they see follows their role in the store. The app can also edit drafts of the store's pages (the page-builder tools, below), but **nothing publishes**: a person publishes in the editor. In an app that runs MCP Apps, each draft change shows in the conversation with **Keep** and **Undo** ([The draft view](#the-draft-view-mcp-apps)). Every other write tool is proposed below and waits for the owner's approval. The page editor's own AI assistant runs the same page tools on a copy of the page ([below](#the-page-editor-s-assistant)).
 
 **The store turns it on.** `STAFF_AI_ACCESS_ENABLED` is a store feature, `staff_ai_access` (`src/tenant/features.py`, `IsStaffAiAccessEnabled` in `src/tenant/permissions.py`). It is declared off, because what the app reads goes to its provider and the store, as controller, decides that. It is served as `TenantConfig.features.staffAiAccess`.
 
@@ -77,6 +77,48 @@ sequenceDiagram
 The builder rows are checked by `AgentBuilderAccess` (`src/agent/staff_auth.py`) on the page builder's own routes, and the builder's services refuse an AI app every publish and every media-library change. The gateway validates every draft write against the block's schema from `GET builder/catalogue` before it sends it, with the revision the model read (`grooveshop-agent-gateway/internal/adminmcp/builder_tools.go`, `.claude/rules/adminmcp.md`). The page tools are annotated as adding or changing, never destructive, and none calls a publish, schedule or delete route.
 
 The scope table is `STAFF_SCOPE_PERMISSIONS` (`src/agent/staff.py`). The role columns follow `src/tenant/role_scopes.py`, because the check is the same one the admin makes. Every read tool is annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`. Lists are capped at `STAFF_AGENT_LIST_LIMIT`. Reports default to the last `STAFF_AGENT_REPORT_DEFAULT_DAYS` days.
+
+## The draft view (MCP Apps)
+
+An app that runs MCP Apps (extension `io.modelcontextprotocol/ui`, spec 2026-01-26) shows each page tool's result in a view the gateway serves: the draft page through its share-preview link, with **Keep** and **Undo**. Every other client ignores the tools' `_meta` and reads the same results and preview link as text: the stateless server cannot see a client's `initialize` capabilities, so the tools always carry it, as the spec's text-only fallback allows.
+
+```mermaid
+sequenceDiagram
+  participant H as AI app (MCP Apps host)
+  participant V as Draft view (sandboxed iframe)
+  participant GW as Gateway /mcp/admin
+  participant API as Store API (Django)
+  H->>GW: resources/read ui://admin/draft-preview
+  GW-->>H: HTML, _meta.ui.csp.frameDomains = [https://<store>]
+  H->>GW: tools/call update_section (revision N)
+  GW->>API: PUT builder/documents/{key}/draft, If-Match N
+  GW-->>H: {page, revision N+1}
+  H->>V: ui/notifications/tool-input, tool-result
+  V->>H: tools/call preview_link (revision N+1)
+  H->>GW: preview_link
+  GW-->>V: share-preview URL on https://<store>
+  Note over V: framed if the host approved the origin, else "Open preview"
+  V->>H: Undo: tools/call list_versions, then restore_version (If-Match N+1)
+  H->>GW: restore_version
+  GW->>API: POST builder/documents/{key}/versions/{n}/restore, If-Match N+1
+```
+
+1. **The tools name the view.** `preview_link`, `add_section`, `update_section`, `move_section`, `remove_section`, `set_texts`, `set_theme` and `restore_version` carry `_meta.ui.resourceUri` = `ui://admin/draft-preview`, with visibility left at the default (model and app), so the view may call tools itself (`grooveshop-agent-gateway/internal/adminmcp/server.go`, through `surface.draftView` in `internal/adminmcp/pages.go`). The editor's assistant's servers name no view and serve none (`internal/adminmcp/editor.go`).
+2. **The resource.** `internal/adminmcp/draft_view.go` serves one self-contained HTML document (`internal/adminmcp/draft_view.html`, embedded) as `text/html;profile=mcp-app`. Its `resources/read` `_meta.ui.csp` declares one origin, the store's primary domain (`storefront.Origin(t.PrimaryHost())`), as `frameDomains`, the origin `preview_link` builds the share link on. No resource, connect or base-uri domain is declared: the script and style are inline, and the host's restrictive default holds for the rest.
+3. **The preview.** On the tool's result the view asks `preview_link` for the write's revision. It frames the link only when the host lists that origin in `hostCapabilities.sandbox.csp.frameDomains`. Otherwise it offers **Open preview**, which asks the host to open the link (`ui/open-link`). claude.ai allows no nested frame in a view today, so it shows the button. The storefront's share-preview page lets any https page frame it (`grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts`, `builderFraming`; [Security, Framing](/dev/platform/security#framing)).
+4. **Keep** calls no tool. The draft stays a draft, and the view tells the model so through `ui/update-model-context`.
+5. **Undo** takes back exactly the app's last write. Django keeps the draft an app's write replaces as the version just before the app's own (`grooveshop-django-api/src/builder/services.py`, `save_draft` and `_keep_before_ai`). The view reads `list_versions`, requires the newest version to be an app's checkpoint, and calls `restore_version` on the version before it, with the write's revision as `If-Match`.
+6. **The language** of the view's labels follows the host's `locale` (Greek or English).
+
+| Undo meets | Answer |
+|---|---|
+| The write changed nothing (its revision did not move) | No Undo offered: "Nothing changed on this page." |
+| The result came from `restore_version` or `preview_link`, or the host named no tool (`hostContext.toolInfo`) | No Undo offered |
+| The newest version is not an app's checkpoint (a person published since, for one) | Refused before any write: the page changed since; use the editor's version history |
+| A save since moved the draft | `restore_version` answers `revision_conflict`: the view says the page changed since, nothing is undone |
+| The host cannot call tools (`serverTools` missing) | No preview and no Undo; the view asks to request a preview link in the chat |
+
+The view calls only `preview_link`, `list_versions` and `restore_version` (`TestTheDraftViewCallsOnlyOurDraftTools`), so nothing in it publishes.
 
 ## Invariants
 
@@ -180,6 +222,7 @@ Refunds, payment capture or cancellation, order cancellation, deletions, custome
 | Connect host routing and pages | `grooveshop-django-api/src/tenant/middleware.py`, `src/agent/urls_connect.py`, `src/agent/staff_connect.py`, `src/core/templates/agent/staff_connect/` |
 | Staff API | `grooveshop-django-api/src/agent/staff_auth.py`, `src/agent/staff_views.py`, `src/agent/staff_serializers.py`, `src/agent/urls.py` |
 | Gateway server | `grooveshop-agent-gateway/internal/adminmcp/`, `internal/django/client_staff.go`, `internal/django/client_builder.go`, `internal/server/routes.go` |
+| The draft view (MCP Apps) | `grooveshop-agent-gateway/internal/adminmcp/draft_view.go`, `internal/adminmcp/draft_view.html`, `internal/adminmcp/draft_view_test.go`, `internal/realstack/builder_test.go` (`TestTheDraftViewUndoesExactlyTheAppsWrite`); the share page's framing, `grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts` |
 | The editor's assistant | `grooveshop-agent-gateway/internal/builderassistant/`, `internal/adminmcp/editor.go`, `internal/adminmcp/pages.go`, `internal/modelloop/`, `internal/ai/quota.go`, `.claude/rules/builder-assistant-sse.md`; Django's `grooveshop-django-api/src/builder/session_api.py` (`GET builder/staff-session`) |
 | Assistant tests | `grooveshop-agent-gateway/internal/builderassistant/service_test.go`, `internal/adminmcp/editor_test.go`, `internal/integration/builder_assistant_test.go`, `internal/server/routes_test.go` |
 | Routes | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/*/ingress-connect.yaml`, the stores' ingresses |
