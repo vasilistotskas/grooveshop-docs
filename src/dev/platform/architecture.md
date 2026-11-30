@@ -42,6 +42,9 @@ flowchart LR
   `/.well-known/ai-catalog.json`, `/acp`, `/feeds` and `/chat` to
   the gateway and everything else to Nuxt
   (`grooveshop-infrastructure/.../overlays/production/tenants/TEMPLATE/ingress.yaml`).
+  The page editor's assistant, `POST /builder/assistant`, is not routed: only
+  the storefront's server calls it, inside the cluster
+  ([The page editor's assistant](/dev/flows/staff-mcp#the-page-editor-s-assistant)).
 - The API host (`api.<tenant domain>`) goes straight to Django; the asset
   hosts go to the media stream and the static nginx; `maps.grooveshop.space`
   goes to the tile server (`pmtiles serve` over a Protomaps extract), which

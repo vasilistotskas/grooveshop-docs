@@ -241,7 +241,11 @@ Traefik middlewares in `grooveshop-infrastructure/.../base/`:
 | `basic-auth` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/middleware-basic-auth.yaml`, secret `staging-basic-auth`) | Every staging HTML and API host, with the build-asset prefixes and webhook receivers exempt |
 
 The gateway adds its own per-IP limiter and a stricter one on `/chat`
-(`internal/httpmw`); the media stream has an adaptive per-tenant-and-IP
+(`internal/httpmw`). The per-IP one skips the routes only callers in the
+cluster reach, `/internal/*` and the page editor's assistant
+(`exceptInCluster`, `grooveshop-agent-gateway/internal/server/routes.go`),
+whose storefront pods stand for every editor; the assistant is bounded by its
+own turn quota per store and per staff member instead; the media stream has an adaptive per-tenant-and-IP
 limiter that tightens under heap pressure (`RateLimit` module). Django's
 DRF throttles are generous daily caps plus per-scope limits on specific
 views (`src/settings/api.py: DEFAULT_THROTTLE_RATES`).
