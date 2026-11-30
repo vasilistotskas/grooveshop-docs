@@ -563,7 +563,8 @@ bare `X-Forwarded-For` entry. Idempotency is a database row, not metadata:
 `src/order/models/viva_webhook_event.py: VivaWebhookEvent` is unique on
 `(transaction_id, event_type_id)`.
 
-Event 1796 checks `StatusId == "F"`, then verifies the transaction
+Event 1796 skips a `StatusId` other than `F` (an absent, empty or null one
+counts as finished, `event_reports_finished_payment`), then verifies the transaction
 belongs to this order and that Viva reports it completed (one that is not is skipped before anything can be flagged), then that it states a currency and a readable positive amount (a currency other than the order's is flagged and booked nowhere, as on Stripe); the
 rest is `PaymentSettlementService.settle_paid`, shared with Stripe. A
 verified charge whose amount is not the order's (within one cent) is booked
@@ -632,8 +633,11 @@ gift-card purchase's (`StripePaymentProvider.process_payment`, behind
 `supports_payment_intent`); an agent's delegated card is charged by
 `confirm_agent_payment`, which settles through the same `settle_paid` and
 answers `COMPLETED` only when that payment settled the order
-(`SETTLED_BY_PAYMENT`); after a mismatch, a cancel, a second payment or a
-stale one it answers `PENDING`, the money booked for staff to reconcile. dj-stripe receives webhooks on a per-tenant, UUID-routed
+(`SETTLED_BY_PAYMENT`). A charge Stripe reports as made that settled nothing
+(a mismatch, a cancel, a second payment or a stale one) answers `PENDING`
+and is left for staff to reconcile: booked on the ledger, except a charge
+in another currency than the order's, which is flagged and booked nowhere.
+A charge Stripe does not report as made answers with Stripe's own status. dj-stripe receives webhooks on a per-tenant, UUID-routed
 endpoint, so django-tenants selects the schema and dj-stripe verifies
 against that schema's `WebhookEndpoint` secret. Handlers live in
 `src/order/webhooks/stripe.py`: `payment_intent.succeeded`,
