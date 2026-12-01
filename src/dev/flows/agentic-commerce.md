@@ -1009,8 +1009,10 @@ in `internal/modelloop/failure.go`):
   error so every call id has its answer. A turn whose words never reached the
   shopper says the localized "needed more steps" message and logs
   `chat turn unanswered` at warn, with the model calls it made and how the last
-  one ended (`finish_reason`, `unrun_tool_calls`): this tells a provider that
-  ignored `tool_choice: none` from one that answered nothing.
+  one ended (`finish_reason`; `unrun_tool_calls`, the offered tools it still
+  asked for; `unoffered_tool_calls`, a count of any other name, which is never
+  logged): this tells a provider that ignored `tool_choice: none` from one that
+  answered nothing.
 - The system prompt (`internal/chat/prompt.go`) has the model pass a budget the
   shopper names to `search_products` as `priceMax` (and `priceMin`), and
   request lookups that do not depend on each other together in one step, so a
