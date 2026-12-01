@@ -1003,16 +1003,17 @@ Inside a turn (`internal/chat/turn.go`, over the model loop the editor's
 assistant shares, `internal/modelloop/loop.go`, with provider failures read
 in `internal/modelloop/failure.go`):
 
-- At most `CHAT_MAX_ITERATIONS` model calls. The last one is sent
-  `tool_choice: none`, and tool calls a provider returns there anyway are not
-  run. One response runs at most eight tool calls; the rest are answered with an
+- At most `CHAT_MAX_ITERATIONS` model calls. The last one is offered no tools
+  at all: Gemini's OpenAI-compatible endpoint ignores `tool_choice: none` and
+  asks for a tool anyway (measured 2026-12-01). Tool calls a provider returns
+  there anyway are not run. One response runs at most eight tool calls; the rest are answered with an
   error so every call id has its answer. A turn whose words never reached the
   shopper says the localized "needed more steps" message and logs
   `chat turn unanswered` at warn, with the model calls it made and how the last
   one ended (`finish_reason`; `unrun_tool_calls`, the offered tools it still
   asked for; `unoffered_tool_calls`, a count of any other name, which is never
-  logged): this tells a provider that ignored `tool_choice: none` from one that
-  answered nothing.
+  logged): this tells a provider that asked for a tool on the last call from one
+  that answered nothing.
 - The system prompt (`internal/chat/prompt.go`) has the model pass a budget the
   shopper names to `search_products` as `priceMax` (and `priceMin`), and
   request lookups that do not depend on each other together in one step, so a
