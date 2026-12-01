@@ -1006,7 +1006,15 @@ in `internal/modelloop/failure.go`):
 - At most `CHAT_MAX_ITERATIONS` model calls. The last one is sent
   `tool_choice: none`, and tool calls a provider returns there anyway are not
   run. One response runs at most eight tool calls; the rest are answered with an
-  error so every call id has its answer.
+  error so every call id has its answer. A turn whose words never reached the
+  shopper says the localized "needed more steps" message and logs
+  `chat turn unanswered` at warn, with the model calls it made and how the last
+  one ended (`finish_reason`, `unrun_tool_calls`): this tells a provider that
+  ignored `tool_choice: none` from one that answered nothing.
+- The system prompt (`internal/chat/prompt.go`) has the model pass a budget the
+  shopper names to `search_products` as `priceMax` (and `priceMin`), and
+  request lookups that do not depend on each other together in one step, so a
+  few searches do not use up the turn's model calls one by one.
 - The model client is built once with no SDK retries. A provider throttle,
   whether a 429 or an error sent inside the stream, ends the turn after one
   call with SSE `error {code: rate_limited, retryAfter}`.
