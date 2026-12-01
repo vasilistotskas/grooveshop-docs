@@ -1005,10 +1005,12 @@ in `internal/modelloop/failure.go`):
 
 - At most `CHAT_MAX_ITERATIONS` model calls. The last one is offered no tools
   at all: Gemini's OpenAI-compatible endpoint ignores `tool_choice: none` and
-  asks for a tool anyway (measured 2026-12-01). After rounds of tools it is
-  also told it has no steps left and must answer now, in prose
-  (`modelloop.lastCallInstruction`, sent with that call only and never
-  stored): without it Claude ended an editor turn with no text. Tool calls a
+  asks for a tool anyway (measured 2026-12-01). After rounds of tools its
+  system prompt also tells it it has no steps left and must answer now, in
+  prose (`modelloop.lastCallInstruction`, added for that call only and never
+  stored): without it Claude ended an editor turn with no text. It rides the
+  system prompt, not a user message after the tool results, which Mistral
+  refuses. Tool calls a
   provider returns there anyway are not run. One response runs at most eight tool calls; the rest are answered with an
   error so every call id has its answer. A turn whose words never reached the
   shopper says the localized "needed more steps" message and logs
