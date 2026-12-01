@@ -1005,8 +1005,11 @@ in `internal/modelloop/failure.go`):
 
 - At most `CHAT_MAX_ITERATIONS` model calls. The last one is offered no tools
   at all: Gemini's OpenAI-compatible endpoint ignores `tool_choice: none` and
-  asks for a tool anyway (measured 2026-12-01). Tool calls a provider returns
-  there anyway are not run. One response runs at most eight tool calls; the rest are answered with an
+  asks for a tool anyway (measured 2026-12-01). After rounds of tools it is
+  also told it has no steps left and must answer now, in prose
+  (`modelloop.lastCallInstruction`, sent with that call only and never
+  stored): without it Claude ended an editor turn with no text. Tool calls a
+  provider returns there anyway are not run. One response runs at most eight tool calls; the rest are answered with an
   error so every call id has its answer. A turn whose words never reached the
   shopper says the localized "needed more steps" message and logs
   `chat turn unanswered` at warn, with the model calls it made and how the last
@@ -1014,6 +1017,20 @@ in `internal/modelloop/failure.go`):
   asked for; `unoffered_tool_calls`, a count of any other name, which is never
   logged): this tells a provider that asked for a tool on the last call from one
   that answered nothing.
+- A response counts only when it finished as `stop` or `tool_calls`
+  (`modelloop.completeFinishes`). One cut by its token cap, a content filter or
+  a stream with no finish runs none of its tool calls and fails the turn,
+  whether it asked for tools or only spoke: the words already streamed stay,
+  followed by the generic `error`, and the log names the finish reason.
+- Each streamed tool call gets its own index (`modelloop.toolCallIndexes`).
+  Gemini's OpenAI-compatible endpoint streams each call of a parallel batch as
+  one whole delta with no index; read as index 0, the calls merged into one
+  unknown tool (`search_productssearch_products`) and Gemini refused the next
+  request with 400 (gateway #232). A call that names no index takes the next
+  one no call holds; a call that names its own keeps it.
+- A model call whose words follow an earlier call's starts with a blank line
+  (`modelloop.paragraphBreak`), so a line said before the tools and the answer
+  after them do not run together.
 - The system prompt (`internal/chat/prompt.go`) has the model pass a budget the
   shopper names to `search_products` as `priceMax` (and `priceMin`), and
   request lookups that do not depend on each other together in one step, so a
@@ -1043,8 +1060,16 @@ rides the request context (`django.WithLanguage` / `django.Language`,
 refusals, the SSE `error` messages and the links speak it too. The prompt
 (`internal/chat/prompt.go`) tells the model to reply in the language of the
 shopper's latest message, else the turn's; never to name a product, category
-or brand that no tool result showed; and to answer return and policy
-questions only from `get_store_policies`. Conversations live at `ag:{schema}:chat:{id}` with
+or brand that no tool result showed, nor to say the store lacks something or
+has a rule no tool result showed; to answer return and policy questions only
+from `get_store_policies`; to explain a failed tool with its reason in the
+reply's language, never its English text; to write amounts exactly as the
+tools return them, in the reply's money format; and to change the cart only
+when the shopper asks, asking which product they mean when several match
+(the colours of one model). A cart tool called before the shopper has a cart
+answers the tool error `no_cart`, whose hint says to pass the cart id the
+model holds, else what to do (for `apply_coupon`: ask for the product first,
+never add one only to try a code). Conversations live at `ag:{schema}:chat:{id}` with
 a configurable TTL and turn cap.
 
 #### Request
