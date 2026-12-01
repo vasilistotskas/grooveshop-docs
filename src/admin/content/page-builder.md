@@ -63,6 +63,7 @@ If your store has AI set up, the editor has an **Assistant**. It suggests change
 4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. A move shows as, for example, **Move: Question 1**. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
    - A change that puts something into a new section says, for example, **Needs Newsletter sign-up first**, and its **Keep** stays off until you have kept that section. **Keep all** keeps both.
    - When you ask about one section, the assistant offers changes inside that section only.
+   - **About the whole page:** at the top of the panel, switch from the section's name to **Whole page**, or open the assistant with no section picked. The suggestions are then for every section of the page: **Review the page**, **Shorter texts across the page**, **Missing translations** and **Descriptions for every image**. Picking another section switches back to it. The header and footer show on every page, so a request about the page leaves them alone: pick one of their sections to ask about them.
 5. With **3 ideas for this section**, pick an idea to see it on the page, then **Keep** or **Discard** it.
 
 Once you keep a change it is saved like any other edit of yours, you can undo it, and the page's history shows it as **AI via the assistant**, so you can go back to the page as it was before.
