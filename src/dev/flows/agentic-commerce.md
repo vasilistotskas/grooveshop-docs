@@ -1170,8 +1170,9 @@ The `products` event (`internal/chat/products.go`) carries **ids only**:
   is sent even when no new ids are left, so the widget can still say how many
   were found, with a link to all of them. A search that found nothing
   (`total` 0) draws nothing in the widget
-  (`app/components/Chrome/AssistantProducts.vue`): the reply's text already
-  says so.
+  (`app/components/Chrome/AssistantProducts.vue`): an empty list adds nothing
+  the reply's text does not say, and the reply is where a result is
+  reported.
 - **Not covered.** Cart and stock-alert tools reference products but emit
   nothing: the widget already shows the cart, and an alert confirmation is not
   a recommendation.

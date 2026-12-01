@@ -15,7 +15,7 @@ The Owner and the Administrator edit and publish. Staff can look at everything h
 
 **Content → Edit storefront** opens the editor on your own store, already signed in as you.
 
-Opened any other way (a bookmark, or after your editor session ended), the editor says you are not signed in. **Sign in** takes you through the store admin's login, if you are not signed in there, and back to the editor signed in.
+Opened another way (a bookmark, say) when you have no editor session in that browser, or after your editor session ended, the editor says you are not signed in; while a session is still open, a bookmark opens it signed in. **Sign in** takes you through the store admin's login, if you are not signed in there, and back to the editor signed in.
 
 In the editor you can:
 
