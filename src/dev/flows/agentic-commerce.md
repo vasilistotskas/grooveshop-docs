@@ -1129,8 +1129,11 @@ The `products` event (`internal/chat/products.go`) carries **ids only**:
   and caps the list at `maxProductCards`.
 - **`get_product`** adds the product's variants.
 - **`search_products`** also sends `query` and the search's `total`. Its event
-  is sent even when no new ids are left, so the widget can still say what was
-  found, including "No products found".
+  is sent even when no new ids are left, so the widget can still say how many
+  were found, with a link to all of them. A search that found nothing
+  (`total` 0) draws nothing in the widget
+  (`app/components/Chrome/AssistantProducts.vue`): the reply's text already
+  says so.
 - **Not covered.** Cart and stock-alert tools reference products but emit
   nothing: the widget already shows the cart, and an alert confirmation is not
   a recommendation.

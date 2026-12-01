@@ -15,10 +15,12 @@ The Owner and the Administrator edit and publish. Staff can look at everything h
 
 **Content → Edit storefront** opens the editor on your own store, already signed in as you.
 
+Opened any other way (a bookmark, or after your editor session ended), the editor says you are not signed in. **Sign in** takes you through the store admin's login, if you are not signed in there, and back to the editor signed in.
+
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections, and build new pages;
+- add, move, hide and remove sections;
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
