@@ -1003,10 +1003,40 @@ Inside a turn (`internal/chat/turn.go`, over the model loop the editor's
 assistant shares, `internal/modelloop/loop.go`, with provider failures read
 in `internal/modelloop/failure.go`):
 
-- At most `CHAT_MAX_ITERATIONS` model calls. The last one is sent
-  `tool_choice: none`, and tool calls a provider returns there anyway are not
-  run. One response runs at most eight tool calls; the rest are answered with an
-  error so every call id has its answer.
+- At most `CHAT_MAX_ITERATIONS` model calls. The last one is offered no tools
+  at all: Gemini's OpenAI-compatible endpoint ignores `tool_choice: none` and
+  asks for a tool anyway (measured 2026-12-01). After rounds of tools its
+  system prompt also tells it it has no steps left and must answer now, in
+  prose (`modelloop.lastCallInstruction`, added for that call only and never
+  stored): without it Claude ended an editor turn with no text. It rides the
+  system prompt, not a user message after the tool results, which Mistral
+  refuses. Tool calls a
+  provider returns there anyway are not run. One response runs at most eight tool calls; the rest are answered with an
+  error so every call id has its answer. A turn whose words never reached the
+  shopper says the localized "needed more steps" message and logs
+  `chat turn unanswered` at warn, with the model calls it made and how the last
+  one ended (`finish_reason`; `unrun_tool_calls`, the offered tools it still
+  asked for; `unoffered_tool_calls`, a count of any other name, which is never
+  logged): this tells a provider that asked for a tool on the last call from one
+  that answered nothing.
+- A response counts only when it finished as `stop` or `tool_calls`
+  (`modelloop.completeFinishes`). One cut by its token cap, a content filter or
+  a stream with no finish runs none of its tool calls and fails the turn,
+  whether it asked for tools or only spoke: the words already streamed stay,
+  followed by the generic `error`, and the log names the finish reason.
+- Each streamed tool call gets its own index (`modelloop.toolCallIndexes`).
+  Gemini's OpenAI-compatible endpoint streams each call of a parallel batch as
+  one whole delta with no index; read as index 0, the calls merged into one
+  unknown tool (`search_productssearch_products`) and Gemini refused the next
+  request with 400 (gateway #232). A call that names no index takes the next
+  one no call holds; a call that names its own keeps it.
+- A model call whose words follow an earlier call's starts with a blank line
+  (`modelloop.paragraphBreak`), so a line said before the tools and the answer
+  after them do not run together.
+- The system prompt (`internal/chat/prompt.go`) has the model pass a budget the
+  shopper names to `search_products` as `priceMax` (and `priceMin`), and
+  request lookups that do not depend on each other together in one step, so a
+  few searches do not use up the turn's model calls one by one.
 - The model client is built once with no SDK retries. A provider throttle,
   whether a 429 or an error sent inside the stream, ends the turn after one
   call with SSE `error {code: rate_limited, retryAfter}`.
@@ -1032,8 +1062,16 @@ rides the request context (`django.WithLanguage` / `django.Language`,
 refusals, the SSE `error` messages and the links speak it too. The prompt
 (`internal/chat/prompt.go`) tells the model to reply in the language of the
 shopper's latest message, else the turn's; never to name a product, category
-or brand that no tool result showed; and to answer return and policy
-questions only from `get_store_policies`. Conversations live at `ag:{schema}:chat:{id}` with
+or brand that no tool result showed, nor to say the store lacks something or
+has a rule no tool result showed; to answer return and policy questions only
+from `get_store_policies`; to explain a failed tool with its reason in the
+reply's language, never its English text; to write amounts exactly as the
+tools return them, in the reply's money format; and to change the cart only
+when the shopper asks, asking which product they mean when several match
+(the colours of one model). A cart tool called before the shopper has a cart
+answers the tool error `no_cart`, whose hint says to pass the cart id the
+model holds, else what to do (for `apply_coupon`: ask for the product first,
+never add one only to try a code). Conversations live at `ag:{schema}:chat:{id}` with
 a configurable TTL and turn cap.
 
 #### Request
@@ -1129,8 +1167,12 @@ The `products` event (`internal/chat/products.go`) carries **ids only**:
   and caps the list at `maxProductCards`.
 - **`get_product`** adds the product's variants.
 - **`search_products`** also sends `query` and the search's `total`. Its event
-  is sent even when no new ids are left, so the widget can still say what was
-  found, including "No products found".
+  is sent even when no new ids are left, so the widget can still say how many
+  were found, with a link to all of them. A search that found nothing
+  (`total` 0) draws nothing in the widget
+  (`app/components/Chrome/AssistantProducts.vue`): an empty list adds nothing
+  the reply's text does not say, and the reply is where a result is
+  reported.
 - **Not covered.** Cart and stock-alert tools reference products but emit
   nothing: the widget already shows the cart, and an alert confirmation is not
   a recommendation.

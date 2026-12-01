@@ -15,10 +15,12 @@ The Owner and the Administrator edit and publish. Staff can look at everything h
 
 **Content → Edit storefront** opens the editor on your own store, already signed in as you.
 
+Opened another way (a bookmark, say) when you have no editor session in that browser, or after your editor session ended, the editor says you are not signed in; while a session is still open, a bookmark opens it signed in. **Sign in** takes you through the store admin's login, if you are not signed in there, and back to the editor signed in.
+
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections, and build new pages;
+- add, move, hide and remove sections, and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -61,6 +63,7 @@ If your store has AI set up, the editor has an **Assistant**. It suggests change
 4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. A move shows as, for example, **Move: Question 1**. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
    - A change that puts something into a new section says, for example, **Needs Newsletter sign-up first**, and its **Keep** stays off until you have kept that section. **Keep all** keeps both.
    - When you ask about one section, the assistant offers changes inside that section only.
+   - **About the whole page:** at the top of the panel, switch from the section's name to **Whole page**, or open the assistant with no section picked. The suggestions are then for every section of the page: **Review the page**, **Shorter texts across the page**, **Missing translations** and **Descriptions for every image**. Picking another section switches back to it. The header and footer show on every page, so a request about the page leaves them alone: pick one of their sections to ask about them.
 5. With **3 ideas for this section**, pick an idea to see it on the page, then **Keep** or **Discard** it.
 
 Once you keep a change it is saved like any other edit of yours, you can undo it, and the page's history shows it as **AI via the assistant**, so you can go back to the page as it was before.
@@ -90,6 +93,15 @@ If a pair that **Blocks publishing** still fails, the dialog lists it as a probl
 Among the warnings about the accent colour, **Contrast** lists **Accent on the muted ground, light** and **Accent on the muted ground, dark**. They tell you when the accent is too faint (below 3 to 1) to read as a large heading on the muted background of a section, such as the accent line of a **Hero with picture and search** or an accent **Newsletter sign-up** heading. They are warnings only: the panel lists them, **Fix** corrects the colour, and they never stop a publish. While the theme is ticked in the publish dialog they show there too, as the notice described above.
 
 **Button colour** can keep its own colour or, with **Follows the primary colour** on, change along with the primary colour.
+
+## Make a page of your own
+
+1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
+2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
+3. Press **Create**. The page opens empty: add its sections like on any page.
+4. It shows on the store once you publish it. Until then only you and your colleagues see it, in the editor.
+
+To delete one of your own pages, open it, open its page settings and press **Delete page**, then **Delete**. A published page leaves the store at once. A page that another page or a menu links to is not deleted: the message names who links to it, so you can remove that link first. The store's own pages, such as the home page, cannot be deleted.
 
 ## Set a page's title and description for search engines
 
