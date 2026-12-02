@@ -1,3 +1,10 @@
+## [1.2.312](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.311...v1.2.312) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** clear the critical cross-spawn Dependabot alert and move katex off its deprecated release ([#235](https://github.com/vasilistotskas/grooveshop-docs/issues/235)) ([2eb88ae](https://github.com/vasilistotskas/grooveshop-docs/commit/2eb88ae04808121268ca69cc498616a1bf5621bf))
+
 ## [1.2.311](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.310...v1.2.311) (2026-12-02)
 
 ## [1.2.310](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.309...v1.2.310) (2026-12-01)
