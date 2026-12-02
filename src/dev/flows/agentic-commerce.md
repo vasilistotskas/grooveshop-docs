@@ -513,9 +513,26 @@ The gateway reads its own orders through Django's private route
 `X-Internal-Token` and opens only orders an agent placed. The guest route
 `GET /order/uuid/{uuid}` stops opening an order `GUEST_ORDER_ACCESS_DAYS`
 after it was placed, and the gateway works on its orders for longer. `get_order`
-and `track_order` read a UUID the client hands them, so they keep the guest
-route and its limit, and answer an order past it with the same words as an
-unknown id (`internal/mcpsrv/order.go`).
+reads through the private route too: it answers only the platform whose
+signature created the order's checkout (the gateway's own order link names it),
+so it opens that platform's order for as long as the link is kept, past the
+guest window. `track_order` given a UUID reads the one the client hands it, so
+it keeps the guest route and its limit, and answers an order past it with the
+same words as an unknown id (`internal/mcpsrv/order.go`).
+
+A shopper knows an order's number, not its UUID, so `track_order` also takes
+`orderNumber` with the email the order was placed with, through
+`POST /api/v1/order/lookup` (`LookupOrder`; in Django
+`src/order/views/order.py: OrderViewSet.lookup`). It opens an order served as a
+guest's within the same `GUEST_ORDER_ACCESS_DAYS`, compares the email without
+regard to case (`src/order/models/order.py: Order.opens_by_email`), and answers
+a wrong email, an unknown number and an order too old with one 404. In the chat, a signed-in
+shopper's cart token opens their own orders by number alone. Both ways answer
+one shape (`django.OrderTracking`): status, payment, lines, totals and
+tracking, named by `orderNumber`, with no customer details and no UUID, which
+opens the guest's pay and cancel routes. Django budgets the lookup per visitor
+(`src/order/throttles.py: OrderLookupThrottle`, scope `order_lookup`, failing
+closed).
 
 ### An ONLINE payment method is not an instrument
 
@@ -1037,6 +1054,9 @@ in `internal/modelloop/failure.go`):
   shopper names to `search_products` as `priceMax` (and `priceMin`), and
   request lookups that do not depend on each other together in one step, so a
   few searches do not use up the turn's model calls one by one.
+- To track an order the prompt has the model ask for the order number and the
+  email it was placed with and never guess either; a signed-in shopper's number
+  alone is tried first, and the email asked for when no order opens.
 - The model client is built once with no SDK retries. A provider throttle,
   whether a 429 or an error sent inside the stream, ends the turn after one
   call with SSE `error {code: rate_limited, retryAfter}`.
@@ -1666,6 +1686,7 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-django-api/src/core/api/throttling.py` | `GatewayIdentMixin`, `GatewayAnonThrottle`, `_gateway_ident`: gateway calls budgeted per cart or order, by every cart, order, payment, coupon and gift-card throttle |
 | `grooveshop-django-api/src/cart/agent_token.py` | `existing_gateway_subject`: the cart or order a gateway call names, only when it exists |
 | `grooveshop-django-api/src/core/cart_id.py`, `src/core/canonical_uuid.py` | The spellings a cart id and an order uuid are read in |
+| `grooveshop-django-api/src/order/views/order.py`, `grooveshop-django-api/src/order/models/order.py`, `grooveshop-django-api/src/order/throttles.py` | `OrderViewSet.lookup` (an order by number and email), `Order.opens_by_email`, `OrderLookupThrottle` (`order_lookup`) |
 | `grooveshop-agent-gateway/internal/mcpsrv/discovery.go` | `storeEntry`, `ARDHandler`, `AICatalogHandler` |
 | `grooveshop-agent-gateway/internal/mcpsrv/servercard.go` | `ServerCardHandler`, `IdentityFor`, `publisher`, `publicDocument` |
 | `grooveshop-agent-gateway/internal/storefront/urls.go` | `Site.Links` (page links in a language), `MCPServerCard` and the gateway's own endpoints |
