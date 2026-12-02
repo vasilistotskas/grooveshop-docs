@@ -97,7 +97,7 @@ A section or block is a default-exported `defineBlock({...})` in
 **Element blocks** are Nuxt UI components a page holds, such as `button`
 (`app/blocks/button.block.ts`): label, link, colour, style, size and icon.
 `scripts/builder/draft-element.ts <type>` drafts one from the component's prop
-types, read with the TypeScript compiler over `.nuxt/tsconfig.app.json`, so a
+types, read with the TypeScript compiler over Nuxt's generated app tsconfig, so a
 theme prop's values (`color`, `variant`, `size`) are this build's theme, and from
 the allowlist `scripts/builder/elements.ts` (never `as`, `ui`, `class`, events
 or raw HTML). The draft is reviewed and committed like any block, and
