@@ -90,7 +90,26 @@ A section or block is a default-exported `defineBlock({...})` in
   merchant may add), and reaches the component as the prop named by its slot,
   left out while hidden. Django refuses a document without one
   (`static_child_missing`) or with another block in its slot
-  (`static_child_type`).
+  (`static_child_type`). A design that does not draw a part leaves its slot
+  out of the block's `editor.designSettings` list, and the outline then
+  hides the part while it holds nothing (`builderPartDrawn`,
+  `app/utils/builderSettingsFields.ts`). The catalogue build refuses a block
+  whose preset's children plus its parts exceed its `maxBlocks`
+  (`server/utils/builderCatalogue.ts`), and Django's catalogue read applies
+  its per-node cap, `BUILDER_MAX_BLOCKS_PER_NODE`, the same way
+  (`src/builder/storefront.py`).
+- **The bands' "see all" link** is the `seeAllButton` part (`button`) of
+  `products_slider`, `products_grid`, `featured_products`,
+  `blog_posts_carousel`, `blog_posts_grid`, `blog_posts_list`,
+  `offers_preview`, `blog_categories` and `product_categories`. One upgrade
+  step moved `ctaText`/`ctaLink` into it (Django's `_SEE_ALL_BUTTON` in
+  `src/builder/block_upgrades.py`). Unlike the hero's buttons, its label and
+  link are optional: `useButtonElement` takes the text and destination the
+  section computes (the listing, the sort's wording) for an empty part, and a
+  hidden part draws nothing. `Band.vue`, `BandBold.vue` and
+  ekfyseosfyteias' `SectionHeader.vue` take the drawn button, keeping the
+  band's own look (`app/utils/bandButton.ts`) while the merchant chooses no
+  colour or style.
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
   A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
   the node's static parts from its settings (`shared/builder/partUpgrades.ts:
@@ -291,10 +310,11 @@ delivery, shipping, returns and payment facts) as well as what is typed in.
   The list sets `data-phone-layout="list"` on the `<ul>`, and it is off for a
   `stacked` rail (the load-more band), so only the grid block offers it; the
   `ekfyseosfyteias` variant of the grid ignores it.
-- **`blog_categories`** is at version 3: an optional `layout` (`tiles`; no key
-  is the slider), `subheading`, `ctaText` and `ctaLink` beside its `title`;
-  `upgradeBlogCategories` carries a version 1 node over, and the version 2
-  upgrade takes out a stored `layout: 'slider'`. The `tiles` layout is the
+- **`blog_categories`** is at version 4: an optional `layout` (`tiles`; no key
+  is the slider) and `subheading` beside its `title`, and its `seeAllButton`
+  part; `upgradeBlogCategories` carries a version 1 node over, the version 2
+  upgrade takes out a stored `layout: 'slider'`, and the version 3 upgrade
+  moves `ctaText`/`ctaLink` into the part. The `tiles` layout is the
   platform's `PageSection/BlogCategoryTiles.vue` in every design.
 
 `headingColor` and `phoneLayout` are optional, so no block version bump and no
@@ -328,9 +348,9 @@ New settings on those blocks, all optional and so with no version bump or
 upgrade: `hero_showcase.searchPlaceholder`; `store_assurances.layout` (`card`);
 `products_grid.eyebrow`, `phoneLimit` and `categoryTile`;
 `blog_categories.eyebrow`; `blog_posts_grid.eyebrow`, `phoneLimit`, `layout`
-(`feature`) and `icon`. `{count}` in `blog_categories.ctaText` is replaced by
+(`feature`) and `icon`. `{count}` in the label of `blog_categories`' `seeAllButton` is replaced by
 the total of the listed categories' `postCount` (`useBlogCategoryTiles`), in
-the `tiles` layout's every look; the slider shows `ctaText` as typed. `categoryTile` is `builderField.query('category', ...)`, the
+the `tiles` layout's every look; the slider shows the label as typed. `categoryTile` is `builderField.query('category', ...)`, the
 existing category data source with its `roots` mode, so **a new optional
 setting needs no Django change, while a new data filter (a query mode the
 resolver does not know) does**: the setting is checked against the catalogue
@@ -342,7 +362,7 @@ returns `''` past the limit, a section sets it as `data-phone-hidden`, and
 `main.css` hides `[data-phone-hidden]` below `sm`. The same idea serves the
 band's button: `PageSection/BandBold.vue` takes `phoneCta` (`inline`, `below`
 or `none`) and `phoneCtaText`, and draws both texts in `sm:hidden` and
-`max-sm:hidden` spans, so a bold product grid without `ctaText` reads
+`max-sm:hidden` spans, so a bold product grid whose `seeAllButton` has no label reads
 `all_products_phone` on a phone and `all_products` on a desk.
 `PageSection/BlogCategoryTilesBold.vue` passes `phoneCta="none"`: bold tiles
 show no button (and no sub-line) on a phone.
