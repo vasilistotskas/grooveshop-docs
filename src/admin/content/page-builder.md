@@ -205,7 +205,7 @@ The two buttons are parts of the hero, **Main button** and **Second button**, li
 | Setting | What it does |
 |---|---|
 | **Label** and **Link** | What the button says and where it leads: a page of your store or another site. A link to another site opens that address. |
-| **Colour**, **Style** and **Size** | How the button is drawn. **Default**: the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow. |
+| **Colour**, **Style** and **Size** | How the button is drawn. **Default**: the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow (the arrow not on a phone). Choosing a **Colour** or a **Style** draws the button as you set it, without that shade and arrow. |
 | **Icon** | An icon before the label. |
 
 A button can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own label, as every text has.

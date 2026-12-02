@@ -207,7 +207,7 @@ strings stays a setting. Settings are camelCase, the shared shapes in
 where the component reads it. Image URLs are bare strings at version 1.
 
 Section components never read blocks. `shared/builder/props.ts:
-sectionProps(node, id)` turns a parsed node into the component's props: its
+sectionProps(node, id, registry)` turns a parsed node into the component's props: its
 settings, plus each list of child blocks (a disabled one left out) under the
 prop `childList` names, and each static part under the prop of its slot. The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
@@ -736,7 +736,7 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 - The catalogue is a constant of the build: one answer for every store, its
   hash the ETag. Django never saves without a catalogue.
 - Every object schema in the catalogue is closed.
-- A section renders from `sectionProps(node)`: components never read blocks.
+- A section renders from `sectionProps(node, id, registry)`: components never read blocks.
 - A document stores where a link goes, never a typed internal path, and no link
   is ever translatable. What a page links to is always the current address.
 - A store feature that is off takes away what depends on it: a block with that
@@ -786,6 +786,11 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/documentRoots.ts` | What a page and a template carry at their root (SEO copy) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/` | The blocks: one `<type>.block.ts` per section or child block |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/props.ts` | `sectionProps`: a parsed node as the props of the unchanged component |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/staticParts.ts` | `staticChildId`: a static part's id from its parent's |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts` | `upgradeIntoParts`: an upgrade step that makes a node's static parts from its settings |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/button.block.ts`, `app/composables/useButtonElement.ts` | The `button` element and how a section reads it |
+| `grooveshop-storefront-ui-node-nuxt/scripts/builder/draft-element.ts`, `scripts/builder/elements.ts` | Drafting an element from a Nuxt UI component, and the allowlist |
+| `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/element-drift.spec.ts` | Fails when a Nuxt UI upgrade or a theme change moves a prop an element maps |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkPointers.ts` | `linkPointers`: the link settings of a schema, as `linkRefs` |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkSettings.ts` | `mapLinkSettings`: rewrite the link settings of a node |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/entityPaths.ts` | The routes of the records a link names |
