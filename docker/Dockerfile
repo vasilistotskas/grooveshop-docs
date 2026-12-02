@@ -17,7 +17,7 @@ RUN for bin in pnpm pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; d
 WORKDIR /usr/src/app
 
 # Manifests first so the dependency layer survives content edits.
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 FROM base AS build
 

@@ -1,0 +1,8 @@
+overrides:
+  # katex 0.18.11 is deprecated by its publisher ("Accidentally published
+  # with breaking changes. Use 0.19.0 instead."), and pnpm warns about it on
+  # every resolve. mermaid declares ^0.18.0 and only loads katex to typeset
+  # `$$` math in diagram labels; no page here has any, so the floor
+  # costs nothing on the path that runs, and the mermaid pages are checked
+  # in a built site. Drop this once a mermaid release declares ^0.19.
+  'katex@<0.19.0': '>=0.19.0'
