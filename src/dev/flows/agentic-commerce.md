@@ -512,9 +512,9 @@ The gateway reads its own orders through Django's private route
 `internal/django/client_cart.go`; `src/agent/urls.py` in Django), which takes
 `X-Internal-Token` and opens only orders an agent placed. The guest route
 `GET /order/uuid/{uuid}` stops opening an order `GUEST_ORDER_ACCESS_DAYS`
-after it was placed, and the gateway works on its orders for longer. `get_order`
-and `track_order` read a UUID the client hands them, so they keep the guest
-route and its limit, and answer an order past it with the same words as an
+after it was placed, and the gateway works on its orders for longer. `get_order`,
+and `track_order` given a UUID, read the one the client hands them, so they
+keep the guest route and its limit, and answer an order past it with the same words as an
 unknown id (`internal/mcpsrv/order.go`).
 
 A shopper knows an order's number, not its UUID, so `track_order` also takes
