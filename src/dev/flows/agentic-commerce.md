@@ -512,22 +512,27 @@ The gateway reads its own orders through Django's private route
 `internal/django/client_cart.go`; `src/agent/urls.py` in Django), which takes
 `X-Internal-Token` and opens only orders an agent placed. The guest route
 `GET /order/uuid/{uuid}` stops opening an order `GUEST_ORDER_ACCESS_DAYS`
-after it was placed, and the gateway works on its orders for longer. `get_order`,
-and `track_order` given a UUID, read the one the client hands them, so they
-keep the guest route and its limit, and answer an order past it with the same words as an
-unknown id (`internal/mcpsrv/order.go`).
+after it was placed, and the gateway works on its orders for longer. `get_order`
+reads through the private route too: it answers only the platform whose
+signature created the order's checkout (the gateway's own order link names it),
+so it opens that platform's order for as long as the link is kept, past the
+guest window. `track_order` given a UUID reads the one the client hands it, so
+it keeps the guest route and its limit, and answers an order past it with the
+same words as an unknown id (`internal/mcpsrv/order.go`).
 
 A shopper knows an order's number, not its UUID, so `track_order` also takes
 `orderNumber` with the email the order was placed with, through
-`POST /api/v1/order/lookup` (`LookupOrder`; `OrderViewSet.lookup` in Django). It
-opens an order served as a guest's within the same `GUEST_ORDER_ACCESS_DAYS`,
-compares the email without regard to case, and answers a wrong email, an
-unknown number and an order too old with one 404. In the chat, a signed-in
+`POST /api/v1/order/lookup` (`LookupOrder`; in Django
+`src/order/views/order.py: OrderViewSet.lookup`). It opens an order served as a
+guest's within the same `GUEST_ORDER_ACCESS_DAYS`, compares the email without
+regard to case (`src/order/models/order.py: Order.opens_by_email`), and answers
+a wrong email, an unknown number and an order too old with one 404. In the chat, a signed-in
 shopper's cart token opens their own orders by number alone. Both ways answer
 one shape (`django.OrderTracking`): status, payment, lines, totals and
 tracking, named by `orderNumber`, with no customer details and no UUID, which
 opens the guest's pay and cancel routes. Django budgets the lookup per visitor
-(`order_lookup`, failing closed).
+(`src/order/throttles.py: OrderLookupThrottle`, scope `order_lookup`, failing
+closed).
 
 ### An ONLINE payment method is not an instrument
 
