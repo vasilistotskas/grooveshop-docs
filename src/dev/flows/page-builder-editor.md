@@ -116,7 +116,9 @@ it (`BUILDER_EDITOR_GROUPS_BELOW_PAGE`). `builderOutline`
 in order. A row is named by its node's own title when it has one, "New
 arrivals" rather than "Product grid": the first non-empty of the block's
 `editor.title` settings (`defineBlock`; editor-only, never in the catalogue).
-Otherwise it shows the block's name. A hidden node is dimmed and says so to a
+Otherwise it shows the block's name. A static part (`BlockConfig.static`) is
+named by its slot (`parts.<slot>` in the labels: "Κύριο κουμπί"), with a pin
+icon and no drag handle. A hidden node is dimmed and says so to a
 screen reader. A row's reference is `<document key>/<node id>`
 (`builderNodeRef`).
 
@@ -128,7 +130,12 @@ node through `useBuilderSelection`: move up and down (also Alt+Arrow), duplicate
 parent's `maxBlocks` or a type's `maxPerTemplate` would be exceeded:
 `canDuplicateNode`), hide from shoppers or show again (`disabled`), and
 remove after a confirmation (with every translation of the removed nodes). Each
-is a pure function of the working copy (`app/utils/builderWorkingCopy.ts`).
+is a pure function of the working copy (`app/utils/builderWorkingCopy.ts`). A
+static part (`builderStaticSlot`) offers only hide and show: it is moved,
+copied and removed with its section, and a duplicated section's parts take the
+ids derived from the copy's (`duplicateNode`). A new section from the library
+arrives with its parts, each from its block's default preset
+(`builderPresetNode`).
 
 A row of the outline is also dragged by its handle (its icon, which turns into
 a grip on hover and always shows one on a touch screen) to a new place among
@@ -450,7 +457,11 @@ every design draws the preview with its own components and chrome.
   `PageSection/Renderer.vue`). The wrapper is `display: contents`, so the
   store's grids and gaps are unchanged, and it does not depend on a design
   passing attributes to its root; a shopper's page has none. A click on a
-  section selects it (`pick`), whatever it was on; a selection made in the
+  section selects it (`pick`), whatever it was on. A static part marks its own
+  element inside its section (`useBuilderPartMark`, from the section id
+  `PageSection/Renderer.vue` provides on the canvas only), so a click on a
+  hero's button picks the button: the innermost mark wins, and a part is
+  outlined by its own box rather than by what it holds. A selection made in the
   outline is sent to the canvas (`select`), which brings it into view, its
   top just under the store's pinned header (whatever is `sticky` or `fixed`
   at the top of the viewport, measured there, in every design), and keeps it
@@ -836,6 +847,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderCanvas.ts` | `useBuilderSurface`, `useBuilderCanvasPreview` |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPartMark.ts` | `useBuilderPartMark`: the mark a static part carries on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/preview.post.ts` | The preview of working copies |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderPage.ts` | One pipeline for a release and a preview |
 | `grooveshop-storefront-ui-node-nuxt/shared/schemas/builderCanvas.ts` | The messages between editor and canvas |

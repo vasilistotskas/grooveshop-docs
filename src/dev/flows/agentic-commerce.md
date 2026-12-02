@@ -1220,6 +1220,15 @@ returns the RFC 9728 document naming the tenant's **own API origin**
 `loyalty:read` and `favourites:read`. The documents that describe the MCP
 server itself are the gateway's (see Agent discovery below).
 
+The store's issuer registers a client openly (dynamic client registration) for
+those scopes plus `offline_access`, which hosted AI apps ask for on every
+authorization; it opens nothing, since a refresh token is issued whatever the
+scope. A client that names no scope gets all of them, and one that asks for a
+scope outside the list, a staff scope among them, is refused at registration
+(`grooveshop-django-api/src/agent/oidc.py: AgentOIDCAdapter.get_scope_choices`,
+`AgentOIDCAdapter.get_dcr_default_scopes`). At authorization, a request is held
+to the scopes the client registered.
+
 `internal/identity` is **optional** auth on `/mcp`: anonymous shopping stays
 open, a present bearer is verified against Django's `/agent/me`, and an
 invalid one gets 401 plus the RFC 9728 `WWW-Authenticate` challenge so the
