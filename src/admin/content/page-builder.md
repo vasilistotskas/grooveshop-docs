@@ -195,19 +195,27 @@ A **Blog post list** can go on past the posts it first shows. Turn on **Load mor
 | **Picture link** | Makes the picture a link, to a page of your store or to another site. It becomes a link only when the picture has a description or the hero has a heading to name it. |
 | **Search field** | Shows the store search. Only when the store has a product catalogue. |
 | **Search field text** | The question inside the field. Empty: the store's own search wording, such as “Search the shop”. In the **Bold** style the field has its own search button beside it, except on a phone. |
-| **Button text** and **Button link** | The first button. The link may lead to a page of your store or to another site; a link to another site opens that address. |
-| **Second button text** and **Second button link** | The second button, drawn as an outline. |
 | **Product** | One product, shown with its picture, name, price, stock state and, with reviews on, rating. |
 | **Add to cart button** | Shows the buy button on that product. On by default. |
 | **Colour scheme** | See [Draw a band light or dark](#draw-a-band-light-or-dark). |
 | **Style** | **Bold** draws the hero heavier: see [Give a section the bold look](#give-a-section-the-bold-look). **Default**: the look it always had. |
+
+The two buttons are parts of the hero, **Main button** and **Second button**, listed under it in the outline. Click one there, or click the button on the preview, to set it:
+
+| Setting | What it does |
+|---|---|
+| **Label** and **Link** | What the button says and where it leads: a page of your store or another site. A link to another site opens that address. |
+| **Colour**, **Style** and **Size** | How the button is drawn. **Default**: the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow. |
+| **Icon** | An icon before the label. |
+
+A button can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own label, as every text has.
 
 On a phone the parts are stacked in the order heading, subheading, picture, search, buttons, product. On a phone the two buttons share one line, each taking half; a longer text wraps inside its button, so no word is cut. On a phone the featured product's buy button sits on its own row under the picture and the text; in the **Bold** style it stays beside the price, as an icon. On a desk the text, the search and the buttons are on the left, and the picture over the product on the right. With neither a picture nor a product, the hero is a single column.
 
 What does not show:
 
 - **The picture** is left out when none is chosen or the chosen one was deleted.
-- **A button** needs both its text and its link. A link to a section of the store that is switched off is not shown (see Good to know), so that button disappears.
+- **A button** needs both its label and its link, and is left out while it is hidden. A link to a section of the store that is switched off is not shown (see Good to know), so that button disappears.
 - **The main heading** comes from this section only when it has a heading. Without one, the page keeps its own title.
 - **The search field and the product** are left out when the product catalogue is switched off. **The buy button** is left out when the cart is switched off.
 - **The product** is left out when it was deleted. A product that is sold out stays, marked **Sold out**, and offers a back-in-stock alert instead of the buy button when product alerts are on.

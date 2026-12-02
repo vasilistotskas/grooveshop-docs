@@ -77,7 +77,33 @@ A section or block is a default-exported `defineBlock({...})` in
   `maxDepth`), `groups`, `templates`, `feature` (a store feature that must be
   on), `deprecated`, `presets` and `childList`: the list prop of the section
   component each allowed child feeds (`sectionProps`, below).
+- `static`: the block's fixed parts by slot, `{ primaryButton: 'button' }`
+  (`shared/builder/staticParts.ts`). Each slot holds one node of its block under
+  the id derived from its parent's, `staticChildId(parentId, slot)`
+  (`<parentId>-<slot>`), so an upgrade that makes a part, the editor and Django
+  reach the same id and its translations stay keyed to it. A part is made and
+  copied with its section, may be hidden (`disabled`) but never moved, copied
+  or removed alone, needs no place in `children.allowed` (which lists what a
+  merchant may add), and reaches the component as the prop named by its slot,
+  left out while hidden. Django refuses a document without one
+  (`static_child_missing`) or with another block in its slot
+  (`static_child_type`).
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
+  A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
+  the node's static parts from its settings (`shared/builder/partUpgrades.ts:
+  upgradeIntoParts`); a language's translations follow each setting into the
+  part it moves to (`upgradeNodeTranslations`, by node id).
+
+**Element blocks** are Nuxt UI components a page holds, such as `button`
+(`app/blocks/button.block.ts`): label, link, colour, style, size and icon.
+`scripts/builder/draft-element.ts <type>` drafts one from the component's prop
+types, read with the TypeScript compiler over `.nuxt/tsconfig.app.json`, so a
+theme prop's values (`color`, `variant`, `size`) are this build's theme, and from
+the allowlist `scripts/builder/elements.ts` (never `as`, `ui`, `class`, events
+or raw HTML). The draft is reviewed and committed like any block, and
+`test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade or a
+theme change moves a prop an element maps, so the element gets a reviewed
+version and upgrade step instead of pages that no longer render as saved.
 
 A definition holds **data only, never a component**: the server reads every
 definition and must not bundle rendering code. The renderer maps `type` to its
@@ -178,9 +204,9 @@ strings stays a setting. Settings are camelCase, the shared shapes in
 where the component reads it. Image URLs are bare strings at version 1.
 
 Section components never read blocks. `shared/builder/props.ts:
-sectionProps(node)` turns a parsed node into the component's props: its
+sectionProps(node, id)` turns a parsed node into the component's props: its
 settings, plus each list of child blocks (a disabled one left out) under the
-prop `childList` names. The same function feeds the page-heading rules
+prop `childList` names, and each static part under the prop of its slot. The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
 
 The home's sections, block by block. Two of them, `hero_showcase` and
@@ -196,7 +222,12 @@ delivery, shipping, returns and payment facts) as well as what is typed in.
   `propsHeading`, and a hero with neither line leaves the page its own h1), a
   sub-line, an `image` (a `media` ref) with a `mobileImage`, an explicit
   `imageDecorative`, an `imageLink`, the store search (`showSearch`), two
-  buttons and one `product` ref drawn by `Product/Spotlight.vue`
+  buttons, its static parts `primaryButton` and `secondaryButton` (`button`
+  elements; version 2 moved `ctaText`/`ctaLink` and
+  `secondaryCtaText`/`secondaryCtaLink` into them, translations included, and
+  both looks read them through `useButtonElement`: the merchant's colour,
+  style, size and icon over the look's own, the bold look's deep shade and
+  arrow only on a button left to it), and one `product` ref drawn by `Product/Spotlight.vue`
   (`showAddToCart`). The component lays one list of parts out in the order a
   phone reads them and places them in two columns by CSS grid on a desk.
 - The hero draws nothing for a part it cannot have: no search or product with the
@@ -204,7 +235,7 @@ delivery, shipping, returns and payment facts) as well as what is typed in.
   missing media ref, no product for a `product` ref that did not resolve to a
   record (a sold-out product stays and offers the restock alert, with
   `productAlerts` on, in place of the buy button), and a button needs both its
-  text and its link (a link `resolveLinks` removed leaves no button). The
+  label and its link (a link `resolveLinks` removed leaves no button). The
   picture is a link only when something names it (its description, else the
   heading).
 - Every link the hero draws goes through `useLinkTo()`
