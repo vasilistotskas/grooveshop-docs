@@ -147,6 +147,18 @@ A **Product grid** and a **Blog post grid** also have settings that [Give a sect
 
 **By a rule** keeps up by itself: a new product in those categories joins the list with nothing to publish. **Hand-picked** shows exactly what you chose, and an item that is deleted or hidden simply drops out.
 
+### The "see all" button of a list
+
+**Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel**, **Offers**, **Product categories** and **Blog categories** end in a "see all" button. It is a part of the section, the **See all button**, listed under it in the outline. Click it there, or click the button on the preview, to set it:
+
+| Setting | What it does |
+|---|---|
+| **Label** | The button's words. Empty: the section's own, such as “All products” or “All posts”. |
+| **Link** | Where it leads. Empty: what the section lists, as described in the next section and under [Good to know](#good-to-know). |
+| **Colour**, **Style**, **Size** and **Icon** | How the button is drawn. **Default**: the section's own look. Choosing a **Colour** or a **Style** draws it as you set it instead. |
+
+**Hide from shoppers**, above its settings, takes the button away; it cannot be moved or removed. Each language has its own label. Some designs draw no button on a **Blog post list**; there the part is not listed.
+
 ### Put products in stock first, or leave sold-out ones out
 
 A product list set **By a rule** has a **Stock** choice:
@@ -159,7 +171,7 @@ A product list set **By a rule** has a **Stock** choice:
 
 A **Hand-picked** list has no **Stock** choice: it shows exactly what you chose.
 
-- The automatic "see all" button of a **Product carousel**, **Product grid** or **Featured products** section opens the products page. A **Product carousel** in the order **Newest**, **Most viewed** or **Most liked** opens it sorted the same way. Set to **In stock only**, it opens the page already showing only what is in stock. The **Button text** you write changes only the words. Only a **Button link** you set yourself sends it somewhere else.
+- The automatic "see all" button of a **Product carousel**, **Product grid** or **Featured products** section opens the products page. A **Product carousel** in the order **Newest**, **Most viewed** or **Most liked** opens it sorted the same way. Set to **In stock only**, it opens the page already showing only what is in stock. The **Label** of its **See all button** changes only the words. Only a **Link** you set there sends it somewhere else.
 - When a product sells out, or comes back in stock, the pages that list products are refreshed within moments.
 
 ### Show articles as a list on a phone
@@ -259,7 +271,7 @@ The section draws nothing when the newsletter is switched off or the store has n
 
 **Blog categories** shows the blog's categories as a row you slide (**Layout** left at **Default**) or, with **Layout** set to **Tiles**, as a grid of tiles. Each tile has the category's icon, its name and how many articles it holds ("12 articles"), and opens the category. The grid has two columns on a phone and four on a desk. In a narrow tile (on a small phone) the icon sits above the name instead of beside it, so a long name has the tile's whole width.
 
-Both layouts take an **Eyebrow**, a **Title**, a **Subheading**, a **Button text** and a **Button link**. With **Layout** set to **Tiles**, write `{count}` in the **Button text** and it shows how many articles the listed categories hold between them, for example “All {count} articles”. The number follows your blog, with nothing to publish. This works in every style. Under **What it lists** you set **How many** categories. The section disappears when the blog has no categories, and with the blog switched off.
+Both layouts take an **Eyebrow**, a **Title** and a **Subheading**, and end in a **See all button** (see [The "see all" button of a list](#the-see-all-button-of-a-list)). With **Layout** set to **Tiles**, write `{count}` in its **Label** and it shows how many articles the listed categories hold between them, for example “All {count} articles”. The number follows your blog, with nothing to publish. This works in every style. Under **What it lists** you set **How many** categories. The section disappears when the blog has no categories, and with the blog switched off.
 
 **Style** takes **Bold** for the **Tiles** layout: see [Give a section the bold look](#give-a-section-the-bold-look). The sliding row of categories keeps its usual look whatever **Style** says. In the **Bold** style the tiles keep the icon beside the name at every width, and a desk shows as many columns as fit. On a phone the **Bold** tiles show no button.
 
@@ -279,12 +291,13 @@ A section that sets none of the settings below looks as before. All are optional
 | **Eyebrow** | **Hero with picture and search**, **Product grid**, **Blog categories**, **Blog post grid** | A small line above the heading, in the accent colour in the **Bold** style (in the hero, always). |
 | **How many on a phone** | **Product grid**, **Blog post grid** | A phone shows only the first ones. Empty: all of them. Larger screens are unchanged. |
 | **Category tile** | **Product grid** | A last tile in the grid listing the shop's categories and how many products each holds, on a computer. You choose the categories like any list under **What it lists**. Empty: no tile. |
+| **Category tile eyebrow**, **Category tile heading**, **Category tile link text** | **Product grid** | The tile's small line, heading and the text of its link to the whole shop. Empty: “By category”, “Find what you are after, fast” and “The whole shop”. |
 | **Layout** | **Blog post grid** | **Card with posts**: the heading, the icon (on a computer) and a few posts together on one tinted card. On a phone the posts are rows and the button comes last. **Default**: the usual band. |
 | **Icon** | **Blog post grid** | The icon on the card, on a computer. Only the **Card with posts** layout shows it. |
 
 **Card with posts** ignores **Background**, **Style** and **Layout on a phone**. The card takes the section's **Colour scheme**, so a dark card can sit on a light page.
 
-**The button text on a phone.** In the **Bold** style a **Product grid** puts its button under the products on a phone, and a **Blog post grid** keeps it beside the heading. Without a **Button text** of your own, in the **Bold** style a **Product grid** reads “See all products” on a phone and “All products” on a desk, and a **Blog post grid** reads “All” on a phone and “All posts” on a desk; the usual look shows “All products” and “All posts” on every screen. With a **Button text**, every screen shows it. In the **Bold** style the **Blog categories** tiles show no button on a phone.
+**The button text on a phone.** In the **Bold** style a **Product grid** puts its button under the products on a phone, and a **Blog post grid** keeps it beside the heading. Without a **Label** on its **See all button**, in the **Bold** style a **Product grid** reads “See all products” on a phone and “All products” on a desk, and a **Blog post grid** reads “All” on a phone and “All posts” on a desk; the usual look shows “All products” and “All posts” on every screen. With a **Label**, every screen shows it. In the **Bold** style the **Blog categories** tiles show no button on a phone.
 
 ## Draw a band light or dark
 
@@ -343,7 +356,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 - **Stock can take a little while to show.** A change to a product's name, price or category reaches your pages within moments, and so does a product selling out or coming back in stock. A sale, a cancellation or a return that only lowers or raises the stock count, and leaves the product in stock, does not refresh a page straight away, so a card can show an old "Only 3 left" for a while. The checkout always checks the real stock.
 - **A section for a feature you have switched off stays hidden on your store.** It remains on your page until you switch the feature on again, when it appears once more, and you can keep editing and publishing the rest of the page. When you select it in the editor, a note explains that its feature is off. The Owner and the Administrator can **Remove** it from there, or use the button that turns the feature on in the store settings.
 - **A link to a section of the store that is switched off is not shown.** With the blog switched off, a button linking to the blog (or to one of its articles) disappears from your sections instead of leading to a page that does not exist. In a section that has its own "see all" button (the product, post and offer lists), the button goes back to that automatic destination instead. The same goes for the product catalogue, offers, gift cards, loyalty and the other features. The link comes back when the feature does. A link to another site is never removed this way.
-- **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only a **Button link** you set yourself sends it somewhere else. Some designs send it to the blog whatever the category.
+- **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only a **Link** you set on its **See all button** sends it somewhere else. Some designs send it to the blog whatever the category.
 - **Some designs draw the Blog post list as the posts alone**, without the band around them. The section then offers only **What it lists** and **Load more button**.
 - **Plain text pages are separate.** The terms, the privacy and cookie policies, the return policy, the FAQ and shipping information are written in [Pages](/admin/content/pages), not here.
 - **Words on buttons and labels are separate too.** They are changed in [Storefront texts](/admin/content/storefront-texts).

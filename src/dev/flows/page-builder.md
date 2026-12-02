@@ -90,7 +90,26 @@ A section or block is a default-exported `defineBlock({...})` in
   merchant may add), and reaches the component as the prop named by its slot,
   left out while hidden. Django refuses a document without one
   (`static_child_missing`) or with another block in its slot
-  (`static_child_type`).
+  (`static_child_type`). A design that does not draw a part leaves its slot
+  out of the block's `editor.designSettings` list, and the outline then
+  hides the part while it holds nothing (`builderPartDrawn`,
+  `app/utils/builderSettingsFields.ts`). The catalogue build refuses a block
+  whose preset's children plus its parts exceed its `maxBlocks`
+  (`server/utils/builderCatalogue.ts`), and Django's catalogue read applies
+  its per-node cap, `BUILDER_MAX_BLOCKS_PER_NODE`, the same way
+  (`src/builder/storefront.py`).
+- **The bands' "see all" link** is the `seeAllButton` part (`button`) of
+  `products_slider`, `products_grid`, `featured_products`,
+  `blog_posts_carousel`, `blog_posts_grid`, `blog_posts_list`,
+  `offers_preview`, `blog_categories` and `product_categories`. One upgrade
+  step moved `ctaText`/`ctaLink` into it (Django's `_SEE_ALL_BUTTON` in
+  `src/builder/block_upgrades.py`). Unlike the hero's buttons, its label and
+  link are optional: `useButtonElement` takes the text and destination the
+  section computes (the listing, the sort's wording) for an empty part, and a
+  hidden part draws nothing. `Band.vue`, `BandBold.vue` and
+  ekfyseosfyteias' `SectionHeader.vue` take the drawn button, keeping the
+  band's own look (`app/utils/bandButton.ts`) while the merchant chooses no
+  colour or style.
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
   A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
   the node's static parts from its settings (`shared/builder/partUpgrades.ts:
