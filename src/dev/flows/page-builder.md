@@ -80,7 +80,10 @@ A section or block is a default-exported `defineBlock({...})` in
 - `static`: the block's fixed parts by slot, `{ primaryButton: 'button' }`
   (`shared/builder/staticParts.ts`). Each slot holds one node of its block under
   the id derived from its parent's, `staticChildId(parentId, slot)`
-  (`<parentId>-<slot>`), so an upgrade that makes a part, the editor and Django
+  (`<parentId>-<slot>` while it fits a node id's 64 characters, else
+  `<16 hex digits>_<slot>`, an FNV-1a hash of the parent id; a plain id always
+  holds a `-` and a hashed one never does, so the two cannot meet), so an
+  upgrade that makes a part, the editor and Django
   reach the same id and its translations stay keyed to it. A part is made and
   copied with its section, may be hidden (`disabled`) but never moved, copied
   or removed alone, needs no place in `children.allowed` (which lists what a
