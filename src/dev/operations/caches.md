@@ -284,6 +284,14 @@ five route patterns the `page_config` surface declared then, only the first ever
 matched. Both are pinned by `test/unit/server/api/admin/cache/purge.post.spec.ts`
 against keys copied from the production keyspace.
 
+Each phase of a purge (the patterns and record data, then the builder
+pages after the epoch moves) lists the cache once and matches every
+pattern in memory: a listing is a full `SCAN` of the keyspace, and one per
+pattern took the purge past Django's 5 s timeout (storefront #574). The
+Redis driver scans `CACHE_KEY_BATCH` (500) keys a step, matched keys are
+removed that many at a time, and a listing that fails answers 503, which
+Django logs as a failed purge.
+
 The purge endpoint is `POST /api/admin/cache/purge`
 (`server/api/admin/cache/purge.post.ts`), authenticated by the
 `X-Cache-Purge-Token` header compared in constant time against
