@@ -118,7 +118,10 @@ a task killed mid-run is redelivered, so a body must be safe to run twice
   with the Django cache. `src/settings/celery.py` then narrows what gets
   written: `CELERY_TASK_IGNORE_RESULT` with
   `CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED` keeps failures and drops
-  successes.
+  successes. A retry stores a `RETRY` row under the task's id; a final
+  failure overwrites it, and a later success deletes it
+  (`TenantDatabaseBackend.mark_as_done`), so a `RETRY` row is a task
+  retrying now, never one that recovered.
 - Scheduler: `scheduler.beat:CodeOwnedScheduler`. The `CELERY_BEAT_SCHEDULE`
   dict is the whole schedule, plus the `celery.backend_cleanup` entry Celery
   adds itself, and a `scheduler.PeriodicTask` row holds only its state. Beat
@@ -239,9 +242,9 @@ non-suspended store), or every store including suspended ones
 | `sync-boxnow-lockers` | `tenant.tasks.fanout_sync_boxnow_lockers` | every store | daily 02:00 † | `shipping_boxnow.tasks.sync_boxnow_lockers` |
 | `poll-boxnow-tracking` | `tenant.tasks.fanout_poll_boxnow_tracking_batch` | every store | every 15 min | `shipping_boxnow.tasks.poll_boxnow_tracking_batch`: defence against a missed webhook; `expires: 300` |
 | `settle-uncertain-boxnow-creations` | `tenant.tasks.fanout_settle_uncertain_boxnow_creations` | every store, suspended too | every 15 min | `shipping_boxnow.tasks.settle_uncertain_boxnow_creations`: settles BoxNow creations whose outcome stayed uncertain past `BOXNOW_CREATION_SETTLE_SECONDS`; `expires: 300`; see [Shipping](/dev/flows/shipping#creations-whose-answer-was-lost) |
-| `sync-acs-stations` | `tenant.tasks.fanout_sync_acs_stations` | every store | daily 03:00 † | `shipping_acs.tasks.sync_acs_stations` |
+| `sync-acs-stations` | `tenant.tasks.fanout_sync_acs_stations` | every store | daily 03:07 † | `shipping_acs.tasks.sync_acs_stations`: off the poll grid, as the download takes the polls' background slot |
 | `issue-acs-pickup-list` | `tenant.tasks.fanout_issue_daily_acs_pickup_list` | every store | Mon-Fri 16:30 | `shipping_acs.tasks.issue_daily_acs_pickup_list`: an unprinted-voucher refusal returns `blocked_unprinted` and notes each held-back order, no email; only other refusals fail |
-| `poll-acs-tracking` | `tenant.tasks.fanout_poll_acs_tracking_batch` | every store | every 15 min | `shipping_acs.tasks.poll_acs_tracking_batch`: staggered under the ACS rate cap; `expires: 300` |
+| `poll-acs-tracking` | `tenant.tasks.fanout_poll_acs_tracking_batch` | every store | every `ACS_TRACKING_POLL_EVERY_MINUTES` (15) min | `shipping_acs.tasks.poll_acs_tracking_batch`: the shipments whose `next_poll_at` falls before the next run, spaced to what the poll slot serves and capped at `batch_capacity`; each poll expires at the next run and is never retried; `expires: 300` |
 | `issue-held-acs-vouchers` | `tenant.tasks.fanout_issue_held_acs_vouchers` | every store | every 5 min | `shipping_acs.tasks.issue_held_acs_vouchers`: sends the voucher requests held while the store's voucher hold was in force, one first (after a read ACS answers), the rest once a voucher returns; the only retry of a held request; `expires: 240`; [the hold](/dev/flows/shipping#the-voucher-hold-requests-wait-while-acs-is-failing) |
 | `check-stale-acs-shipments` | `tenant.tasks.fanout_check_stale_acs_shipments` | every store | daily 09:00 | `shipping_acs.tasks.check_stale_acs_shipments` |
 | `reconcile-acs-cod-payouts` | `tenant.tasks.fanout_reconcile_acs_cod_payouts` | every store | daily 02:30 † | `shipping_acs.tasks.reconcile_acs_cod_payouts`: idempotent on `(voucher_no, cod_payment_date)` |

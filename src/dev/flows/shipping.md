@@ -1041,11 +1041,18 @@ re-running the candidate query by hand against production.
 
 ### Tracking and order status
 
-`poll_acs_tracking_batch` runs every 15 minutes through the tenant
-fanout, with a distributed mutex and a per-sub-task stagger to stay under
-the carrier's rate cap. `AcsService.poll_shipment_tracking` is split into
-read, API call and persist so a slow response cannot lose
-`last_polled_at`.
+`poll_acs_tracking_batch` runs every `ACS_TRACKING_POLL_EVERY_MINUTES` (15)
+through the tenant fanout, with a distributed mutex, and polls the
+shipments whose `AcsShipment.next_poll_at` falls before the next run,
+never-polled first (`shipping_acs/poll_schedule.py`). A voucher ACS knows
+is due every run; one ACS does not know yet (it knows a voucher from the
+parcel's first scan) is asked about after a twelfth of the time it has
+been unknown (`tracking_unknown_since`), at most every 6 hours. A run
+dispatches no more polls than the poll slot serves before the next run
+(`batch_capacity`, 254 at 3.5 s a poll), each `expires` at the next run,
+and a poll the slots refuse is deferred to the next run rather than
+retried through Celery. `AcsService.poll_shipment_tracking` is split into
+read, API call and persist so a slow response cannot lose `next_poll_at`.
 
 `order_status_for_shipment_state` is the pure mapping from carrier state
 to order status, shared by the live poll and the reconcile command so
@@ -1168,7 +1175,12 @@ precisely a delivered parcel.
 design. Lockers are synced nightly into `BoxNowLocker` by
 `sync_boxnow_lockers` (per-tenant fanout — the table is tenant-scoped)
 and served to the picker through `GET /api/v1/shipping/boxnow/lockers`
-and `.../nearest`.
+and `.../nearest`. Every transaction that writes many lockers (the sync's
+batches and absence update, the hourly catalogue, the stage-store reset,
+the admin's bulk delete) first takes the store's advisory lock
+(`shipping_boxnow/locks.py`, `writing_lockers`), so two writers take turns
+instead of deadlocking (django #896); a wait past the statement timeout is
+retried by the task.
 
 ### Creations whose answer was lost
 
