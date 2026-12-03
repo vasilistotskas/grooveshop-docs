@@ -120,8 +120,10 @@ a task killed mid-run is redelivered, so a body must be safe to run twice
   `CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED` keeps failures and drops
   successes. A retry stores a `RETRY` row under the task's id; a final
   failure overwrites it, and a later success deletes it
-  (`TenantDatabaseBackend.mark_as_done`), so a `RETRY` row is a task
-  retrying now, never one that recovered.
+  (`src/core/result_backend.py`: `TenantDatabaseBackend.mark_as_done`), so a
+  `RETRY` row is a task retrying now. The one exception is a delete that
+  fails with a database error: the success stands, the worker logs a warning
+  ("Could not delete the RETRY row"), and that row stays behind.
 - Scheduler: `scheduler.beat:CodeOwnedScheduler`. The `CELERY_BEAT_SCHEDULE`
   dict is the whole schedule, plus the `celery.backend_cleanup` entry Celery
   adds itself, and a `scheduler.PeriodicTask` row holds only its state. Beat

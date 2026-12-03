@@ -1044,7 +1044,7 @@ re-running the candidate query by hand against production.
 `poll_acs_tracking_batch` runs every `ACS_TRACKING_POLL_EVERY_MINUTES` (15)
 through the tenant fanout, with a distributed mutex, and polls the
 shipments whose `AcsShipment.next_poll_at` falls before the next run,
-never-polled first (`shipping_acs/poll_schedule.py`). A voucher ACS knows
+never-polled first (`src/shipping_acs/poll_schedule.py`). A voucher ACS knows
 is due every run; one ACS does not know yet (it knows a voucher from the
 parcel's first scan) is asked about after a twelfth of the time it has
 been unknown (`tracking_unknown_since`), at most every 6 hours. A run
@@ -1178,7 +1178,7 @@ and served to the picker through `GET /api/v1/shipping/boxnow/lockers`
 and `.../nearest`. Every transaction that writes many lockers (the sync's
 batches and absence update, the hourly catalogue, the stage-store reset,
 the admin's bulk delete) first takes the store's advisory lock
-(`shipping_boxnow/locks.py`, `writing_lockers`), so two writers take turns
+(`src/shipping_boxnow/locks.py`, `writing_lockers`), so two writers take turns
 instead of deadlocking (django #896); a wait past the statement timeout is
 retried by the task.
 
