@@ -71,7 +71,7 @@ A section or block is a default-exported `defineBlock({...})` in
   These two have no wildcards.
 - `linkRefs`: not declared. `defineBlock` derives it from the schema: the
   pointers of every setting made with `builderField.link()` (`/ctaLink`,
-  `/prompt/ctaLink`, `/slides/*/to`, where `*` stands for every list entry). See
+  `/to`, `/slides/*/to`, where `*` stands for every list entry). See
   section 5 below.
 - `limits` (`maxBlocks`, `maxPerTemplate`), `children` (`allowed` types,
   `maxDepth`), `groups`, `templates`, `feature` (a store feature that must be
@@ -110,11 +110,38 @@ A section or block is a default-exported `defineBlock({...})` in
   ekfyseosfyteias' `SectionHeader.vue` take the drawn button, keeping the
   band's own look (`app/utils/bandButton.ts`) while the merchant chooses no
   colour or style.
+- **The content bands' buttons** are static `button` parts too:
+  - `cta_banner` (version 3 to 4): `buttonText`/`buttonLink` moved into
+    `primaryButton` (`app/blocks/cta_banner.block.ts`).
+  - `loyalty_hero` (version 1 to 2): `ctaText`/`ctaLink` and
+    `secondaryCtaText`/`secondaryCtaLink` moved into `primaryButton` and
+    `secondaryButton` (`app/blocks/loyalty_hero.block.ts`), sharing
+    `hero_showcase`'s upgrade step (`_TWO_BUTTONS` in
+    `src/builder/block_upgrades.py`). Both buttons pass `given` defaults to
+    `useButtonElement` (the programme's wording and routes, sign-up and the
+    loyalty programme page), so an empty part still draws the programme's
+    button and a hidden part draws nothing.
+  - `features_grid` (version 2 to 3): the band's link (`ctaText`/`ctaLink`)
+    became `seeAllButton` and the closing card's (`prompt.ctaText`/
+    `prompt.ctaLink`) became `promptButton`, while `prompt` keeps `title` and
+    `text` (`app/blocks/features_grid.block.ts`). Its `limits.maxBlocks` rose
+    from 12 to 14 because the two static parts count among its blocks alongside
+    the twelve `feature_item` cards.
+  - Both the default components (`app/components/PageSection/CtaBanner.vue`,
+    `app/components/PageSection/FeaturesGrid.vue`,
+    `app/components/PageSection/LoyaltyHero.vue`) and the `ekfyseosfyteias`
+    variants (`app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`,
+    `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue`)
+    read each part through `useButtonElement` and mark it with `button.mark`.
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
   A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
   the node's static parts from its settings (`shared/builder/partUpgrades.ts:
-  upgradeIntoParts`); a language's translations follow each setting into the
-  part it moves to (`upgradeNodeTranslations`, by node id).
+  upgradeIntoParts`, and Django's `PartsUpgrade` in
+  `src/builder/block_upgrades.py`); both name each moved setting by JSON
+  pointer (`/ctaText`, `/prompt/ctaText`), so a key can be taken out of an
+  object setting while the object keeps its other keys, and a language's
+  translations follow each setting into the part it moves to
+  (`upgradeNodeTranslations`, by node id).
 
 **Element blocks** are Nuxt UI components a page holds, such as `button`
 (`app/blocks/button.block.ts`): label, link, colour, style, size and icon.
@@ -420,9 +447,9 @@ follows the rename.
   check.
 - **A link is never translatable.** No `linkRefs` pointer is, or sits under, a
   `translatable` pointer, on a block or a document root
-  (`builderRealBlocks.spec.ts` pins it, and Django refuses such a catalogue). That is why
-  `features_grid` translates the text of its prompt (`/prompt/title`, `/prompt/text`,
-  `/prompt/ctaText`) and not the object that also holds its link.
+  (`builderRealBlocks.spec.ts` pins it, and Django refuses such a catalogue). An
+  object setting that holds both text and a link therefore translates its text
+  leaves individually, never the whole object.
 - **Resolving a link.** See the rendering section: `resolveLinks` turns each link
   into the path it has now, and section components still receive a string.
 - **A link to a switched-off feature is taken out too.** `resolveLinks`
@@ -807,7 +834,10 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/` | The blocks: one `<type>.block.ts` per section or child block |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/props.ts` | `sectionProps`: a parsed node as the props of the unchanged component |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/staticParts.ts` | `staticChildId`: a static part's id from its parent's |
-| `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts` | `upgradeIntoParts`: an upgrade step that makes a node's static parts from its settings |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts`, `grooveshop-django-api/src/builder/block_upgrades.py` | `upgradeIntoParts` / `PartsUpgrade`: upgrade steps that make a node's static parts from its settings by JSON pointer (`_SEE_ALL_BUTTON`, `_TWO_BUTTONS`) |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/cta_banner.block.ts`, `app/blocks/features_grid.block.ts`, `app/blocks/loyalty_hero.block.ts` | The content bands whose buttons are static `button` parts |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Default content-band components reading their button parts through `useButtonElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue` | `ekfyseosfyteias` content-band variants reading their button parts through `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/button.block.ts`, `app/composables/useButtonElement.ts` | The `button` element and how a section reads it |
 | `grooveshop-storefront-ui-node-nuxt/scripts/builder/draft-element.ts`, `scripts/builder/elements.ts` | Drafting an element from a Nuxt UI component, and the allowlist |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/element-drift.spec.ts` | Fails when a Nuxt UI upgrade or a theme change moves a prop an element maps |

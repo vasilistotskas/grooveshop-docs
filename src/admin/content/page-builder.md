@@ -233,6 +233,25 @@ What does not show:
 - **The product** is left out when it was deleted. A product that is sold out stays, marked **Sold out**, and offers a back-in-stock alert instead of the buy button when product alerts are on.
 - **The whole section** disappears when nothing is left to show.
 
+## Buttons on a Call to action, Loyalty programme or Feature grid
+
+**Call to action**, **Loyalty programme** and **Feature grid** draw their buttons as parts of the section, listed under it in the outline, like the [See all button](#the-see-all-button-of-a-list) of a list.
+
+1. Open **Content → Edit storefront** and open the page.
+2. Click the button part under the section in the outline, or click the button on the preview.
+3. Set its **Label**, **Link**, **Colour**, **Style**, **Size** and **Icon**, then publish.
+
+| Section | Button parts | When **Label** or **Link** is empty |
+|---|---|---|
+| **Call to action** | **Main button** | Needs both **Label** and **Link**; leave either empty and no button is shown. |
+| **Loyalty programme** | **Main button**, **Second button** | Empty **Label** uses “Join free” and “How it works”; empty **Link** leads to the sign-up page and the loyalty programme page. Each setting replaces only its own default. |
+| **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the closing card's button) | Both need **Label** and **Link** to draw a button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
+
+- **Default** keeps the section's own button look. Choosing a **Colour** or a **Style** draws the button as you set it instead; a **Size** or an **Icon** you choose is always used.
+- **Hide from shoppers**, above a button's settings, takes the button away (on **Loyalty programme**, even when its fields are empty). A button part cannot be moved or removed.
+- Each language has its own **Label**. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)).
+- **Pages saved before keep their buttons.** Existing button texts and links in every language move into these parts automatically, with nothing for you to do.
+
 ## Show the store's shopping promises
 
 **Shopping promises** is a short row of what a shopper can count on: delivery, free shipping, returns and ways to pay. You do not type any of it. Each line is read from your store's own settings, so it changes when they do. The box under the buy button on a product page reads the same data.
