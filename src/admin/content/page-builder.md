@@ -29,7 +29,7 @@ In the editor you can:
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.
 
-1. Open **Content → Edit storefront** and click the section in the outline.
+1. Open **Content → Edit storefront** and click the section in the outline (or its **Image** part, on a hero or a carousel slide).
 2. Under **Image**, press **Choose an image** (**Change image** when one is already there). The **Image library** opens.
 3. Pick a picture, or press **Upload an image**. If that same picture is already in the library, you get the one that is there.
 4. Under **Alt text**, describe the picture for people who cannot see it, in each language of your store, and press **Save alt text**. The text belongs to the picture, so it applies wherever the picture is used. On a page that is already published it changes as soon as you save it, without a publish.
@@ -130,7 +130,7 @@ The **Main heading (h1)** is not shown on the page, in either store design: the 
 
 Some sections show things from your store rather than words you type: **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel**, **Product categories**, **Blog categories** and **Offers**. Under **What it lists** you say what they show. The page reads the items for itself, so names, prices and pictures follow your catalogue within moments, with nothing to publish.
 
-1. Open **Content → Edit storefront** and click the section in the outline.
+1. Open **Content → Edit storefront** and click the section in the outline (or its **Image** part, on a hero or a carousel slide).
 2. Under **What it lists**, choose how the items are found, and fill in what it asks for (see the table).
 3. Publish.
 
@@ -194,7 +194,7 @@ A **Blog post list** can go on past the posts it first shows. Turn on **Load mor
 **Hero with picture and search** is the top of a page that sells and searches at once: a heading, a short line under it, a picture, the store search, two buttons and one product the visitor can add to the cart on the spot. It is made for the top of a page.
 
 1. Open **Content → Edit storefront** and open the page.
-2. Add the section **Hero with picture and search**. A new one starts with the **Search field** on.
+2. Add the section **Hero with picture and search**. A new one starts with its **Search field** part shown.
 3. Fill in what you need and publish. Every setting is optional:
 
 | Setting | What it does |
@@ -202,36 +202,49 @@ A **Blog post list** can go on past the posts it first shows. Turn on **Load mor
 | **Eyebrow** | A small line above the heading. |
 | **Heading** and **Heading, second line** | The two lines of one heading. The second line is drawn in the accent colour. Together they are the page's main heading (see **Main heading (h1)** above). |
 | **Subheading** | The line under the heading. |
-| **Image** and **Image on phones** | The picture. Phones and tablets show **Image on phones** when you set one, and **Image** otherwise. |
-| **Decorative image** | Turn it on when the picture adds nothing a screen reader user needs. While it is off, a picture with no description of its own takes the description of **Image**, and when that has none either, the hero's heading. |
-| **Picture link** | Makes the picture a link, to a page of your store or to another site. It becomes a link only when the picture has a description or the hero has a heading to name it. |
-| **Search field** | Shows the store search. Only when the store has a product catalogue. |
-| **Search field text** | The question inside the field. Empty: the store's own search wording, such as “Search the shop”. In the **Bold** style the field has its own search button beside it, except on a phone. |
 | **Product** | One product, shown with its picture, name, price, stock state and, with reviews on, rating. |
 | **Add to cart button** | Shows the buy button on that product. On by default. |
 | **Colour scheme** | See [Draw a band light or dark](#draw-a-band-light-or-dark). |
 | **Style** | **Bold** draws the hero heavier: see [Give a section the bold look](#give-a-section-the-bold-look). **Default**: the look it always had. |
 
-The two buttons are parts of the hero, **Main button** and **Second button**, listed under it in the outline. Click one there, or click the button on the preview, to set it:
+The picture, the search field and the two buttons are parts of the hero — **Image**, **Search field**, **Main button** and **Second button** — listed under it in the outline. Click one there, or click the picture, search field or button on the preview, to set it:
 
-| Setting | What it does |
-|---|---|
-| **Label** and **Link** | What the button says and where it leads: a page of your store or another site. A link to another site opens that address. |
-| **Colour**, **Style** and **Size** | How the button is drawn. **Default**: the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow (the arrow not on a phone). Choosing a **Colour** or a **Style** draws the button as you set it, without that shade and arrow. |
-| **Icon** | An icon before the label. |
+| Part | Settings | What they do |
+|---|---|---|
+| **Image** | **Image**, **Image on phones**, **Decorative image**, **Link** | Replace the hero's old picture, decorative and **Picture link** settings. Phones and tablets show **Image on phones** when you set one, and **Image** otherwise; each picture's alt text lives on the picture in the image library, per language. Turn **Decorative image** on when the picture adds nothing a screen reader user needs; while it is off, a picture with no description takes the description of **Image**, and when that has none either, the hero's heading. **Link** makes the picture a link to a page of your store or to another site, only when the picture has a description or the hero has a heading to name it. |
+| **Search field** | **Placeholder** | Replaces the old **Search field text** setting: the question inside the field. Empty: the store's own search wording, such as “Search the shop”. In the **Bold** style the field has its own search button beside it, except on a phone. There is no separate switch for search: use **Hide from shoppers**, above its settings, to hide the search field. |
+| **Main button** and **Second button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | **Label** and **Link** set what the button says and where it leads (a page of your store or another site; a link to another site opens that address). **Default** keeps the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow (the arrow not on a phone). Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** draws the button without that shade and arrow. |
 
-A button can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own label, as every text has.
+Any part can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own **Label** and **Placeholder**, as every text has. Pages saved before keep their picture, search and buttons: existing settings move into these parts automatically, and a hero whose search was switched off has its **Search field** part hidden.
 
 On a phone the parts are stacked in the order heading, subheading, picture, search, buttons, product. On a phone the two buttons share one line, each taking half; a longer text wraps inside its button, so no word is cut. On a phone the featured product's buy button sits on its own row under the picture and the text; in the **Bold** style it stays beside the price, as an icon. On a desk the text, the search and the buttons are on the left, and the picture over the product on the right. With neither a picture nor a product, the hero is a single column.
 
 What does not show:
 
-- **The picture** is left out when none is chosen or the chosen one was deleted.
+- **The picture** is left out when none is chosen, the chosen one was deleted, or the **Image** part is hidden.
 - **A button** needs both its label and its link, and is left out while it is hidden. A link to a section of the store that is switched off is not shown (see Good to know), so that button disappears.
 - **The main heading** comes from this section only when it has a heading. Without one, the page keeps its own title.
-- **The search field and the product** are left out when the product catalogue is switched off. **The buy button** is left out when the cart is switched off.
+- **The search field and the product** are left out when the product catalogue is switched off, and the search field is also left out while its part is hidden. **The buy button** is left out when the cart is switched off.
 - **The product** is left out when it was deleted. A product that is sold out stays, marked **Sold out**, and offers a back-in-stock alert instead of the buy button when product alerts are on.
 - **The whole section** disappears when nothing is left to show.
+
+## Buttons and pictures on a Hero banner or Hero carousel
+
+**Hero banner** and each **Slide** inside a **Hero carousel** draw their two buttons and picture as parts, listed under the **Hero banner** or under each **Slide** in the outline.
+
+1. Open **Content → Edit storefront** and open the page.
+2. Click the part under the **Hero banner** or under a **Slide** in the outline, or click the button or picture on the preview.
+3. Set its fields and publish.
+
+| Part | Settings | What they replace and how they work |
+|---|---|---|
+| **Main button** and **Second button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Both need **Label** and **Link** to show a button. On a **Slide** with no copy or buttons of its own, the **Link** of its **Main button** still makes the whole slide picture a link. **Default** keeps the section's own button look (on a **Slide**, the main button with an arrow on larger screens); each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting, and choosing a **Colour** or a **Style** drops the look's own touches. |
+| **Image** | **Image**, **Image on phones**, **Decorative image** | Replace the old picture, phone picture and decorative settings. Neither **Hero banner** nor a **Slide** offers a **Link** on its **Image** part: a banner picture is never a link, and a picture-only slide uses its **Main button**'s **Link**. |
+
+- **Hide from shoppers**, above a part's settings, takes that button or picture away. A part cannot be moved or removed.
+- Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so that button disappears.
+- An artwork-only **Hero carousel** (one with no slides, using **Images**, **Images on phones** and **Link** on the section itself) is unchanged.
+- **Pages saved before keep their buttons and pictures.** Existing settings and translations move into these parts automatically, with nothing for you to do.
 
 ## Buttons on a Call to action, Loyalty programme or Feature grid
 
@@ -298,7 +311,7 @@ Both layouts take an **Eyebrow**, a **Title** and a **Subheading**, and end in a
 
 Five sections can be drawn in a heavier look: **Hero with picture and search**, **Product grid**, **Blog categories**, **Blog post grid** and **Newsletter sign-up**. It draws heavier headings, a small line above the heading in the accent colour where the section has an **Eyebrow** and, in the product, post and category bands, links drawn as text with an arrow.
 
-1. Open **Content → Edit storefront** and click the section in the outline.
+1. Open **Content → Edit storefront** and click the section in the outline (or its **Image** part, on a hero or a carousel slide).
 2. Set **Style** to **Bold**. **Default** keeps the look the section always had.
 3. Publish.
 

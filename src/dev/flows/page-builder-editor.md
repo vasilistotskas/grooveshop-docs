@@ -223,11 +223,19 @@ the library store's target (`useBuilderLibraryStore`: a document and a
 
 The settings pane (`Builder/Inspector`, the right sidebar; a drawer below the
 `lg` breakpoint) shows a form for the selected node (`Builder/SettingsForm`).
-The form is not written per block: `builderSettingsFields`
+The form is not written per block: `builderSettingsFields(definition, design, part)`
 (`app/utils/builderSettingsFields.ts`) reads the block's settings schema as the
 catalogue publishes it (`blockSettingsJsonSchema`, `shared/builder/jsonSchema.ts`,
 the same JSON Schema Django validates with) and gives each setting a control
-(`Builder/SettingField`), in the order the schema declares them:
+(`Builder/SettingField`), in the order the schema declares them. For a static
+part (`builderStaticPart` in `app/utils/builderWorkingCopy.ts`), the form is
+also narrowed to the settings the parent slot declares in
+`editor.partSettings` (`shared/types/builder.ts`, validated against the
+element's schema at load by `app/utils/builderEditorBlocks.ts:
+buildEditorBlocks`) — for example, `hero_banner`'s and `hero_slide`'s `image`
+slot omits `link` because neither draws a linked picture. Any setting a design
+or slot omits that still holds a value or has a validation problem stays
+reachable under `undrawn` in `Builder/SettingsForm.vue` so it can be cleared:
 
 | Schema | Control |
 |---|---|
@@ -457,11 +465,15 @@ every design draws the preview with its own components and chrome.
   `PageSection/Renderer.vue`). The wrapper is `display: contents`, so the
   store's grids and gaps are unchanged, and it does not depend on a design
   passing attributes to its root; a shopper's page has none. A click on a
-  section selects it (`pick`), whatever it was on. A static part marks its own
-  element inside its section (`useBuilderPartMark`, from the section id
-  `PageSection/Renderer.vue` provides on the canvas only), so a click on a
-  hero's button picks the button: the innermost mark wins, and a part is
-  outlined by its own box rather than by what it holds. A selection made in the
+  section selects it (`pick`), whatever it was on. On the canvas only,
+  `PageSection/Renderer.vue` calls `provideBuilderPartMark()`, and
+  `useBuilderPartMark` (`app/composables/useBuilderPartMark.ts`) marks any
+  static part's own element from the `nodeId` that `sectionProps`
+  (`shared/builder/props.ts`) attaches to its props — at any depth, so a click
+  on a hero's button, picture or search field, or on a carousel slide's button
+  or picture, picks that part: the innermost mark wins
+  (`app/builder/canvas/bridge.ts`), and a part is outlined by its own box
+  rather than by what it holds. A selection made in the
   outline is sent to the canvas (`select`), which brings it into view, its
   top just under the store's pinned header (whatever is `sticky` or `fixed`
   at the top of the viewport, measured there, in every design), and keeps it
@@ -743,7 +755,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 
 **The ask.** `useBuilderAssistantStore` (`app/stores/builderAssistant.ts`) holds the conversation (sent back with every ask: the gateway holds none), the stream and the result. `POST /api/builder/assistant` reads the body with `readCappedJson` (`server/utils/readCappedJson.ts`: at most `BUILDER_ASSISTANT_BODY_MAX_BYTES`, counted on the bytes that arrive from the request's stream and the read stopped past it with 413, whatever `Content-Length` says or omits; a body that is not JSON is 400), then validates it (`ZodBuilderAssistantRequest`: the working copy of the document with unsaved edits, the selected node or `null`, `mode` `change` or `ideas`, the message, the history, the editor's locale) and calls the agent gateway's `POST /builder/assistant` with `callGatewayAssistant` (`server/utils/builderAssistant.ts`): `node:http(s)`, because the gateway names the store by the real `Host` header and `fetch` cannot set it, with `Authorization: StaffBearer <token>`. The base URL is `NUXT_AGENT_GATEWAY_URL`, required at boot. The answer goes to the browser as it comes: a `text/event-stream` of `delta`, `tool`, `proposal`, `ideas`, `error`, `done` (`ZodBuilderAssistantPayloads`; a stream that ends without `done` or `error` is a failed turn), or a JSON refusal `{ error, code }` before it starts (`resetsAt` for `budget_exhausted`, `Retry-After` for `rate_limited`). A gateway 5xx never forwards its body, except the gateway's one documented 503, `{ error, code: 'unavailable' }` (Redis or Django could not be asked), which the panel says as "can't be reached right now, the page is unchanged"; a 5xx body cut off or of any other shape is dropped. Closing the response destroys the upstream request. What the assistant can do comes from `GET /api/builder/assistant` (Django's `builder/assistant`: `available`, `settingsUrl` for a role that may change the AI profile, `budget: { exhausted, resetsAt }`), which gives the panel its no-profile and budget states; the renewal date is printed as Django wrote it (`builderAssistantRenewalDate`).
 
-**What is asked.** The suggested asks come from the selected block's definition and the store's design (`builderAssistantAsks`, `app/utils/builderAssistant.ts`): text where a setting `builderSettingsFields(definition, design)` offers is translatable, images where it holds media, links where it holds a link, order where the block has children or a list. Never from a design's name: webside's `hero_carousel`, whose design draws no translatable setting, gets no text asks.
+**What is asked.** The suggested asks come from the selected block's definition, the store's design and, for a static part, its parent slot (`builderAssistantAsks(definition, design, part)`, `app/utils/builderAssistant.ts`, with `part` from `builderStaticPart` in `Builder/Assistant.vue`): text where a setting `builderSettingsFields(definition, design, part)` offers is translatable, images where it holds media, links where it holds a link, order where the block has children or a list. Never from a design's name: webside's `hero_carousel`, whose design draws no translatable setting, gets no text asks, and a static part whose `editor.partSettings` omits `link` (such as `hero_banner`'s or `hero_slide`'s `image` part) gets no link ask.
 
 **The assistant proposes, the person's Keep writes.** It answers whole copies (`proposal` after each write, up to three `ideas`). `builderAssistantChanges` turns them into changes against the document AS SENT, so an edit the person makes elsewhere is never reverted by a Keep: a setting with every language's text (only for what the block writes per language: `translatable`), whether a node is hidden, nodes **added** (ids the copy does not hold), **removed** (ids the proposal does not hold), **moved** to another parent (a change of its own, with everything below the node), and the order of the nodes both copies list under one parent. A node-scoped ask offers only the changes inside that node and below it (`builderAssistantChangesWithin`): the gateway refuses a write outside the selected node (`outside_selection`), and one that arrived anyway would let a Keep overwrite an edit made elsewhere while the assistant worked, which the out-of-date check, watching the node alone, would not notice. The panel lists the changes field by field (a move reads `Move: {name}`). A change that puts a node under a node the assistant adds waits for that addition (`builderAssistantNeeds`): its row says `Needs {name} first` with Keep off until the addition is kept, and Keep all keeps both. The canvas draws what keeping would make in place of the editor's copy (`Builder/Canvas.vue`; the `changed` command outlines the sections), which stays untouched.
 
@@ -874,7 +886,8 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderRecordPicker.ts` | The picker's records, groups and labels |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/link-search.get.ts` | Records that match what is typed |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/link-labels.get.ts` | The names of the records a document names |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/builderSettingsFields.ts` | Settings fields from a block's schema |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderSettingsFields.ts` | Settings fields from a block's schema, narrowed by `editor.designSettings` and `editor.partSettings` |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderEditorBlocks.ts` | Editor block registry and load-time validation of `editor.partSettings` |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/jsonSchema.ts` | A block's settings as JSON Schema |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/History.vue` | Undo, redo, save status |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/ConflictDialog.vue` | Keep mine or load theirs |
