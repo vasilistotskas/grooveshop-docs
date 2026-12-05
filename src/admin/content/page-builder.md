@@ -29,7 +29,7 @@ In the editor you can:
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.
 
-1. Open **Content → Edit storefront** and click the section in the outline (or its **Image** part, on a hero or a carousel slide).
+1. Open **Content → Edit storefront** and click the section in the outline. On a hero or a carousel slide, click its **Image** part instead: the picture is set there.
 2. Under **Image**, press **Choose an image** (**Change image** when one is already there). The **Image library** opens.
 3. Pick a picture, or press **Upload an image**. If that same picture is already in the library, you get the one that is there.
 4. Under **Alt text**, describe the picture for people who cannot see it, in each language of your store, and press **Save alt text**. The text belongs to the picture, so it applies wherever the picture is used. On a page that is already published it changes as soon as you save it, without a publish.

@@ -233,7 +233,8 @@ also narrowed to the settings the parent slot declares in
 `editor.partSettings` (`shared/types/builder.ts`, validated against the
 element's schema at load by `app/utils/builderEditorBlocks.ts:
 buildEditorBlocks`) — for example, `hero_banner`'s and `hero_slide`'s `image`
-slot omits `link` because neither draws a linked picture. Any setting a design
+slot omits `link` because neither draws the image part's link (a picture-only
+slide still links its whole picture, through its primary button part's `to`). Any setting a design
 or slot omits that still holds a value or has a validation problem stays
 reachable under `undrawn` in `Builder/SettingsForm.vue` so it can be cleared:
 
