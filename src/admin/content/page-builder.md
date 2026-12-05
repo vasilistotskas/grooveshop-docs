@@ -40,7 +40,7 @@ Some sections have more than one place for a picture:
 - **Image on phones** is the crop phones and tablets see. Leave it empty and they see the same picture. Some store designs do not use it.
 - **Images**, on the **Hero carousel**, holds several pictures, added one at a time and shown in that order. **Images on phones** goes by position: its first picture stands in for the first of **Images**.
 
-**Decorative image** is for a picture that adds nothing a screen reader user needs. Set it to **On**, and the picture is left out for them. Leaving the alt text empty does not do this: a hero, a slide or a picture beside text with no alt text is described by its heading instead.
+**Decorative image** is for a picture that adds nothing a screen reader user needs. Set it to **On**, and the picture is left out for them. Leaving the alt text empty does not do this: a hero, a slide or a picture beside text with no alt text is described by its heading instead (in some store designs, a picture beside text is described by its caption).
 
 ## When a colleague edits at the same time
 
