@@ -261,9 +261,10 @@ When it is refused:
 - **A voucher request or cancellation is already in progress:** try again in a few minutes.
 - **The number is already on this shipment:** enter the portal voucher number instead.
 - **The number already belongs to another shipment:** check in ACS's portal which order the voucher belongs to.
+- **The number was already retired from this shipment** (an earlier replacement took it off): it cannot be used again.
 - **ACS does not report the voucher for your store:** check the number in ACS's portal. (The one exception is a voucher listed as our own unused voucher for this shipment that ACS would not delete, which is accepted with **Confirmed by hand** filled in.)
 
-**When it accepts the number by itself.** Only when ACS reports a recipient that matches the name the order's voucher request sent (accents, capitals and extra spaces are ignored), and no other order waiting for a voucher check was sent to the same recipient. In every other case — ACS names a different or masked recipient, gives no recipient, knows the voucher only from a refused pickup list, or another waiting order has the same recipient — the action refuses and tells you why. Check in ACS's portal that the voucher is really this order's parcel, click **Replace with a portal voucher** again, and write in **Confirmed by hand** how you confirmed it. That text is kept on the order.
+**When it accepts the number by itself.** Only when ACS reports a recipient that matches the name the order's voucher request sent (accents, capitals and extra spaces are ignored), and no other order whose parcel has not been picked up yet (or that waits for a voucher check) is for the same recipient. In every other case — ACS names a different or masked recipient, gives no recipient, knows the voucher only from a refused pickup list, or another such order has the same recipient — the action refuses and tells you why. Check in ACS's portal that the voucher is really this order's parcel, click **Replace with a portal voucher** again, and write in **Confirmed by hand** how you confirmed it. That text is kept on the order.
 
 ### A parcel that is not moving
 
