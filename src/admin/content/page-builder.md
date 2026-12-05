@@ -29,7 +29,7 @@ In the editor you can:
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.
 
-1. Open **Content → Edit storefront** and click the section in the outline. On a hero or a carousel slide, click its **Image** part instead: the picture is set there.
+1. Open **Content → Edit storefront** and click the section in the outline. On a hero, a carousel slide or an **Image with text** section, click its **Image** part instead: the picture is set there.
 2. Under **Image**, press **Choose an image** (**Change image** when one is already there). The **Image library** opens.
 3. Pick a picture, or press **Upload an image**. If that same picture is already in the library, you get the one that is there.
 4. Under **Alt text**, describe the picture for people who cannot see it, in each language of your store, and press **Save alt text**. The text belongs to the picture, so it applies wherever the picture is used. On a page that is already published it changes as soon as you save it, without a publish.
@@ -264,6 +264,23 @@ What does not show:
 - **Hide from shoppers**, above a button's settings, takes the button away (on **Loyalty programme**, even when its fields are empty). A button part cannot be moved or removed.
 - Each language has its own **Label**. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)): the button disappears on **Call to action** and **Feature grid**, and on **Loyalty programme** goes back to its default page.
 - **Pages saved before keep their buttons.** Existing button texts and links in every language move into these parts automatically, with nothing for you to do.
+
+## Picture and button on Image with text
+
+**Image with text** draws its picture and its button as parts, listed under the section in the outline.
+
+1. Open **Content → Edit storefront** and open the page.
+2. Click the **Image** or **Main button** part under **Image with text** in the outline, or click the picture or button on the preview.
+3. Set its fields and publish.
+
+| Part | Settings | What they replace and how they work |
+|---|---|---|
+| **Image** | **Image**, **Decorative image** | Replace the old picture and decorative settings. **Image with text** does not offer **Image on phones** or **Link** on its **Image** part: it shows the one picture on every screen and never turns it into a link. |
+| **Main button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Needs both **Label** and **Link** to show a button. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting, and in a design that draws it as a text link with an arrow, choosing any of those four switches it to a button. |
+
+- **Hide from shoppers**, above a part's settings, takes that picture or button away. A part cannot be moved or removed.
+- Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so the button disappears.
+- **Pages saved before keep their picture and button.** Existing settings and translations move into these parts automatically, with nothing for you to do.
 
 ## Show the store's shopping promises
 
