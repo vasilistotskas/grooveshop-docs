@@ -155,7 +155,7 @@ A **Product grid** and a **Blog post grid** also have settings that [Give a sect
 |---|---|
 | **Label** | The button's words. Empty: the section's own, such as “All products” or “All posts”. |
 | **Link** | Where it leads. Empty: what the section lists, as described in the next section and under [Good to know](#good-to-know). |
-| **Colour**, **Style**, **Size** and **Icon** | How the button is drawn. **Default**: the section's own look. Choosing a **Colour** or a **Style** draws it as you set it instead. |
+| **Colour**, **Style**, **Size** and **Icon** | How the button is drawn. **Default**: the section's own look; each one you choose replaces only that setting of it. |
 
 **Hide from shoppers**, above its settings, takes the button away; it cannot be moved or removed. Each language has its own label. Some designs draw no button on a **Blog post list**; there the part is not listed.
 
@@ -232,6 +232,25 @@ What does not show:
 - **The search field and the product** are left out when the product catalogue is switched off. **The buy button** is left out when the cart is switched off.
 - **The product** is left out when it was deleted. A product that is sold out stays, marked **Sold out**, and offers a back-in-stock alert instead of the buy button when product alerts are on.
 - **The whole section** disappears when nothing is left to show.
+
+## Buttons on a Call to action, Loyalty programme or Feature grid
+
+**Call to action**, **Loyalty programme** and **Feature grid** draw their buttons as parts of the section, listed under it in the outline, like the [See all button](#the-see-all-button-of-a-list) of a list.
+
+1. Open **Content → Edit storefront** and open the page.
+2. Click the button part under the section in the outline, or click the button on the preview.
+3. Set its **Label**, **Link**, **Colour**, **Style**, **Size** and **Icon**, then publish.
+
+| Section | Button parts | When **Label** or **Link** is empty |
+|---|---|---|
+| **Call to action** | **Main button** | Needs both **Label** and **Link**; leave either empty and no button is shown. |
+| **Loyalty programme** | **Main button**, **Second button** | Empty **Label** uses “Join free” and “How it works”; empty **Link** leads to the sign-up page and the loyalty programme page. Each setting replaces only its own default. |
+| **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the button inside the closing card) | Both need **Label** and **Link** to draw a button. The **Closing card button**'s **Link** also makes the whole closing card a link, even without a **Label** and so with no button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
+
+- **Default** keeps the section's own button look. Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** also drops the look's own touches, such as an arrow.
+- **Hide from shoppers**, above a button's settings, takes the button away (on **Loyalty programme**, even when its fields are empty). A button part cannot be moved or removed.
+- Each language has its own **Label**. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)): the button disappears on **Call to action** and **Feature grid**, and on **Loyalty programme** goes back to its default page.
+- **Pages saved before keep their buttons.** Existing button texts and links in every language move into these parts automatically, with nothing for you to do.
 
 ## Show the store's shopping promises
 
