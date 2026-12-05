@@ -93,9 +93,19 @@ A section or block is a default-exported `defineBlock({...})` in
   (`static_child_type`). A design that does not draw a part leaves its slot
   out of the block's `editor.designSettings` list, and the outline then
   hides the part while it holds nothing (`builderPartDrawn`,
-  `app/utils/builderSettingsFields.ts`). The catalogue build refuses a block
-  whose preset's children plus its parts exceed its `maxBlocks`
-  (`server/utils/builderCatalogue.ts`), and Django's catalogue read applies
+  `app/utils/builderSettingsFields.ts`). A block whose slot does not draw
+  every setting of its element (such as `image`'s `link` on `hero_banner` or
+  `hero_slide`) narrows what that slot's form and the AI assistant offer with
+  `editor.partSettings` (`shared/types/builder.ts`,
+  `app/utils/builderSettingsFields.ts`, `app/utils/builderAssistant.ts`);
+  `defineBlock` checks the slot names and list shape, and
+  `app/utils/builderEditorBlocks.ts: buildEditorBlocks` checks each listed
+  setting against the element's schema and ensures no required setting is
+  omitted. The catalogue build refuses a block whose preset's children plus
+  its parts exceed its `maxBlocks`, and refuses a static part whose element
+  declares a `nodeId` setting (reserved because `sectionProps` adds `nodeId`
+  to every static part's props for canvas marking;
+  `server/utils/builderCatalogue.ts`), and Django's catalogue read applies
   its per-node cap, `BUILDER_MAX_BLOCKS_PER_NODE`, the same way
   (`src/builder/storefront.py`).
 - **The bands' "see all" link** is the `seeAllButton` part (`button`) of
@@ -133,26 +143,86 @@ A section or block is a default-exported `defineBlock({...})` in
     variants (`app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`,
     `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue`)
     read each part through `useButtonElement` and mark it with `button.mark`.
+- **The heroes' buttons, pictures and search** are static parts too:
+  - `hero_showcase` (version 2 to 3, `app/blocks/hero_showcase.block.ts`):
+    `/image`, `/mobileImage`, `/imageDecorative` and `/imageLink` moved into
+    the `image` part (`image@1`), and `/searchPlaceholder` moved into the
+    `search` part (`search@1`) with `shownBy: '/showSearch'` (version 1 to 2
+    had already moved the two buttons into `primaryButton` and
+    `secondaryButton`). Because `showSearch` is gone, a page whose search was
+    off upgrades with `disabled: true` on its `search` part; a new hero's
+    `search` part starts enabled. Both `PageSection/HeroShowcase.vue` and
+    `PageSection/HeroShowcaseBold.vue` read all four parts through
+    `app/composables/useHeroShowcase.ts`.
+  - `hero_banner` (version 4 to 5, `app/blocks/hero_banner.block.ts`): its
+    two buttons (`ctaText`/`ctaLink`, `secondaryCtaText`/`secondaryCtaLink`)
+    and picture (`image`, `mobileImage`, `imageDecorative`) became
+    `primaryButton`, `secondaryButton` and `image` parts (Django's
+    `_HERO_PARTS` in `src/builder/block_upgrades.py`). `limits.maxBlocks` is
+    7 (four `stat` children plus the three static parts). Its
+    `editor.partSettings.image` restricts the slot to `['image',
+    'mobileImage', 'decorative']` because the banner never draws a linked
+    picture. Both `app/components/PageSection/HeroBanner.vue` and
+    `app/components/PageSection/variants/ekfyseosfyteias/Hero.vue`
+    (`designSettings.ekfyseosfyteias` lists the three slots) read the parts
+    through `useImageElement` and `useButtonElement`.
+  - `hero_slide` (version 3 to 4, `app/blocks/hero_slide.block.ts`): the
+    **first static parts inside a list child**. Each slide of `hero_carousel`
+    (`children.maxDepth: 2` in `app/blocks/hero_carousel.block.ts`: slides at
+    level 2, each slide's static parts at level 3) holds `primaryButton`,
+    `secondaryButton` and `image` parts, sharing Django's `_HERO_PARTS` and
+    the same `editor.partSettings.image` (`['image', 'mobileImage',
+    'decorative']`). `app/components/PageSection/HeroCarousel.vue` reads each
+    slide's parts through `useImageElement` and `useButtonElement`, keeps the
+    full-picture link from `slide.primaryButton?.to` when a slide has no copy
+    (`!item.hasCopy`), and leaves the flat artwork-only form (`artworks`,
+    `mobileArtworks`, `link`) unchanged.
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
   A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
   the node's static parts from its settings (`shared/builder/partUpgrades.ts:
-  upgradeIntoParts`, and Django's `PartsUpgrade` in
+  upgradeIntoParts`, and Django's `PartsUpgrade` / `UpgradePart` in
   `src/builder/block_upgrades.py`); both name each moved setting by JSON
   pointer (`/ctaText`, `/prompt/ctaText`), so a key can be taken out of an
   object setting while the object keeps its other keys, and a language's
   translations follow each setting into the part it moves to
-  (`upgradeNodeTranslations`, by node id).
+  (`upgradeNodeTranslations`, by node id). An `UpgradePart` may also name
+  `shownBy` (Django's `shown_by`), a pointer to a boolean setting that
+  controlled whether the part was shown: the step drops that setting and
+  creates the part with `disabled: true` unless the setting held `true`.
 
-**Element blocks** are Nuxt UI components a page holds, such as `button`
-(`app/blocks/button.block.ts`): label, link, colour, style, size and icon.
-`scripts/builder/draft-element.ts <type>` drafts one from the component's prop
-types, read with the TypeScript compiler over Nuxt's generated app tsconfig, so a
-theme prop's values (`color`, `variant`, `size`) are this build's theme, and from
-the allowlist `scripts/builder/elements.ts` (never `as`, `ui`, `class`, events
-or raw HTML). The draft is reviewed and committed like any block, and
-`test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade or a
-theme change moves a prop an element maps, so the element gets a reviewed
-version and upgrade step instead of pages that no longer render as saved.
+**Element blocks** are reusable blocks that sit as static parts inside
+sections and child blocks:
+
+- `button` (`app/blocks/button.block.ts`, `app/composables/useButtonElement.ts`):
+  drafted from Nuxt UI's `UButton` (`label`, `to`, `color`, `variant`, `size`,
+  `icon`). `scripts/builder/draft-element.ts <type>` drafts a Nuxt UI element
+  from the component's prop types, read with the TypeScript compiler over
+  Nuxt's generated app tsconfig, so a theme prop's values (`color`, `variant`,
+  `size`) are this build's theme, and from the allowlist
+  `scripts/builder/elements.ts` (never `as`, `ui`, `class`, events or raw
+  HTML). The draft is reviewed and committed like any block, and
+  `test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade
+  or a theme change moves a prop an element maps, so the element gets a
+  reviewed version and upgrade step instead of pages that no longer render as
+  saved.
+- `image` (`app/blocks/image.block.ts`, `app/composables/useImageElement.ts`,
+  `app/utils/builderImage.ts`): a platform element holding `image` and
+  `mobileImage` (`builderField.ref('media', { onMissing: 'empty' })`), an
+  explicit `decorative` boolean, and an optional `link`
+  (`builderField.link()`). Alt text lives on the media asset itself, per
+  language. `useImageElement` resolves ready assets (`readyImage`),
+  `decorative`, the resolved `link` (`useLinkTo`) and the canvas `mark`
+  (`useBuilderPartMark`), returning `undefined` when the part is hidden or
+  neither picture is ready; `imagePartShown` and `imagePartAlt`
+  (`app/utils/builderImage.ts`) pick the device's picture (`mobileImage` on a
+  phone or tablet when ready, else `image`) and alt text (`''` when
+  `decorative`, else the shown picture's alt, else the desk picture's alt,
+  else the section's fallback).
+- `search` (`app/blocks/search.block.ts`,
+  `app/composables/useSearchElement.ts`): a platform element holding an
+  optional translatable `placeholder` (up to 100 characters), drawn with the
+  store's search field (`useSearchFieldPart`). `useSearchElement` returns
+  `placeholder` and the canvas `mark`, or `undefined` when the part is hidden.
 
 A definition holds **data only, never a component**: the server reads every
 definition and must not bundle rendering code. The renderer maps `type` to its
@@ -260,7 +330,11 @@ gives nothing for an image that is missing or failed.
 Section components never read blocks. `shared/builder/props.ts:
 sectionProps(node, id, registry)` turns a parsed node into the component's props: its
 settings, plus each list of child blocks (a disabled one left out) under the
-prop `childList` names, and each static part under the prop of its slot. The same function feeds the page-heading rules
+prop `childList` names, and each static part under the prop of its slot, with
+the part's node id added as `nodeId` (`{ ...sectionProps(part, partId, registry),
+nodeId: partId }`) so `useBuilderPartMark` (`app/composables/useBuilderPartMark.ts`)
+marks a part on the canvas at any depth — a section's part or a list child's
+part such as a `hero_slide`'s buttons and picture. The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
 
 The home's sections, block by block. Two of them, `hero_showcase` and
@@ -268,22 +342,24 @@ The home's sections, block by block. Two of them, `hero_showcase` and
 delivery, shipping, returns and payment facts) as well as what is typed in.
 
 - **`hero_showcase`** (`app/blocks/hero_showcase.block.ts`,
-  `app/components/PageSection/HeroShowcase.vue`) is a heading in two lines
+  `app/components/PageSection/HeroShowcase.vue`,
+  `app/composables/useHeroShowcase.ts`) is a heading in two lines
   (`heading`, `headingAccent`, both in the page's one h1: `hero_showcase` is in
   `HEADING_SECTION_TYPES` and `sectionsHeadingText` joins the two; it is also in
   `HEADING_FROM_PROPS`, like `hero_banner`, so it owns the page's h1 only when
   its props give a heading: `ownsHeading` in `shared/pageSections.ts` asks
   `propsHeading`, and a hero with neither line leaves the page its own h1), a
-  sub-line, an `image` (a `media` ref) with a `mobileImage`, an explicit
-  `imageDecorative`, an `imageLink`, the store search (`showSearch`), two
-  buttons, its static parts `primaryButton` and `secondaryButton` (`button`
-  elements; version 2 moved `ctaText`/`ctaLink` and
-  `secondaryCtaText`/`secondaryCtaLink` into them, translations included, and
-  both looks read them through `useButtonElement`: the merchant's colour,
-  style, size and icon over the look's own, the bold look's deep shade and
-  arrow only on a button left to it), and one `product` ref drawn by `Product/Spotlight.vue`
-  (`showAddToCart`). The component lays one list of parts out in the order a
-  phone reads them and places them in two columns by CSS grid on a desk.
+  sub-line, four static parts — `image` (`image` element, with its `mobileImage`,
+  `decorative` and `link`), `search` (`search` element, with its `placeholder`,
+  hidden to switch off), and `primaryButton` and `secondaryButton` (`button`
+  elements; version 2 moved the buttons and version 3 moved the picture and
+  search, translations included; both looks read them through
+  `useHeroShowcase`: `useImageElement`, `useSearchElement`, `useButtonElement`,
+  with the merchant's colour, style, size and icon over the look's own, and the
+  bold look's deep shade and arrow only on a button left to it) — and one
+  `product` ref drawn by `Product/Spotlight.vue` (`showAddToCart`). The
+  component lays one list of parts out in the order a phone reads them and
+  places them in two columns by CSS grid on a desk.
 - The hero draws nothing for a part it cannot have: no search or product with the
   `catalogue` feature off, no buy button with `cart` off, no picture for a
   missing media ref, no product for a `product` ref that did not resolve to a
@@ -377,7 +453,7 @@ help text of each setting in `app/builder/labels/{el,en}.json` names what a look
 or layout ignores; keep it true when a branch changes.
 
 New settings on those blocks, all optional and so with no version bump or
-upgrade: `hero_showcase.searchPlaceholder`; `store_assurances.layout` (`card`);
+upgrade: `store_assurances.layout` (`card`);
 `products_grid.eyebrow`, `phoneLimit` and `categoryTile`;
 `blog_categories.eyebrow`; `blog_posts_grid.eyebrow`, `phoneLimit`, `layout`
 (`feature`) and `icon`. `{count}` in the label of `blog_categories`' `seeAllButton` is replaced by
@@ -837,20 +913,25 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/fields.ts` | `builderField`: the setting shapes the blocks share |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/documentRoots.ts` | What a page and a template carry at their root (SEO copy) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/` | The blocks: one `<type>.block.ts` per section or child block |
-| `grooveshop-storefront-ui-node-nuxt/shared/builder/props.ts` | `sectionProps`: a parsed node as the props of the unchanged component |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/props.ts` | `sectionProps`: a parsed node as the props of the unchanged component, adding `nodeId` to each static part |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/staticParts.ts` | `staticChildId`: a static part's id from its parent's |
-| `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts`, `grooveshop-django-api/src/builder/block_upgrades.py` | `upgradeIntoParts` / `PartsUpgrade`: upgrade steps that make a node's static parts from its settings by JSON pointer (`_SEE_ALL_BUTTON`, `_TWO_BUTTONS`) |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts`, `grooveshop-django-api/src/builder/block_upgrades.py` | `upgradeIntoParts` / `PartsUpgrade` and `UpgradePart` (`shownBy` / `shown_by`): upgrade steps that make a node's static parts from its settings by JSON pointer (`_SEE_ALL_BUTTON`, `_TWO_BUTTONS`, `_HERO_PARTS`) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cta_banner.block.ts`, `app/blocks/features_grid.block.ts`, `app/blocks/loyalty_hero.block.ts` | The content bands whose buttons are static `button` parts |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_banner.block.ts`, `app/blocks/hero_slide.block.ts`, `app/blocks/hero_carousel.block.ts` | The heroes whose buttons and picture are static parts, including `hero_slide` inside `hero_carousel` (`editor.partSettings`) |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/Hero.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (default and `ekfyseosfyteias`) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Default content-band components reading their button parts through `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue` | `ekfyseosfyteias` content-band variants reading their button parts through `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/button.block.ts`, `app/composables/useButtonElement.ts` | The `button` element and how a section reads it |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/image.block.ts`, `app/composables/useImageElement.ts`, `app/utils/builderImage.ts` | The `image` element, `useImageElement`, `readyImage`, `imagePartShown`, `imagePartAlt` |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/search.block.ts`, `app/composables/useSearchElement.ts` | The `search` element and how a section reads it |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPartMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
 | `grooveshop-storefront-ui-node-nuxt/scripts/builder/draft-element.ts`, `scripts/builder/elements.ts` | Drafting an element from a Nuxt UI component, and the allowlist |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/element-drift.spec.ts` | Fails when a Nuxt UI upgrade or a theme change moves a prop an element maps |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkPointers.ts` | `linkPointers`: the link settings of a schema, as `linkRefs` |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkSettings.ts` | `mapLinkSettings`: rewrite the link settings of a node |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/entityPaths.ts` | The routes of the records a link names |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/gatedRoutes.ts` | `FEATURE_GATED_ROUTES`, `blockedFeaturePaths`, `isFeaturePathBlocked`: the one table of routes a switched-off feature takes away |
-| `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_showcase.block.ts`, `app/components/PageSection/HeroShowcase.vue`, `app/components/Product/Spotlight.vue` | The hero with a picture, search and one product |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_showcase.block.ts`, `app/components/PageSection/HeroShowcase.vue`, `app/composables/useHeroShowcase.ts`, `app/components/Product/Spotlight.vue` | The hero with a picture, search and one product |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/store_assurances.block.ts`, `app/components/PageSection/StoreAssurances.vue`, `app/composables/useStoreAssurances.ts`, `app/composables/useStoreAssuranceFacts.ts` | The shopping promises band and the facts it shares with the product page |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/blog_categories.block.ts`, `app/components/PageSection/BlogCategories.vue`, `app/components/PageSection/BlogCategoryTiles.vue` | Blog categories as a slider or tiles |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/BandBold.vue`, `HeroShowcaseBold.vue`, `BlogCategoryTilesBold.vue`, `BlogPostsFeature.vue`, `ProductsCategoryTile.vue`, `app/components/Blog/RailBold.vue`, `app/components/Product/SpotlightBold.vue` | The bold look's twin components and the two layouts |
