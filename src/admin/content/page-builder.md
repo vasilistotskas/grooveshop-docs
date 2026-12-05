@@ -130,7 +130,7 @@ The **Main heading (h1)** is not shown on the page, in either store design: the 
 
 Some sections show things from your store rather than words you type: **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel**, **Product categories**, **Blog categories** and **Offers**. Under **What it lists** you say what they show. The page reads the items for itself, so names, prices and pictures follow your catalogue within moments, with nothing to publish.
 
-1. Open **Content → Edit storefront** and click the section in the outline (or its **Image** part, on a hero or a carousel slide).
+1. Open **Content → Edit storefront** and click the section in the outline.
 2. Under **What it lists**, choose how the items are found, and fill in what it asks for (see the table).
 3. Publish.
 
@@ -311,7 +311,7 @@ Both layouts take an **Eyebrow**, a **Title** and a **Subheading**, and end in a
 
 Five sections can be drawn in a heavier look: **Hero with picture and search**, **Product grid**, **Blog categories**, **Blog post grid** and **Newsletter sign-up**. It draws heavier headings, a small line above the heading in the accent colour where the section has an **Eyebrow** and, in the product, post and category bands, links drawn as text with an arrow.
 
-1. Open **Content → Edit storefront** and click the section in the outline (or its **Image** part, on a hero or a carousel slide).
+1. Open **Content → Edit storefront** and click the section in the outline.
 2. Set **Style** to **Bold**. **Default** keeps the look the section always had.
 3. Publish.
 
