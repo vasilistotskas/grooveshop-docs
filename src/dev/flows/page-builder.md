@@ -68,7 +68,12 @@ A section or block is a default-exported `defineBlock({...})` in
   `media`) that Django checks exists. A pointer may name a whole
   string-array setting (`/bullets`) or a leaf inside an object (`/prompt/title`):
   the overlay value then replaces it, and is validated against that sub-schema.
-  These two have no wildcards.
+  These two have no wildcards. Every reader and writer of a settings pointer in
+  the storefront goes through `shared/builder/pointers.ts` (`parsePointer`,
+  `formatPointer`), an RFC 6901 parser matched to Django's
+  `src/builder/pointers.py` (`parse`, `format_path`): `~1` decodes to `/` before
+  `~0` decodes to `~`, and any non-empty string that does not start with `/` is
+  refused.
 - `linkRefs`: not declared. `defineBlock` derives it from the schema: the
   pointers of every setting made with `builderField.link()` (`/ctaLink`,
   `/to`, `/slides/*/to`, where `*` stands for every list entry). See
@@ -177,6 +182,20 @@ A section or block is a default-exported `defineBlock({...})` in
     full-picture link from `slide.primaryButton?.to` when a slide has no copy
     (`!item.hasCopy`), and leaves the flat artwork-only form (`artworks`,
     `mobileArtworks`, `link`) unchanged.
+- **The media-and-text section's picture and button** (`media_text`, version 4
+  to 5, `app/blocks/media_text.block.ts`): `image` and `imageDecorative` moved
+  into the `image` part (`image@1`), and `ctaText` and `ctaLink` (with
+  `ctaText`'s translations) moved into `primaryButton` (`button@1`), matched by
+  `media_text` step 4 in Django's `src/builder/block_upgrades.py`.
+  `limits.maxBlocks` is 12 (ten `bullet` and `spec_card` children plus the two
+  static parts). Its `editor.partSettings.image` restricts the `image` slot to
+  `['image', 'decorative']`, since neither design draws a phone picture or a
+  picture link. Both `app/components/PageSection/MediaText.vue` and
+  `app/components/PageSection/variants/ekfyseosfyteias/MediaText.vue`
+  (`designSettings.ekfyseosfyteias` lists both slots) read the parts through
+  `useImageElement` and `useButtonElement` and mark them with `.mark`
+  (`ekfyseosfyteias` keeps its own ink link until the merchant chooses a colour,
+  style, size or icon).
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
   A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
   the node's static parts from its settings (`shared/builder/partUpgrades.ts:
@@ -915,9 +934,12 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/` | The blocks: one `<type>.block.ts` per section or child block |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/props.ts` | `sectionProps`: a parsed node as the props of the unchanged component, adding `nodeId` to each static part |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/staticParts.ts` | `staticChildId`: a static part's id from its parent's |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/pointers.ts`, `grooveshop-django-api/src/builder/pointers.py` | `parsePointer` / `formatPointer` and `parse` / `format_path`: the one RFC 6901 JSON pointer parser and formatter on each side |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts`, `grooveshop-django-api/src/builder/block_upgrades.py` | `upgradeIntoParts` / `PartsUpgrade` and `UpgradePart` (`shownBy` / `shown_by`): upgrade steps that make a node's static parts from its settings by JSON pointer (`_SEE_ALL_BUTTON`, `_TWO_BUTTONS`, `_HERO_PARTS`) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cta_banner.block.ts`, `app/blocks/features_grid.block.ts`, `app/blocks/loyalty_hero.block.ts` | The content bands whose buttons are static `button` parts |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_banner.block.ts`, `app/blocks/hero_slide.block.ts`, `app/blocks/hero_carousel.block.ts` | The heroes whose buttons and picture are static parts, including `hero_slide` inside `hero_carousel` (`editor.partSettings`) |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/media_text.block.ts` | `media_text`: picture and button as static parts (`editor.partSettings.image`) |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/MediaText.vue`, `app/components/PageSection/variants/ekfyseosfyteias/MediaText.vue` | Default and `ekfyseosfyteias` `media_text` components reading their image and button parts through `useImageElement` and `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/Hero.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (default and `ekfyseosfyteias`) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Default content-band components reading their button parts through `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue` | `ekfyseosfyteias` content-band variants reading their button parts through `useButtonElement` |
