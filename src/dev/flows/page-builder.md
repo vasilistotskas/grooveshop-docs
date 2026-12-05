@@ -250,7 +250,12 @@ blocks its lists need (`stat`, `hero_slide`, `testimonial`, `faq_item`,
 `bullet`, and a media band's `spec_card` holding `spec_row`); an array of plain
 strings stays a setting. Settings are camelCase, the shared shapes in
 `shared/builder/fields.ts: builderField`; `title` is a translatable setting only
-where the component reads it. Image URLs are bare strings at version 1.
+where the component reads it. An image is a media library reference
+(`builderField.ref('media', ...)`), never a URL setting: the server reads the
+asset and puts a `ResolvedImage` in the setting's place
+(`server/utils/builderData/resolve.ts: resolveBuilderData`), and a component
+takes the asset from it with `app/utils/builderImage.ts: readyImage`, which
+gives nothing for an image that is missing or failed.
 
 Section components never read blocks. `shared/builder/props.ts:
 sectionProps(node, id, registry)` turns a parsed node into the component's props: its
