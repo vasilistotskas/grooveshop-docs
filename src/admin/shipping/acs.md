@@ -63,6 +63,7 @@ The buttons:
 | Shipment page | **Record COD received outside ACS** | See "Cash on delivery that never arrived". |
 | Page of a voucher hold | **ACS answers again: send one request** | Skips the wait and sends one waiting voucher request now. See [Voucher requests waiting for ACS](#voucher-requests-waiting-for-acs). |
 | Shipment page | **Cancel ACS voucher** | Cancels only the voucher at ACS, with a reason; the order stays as it is. |
+| Shipment page | **Replace with a portal voucher** | Switches the shipment to a voucher you made in ACS's portal and asks ACS to delete the store's unused voucher; if ACS refuses, the replacement still stands and the old voucher is listed for you to delete at ACS. See [The parcel left under a voucher made in ACS's portal](#the-parcel-left-under-a-voucher-made-in-acs-s-portal). |
 
 ## Tasks
 
@@ -232,9 +233,39 @@ Both actions ask for a note, and both keep it on the voucher.
 ### Cancel a voucher
 
 - When you cancel the order, the platform asks ACS to cancel the voucher too, if that is still allowed.
-- To replace a voucher without cancelling the order, for example after correcting the address, open the shipment, click **Cancel ACS voucher**, give the reason, then click **Issue ACS voucher now** for a new one.
+- To replace a voucher without cancelling the order, for example after correcting the address, open the shipment, click **Cancel ACS voucher**, give the reason, then click **Issue ACS voucher now** for a new one. If the parcel already left under a voucher you made in ACS's portal, see [The parcel left under a voucher made in ACS's portal](#the-parcel-left-under-a-voucher-made-in-acs-s-portal) instead.
 - A voucher that is already on an issued pickup list is refused by ACS. Contact ACS.
 - A customer can cancel the order from their account only until the voucher is on a pickup list.
+
+### The parcel left under a voucher made in ACS's portal
+
+Use this when you made a voucher by hand in ACS's portal and gave the parcel that one, while the order's shipment still holds the voucher the store issued.
+
+What happens:
+
+- The shipment switches to the portal voucher (with state **New**), updates the order's tracking number and writes a note in the order's history naming both numbers, so tracking, delivery and cash-on-delivery payout matching follow the parcel. If the portal voucher was listed in <span class="sidebar-path">Shipping → ACS vouchers matching no order</span>, it is marked **Adopted by a shipment**.
+- The store's unused voucher is deleted at ACS. If ACS does not delete it, the replacement still stands, and the old voucher appears in <span class="sidebar-path">Shipping → ACS vouchers matching no order</span> (**Found by**: **Our own unused voucher that ACS would not delete**) for you to delete at ACS.
+
+Steps:
+
+1. Open the shipment in <span class="sidebar-path">Shipping → ACS Shipments</span>.
+2. Click **Replace with a portal voucher**.
+3. Enter the **Voucher number** as ACS's portal shows it, and confirm.
+
+When it is refused:
+
+- **The store's voucher is already on a pickup list:** ACS can no longer delete it. Contact ACS support if the parcel left under another voucher.
+- **The store's voucher has already moved at ACS** (it shows tracking movement, or is no longer **New**): it cannot be replaced. Contact ACS support if the parcel left under another voucher.
+- **The shipment is canceled:** if the order still needs a voucher, use **Issue ACS voucher now**. If the parcel already left under the portal voucher, then click **Replace with a portal voucher** on the newly issued voucher and enter the portal number: the shipment takes the parcel's voucher and the new one is deleted at ACS.
+- **The shipment has no voucher yet:** wait for the voucher to be issued, or use **Adopt ACS voucher** if its voucher request has an unknown outcome.
+- **The order no longer needs a voucher** (it is canceled or refunded): use **Cancel ACS voucher** to cancel the existing voucher instead.
+- **A voucher request or cancellation is already in progress:** try again in a few minutes.
+- **The number is already on this shipment:** enter the portal voucher number instead.
+- **The number already belongs to another shipment:** check in ACS's portal which order the voucher belongs to.
+- **The number was already retired from this shipment** (an earlier replacement took it off): it cannot be used again.
+- **ACS does not report the voucher for your store:** check the number in ACS's portal. (The one exception is a voucher listed as our own unused voucher for this shipment that ACS would not delete, which is accepted with **Confirmed by hand** filled in.)
+
+**When it accepts the number by itself.** Only when ACS reports a recipient that matches the name the order's voucher request sent (accents, capitals and extra spaces are ignored), and no other order whose parcel has not been picked up yet (or that waits for a voucher check) is for the same recipient. In every other case — ACS names a different or masked recipient, gives no recipient, knows the voucher only from a refused pickup list, or another such order has the same recipient — the action refuses and tells you why. Check in ACS's portal that the voucher is really this order's parcel, click **Replace with a portal voucher** again, and write in **Confirmed by hand** how you confirmed it. That text is kept on the order.
 
 ### A parcel that is not moving
 
