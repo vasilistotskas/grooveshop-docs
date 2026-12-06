@@ -103,7 +103,7 @@ The Owner and the Administrator can edit, save and restore it. Staff see it **Re
 Unsaved edits stay in the panel if you switch to the **Assistant** or another panel and come back, so you can check a page without losing what you wrote. They are lost if you reload or leave the editor before pressing **Save**.
 
 - **If a colleague saved in the meantime.** A dialog opens naming who saved and when, saying your changes were not saved. Press **Load the saved one** to replace your edits with theirs, or **Cancel** to keep your edits on screen (saving them again opens the dialog again).
-- **History.** Under **History**, each saved version is listed with its date and who saved it. Press **View** to read an older version read-only, or **Restore** to save a new version with its contents.
+- **History.** Under **History**, each saved version is listed with its date and who saved it. Point at an icon to see its name: the eye (**View**) opens an older version read-only, and the undo arrow (**Restore**) asks you to confirm, then saves a new version with its contents.
 - **What uses it.** Once a brand voice is saved, the editor's assistant writes in this voice and shows **Uses your brand voice** under its input with an **Edit** link to the panel. AI apps connected to your store can also read it and are told to follow it for wording and style only.
 
 ## Change the colours, corners and fonts
