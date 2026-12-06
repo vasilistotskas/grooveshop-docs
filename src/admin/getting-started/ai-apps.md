@@ -39,6 +39,7 @@ Ask the app for a change in plain words, for example "add a questions section to
 - If you or a colleague saved the page in the meantime, the app's change is refused and it is told to read the page again. It never saves over someone else's work.
 - To see the change, ask the app for a preview link. It opens the draft as visitors would see it, and expires soon.
 - To publish, open the page in <span class="sidebar-path">Content → Page builder</span> and publish it yourself.
+- It can look up your store's own products, blog posts and pages, and summarise your approved product reviews with customers' personal details removed. Reviews are available only when your store has product reviews switched on. The page editor's [assistant](/admin/content/page-builder#ask-the-assistant-to-change-a-section) can do the same.
 - It can read your store's [brand voice](/admin/content/page-builder#set-your-brand-voice) and follows it when it writes texts.
 
 ### See the change in the conversation
