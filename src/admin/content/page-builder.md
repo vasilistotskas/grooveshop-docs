@@ -76,7 +76,7 @@ Good to know:
 - **Nothing is kept while your own earlier changes are not saved.** If the page could not be saved a moment ago, the panel says **Nothing was kept**; the save is retried, and you can press **Keep** once it has gone through.
 - **The assistant may be unreachable.** The panel then says it can't be reached right now and that the page is unchanged. Try again in a moment.
 - **Only the Owner and the Administrator can use it.** Staff, who can only look, are not offered it.
-- **It knows your store.** It can look up your products, blog posts and pages, and summarise your approved product reviews with customers' personal details removed, so it does not make facts up. Reviews are used only when your store has product reviews switched on, and it never quotes a review as coming from a named customer.
+- **It knows your store.** It can look up your products, blog posts and pages, and summarise your approved product reviews with customers' personal details removed. It is told to take facts from these lookups rather than make them up, and never to present a review as a named customer's words. It is an AI, so it can still get something wrong: read what it writes before you publish. Reviews are used only when your store has product reviews switched on.
 - **It writes in your store's voice.** Once you have saved a [brand voice](#set-your-brand-voice), the assistant follows it and shows **Uses your brand voice** under its input with an **Edit** link to open the panel.
 
 ## Set your brand voice
