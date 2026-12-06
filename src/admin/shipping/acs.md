@@ -63,7 +63,7 @@ The buttons:
 | Shipment page | **Record COD received outside ACS** | See "Cash on delivery that never arrived". |
 | Page of a voucher hold | **ACS answers again: send one request** | Skips the wait and sends one waiting voucher request now. See [Voucher requests waiting for ACS](#voucher-requests-waiting-for-acs). |
 | Shipment page | **Cancel ACS voucher** | Cancels only the voucher at ACS, with a reason; the order stays as it is. |
-| Shipment page | **Replace with a portal voucher** | Switches the shipment to a voucher you made in ACS's portal and deletes the store's unused voucher at ACS. See [The parcel left under a voucher made in ACS's portal](#the-parcel-left-under-a-voucher-made-in-acs-s-portal). |
+| Shipment page | **Replace with a portal voucher** | Switches the shipment to a voucher you made in ACS's portal and asks ACS to delete the store's unused voucher; if ACS refuses, the replacement still stands and the old voucher is listed for you to delete at ACS. See [The parcel left under a voucher made in ACS's portal](#the-parcel-left-under-a-voucher-made-in-acs-s-portal). |
 
 ## Tasks
 
@@ -255,7 +255,8 @@ Steps:
 When it is refused:
 
 - **The store's voucher is already on a pickup list:** ACS can no longer delete it. Contact ACS support if the parcel left under another voucher.
-- **The shipment is canceled:** use **Issue ACS voucher now** if the order still needs a voucher.
+- **The store's voucher has already moved at ACS** (it shows tracking movement, or is no longer **New**): it cannot be replaced. Contact ACS support if the parcel left under another voucher.
+- **The shipment is canceled:** if the order still needs a voucher, use **Issue ACS voucher now**. If the parcel already left under the portal voucher, then click **Replace with a portal voucher** on the newly issued voucher and enter the portal number: the shipment takes the parcel's voucher and the new one is deleted at ACS.
 - **The shipment has no voucher yet:** wait for the voucher to be issued, or use **Adopt ACS voucher** if its voucher request has an unknown outcome.
 - **The order no longer needs a voucher** (it is canceled or refunded): use **Cancel ACS voucher** to cancel the existing voucher instead.
 - **A voucher request or cancellation is already in progress:** try again in a few minutes.
