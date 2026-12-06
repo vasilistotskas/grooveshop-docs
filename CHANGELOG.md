@@ -1,3 +1,10 @@
+## [1.2.326](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.325...v1.2.326) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** DOMPurify release that fixes the two open advisories ([#245](https://github.com/vasilistotskas/grooveshop-docs/issues/245)) ([b49b6ff](https://github.com/vasilistotskas/grooveshop-docs/commit/b49b6ff5f765113769b61ab0d973bee58851db10))
+
 ## [1.2.325](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.324...v1.2.325) (2026-12-06)
 
 ## [1.2.324](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.323...v1.2.324) (2026-12-06)
