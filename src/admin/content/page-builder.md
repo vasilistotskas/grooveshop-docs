@@ -76,6 +76,35 @@ Good to know:
 - **Nothing is kept while your own earlier changes are not saved.** If the page could not be saved a moment ago, the panel says **Nothing was kept**; the save is retried, and you can press **Keep** once it has gone through.
 - **The assistant may be unreachable.** The panel then says it can't be reached right now and that the page is unchanged. Try again in a moment.
 - **Only the Owner and the Administrator can use it.** Staff, who can only look, are not offered it.
+- **It writes in your store's voice.** Once you have saved a [brand voice](#set-your-brand-voice), the assistant follows it and shows **Uses your brand voice** under its input with an **Edit** link to open the panel.
+
+## Set your brand voice
+
+Your store's brand voice tells the editor's assistant and any connected AI apps how to write for your shop.
+
+The Owner and the Administrator can edit, save and restore it. Staff see it **Read-only** and cannot make changes.
+
+1. Open **Content → Edit storefront**.
+2. In the outline, click **Brand voice: tone and writing rules** (beside **Theme: colours, corners, fonts**).
+3. Set the rules that apply to every language, and then the rules for each language your store serves:
+
+   - **Form of address**: choose **Formal (εσείς)** or **Informal (εσύ)**. This controls how the Greek copy the AI writes addresses your customers.
+   - **Never translate**: add brand names, product lines or expressions that must stay verbatim in every language.
+   - Under **Rules by language** (one tab per language your store serves):
+     - **About the store**: what your store offers and who it speaks to.
+     - **Tone of voice** (required for every language your store serves): how you want your copy to sound.
+     - **What to avoid**: words, hype or phrasing that do not fit your store.
+     - **Copy examples**: short phrases that show your store's voice; press **Add example** to add one.
+
+   The counter beside each field shows how close you are to its limit.
+
+4. Press **Save**. **Save** stays off until something has changed, and an **Unsaved changes** note appears beside it while you have edits waiting to be saved.
+
+Unsaved edits stay in the panel if you switch to the **Assistant** or another panel and come back, so you can check a page without losing what you wrote. They are lost if you reload or leave the editor before pressing **Save**.
+
+- **If a colleague saved in the meantime.** A dialog opens naming who saved and when, saying your changes were not saved. Press **Load the saved one** to replace your edits with theirs, or **Cancel** to keep your edits on screen (saving them again opens the dialog again).
+- **History.** Under **History**, each saved version is listed with its date and who saved it. Press **View** to read an older version read-only, or **Restore** to save a new version with its contents.
+- **What uses it.** Once a brand voice is saved, the editor's assistant writes in this voice and shows **Uses your brand voice** under its input with an **Edit** link to the panel. AI apps connected to your store can also read it and are told to follow it for wording and style only.
 
 ## Change the colours, corners and fonts
 
