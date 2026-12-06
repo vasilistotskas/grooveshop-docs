@@ -1199,8 +1199,9 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
   failed with a 5xx; the attempt stays PENDING and holds its amount and its
   allocation until something resolves it. The provider's webhook books the
   refund if it was made; a Stripe retry before the attempt is overdue
-  resumes it and Stripe returns the refund it made; a Viva retry, and any
-  retry of an overdue attempt, is refused. Once overdue, the hourly
+  resumes it and Stripe or Viva returns the refund it made (both get the
+  attempt's key; Viva as `idempotencyKey`); a retry of an overdue attempt
+  (`REFUND_RECONCILE_AFTER_MINUTES`, one hour by default) is refused. Once overdue, the hourly
   `reconcile_pending_refunds` asks the provider; what it cannot decide is on
   the store dashboard ("Refunds with an unknown outcome") for staff to
   resolve with **Record refund outcome**. See [Unknown outcomes](#unknown-outcomes).
@@ -1219,7 +1220,8 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
   credits and claims have taken (`first_short_rate`); nothing was sent. A
   goodwill amount, allocated pro rata, can still be refunded.
 - **Retry the pending refund is disabled.** `unresumable_reason` refused it:
-  Viva (no idempotency key), an overdue attempt, or a PENDING cash share.
+  an overdue attempt (past `REFUND_RECONCILE_AFTER_MINUTES`, one hour by
+  default; the dialog shows the reason) or a PENDING cash share.
   The webhook, `reconcile_pending_refunds` or **Record refund outcome**
   resolves it. The dialog stays offered while the request is PENDING, even
   when it holds everything that was left (`refund_open`).

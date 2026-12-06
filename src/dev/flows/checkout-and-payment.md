@@ -737,7 +737,8 @@ placeholder) and a cancel URL on this store.
   second link could charge twice. On the confirmation, a shopper just back
   from the provider's page is offered it only when the payment reads FAILED
   (`offersPayment` in `useCheckoutSuccess.ts`).
-- **What Django refuses.** `OrderViewSet._payment_start_refusal`
+- **What Django refuses.** `PaymentStartService.refusal`
+  (`src/order/payments/start.py`), answered by `OrderViewSet._refusal_response`
   (`src/order/views/order.py`): 400 `order_not_payable` for an order that is
   paid or no longer PENDING, and 400 `payment_window_expired` once the total
   window is over (`payment_hold.window_closed`; a new link never extends the
@@ -1006,7 +1007,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 
 | File | Role |
 |---|---|
-| `grooveshop-django-api/src/order/views/order.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`), the checkout-session action, `_payment_start_refusal`, `viva_return` |
+| `grooveshop-django-api/src/order/views/order.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`), the checkout-session action, `_refusal_response`, `viva_return` |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService.create_order_from_cart`, `_create_order_locked`, `_enforce_unpaid_order_limit`, `_lock_order_products`, `_consume_stock_for_order`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping`, `_refuse_unpriced`, `validate_shipping_address` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment`, `confirm_offline_payment` |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService.flag_payment_mismatch` |
