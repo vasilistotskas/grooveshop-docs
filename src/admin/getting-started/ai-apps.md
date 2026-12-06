@@ -26,7 +26,7 @@ Each person sees only what their [role](/admin/getting-started/roles-and-team) a
 | Contact messages | yes | yes | yes |
 | Sales and turnover, as in the **Turnover** report | no | yes | yes |
 | Profit and costs, as in the **Profit** report | no | no | yes |
-| Your pages, their drafts and the media library | yes | yes | yes |
+| Your pages, their drafts, the store's brand voice and the media library | yes | yes | yes |
 | Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
@@ -39,6 +39,7 @@ Ask the app for a change in plain words, for example "add a questions section to
 - If you or a colleague saved the page in the meantime, the app's change is refused and it is told to read the page again. It never saves over someone else's work.
 - To see the change, ask the app for a preview link. It opens the draft as visitors would see it, and expires soon.
 - To publish, open the page in <span class="sidebar-path">Content → Page builder</span> and publish it yourself.
+- It can read your store's [brand voice](/admin/content/page-builder#set-your-brand-voice) and follows it when it writes texts.
 
 ### See the change in the conversation
 
