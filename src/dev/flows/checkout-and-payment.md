@@ -249,8 +249,9 @@ Order creation and the quote ask one rule for the same answer: `OrderQuoteServic
 (`src/order/checkout/quote.py`) lists the pay ways a shopper is offered for
 the chosen delivery (active, through a provider the store holds credentials
 for, not excluded for that delivery), and
-`src/order/views/order.py: OrderViewSet._validate_pay_way_for_order` accepts a
-pay way exactly when it is on that list, before the order is created.
+`OrderQuoteService.offered_pay_way` accepts a pay way exactly when it is on
+that list, before the order is created (order creation and the cart's
+checkout calls both ask it).
 A home delivery that names no carrier (the storefront never names one) is
 judged by every carrier that could take it. An order sent without a
 `shippingKind` is a home delivery for the price, the carrier it is assigned

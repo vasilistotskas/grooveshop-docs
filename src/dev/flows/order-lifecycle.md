@@ -423,12 +423,11 @@ books.
    nothing left, a dispute that is open (`DisputeOpenError`), cash shares
    without a `repayment_reference` or with one already booked. A request
    that repeats a live attempt (the same amount, or everything once the
-   live attempts hold everything) resumes it instead (`_attempts_to_resume`);
-   for a provider without idempotent refunds (`idempotent_refunds` False:
-   Viva) the repeat is refused, because a lost answer cannot be told from a
-   refund never made, and so is the repeat of an **overdue** attempt
-   (`RefundAttempt.is_overdue`, below), because Stripe may have forgotten
-   its key. Otherwise the value is split: **the provider is
+   live attempts hold everything) resumes it instead (`_attempts_to_resume`)
+   under the attempt's key, which both Stripe and Viva honour; the repeat of
+   an **overdue** attempt (`RefundAttempt.is_overdue`, below) is refused,
+   because the provider may have forgotten its key. A resumed call that never
+   left (`not_sent`) keeps the attempt pending (`_unsent_on_resume`). Otherwise the value is split: **the provider is
    paid back first**, payment by payment, oldest first
    (`PaymentLedger.plan_refund`), one `RefundAttempt` of kind `PROVIDER`
    per share, and only the excess becomes one `RefundAttempt` of kind
@@ -633,9 +632,7 @@ flowchart TD
    under their own idempotency keys (`_pending_request_shares`) and claims
    nothing else. `RefundService.unresumable_reason` is the one rule for both
    the locked path (`_require_resumable`) and the dialog, which disables the
-   switch and shows the reason: a PENDING cash share, a provider without
-   idempotent refunds (`provider_supports(..., "idempotent_refunds")`, Viva)
-   or an overdue attempt. A settled or declined share of the request never
+   switch and shows the reason: a PENDING cash share or an overdue attempt. A settled or declined share of the request never
    blocks it. `RefundService.resumes_a_refund` answers the same question
    without the lock, so the dialog asks a retry for no cash reference.
 8. **Reasons** (`src/order/models/refund_attempt.py: RefundReason`, stored in
