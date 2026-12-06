@@ -157,8 +157,13 @@ Django re-validates in `CheckoutService.validate_shipping_address`: the nine
 required fields, an email format check, a phone length band, a country
 check, **an active shipping rate for the chosen carrier, kind and
 country**, and then whatever the chosen carrier adds through
-`ShippingService.validate_order_payload`. Carrier rules live in the
-adapter, not here — see [Shipping](/dev/flows/shipping).
+`ShippingService.validate_order_payload`. Both `OrderViewSet.create`'s
+pre-check and `CheckoutService.create_order_from_cart`'s locked re-check
+raise `ShippingAddressRefusedError` (`src/order/exceptions.py`), so a
+delivery refused at the last moment (for example, a carrier or rate switched
+off while the shopper was checking out) answers the same 400
+`invalid_shipping_address` with its field errors as the earlier check.
+Carrier rules live in the adapter, not here — see [Shipping](/dev/flows/shipping).
 
 **Region is required only where the country has regions, and must belong
 to it.** `src/core/validators/address.py: address_errors` owns both rules,
@@ -597,7 +602,7 @@ follows from the ledger's sums (`src/order/payments/payment_ledger.py:
 PaymentLedger.refund_status`). A refund that leaves a never-confirmed
 PENDING order holding none of the customer's money (`PaymentLedger.held`)
 cancels it; one that leaves part held flags the order
-(`PaymentSettlementService.flag_payment_mismatch`). An order already waiting for review
+(`PaymentReviewService.flag_payment_mismatch`, `src/order/payments/payment_review.py`). An order already waiting for review
 is left to the store. A reversal whose parent cannot be read or is not the
 order's is answered 200 and recorded nowhere, so Viva's own event still
 applies. The
@@ -629,16 +634,10 @@ The session settles on `checkout.session.completed`
 carries the order's binding metadata (`src/order/payments/payment_binding.py`:
 purpose `order`, the order's uuid, the tenant), so a
 `payment_intent.succeeded` that arrives before the session's event finds the
-order by it. The only client-confirmed PaymentIntent Django still mints is a
-gift-card purchase's (`StripePaymentProvider.process_payment`, behind
-`supports_payment_intent`); an agent's delegated card is charged by
-`confirm_agent_payment`, which settles through the same `settle_paid` and
-answers `COMPLETED` only when that payment settled the order
-(`SETTLED_BY_PAYMENT`). A charge Stripe reports as made that settled nothing
-(a mismatch, a cancel, a second payment or a stale one) answers `PENDING`
-and is left for staff to reconcile: booked on the ledger, except a charge
-in another currency than the order's, which is flagged and booked nowhere.
-A charge Stripe does not report as made answers with Stripe's own status. dj-stripe receives webhooks on a per-tenant, UUID-routed
+order by it. Hosted checkout (`create_checkout_session`) is the one way an
+order is paid online; the only client-confirmed PaymentIntent Django still
+mints is a gift-card purchase's (`StripePaymentProvider.process_payment`,
+behind `supports_payment_intent`). dj-stripe receives webhooks on a per-tenant, UUID-routed
 endpoint, so django-tenants selects the schema and dj-stripe verifies
 against that schema's `WebhookEndpoint` secret. Handlers live in
 `src/order/webhooks/stripe.py`: `payment_intent.succeeded`,
@@ -672,12 +671,13 @@ never recorded, and Stripe never redelivers past an accepted event id.
 
 **Cash on delivery.** Settlement `courier_cash`. The order is created
 order-first, the cart is cleared immediately (nothing is owed online),
-and `_dispatch_shipment_creation_task` fires on commit. The voucher mint
+and `ShippingService.dispatch_create_shipment_task` fires on commit. The voucher mint
 advances PENDING to PROCESSING
 (`AcsService._advance_pending_order_to_processing`). Payment stays
 `PENDING` until ACS remits, which the nightly reconcile detects —
 measured lag is around four days. That is by design, not a stuck order.
-The reconcile settles the order through `PaymentSettlementService.settle_cod_payment`,
+The reconcile settles the order through `OfflineSettlementService.settle_cod_payment`
+(`src/order/payments/offline_settlement.py`),
 which writes `payment_status=COMPLETED` and a `COD_COLLECTION` ledger row
 in one atomic step under the order lock; see
 [Shipping](/dev/flows/shipping). That collection counts as money
@@ -703,7 +703,7 @@ no remittance reconcile on this path, and no multi-day wait.
 
 **Bank transfer.** Settlement `offline_transfer` exists (order creation
 stamps it an `offline_<uuid>` payment id like any non-online settlement,
-and `PaymentSettlementService.confirm_offline_payment` books the transfer), but **no
+and `OfflineSettlementService.confirm_offline_payment` books the transfer), but **no
 bank-transfer pay-way row is seeded**. `src/pay_way/migrations/0019_seed_default_pay_ways.py`
 seeds only cash on delivery (active), Viva Wallet and Stripe (both
 inactive until credentials land). A merchant who wants bank transfer
@@ -1006,9 +1006,10 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 
 | File | Role |
 |---|---|
-| `grooveshop-django-api/src/order/views/order.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`), the checkout-session and agent-payment actions, `_payment_start_refusal`, `viva_return` |
+| `grooveshop-django-api/src/order/views/order.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`), the checkout-session action, `_payment_start_refusal`, `viva_return` |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService.create_order_from_cart`, `_create_order_locked`, `_enforce_unpaid_order_limit`, `_lock_order_products`, `_consume_stock_for_order`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping`, `_refuse_unpriced`, `validate_shipping_address` |
-| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.settle_cod_payment`, `flag_payment_mismatch`, `confirm_offline_payment` |
+| `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment`, `confirm_offline_payment` |
+| `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService.flag_payment_mismatch` |
 | `grooveshop-django-api/src/order/checkout/attribution_service.py` | `OrderAttributionService`: `input_from_request`, `classify_for_store`, `record` |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService`: `quote`, `shipping_cost`, `threshold_value`, `free_shipping_progress`, `calculate_payment_method_fee`, `offered_pay_ways`, `delivery_kind`, `resolve_live_shipping`; `CheckoutQuote`, `ExpectedTotal` |
 | `grooveshop-django-api/src/order/serializers/quote.py` | `CartQuoteSerializer`, the quote's response |
@@ -1018,7 +1019,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/shipping_acs/carrier.py` | `AcsCarrier._fetch_live_quote`: the cached live price |
 | `grooveshop-agent-gateway/internal/checkout/pricing.go` | The gateway's checkout pricing, from the quote |
 | `grooveshop-django-api/src/order/managers/order.py` | `holding_stock_for_online_payment`, the set the unpaid-order limit counts |
-| `grooveshop-django-api/src/order/exceptions.py` | `UnpaidOrderLimitError` |
+| `grooveshop-django-api/src/order/exceptions.py` | `UnpaidOrderLimitError`, `ShippingAddressRefusedError` |
 | `grooveshop-django-api/src/order/models/order.py` | `PAYMENT_ID_UNIQUE_CONSTRAINT` and the partial unique index on `payment_id` |
 | `grooveshop-django-api/src/order/migrations/0069_order_payment_id_unique.py` | Builds that index, refusing existing duplicates |
 | `grooveshop-django-api/src/core/db/migration_operations.py` | `AddUniqueConstraintAdaptively` |

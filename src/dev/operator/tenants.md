@@ -164,13 +164,12 @@ sold this store.
 | `recommendations_enabled` | `False` | `PRODUCT_SUGGESTIONS_ENABLED` | `IsRecommendationsEnabled` + `IsRecommendationsRuntimeEnabled` |
 | `b2b_enabled` | `False` | `B2B_WHOLESALE_ENABLED` | `IsB2BEnabled` + `IsB2BWholesaleEnabled` |
 
-Two more booleans belong to agentic commerce:
+One more boolean belongs to agentic commerce:
 `agent_hosted_payment_enabled` (default `True`, runtime twin
 `AGENT_HOSTED_PAYMENT_ENABLED`; `TenantConfigSerializer` serves the
 **AND** of three — the effective agent-commerce gate, this flag and the
 extra-setting — so switching agent commerce off withdraws hosted payment
-with it) and `agent_stripe_delegated_enabled` (default `False`, needs the
-tenant's Stripe account enrolled in Stripe Agentic Commerce).
+with it).
 
 How the two tiers combine:
 
@@ -381,7 +380,7 @@ of the four pixel ids only `meta_pixel_id`, `tiktok_pixel_id` and
 
 Deliberately withheld from merchants (the file names them): `schema_name`,
 `slug`, `plan`, `paid_until`, `is_active`, `suspended_at`, `owner_email`,
-`allowed_csp_sources`, `agent_stripe_delegated_enabled`, `blog_enabled`,
+`allowed_csp_sources`, `blog_enabled`,
 `loyalty_enabled` — commercial terms, security policy, or identity. Being
 an allowlist, it withholds everything else it does not name as well,
 `from_email_verified`, `vertical`, `openai_pixel_id`, `is_demo`,

@@ -106,7 +106,7 @@ A refund changes the stock only when you ask it to, and marking the order **Retu
 - **Without a refund, or later.** Press **Restock returned items** on the order, enter how many units of each product came back and a **Reason**, and confirm. Use it for goods that came back with no money to return, such as a cash-on-delivery parcel that was never paid for, or after a refund made without the switch. It is shown on a **Delivered**, **Completed** or **Returned** order while some units are not back in stock yet.
 - **A free product** (a gift worth nothing) has nothing to refund. Enter its units in **Return and refund** with **Put the returned units back in stock** switched on: it goes back in stock and no money moves. Without the switch the dialog refuses it. Once everything paid has been refunded and no refund waits, **Return and refund** is no longer on the order: put the gift back with **Restock returned items**.
 
-A unit is never put back twice: both ways offer only the units not back in stock yet. Use them rather than raising **Stock** on the product by hand, which leaves the order's products with no record of the return.
+A unit is never put back twice: both ways offer only the units not back in stock yet. Every restock also keeps its reason on the order line's notes. Use them rather than raising **Stock** on the product by hand, which leaves the order's products with no record of the return.
 
 ### Close the order as refunded
 1. If the order is **Shipped** or **Delivered**, run **Mark selected orders as returned** from the order list.
