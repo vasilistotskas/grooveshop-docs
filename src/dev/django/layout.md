@@ -80,7 +80,11 @@ pull request.
 | `grooveshop-django-api/src/settings/__init__.py` | The settings package |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService` |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation and checkout validation |
-| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: payment polling, provider events, cash on delivery, tracking |
+| `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: provider payment events and `settle_paid` |
+| `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: bank-transfer confirmation and cash-on-delivery settlement |
+| `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService`: payment after cancel, amount mismatch, payment without order |
+| `grooveshop-django-api/src/order/payments/payment_poll.py` | `PaymentPollService`: provider payment polling |
+| `grooveshop-django-api/src/order/lifecycle/tracking.py` | `add_tracking_info`: attaching courier tracking and advancing to SHIPPED |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks |
 | `grooveshop-django-api/src/order/tasks/fiscal.py` | Receipts, invoices, credits and myDATA |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | The order beat sweeps |

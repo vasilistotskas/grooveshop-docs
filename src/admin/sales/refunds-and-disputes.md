@@ -106,7 +106,7 @@ A refund changes the stock only when you ask it to, and marking the order **Retu
 - **Without a refund, or later.** Press **Restock returned items** on the order, enter how many units of each product came back and a **Reason**, and confirm. Use it for goods that came back with no money to return, such as a cash-on-delivery parcel that was never paid for, or after a refund made without the switch. It is shown on a **Delivered**, **Completed** or **Returned** order while some units are not back in stock yet.
 - **A free product** (a gift worth nothing) has nothing to refund. Enter its units in **Return and refund** with **Put the returned units back in stock** switched on: it goes back in stock and no money moves. Without the switch the dialog refuses it. Once everything paid has been refunded and no refund waits, **Return and refund** is no longer on the order: put the gift back with **Restock returned items**.
 
-A unit is never put back twice: both ways offer only the units not back in stock yet. Use them rather than raising **Stock** on the product by hand, which leaves the order's products with no record of the return.
+A unit is never put back twice: both ways offer only the units not back in stock yet. A reason given with a restock is also kept on the order line's notes. Use them rather than raising **Stock** on the product by hand, which leaves the order's products with no record of the return.
 
 ### Close the order as refunded
 1. If the order is **Shipped** or **Delivered**, run **Mark selected orders as returned** from the order list.
@@ -117,7 +117,7 @@ A **Completed** order cannot be marked returned; leave its status as it is. The 
 ### A refund's result is unknown
 Sometimes Viva Wallet or Stripe does not answer a refund: the connection drops, or the provider is slow. The refund may or may not have been made, so the platform keeps its amount aside: it cannot be refunded a second time, and nothing is decided about it on a guess. The order's history says the result is not known.
 
-Most such refunds sort themselves out. The provider's own notification records the refund when it arrives, and every hour the platform asks the provider about each refund that has had no answer for more than an hour. A refund the provider still cannot account for stays open, and appears on the [Dashboard](/admin/getting-started/dashboard#alerts) as **Refunds with an unknown outcome**. Then:
+Most such refunds sort themselves out. The provider's own notification records the refund when it arrives, and every hour the platform asks the provider about each refund that has had no answer for longer than the waiting time (one hour by default). A refund the provider still cannot account for stays open, and appears on the [Dashboard](/admin/getting-started/dashboard#alerts) as **Refunds with an unknown outcome**. Then:
 
 1. Look the refund up in your Viva Wallet or Stripe account.
 2. Open the order and press **Record refund outcome**.
@@ -128,7 +128,7 @@ Most such refunds sort themselves out. The provider's own notification records t
 
 The platform checks a card refund with the provider before recording it: the reference must belong to this payment, be for this amount, and have gone through. Otherwise it refuses and tells you why. A reference already recorded on the store is refused too. **The refund was not made** frees the amount, so you can refund it again. Either way the order's history notes the outcome with your name.
 
-While a refund waits for its answer, the products it was for are not offered again in **Return and refund**, so they cannot be refunded twice. Entering the same **Goodwill amount** again never sends a second refund either. Within the first hour a Stripe refund is picked up where it stopped, and Stripe hands back the refund it already made. A Viva Wallet refund, and any refund after that hour, is refused instead: the provider may have made the first refund, and sending it again could pay the customer twice. Record the outcome first.
+While a refund waits for its answer, the products it was for are not offered again in **Return and refund**, so they cannot be refunded twice. Entering the same **Goodwill amount** again never sends a second refund either. Within the waiting time (one hour by default, and it can differ) a refund is picked up where it stopped, and Viva Wallet or Stripe hands back the refund it already made. A refund after that time is refused instead: the provider may no longer recognise it, and sending it again could pay the customer twice. Record the outcome first.
 
 ### Retry a refund that got no answer
 A refund of products that got no answer can be sent again from the same dialog, as the same refund, so the customer is never paid twice.
@@ -137,12 +137,11 @@ A refund of products that got no answer can be sent again from the same dialog, 
 2. Switch on **Retry the pending refund**. Its help text gives the amount of the refund that waits.
 3. Leave the products, the shipping and **Goodwill amount** empty: the retry repeats exactly what was asked. Choose a **Reason** and confirm.
 
-Stripe recognises the repeat and hands back the refund it already made instead of making another. The retry asks for no **How it was paid back**, and it cannot put units back in stock: do that afterwards with **Restock returned items**.
+Viva Wallet and Stripe recognise the repeat and hand back the refund they already made instead of making another. The retry asks for no **How it was paid back**, and it cannot put units back in stock: do that afterwards with **Restock returned items**.
 
 **Retry the pending refund** is shown but cannot be switched on, with the reason below it, when sending the refund again is not safe:
 
-- **The payment was made through Viva Wallet.** Viva Wallet cannot tell a repeat from a new refund, so it is never asked twice. The refund is recorded when Viva Wallet confirms it; check your Viva Wallet account.
-- **The refund was sent more than an hour ago.** The provider may no longer recognise it. The platform looks it up every hour; if it stays unknown, record its outcome with **Record refund outcome** (above).
+- **The refund was sent longer ago than the waiting time.** The waiting time is one hour by default and can differ, so read the reason **Retry the pending refund** shows. The provider may no longer recognise the refund. The platform looks it up every hour; if it stays unknown, record its outcome with **Record refund outcome** (above).
 - **Part of it was cash you paid back yourself.** Cash is never repeated: record how it was paid back with **Record refund outcome**.
 
 **Return and refund** stays on the order while a refund waits, even when that refund holds everything that was left to refund, so you can always retry it here or be pointed to **Record refund outcome**. Until it is settled, the order cannot be marked **Refunded**.
