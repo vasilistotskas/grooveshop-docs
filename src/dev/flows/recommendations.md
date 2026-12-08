@@ -322,7 +322,9 @@ slot edit reaches the cart too. It sorts and de-duplicates the seeds before it
 keys the entry or calls Django, so two baskets of the same products share one
 answer; the strip is `hydrate-on-visible`, so a visitor who never scrolls to
 it costs no request. The cart drawer asks the same way for two suggestions,
-only while it is open, and again when the basket changed while it was shut.
+only while it is open, and again when the basket changed while it was shut,
+and only where the store's `cart_drawer_suggestions` preference is on
+(`CART_DRAWER_SUGGESTIONS_ENABLED`; webside turns it off).
 Neither reads anything from the cart payload, and both report impressions and
 clicks like every other strip. An empty basket asks nothing (Django refuses a
 seedless cart surface); the empty cart's strip is the `empty_cart` surface,
