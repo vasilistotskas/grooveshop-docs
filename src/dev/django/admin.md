@@ -19,7 +19,7 @@ URLs, dashboards, sidebars or settings blocks.
 |---|---|---|
 | Class | `src/admin/admin.py: MyAdminSite` | `src/admin/platform_site.py: PlatformAdminSite` |
 | Instance name | `admin` | `platform_admin` |
-| Mounted by | `src/core/urls.py` (`ROOT_URLCONF`, locale-prefixed `admin/`) | `src/tenant/urls_public.py` (`PUBLIC_SCHEMA_URLCONF`, locale-prefixed `admin/`) |
+| Mounted by | `src/urls/__init__.py` (`ROOT_URLCONF`, locale-prefixed `admin/`) | `src/tenant/urls_public.py` (`PUBLIC_SCHEMA_URLCONF`, locale-prefixed `admin/`) |
 | Unfold settings | `UNFOLD` in `src/settings/admin.py` | `UNFOLD_PLATFORM` (`settings_name = "UNFOLD_PLATFORM"`) |
 | Dashboard | `admin/index.html`, widgets in `src/admin/dashboard/store/` | `admin/platform_index.html`, widgets in `src/admin/dashboard/platform.py` |
 | Who passes `has_permission` | a platform-staff session with an active staff-capable `UserTenantMembership` in the current tenant, or a superuser | a platform-staff session that is a superuser |
@@ -152,7 +152,7 @@ Packages register admins on the store site too: allauth's (`account`,
 in `src/tenant/role_scopes.py: PLATFORM_ONLY_APP_LABELS`, so no store
 role holds any permission on it, and its changelist, forms and bulk
 actions answer 403 to every store role.
-`src/core/admin.py: override_third_party_admins` re-registers each of
+`src/admin/system.py: override_third_party_admins` re-registers each of
 them but `allauth_idp_oidc` as a subclass of the package's class and
 Unfold's `ModelAdmin`, with `WithheldOnTenantHostModelAdmin` first in
 the bases.
@@ -569,7 +569,7 @@ holds lazy strings evaluated after the request has reset the language.
 | `grooveshop-django-api/src/tenant/deletion.py` | `PublicSchemaDeletionMixin`, deletes that skip tenant-only tables |
 | `grooveshop-django-api/src/admin/base.py` | `BaseModelAdmin`, filter mapping, JSON Schema editor |
 | `grooveshop-django-api/src/admin/mixins.py` | `WithheldOnTenantHostModelAdmin`, `IsSuperuserOnlyModelAdmin`, `StripeMirrorModelAdmin`, `AdminSiteLoginNextMixin`, `AdminFooterMixin` |
-| `grooveshop-django-api/src/core/admin.py` | `override_third_party_admins`: the package admins re-registered on the store site |
+| `grooveshop-django-api/src/admin/system.py` | `override_third_party_admins`: the package admins re-registered on the store site |
 | `grooveshop-django-api/src/promotion/admin.py` | `PromotionAdmin.has_duplicate_permission`, a copy's own permission method |
 | `grooveshop-django-api/src/shipping_acs/admin.py` | `AcsUnrecognisedVoucherAdmin.has_delete_at_acs_permission`, a deletion's own permission method |
 | `grooveshop-django-api/tests/unit/admin/test_actions_declare_permissions.py` | Every action declares its permission; `READ_ONLY`, `THIRD_PARTY_ADMINS`, `THIRD_PARTY_URLS` |

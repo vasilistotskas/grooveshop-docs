@@ -1257,7 +1257,7 @@ bearer are not affected.
 The sign-in (`/accounts/login/`) and the consent (`/identity/o/authorize`)
 are allauth pages Django serves on the store's API host. Every allauth page
 there renders in `src/core/templates/allauth/layouts/base.html`, which wears the
-store's name, logo, favicon and primary colour (`src/core/templatetags/store_brand.py`,
+store's name, logo, favicon and primary colour (`src/admin/templatetags/store_brand.py`,
 through the same helpers email and the admin use) and follows the visitor's
 light or dark scheme; the styles are the `account-*` components in
 `tailwind/input.css`. The consent page and the social-account sign-up name the
@@ -1750,7 +1750,7 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-django-api/src/core/middleware/idp_oauth_errors.py` | `invalid_target` for a refused `resource` at the token and device-code endpoints |
 | `grooveshop-django-api/src/core/templates/allauth/layouts/base.html`, `src/core/templates/allauth/elements/` | The store's frame for every allauth page: sign-in, consent, device flow |
 | `grooveshop-django-api/src/core/templates/idp/oidc/authorization_form.html`, `src/core/templates/socialaccount/signup.html` | Consent and social sign-up naming the store |
-| `grooveshop-django-api/src/core/templatetags/store_brand.py` | The store's name, logo, favicon and colour for those pages |
+| `grooveshop-django-api/src/admin/templatetags/store_brand.py` | The store's name, logo, favicon and colour for those pages |
 | `grooveshop-django-api/tailwind/input.css` | The `account-*` styles |
 | `grooveshop-django-api/src/agent/outbox.py`, `src/agent/tasks.py` | The order-event outbox, its first attempt and its sweep |
 | `grooveshop-django-api/src/core/cache/gateway.py` | Feed invalidation call |

@@ -166,7 +166,7 @@ off while the shopper was checking out) answers the same 400
 Carrier rules live in the adapter, not here — see [Shipping](/dev/flows/shipping).
 
 **Region is required only where the country has regions, and must belong
-to it.** `src/core/validators/address.py: address_errors` owns both rules,
+to it.** `src/country/address.py: address_errors` owns both rules,
 and `region` is part of `ADDRESS_FIELDS`, so `Order.clean`,
 `UserAddress.clean` and the serializers all inherit them;
 `UserAddressWriteSerializer.region` is optional at the field level for
@@ -194,7 +194,7 @@ own copies under `app/components/variants/webside/Checkout/`).
   street, number, postcode, city and region (and offers to save the address to
   the address book). The street may be sent as one line with the number at its
   end, the Greek and Cypriot form: order creation splits it in one place
-  (`src/core/validators/address.py: split_street_line`) so the order stores the
+  (`src/country/address.py: split_street_line`) so the order stores the
   two columns the courier voucher, the invoice and myDATA read. A number written
   first, or text after the number, is not guessed: the order is refused with
   400 `street_number_missing` on `street`. A `streetNumber` that is sent is
@@ -1033,7 +1033,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/payments/stripe_settlement.py` | `settle_paid_checkout_session`, `settle_landed_payment` |
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.settle_paid`, `SettleResult`: the one rule a paid event from any provider goes through |
 | `grooveshop-django-api/src/product/services.py` | `ProductService.set_discount` and `clear_discount`: the bulk discount, saved in pk order under row locks |
-| `grooveshop-django-api/src/core/validators/address.py` | `address_errors`, `ADDRESS_FIELDS`, the region-in-country check |
+| `grooveshop-django-api/src/country/address.py` | `address_errors`, `ADDRESS_FIELDS`, the region-in-country check |
 | `grooveshop-django-api/src/shipping/services.py` | `quote`, `assert_available`, `available_options` |
 | `grooveshop-django-api/src/country/serializers.py` | `phone_metadata` and `has_regions` fields |
 | `grooveshop-django-api/src/country/migrations/0012_seed_iso_countries.py` | The full ISO 3166-1 country seed |

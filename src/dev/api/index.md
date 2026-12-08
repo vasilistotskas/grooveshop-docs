@@ -28,7 +28,7 @@ committed copy is `grooveshop-django-api/schema.yml`, regenerated with:
 uv run python manage.py spectacular --color --file schema.yml
 ```
 
-Every endpoint is mounted under `/api/v1/` (`src/core/urls.py`). Storefront
+Every endpoint is mounted under `/api/v1/` (`src/urls/__init__.py`). Storefront
 and commerce endpoints exist only on tenant hosts; the platform host serves
 the shared subset plus the tenant-admin API (`src/tenant/urls_public.py`).
 
@@ -121,7 +121,7 @@ a Django change followed by a regeneration; see
 
 | File | Role |
 |---|---|
-| `grooveshop-django-api/src/core/urls.py` | Schema, Swagger UI, ReDoc, health, every `/api/v1/` mount |
+| `grooveshop-django-api/src/urls/__init__.py` | Schema, Swagger UI, ReDoc, health, every `/api/v1/` mount |
 | `grooveshop-django-api/src/settings/api.py`, `grooveshop-django-api/src/settings/auth.py` | `SPECTACULAR_SETTINGS`, `REST_FRAMEWORK` (api); `REST_KNOX` (auth) |
 | `grooveshop-django-api/src/core/pagination/` | The three paginators and the envelope |
 | `grooveshop-django-api/src/core/api/views.py` | `BaseModelViewSet`, `paginate_and_serialize` and `unpaginated_actions` |
