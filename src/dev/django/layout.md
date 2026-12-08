@@ -51,7 +51,7 @@ it. The code wins over this page; the per-app map is
 - **One label and one cancel endpoint for every carrier.**
   `GET /api/v1/order/{id}/shipment_label` and `POST
   .../shipment_cancel` (`OrderViewSet.shipment_label`, `shipment_cancel` in
-  `src/order/views/order.py`) dispatch through the shipping registry
+  `src/order/views/order/fulfilment.py`) dispatch through the shipping registry
   (`ShippingService.fetch_label_bytes`); the per-carrier order endpoints are
   gone.
 
@@ -89,7 +89,7 @@ pull request.
 | `grooveshop-django-api/src/order/tasks/fiscal.py` | Receipts, invoices, credits and myDATA |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | The order beat sweeps |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `carrier_session`, the carriers' retry policy |
-| `grooveshop-django-api/src/order/views/order.py` | `shipment_label`, `shipment_cancel` |
+| `grooveshop-django-api/src/order/views/order/fulfilment.py` | `shipment_label`, `shipment_cancel` |
 | `grooveshop-django-api/src/core/client_ip.py` | `edge_client_ip`, `client_ip_or_peer` |
 | `grooveshop-django-api/tests/unit/core/test_celery_task_names_are_locked.py` | The task-name lock |
 | `grooveshop-django-api/tests/unit/test_doc_references.py` | The doc-reference rules |

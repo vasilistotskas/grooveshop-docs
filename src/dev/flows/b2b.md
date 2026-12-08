@@ -252,7 +252,7 @@ Invoice-at-checkout is **not** behind the B2B plan flag. The comment on
 rather than a foreign key, because guests have no account, the snapshot must
 survive later profile edits, and the tax register attaches to the order row.
 
-`src/order/serializers/order.py` validates the cross-field rules:
+`src/order/serializers/order_create.py` validates the cross-field rules (through `src/order/checkout/billing.py: billing_fields`):
 
 1. `document_type = INVOICE` while `B2B_INVOICING_ENABLED` is off is
    **rejected**, so the API cannot be used while the UI hides the toggle.
@@ -272,7 +272,7 @@ PDF, an email or a myDATA submission (`src/order/accounting/invoicing.py: receip
 refuses it). The order confirmation says an invoice was *requested*.
 
 Staff issue the invoice by hand in timologio. The order admin's
-`OrderAdmin.timologio_summary` (`src/order/admin/order.py`) lists the buyer identity and
+`OrderAdmin.timologio_summary` (`src/order/admin/order_displays.py`) lists the buyer identity and
 the VAT rows of the order, taken from `src/order/accounting/taxation.py`, and four fields on
 `Order` record what was issued: `timologio_invoice_number`,
 `timologio_invoice_mark`, `timologio_credit_number`, `timologio_credit_mark`.
@@ -399,8 +399,8 @@ points-earned promise and the redemption widget.
 | `grooveshop-django-api/src/order/checkout/service.py` | Binding, loyalty suppression, minimum gate, metadata marker |
 | `grooveshop-django-api/src/order/urls.py` | `order-items`: read-only, so a placed wholesale order's lines are never repriced |
 | `grooveshop-django-api/src/order/models/order.py` | Billing snapshot columns |
-| `grooveshop-django-api/src/order/serializers/order.py` | Invoice cross-field validation |
-| `grooveshop-django-api/src/order/admin/order.py` | `OrderAdmin.timologio_summary`, the `timologio_*` fields |
+| `grooveshop-django-api/src/order/serializers/order_create.py` and `grooveshop-django-api/src/order/checkout/billing.py` | Invoice cross-field validation |
+| `grooveshop-django-api/src/order/admin/order_displays.py` | `OrderAdmin.timologio_summary`, the `timologio_*` fields |
 | `grooveshop-django-api/src/tenant/models/tenant.py` | `b2b_enabled` and the invoicing exception |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/b2b-enabled.ts` | Fail-closed two-tier gate |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useB2BPricing.ts` | Post-hydration price swap |
