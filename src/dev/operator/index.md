@@ -26,7 +26,7 @@ flowchart TD
   TMM -- "platform host row" --> PUB["public schema"]
   TMM -- "a store's TenantDomain row" --> TEN["tenant schema"]
   PUB --> PUC["PUBLIC_SCHEMA_URLCONF: tenant.urls_public"]
-  TEN --> RUC["ROOT_URLCONF: core.urls"]
+  TEN --> RUC["ROOT_URLCONF: urls"]
   PUC --> PSITE["platform_admin_site"]
   RUC --> SSITE["admin.site (MyAdminSite)"]
   PSITE --> UP["UNFOLD_PLATFORM config"]
@@ -42,8 +42,8 @@ flowchart TD
 `src/settings/database.py` sets `PUBLIC_SCHEMA_URLCONF = "tenant.urls_public"`, and
 that module (`src/tenant/urls_public.py`) mounts `platform_admin_site.urls`
 at `admin/` **before** `public_shared_urlpatterns`, so on the public schema
-the platform site shadows the store admin that `ROOT_URLCONF = "core.urls"`
-(`src/core/urls.py`) registers at the same path.
+the platform site shadows the store admin that `ROOT_URLCONF = "urls"`
+(`src/urls/__init__.py`) registers at the same path.
 A tenant host never loads `tenant.urls_public` at all.
 
 `PlatformAdminSite` differs from a stock Unfold site in four places
@@ -338,7 +338,7 @@ through `src/tenant/provisioning.py` — see
 | `grooveshop-django-api/src/admin/apps.py` | Calls `register_platform_models()` after autodiscovery |
 | `grooveshop-django-api/src/tenant/app_labels.py` | `tenant_only_app_labels`, `shared_only_app_labels` |
 | `grooveshop-django-api/src/tenant/role_scopes.py` | `PLATFORM_ONLY_APP_LABELS` — role scope, not the withhold set |
-| `grooveshop-django-api/src/core/admin.py` | `override_third_party_admins()` and `CachePurgeLogAdmin` — two of the three mixin application points |
+| `grooveshop-django-api/src/admin/system.py` | `override_third_party_admins()` and `CachePurgeLogAdmin` — two of the three mixin application points |
 | `grooveshop-django-api/tests/integration/admin/test_tenant_host_model_visibility.py` | Registry-walking coverage for the tenant-host guard |
 | `grooveshop-django-api/tests/integration/admin/test_platform_console.py` | Pins the store/control-plane sidebar split |
 | `grooveshop-django-api/src/tenant/urls_public.py` | Mounts the site and the platform API on `PUBLIC_SCHEMA_URLCONF` |

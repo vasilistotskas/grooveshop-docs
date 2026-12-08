@@ -5,7 +5,7 @@ description: "How every GrooveShop REST endpoint behaves: camelCase bodies, auth
 
 # API conventions
 
-Everything is mounted under `api/v1/` from `src/core/urls.py`, served by DRF
+Everything is mounted under `api/v1/` from `src/urls/__init__.py`, served by DRF
 ViewSets built on `BaseModelViewSet`, and described by drf-spectacular. The
 Nuxt storefront never calls Django directly from the browser; its server
 routes proxy and validate against the generated contract
@@ -46,7 +46,7 @@ authenticators, in this order:
 
 Login, signup, email verification, MFA, passkeys and social providers are
 django-allauth headless, mounted at `_allauth/` outside `i18n_patterns`
-(`src/core/urls.py`) with `HEADLESS_CLIENTS = ("app",)` and a custom token
+(`src/urls/__init__.py`) with `HEADLESS_CLIENTS = ("app",)` and a custom token
 strategy (`src/core/api/tokens.py: SessionTokenStrategy`). Social providers
 configured in `TENANT_APPS`: Google, Facebook, GitHub, Discord.
 
@@ -179,7 +179,7 @@ attaches it to 400, 401, 403, 404 and 500 for every action.
 
 The schema itself is served at `/api/v1/schema`, with Swagger UI at
 `/api/v1/schema/swagger-ui` and Redoc at `/api/v1/schema/redoc`
-(`src/core/urls.py`). Outside `DEBUG` these require authentication
+(`src/urls/__init__.py`). Outside `DEBUG` these require authentication
 (`SERVE_PERMISSIONS`).
 
 ## Health endpoints
@@ -206,7 +206,7 @@ are not accepted on the socket. Groups are `tenant_{schema}_user_{id}`
 
 ## Versioning
 
-There is one version, `api/v1`, as a URL prefix in `src/core/urls.py`. There is
+There is one version, `api/v1`, as a URL prefix in `src/urls/__init__.py`. There is
 no DRF versioning class and no header negotiation. Breaking changes are
 managed through the OpenAPI contract and a coordinated storefront release,
 not a second prefix.
@@ -221,14 +221,14 @@ not a second prefix.
   (`src/core/pagination/`).
 - Webhook receivers (`stripe/`, `viva-wallet/webhook/`, `boxnow/webhook/`)
   and allauth headless are mounted at the root, outside the locale prefix,
-  on both hosts (`src/core/urls.py`).
+  on both hosts (`src/urls/__init__.py`).
 
 ## Source
 
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/settings/api.py`, `grooveshop-django-api/src/settings/auth.py`, `grooveshop-django-api/src/settings/application.py` | `REST_FRAMEWORK`, `SPECTACULAR_SETTINGS` (api); `REST_KNOX`, `HEADLESS_*` (auth); `MIDDLEWARE` (application) |
-| `grooveshop-django-api/src/core/urls.py` | `api/v1/` mounts, schema and health routes, `_allauth/` |
+| `grooveshop-django-api/src/urls/__init__.py` | `api/v1/` mounts, schema and health routes, `_allauth/` |
 | `grooveshop-django-api/src/core/api/tokens.py` | `BoundedTokenAuthentication`, `SessionTokenStrategy` |
 | `grooveshop-django-api/src/tenant/api_tokens.py` | `PlatformStaffTokenAuthentication` |
 | `grooveshop-django-api/src/core/api/permissions.py` | Permission classes |

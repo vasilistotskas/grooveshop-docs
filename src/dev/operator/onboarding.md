@@ -430,7 +430,7 @@ kubectl -n grooveshop get certificate | grep "<store-slug>"
 
 | Service | What to register | Optional |
 |---|---|---|
-| Social OAuth providers | The allauth callback on the store's **API** host, `https://api.example.com/accounts/<provider>/login/callback/` (allauth is mounted at `accounts/`, `src/core/urls.py`). The browser flow POSTs to the tenant's own API origin — `app/composables/useAllAuthAuthentication.ts` — precisely so the OAuth flow runs in that store's schema | No, if the store offers social login |
+| Social OAuth providers | The allauth callback on the store's **API** host, `https://api.example.com/accounts/<provider>/login/callback/` (allauth is mounted at `accounts/`, `src/urls/__init__.py`). The browser flow POSTs to the tenant's own API origin — `app/composables/useAllAuthAuthentication.ts` — precisely so the OAuth flow runs in that store's schema | No, if the store offers social login |
 | Stripe | Nothing by hand; step 4 creates the endpoint on the merchant's own account | — |
 | Viva Wallet | The webhook URL on the store's API host, subscribed to events 1796, 1797, 1798 and 2054 (step 4); without 2054 card disputes are not followed | No, if Viva is enabled |
 | Google Analytics / Meta / TikTok | The merchant's own property or pixel, then the id on the tenant row | Yes |
@@ -575,7 +575,7 @@ Applications.
 | `grooveshop-django-api/src/recommendation/presets.py` | `seed_recommendation_slots`, `reset_slot_to_preset` |
 | `grooveshop-django-api/src/core/utils/tenant_urls.py` | `resolve_tenant_api_domain`, tenant-scoped link building |
 | `grooveshop-django-api/src/order/webhooks/viva.py` | The Viva events the webhook processes: 1796, 1797, 1798, and 2054 for disputes (`_handle_account_transaction_event`) |
-| `grooveshop-django-api/src/core/urls.py` | allauth mounted at `accounts/` |
+| `grooveshop-django-api/src/urls/__init__.py` | allauth mounted at `accounts/` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts` | Social login posts to the tenant's own API origin |
 | `grooveshop-agent-gateway/internal/chat/handler.go` | Chat is off, not broken, when the tenant has no AI profile |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/tenants/TEMPLATE/` | Ingress template, kustomization, onboarding checklist |
