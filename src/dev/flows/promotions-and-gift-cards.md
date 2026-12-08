@@ -827,7 +827,7 @@ whose plan enables it, and Django still gates the data.
   a `deliver_at` so the sweep finds it. Purchased cards are unaffected —
   `complete_purchase` dispatches delivery itself.
 - **The demo store's published gift card refills every night.** Visitors
-  may spend `DEMO-GIFT-25` (`src/devtools/demo_account.py: GIFT_CARD_CODE`), and
+  may spend `DEMO-GIFT-25` (`src/devtools/demo_account/content.py: GIFT_CARD_CODE`), and
   the nightly `reset_demo_account` returns it to its seeded balance: the
   issued value less the demo shopper's seeded order spend
   (`GIFT_CARD_SPENT`), so the account page shows a part-spent card. One
