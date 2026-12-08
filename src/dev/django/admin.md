@@ -211,7 +211,7 @@ Pick the permission by what the action does:
   hold no `delete`, so they are not offered these;
 - `view` only for an action that reads and changes nothing. Each one is
   named in `READ_ONLY` in the guard with its reason: the CSV and XML
-  exports, `OrderAdmin.view_customer_orders_row` and BoxNow's three
+  exports, `OrderStatusActionsMixin.view_customer_orders_row` (the order admin's mixins, `src/order/admin/order_*.py`) and BoxNow's three
   label downloads. Any other action that asks for `view` alone fails.
 
 An action declared with Unfold's `@action` runs only with every
@@ -225,7 +225,7 @@ action's `has_<name>_permission(request, object_id)` with the id from
 the URL, a string, and any other action's with the request alone. It
 never passes the object. Such a method must not treat its argument as an
 instance: look the row up by the id, as
-`OrderAdmin.has_confirm_payment_permission` does. A detail action that
+`OrderPaymentActionsMixin.has_confirm_payment_permission` does. A detail action that
 copies its object uses a method of its own, because
 `has_add_permission` takes no object:
 `PromotionAdmin.has_duplicate_permission` asks `has_add_permission`,
