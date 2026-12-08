@@ -69,7 +69,7 @@ Two hooks a model overrides:
 `get_meilisearch_queryset()` is the bulk-indexing queryset and is declared
 on the mixin. `get_search_result_queryset()` is the hit-hydration queryset
 and is **not** part of the mixin: each indexed model defines its own
-(`src/product/models/product.py`, `src/blog/models/post.py`) and
+(`src/product/models/translation.py`, `src/blog/models/post.py`) and
 `src/meili/querysets.py` reaches it through `getattr`. It is what keeps the
 product and blog views from paying extra queries per hit.
 
@@ -111,7 +111,7 @@ only.
 ### Typo tolerance must match across indexes
 
 Both models declare the identical block, and the comment in
-`src/product/models/product.py` says why: the storefront shows both result
+`src/product/models/translation.py` says why: the storefront shows both result
 lists for one query side by side, and mismatched thresholds would make the
 same word typo-tolerant in one list and not the other. Both
 use `oneTypo: 4` and `twoTypos: 8`. The historical `{3, 5}` gave five-letter
@@ -124,7 +124,7 @@ A model that declares no `typo_tolerance` gets the client default in
 ### What a product is searched by
 
 `ProductTranslation.MeiliMeta.searchable_fields`
-(`src/product/models/product.py`) is ordered, and the `attribute` ranking rule
+(`src/product/models/translation.py`) is ordered, and the `attribute` ranking rule
 prefers a match in an earlier field: `master_id` (the product's id), the
 product codes `sku`, `gtin` and `mpn`, then `name`, `brand_name`,
 `category_name`, `description`, the attribute names and the attribute
@@ -501,7 +501,7 @@ every failure — tracking must never affect the shopper. It no-ops without a
 | `grooveshop-django-api/src/search/tasks.py` | Query and click persistence, `update_click_scores`, anonymisation |
 | `grooveshop-django-api/src/core/sessions.py` | `persisted_session_key`, the session key of a stored session only |
 | `grooveshop-django-api/src/search/models.py` | `SearchQuery`, `SearchClick` |
-| `grooveshop-django-api/src/product/models/product.py` | `ProductTranslation.MeiliMeta` (searchable order, typo tolerance, ranking rules), Greeklish, code, brand and category fields |
+| `grooveshop-django-api/src/product/models/translation.py` | `ProductTranslation.MeiliMeta` (searchable order, typo tolerance, ranking rules), Greeklish, code, brand and category fields |
 | `grooveshop-django-api/src/blog/models/post.py` | `BlogPostTranslation.MeiliMeta`, `meili_filter` |
 | `grooveshop-django-api/src/blog/managers/post.py` | `published()` — the schedule gate search does not apply |
 | `grooveshop-storefront-ui-node-nuxt/server/api/search/` | Storefront proxies |

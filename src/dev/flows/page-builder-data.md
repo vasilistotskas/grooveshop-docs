@@ -65,7 +65,7 @@ flowchart TD
 ### 2. A save
 
 `PUT /api/v1/builder/documents/<key>/draft` with the revision in `If-Match`.
-`src/builder/services.py: save_draft` checks permission, asks for the catalogue
+`src/builder/services/drafts.py: save_draft` checks permission, asks for the catalogue
 (`src/builder/storefront.py: fetch_catalogue`, held per process and revalidated
 by ETag), validates the document in full (`src/builder/validation.py`) and writes
 under a row lock. A stale revision is a `409 revision_conflict` carrying the
@@ -303,7 +303,7 @@ anonymiser deletes the table: a link is a credential.
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/builder/models.py` | Documents, versions, releases, reference index |
-| `grooveshop-django-api/src/builder/services.py` | The only writer: save, checkpoint, restore, discard, publish, rollback, delete page |
+| `grooveshop-django-api/src/builder/services/` | The only writer: save, checkpoint, restore, discard, publish, rollback, delete page |
 | `grooveshop-django-api/src/builder/validation.py` | Every rule, as pointer and code |
 | `grooveshop-django-api/src/builder/contrast.py`, `src/builder/errors.py` | Theme contrast rules, their names and the `insufficient_contrast` message |
 | `grooveshop-django-api/src/builder/storefront.py` | The catalogue client |
