@@ -175,9 +175,11 @@ storefront's region field (`required`, disabled state and Zod rule)
 follows `selectedCountry.hasRegions` in checkout and the address forms.
 The country list itself is the full ISO 3166-1 set, seeded by
 `src/country/migrations/0012_seed_iso_countries.py`; only a rate makes a
-country shippable. `src/order/serializers/order_create.py` returns field-scoped 400s for a
-region in another country, a carrier with no active rate and a cart over
-the rate's weight cap.
+country shippable. `src/order/serializers/order_create.py` returns a field-scoped 400 for a
+region in another country; a carrier with no active rate and a cart over
+the rate's weight cap are refused by the checkout quote
+(`src/order/checkout/quote.py`, a `ShippingRefusedError` from
+`ShippingService.assert_available` in `src/shipping/services.py`).
 
 Two deliberate asymmetries: the storefront requires a street number that
 Django allows blank (the courier voucher needs one), and the Greek VAT
