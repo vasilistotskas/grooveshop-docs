@@ -26,7 +26,7 @@ flowchart TD
   TMM -- "platform host row" --> PUB["public schema"]
   TMM -- "a store's TenantDomain row" --> TEN["tenant schema"]
   PUB --> PUC["PUBLIC_SCHEMA_URLCONF: tenant.urls_public"]
-  TEN --> RUC["ROOT_URLCONF: core.urls"]
+  TEN --> RUC["ROOT_URLCONF: urls"]
   PUC --> PSITE["platform_admin_site"]
   RUC --> SSITE["admin.site (MyAdminSite)"]
   PSITE --> UP["UNFOLD_PLATFORM config"]
@@ -42,7 +42,7 @@ flowchart TD
 `src/settings/database.py` sets `PUBLIC_SCHEMA_URLCONF = "tenant.urls_public"`, and
 that module (`src/tenant/urls_public.py`) mounts `platform_admin_site.urls`
 at `admin/` **before** `public_shared_urlpatterns`, so on the public schema
-the platform site shadows the store admin that `ROOT_URLCONF = "core.urls"`
+the platform site shadows the store admin that `ROOT_URLCONF = "urls"`
 (`src/urls/__init__.py`) registers at the same path.
 A tenant host never loads `tenant.urls_public` at all.
 
