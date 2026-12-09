@@ -560,7 +560,8 @@ Applications.
 | `grooveshop-django-api/src/core/db/migrate_command.py`, `src/settings/database.py` | The migrate command that checks each migration's deferred foreign keys (`TENANT_BASE_MIGRATE_COMMAND`) |
 | `grooveshop-django-api/tests_mt/test_provisioning_in_one_transaction.py` | A store provisioned inside one transaction gets every migration |
 | `grooveshop-django-api/src/tenant/management/commands/bootstrap_stripe.py` | `--schema`, `--all-tenants`, `--dry-run`, `--rotate-endpoint` |
-| `grooveshop-django-api/src/tenant/admin.py` | `TenantAdmin.save_related` provisioning, `provision_stripe_webhook` action |
+| `grooveshop-django-api/src/tenant/admin/tenant.py` | `TenantAdmin.save_related` provisioning |
+| `grooveshop-django-api/src/tenant/admin/tenant_actions.py` | `TenantActionsMixin.provision_stripe_webhook` action |
 | `grooveshop-django-api/src/tenant/models/tenant.py`, `grooveshop-django-api/src/tenant/enum.py`, `grooveshop-django-api/src/tenant/models/domain.py` | `Tenant` fields, `available_locales`, `stripe_connect_account_id`; `TenantPlan` and `StoreVertical` (`enum.py`); `TenantDomain` (`domain.py`) |
 | `grooveshop-django-api/src/tenant/validators.py` | `validate_reserved_schema_name`, `RESERVED_SCHEMA_NAMES` |
 | `grooveshop-django-api/src/tenant/credentials.py` | Fallback policy, `tenant_contact_email` |

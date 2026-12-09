@@ -675,7 +675,7 @@ never recorded, and Stripe never redelivers past an accepted event id.
 order-first, the cart is cleared immediately (nothing is owed online),
 and `ShippingService.dispatch_create_shipment_task` fires on commit. The voucher mint
 advances PENDING to PROCESSING
-(`AcsService._advance_pending_order_to_processing`). Payment stays
+(`AcsOrderStatus._advance_pending_order_to_processing`). Payment stays
 `PENDING` until ACS remits, which the nightly reconcile detects —
 measured lag is around four days. That is by design, not a stuck order.
 The reconcile settles the order through `OfflineSettlementService.settle_cod_payment`

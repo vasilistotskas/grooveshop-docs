@@ -351,7 +351,7 @@ document.
 | A store's ADMIN or OWNER, in their own store's admin | Their own row only, and only the fields in `src/tenant/role_scopes.py: TENANT_SELF_EDITABLE_FIELDS` |
 | A store's STAFF | Nothing — `TenantRolePermissionBackend` withholds `tenant.change_tenant` from that role |
 
-Three mechanisms combine (`src/tenant/admin.py`):
+Three mechanisms combine (`src/tenant/admin/tenant.py`):
 
 1. `TenantAdmin.has_module_permission` returns `True` on the public schema
    and otherwise requires `tenant.change_tenant`, which the role backend
@@ -465,7 +465,7 @@ a common bug:
 | `grooveshop-django-api/src/tenant/credentials.py` | The credential helpers and the no-fallback rule |
 | `grooveshop-django-api/src/emails/sender.py` | `from_address`, which reads `from_email` and `from_email_verified` |
 | `grooveshop-django-api/src/tenant/role_scopes.py` | `TENANT_SELF_EDITABLE_FIELDS`, `PLATFORM_ONLY_APP_LABELS` |
-| `grooveshop-django-api/src/tenant/admin.py` | `TenantAdmin` fieldsets, `get_queryset`, `get_readonly_fields`, `get_inlines`, `get_actions`, `self_service_tenant` |
+| `grooveshop-django-api/src/tenant/admin/tenant.py` | `TenantAdmin` fieldsets, `get_queryset`, `get_readonly_fields`, `get_inlines`, `get_actions`, `self_service_tenant` |
 | `grooveshop-django-api/src/tenant/permissions.py` | `IsTenantFeatureEnabled` and `IsSettingEnabled` subclasses |
 | `grooveshop-django-api/src/tenant/membership.py` | `get_current_tenant`, `tenant_plan_allows` |
 | `grooveshop-django-api/src/tenant/serializers.py` | `TenantConfigSerializer`, `TenantAdminSerializer` and its read-only lifecycle fields |

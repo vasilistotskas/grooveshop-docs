@@ -419,7 +419,7 @@ The shipment **row** is created synchronously during checkout
 
 ### Voucher creation
 
-`AcsService.create_voucher_for_order` is a three-phase design so the
+`AcsVoucherMinting.create_voucher_for_order` is a three-phase design so the
 carrier API call never happens with a Postgres row lock held:
 
 1. **Claim** — short atomic block: lock the shipment, short-circuit if a
@@ -444,7 +444,7 @@ changes nothing: the shipment enters the unknown-outcome state below only
 when a detection path runs: the claim check of the next
 `create_voucher_for_order` for that order, `reset_shipment_for_remint` (the
 admin's "Issue ACS voucher now" on a canceled shipment), or
-`AcsService._record_expired_claims`, which the pickup-list refusal hook
+`AcsMintClaims._record_expired_claims`, which the pickup-list refusal hook
 (`_raise_unrecognised_vouchers`) and `delete_unrecognised_voucher` call.
 Until one runs, the alert and the dashboard counter lag.
 
@@ -512,9 +512,9 @@ stateDiagram-v2
     Pending --> Claimed: retry
 ```
 
-**Ways out of the state** (all in `src/shipping_acs/services.py`):
+**Ways out of the state** (in `src/shipping_acs/services/voucher_repairs.py` and `src/shipping_acs/services/mint_claims.py`):
 
-- `AcsService.adopt_voucher(shipment, voucher_no, user=..., confirmed_by_hand="")`:
+- `AcsVoucherRepairs.adopt_voucher(shipment, voucher_no, user=..., confirmed_by_hand="")`:
   staff found the voucher in the ACS portal. Refused
   (`AcsVoucherResolutionError`) when the shipment is not waiting or its order
   no longer needs a voucher, when any shipment carries the number (its voucher,
@@ -545,11 +545,11 @@ stateDiagram-v2
   voucher returned an empty summary. The manual's own example masks every
   personal value, so the comparison stays a refusal-with-override, not an
   assumption.
-- `AcsService.request_voucher_again(shipment, user=..., note=...)`: staff
+- `AcsMintClaims.request_voucher_again(shipment, user=..., note=...)`: staff
   found no voucher. Refused when the order no longer needs a voucher. Clears
   the column, notes the order and queues the mint once after the commit
   (`dispatch_on_commit`).
-- `AcsService.close_voucher_request(shipment, user=..., note=...)`: for a
+- `AcsMintClaims.close_voucher_request(shipment, user=..., note=...)`: for a
   shipment that `attention.needs_no_voucher` (state `CANCELED`, or the order
   `CANCELED` / `REFUNDED`). Needs a note, refuses an order that still needs its
   voucher, clears the column, notes the order, sends nothing to ACS. Such a
@@ -677,7 +677,7 @@ other request is held. A hold with nothing left to send stays in `OneFirst`
 not a dashboard row.
 
 **What begins it.** Only the unknown outcome of a create this store *sent*
-(`AcsService._voucher_request_lost` calls `voucher_hold.record_unknown_outcome`).
+(`AcsMintClaims._voucher_request_lost` calls `voucher_hold.record_unknown_outcome`).
 An expired claim does not: that is a worker that stopped at least 300 seconds
 ago and says nothing about ACS now. Other aliases are not held: the reads fail
 far more often and cost nothing, and `ACS_Delete_Voucher` and
@@ -720,7 +720,7 @@ for the request that has the turn.
 | Stopped before its turn: the request cap, a hold that could not be read | stays held if it was | unchanged: it never had the turn |
 
 **The turn belongs to the request that took it.** `AcsVoucherHold.trial_request`
-is `<shipment pk>:<that request's mint claim>` (`AcsService._request_id`): the
+is `<shipment pk>:<that request's mint claim>` (`AcsMintClaims._request_id`): the
 claim alone is a timestamp, unique per shipment only. `AcsClient.create_voucher`
 carries it as `request_id` to `voucher_hold.admit`, and every report to the hold
 names its request. Only the owner settles the turn (`_has_the_turn`). Another
@@ -759,7 +759,7 @@ one retry. Beat entry `issue-held-acs-vouchers` runs
 (`expires: 240`); it skips a store without ACS credentials. Per store:
 
 - **Closed:** nothing before `retry_after`. Then
-  `AcsService.acs_answers_a_read()` asks `ACS_Get_Pickup_Lists` for today: it
+  `AcsMintClaims.acs_answers_a_read()` asks `ACS_Get_Pickup_Lists` for today: it
   writes nothing, needs nothing of ours and the store's key already calls it. A
   day with no pickup list is an answer too (observed, read only). If it fails,
   nothing else is sent. If it answers, `voucher_hold.allow_trial()` opens
@@ -807,7 +807,7 @@ the hold is closed or requests wait behind it
   (together with the voucher). A stale answer saves nothing and leaves the
   stamp, which by then belongs to a later request.
 - A held request is never "in flight" for the reset, the pickup-list run or a
-  delete (`AcsService._mint_in_flight()`).
+  delete (`AcsMintClaims._mint_in_flight()`).
 - `voucher_request_unknown_at`, `unknown_request` and `mint_started_at` are
   written only where they were before.
 
@@ -872,7 +872,7 @@ ACS is the only adapter with a `live_quote`: it returns
 applied before `live_quote` is ever called.
 
 The station sync in `src/shipping_acs/tasks.py` covers the countries that
-have an active ACS rate; `AcsService.sync_stations(country=...)` takes
+have an active ACS rate; `AcsStations.sync_stations(country=...)` takes
 the country as a required argument. The voucher uses `order.country_id`
 and `live_quote` receives the real destination country and region, so
 no ACS path assumes Greece: which countries ACS serves is rate data.
@@ -942,14 +942,14 @@ four vouchers per A4. ACS accepts nothing else.
 
 **`_mark_label_printed` is the one choke point.** Every label download —
 the order API, the carrier adapter, both admin paths — goes through
-`AcsService.fetch_label_bytes`, which stamps `label_printed_at` on the
+`AcsDocuments.fetch_label_bytes`, which stamps `label_printed_at` on the
 cache-hit path as well as the miss, and is idempotent (first print
 wins). That is why "printed" means the same thing to the 16:30
 manifest whichever button the merchant used.
 
 **Bulk print is ours, not ACS's.** `ACS_Print_Voucher` takes a single
 `Voucher_No` and no alias in the manual prints more than one, so
-`AcsService.fetch_labels_pdf` makes N calls — each already cached for an
+`AcsDocuments.fetch_labels_pdf` makes N calls — each already cached for an
 hour by `fetch_label_bytes` — and concatenates the pages with `pypdf`
 into one document. One file is one job on the thermal roll, which is the
 point: printing is what lets ACS collect a parcel, the operation that
@@ -981,7 +981,7 @@ as collected on the day its label is printed, whether or not a pickup list
 was issued, Saturdays included, when no list runs at all. Measured on
 production from 2026-09-21 to 2026-10-10, 43 of 45 parcels were collected
 with no pickup list. The list is the day's record of what ACS accepted.
-`AcsService.issue_daily_pickup_list` runs Mon–Fri at 16:30
+`AcsPickupLists.issue_daily_pickup_list` runs Mon–Fri at 16:30
 Athens, guarded by a Redis `cache.add` mutex so the beat task and the
 admin "issue now" view cannot double-issue. It is the same three-phase
 shape as the voucher mint.
@@ -1051,7 +1051,7 @@ been unknown (`tracking_unknown_since`), at most every 6 hours. A run
 dispatches no more polls than the poll slot serves before the next run
 (`batch_capacity`, 254 at 3.5 s a poll), each `expires` at the next run,
 and a poll the slots refuse is deferred to the next run rather than
-retried through Celery. `AcsService.poll_shipment_tracking` is split into
+retried through Celery. `AcsTracking.poll_shipment_tracking` is split into
 read, API call and persist so a slow response cannot lose `next_poll_at`.
 
 `order_status_for_shipment_state` is the pure mapping from carrier state
@@ -1131,7 +1131,7 @@ fallback match keys. An implementation that assumed `Voucher_No` silently
 skipped every real payout row for ten weeks.
 
 A matched row flips the order through
-`AcsService._mark_cod_order_paid_if_pending`, which moves
+`AcsCod._mark_cod_order_paid_if_pending`, which moves
 `payment_status` from PENDING to COMPLETED: `mark_as_paid` with
 `payment_method="acs_cod"`, then `order_paid` so the Meta CAPI Purchase
 dispatch runs, then the DELIVERED to COMPLETED auto-advance. The nightly
@@ -1152,7 +1152,7 @@ PENDING instead of skipping an order that is paid but unrecorded. It
 returns `True` only to the call that settled the order, and only that call
 sends `order_paid` and attempts the auto-advance, so the nightly reconcile
 and the staff **Record COD received outside ACS** action
-(`src/shipping_acs/admin.py`, `AcsService.record_cod_received_outside_acs`,
+(`src/shipping_acs/admin.py`, `AcsCod.record_cod_received_outside_acs`,
 which goes through the same method) settle one order once.
 
 Unattributable rows are still persisted (it is real money) and reported
@@ -1381,7 +1381,7 @@ move `Order.status`, which the carrier events drive separately.
   the carrier from `cancel_order`, the only path that cancels an order,
   guarded by the `shipment_cancel` breadcrumb so it fires once.
 - **Both carriers' cancel is idempotent on a canceled shipment**
-  (`AcsService.cancel_voucher`, `BoxNowService.cancel_shipment`), so a
+  (`AcsVoucherRepairs.cancel_voucher`, `BoxNowService.cancel_shipment`), so a
   customer who retries after a cancel that stopped half way is not
   refused.
 - **A COD order's payment status and its `COD_COLLECTION` ledger row are
@@ -1509,7 +1509,15 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine.evaluate_single_unit` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/shipping/product/[product_id].get.ts` | The product's shipping price route, cached as `shipping.product` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useProductAssurances.ts` | The delivery row and its shipping line, for every design |
-| `grooveshop-django-api/src/shipping_acs/services.py` | Voucher mint, cancel and `can_cancel_voucher`, pickup list, polling, COD reconcile (`_mark_cod_order_paid_if_pending`, `record_cod_received_outside_acs`), status mapping, `fetch_label_bytes` / `fetch_labels_pdf` |
+| `grooveshop-django-api/src/shipping_acs/services/minting.py` | `AcsVoucherMinting.create_voucher_for_order`: the three-phase voucher mint |
+| `grooveshop-django-api/src/shipping_acs/services/mint_claims.py` | `AcsMintClaims`: the mint claim, the unknown-outcome state, `request_voucher_again`, `close_voucher_request`, `acs_answers_a_read`, `_record_expired_claims` |
+| `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs`: `cancel_voucher`, `can_cancel_voucher`, `adopt_voucher`, `reset_shipment_for_remint` |
+| `grooveshop-django-api/src/shipping_acs/services/pickup_lists.py` | `AcsPickupLists.issue_daily_pickup_list` |
+| `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `AcsTracking.poll_shipment_tracking` |
+| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: status mapping, `_apply_order_status_transition`, `_advance_pending_order_to_processing` |
+| `grooveshop-django-api/src/shipping_acs/services/cod.py` | `AcsCod`: COD reconcile (`_mark_cod_order_paid_if_pending`, `record_cod_received_outside_acs`, `reconcile_cod_payout`) |
+| `grooveshop-django-api/src/shipping_acs/services/documents.py` | `AcsDocuments.fetch_label_bytes` / `fetch_labels_pdf` |
+| `grooveshop-django-api/src/shipping_acs/services/stations.py` | `AcsStations.sync_stations` |
 | `grooveshop-django-api/src/shipping_acs/admin.py` | `bulk_print_labels`, `issue_pickup_list_now`, `retire_shipments`, `record_cod_received_outside_acs`, `adopt_voucher`, `request_voucher_again`, `close_voucher_request`, the `voucher_unknown` and `voucher_held` filter values, `AcsUnrecognisedVoucherAdmin` (`delete_at_acs`, `mark_checked`), `AcsVoucherHoldAdmin` (`allow_one_request`) and the `label_printed_at` empty filter |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `CARRIER_RETRY` and `carrier_session`: the one HTTP retry rule of both carrier clients |
 | `grooveshop-django-api/src/shipping_acs/client.py` | `AcsClient._exchange` and `_never_connected`: which transport failures are `AcsOutcomeUnknownError` |

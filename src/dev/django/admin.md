@@ -42,7 +42,7 @@ mounted on the public host at all
 
 The copy reuses the store admin's own class. `PLATFORM_ADMIN_CLASSES`
 lists the exceptions, models the two sites describe differently. Today it
-has one: `user.UserAccount` → `src/user/admin.py: PlatformUserAdmin`. A
+has one: `user.UserAccount` → `src/user/admin/platform_user.py: PlatformUserAdmin`. A
 `UserAccount` is a shopper on a store host but a platform identity in
 public, and the store's `UserAdmin` reads store-only tables (loyalty,
 orders), which answered 500 on the platform. `PlatformUserAdmin` shows:
@@ -565,7 +565,8 @@ holds lazy strings evaluated after the request has reset the language.
 |---|---|
 | `grooveshop-django-api/src/admin/admin.py` | `MyAdminSite`, cache page |
 | `grooveshop-django-api/src/admin/platform_site.py` | `PlatformAdminSite`, `register_platform_models`, `PLATFORM_ADMIN_CLASSES` |
-| `grooveshop-django-api/src/user/admin.py` | `UserAdmin` (store) and `PlatformUserAdmin` (platform identities) |
+| `grooveshop-django-api/src/user/admin/user.py` | `UserAdmin` (store) |
+| `grooveshop-django-api/src/user/admin/platform_user.py` | `PlatformUserAdmin` (platform identities) |
 | `grooveshop-django-api/src/tenant/deletion.py` | `PublicSchemaDeletionMixin`, deletes that skip tenant-only tables |
 | `grooveshop-django-api/src/admin/base.py` | `BaseModelAdmin`, filter mapping, JSON Schema editor |
 | `grooveshop-django-api/src/admin/mixins.py` | `WithheldOnTenantHostModelAdmin`, `IsSuperuserOnlyModelAdmin`, `StripeMirrorModelAdmin`, `AdminSiteLoginNextMixin`, `AdminFooterMixin` |

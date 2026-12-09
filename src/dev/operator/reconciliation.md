@@ -54,7 +54,7 @@ here, so the person printing labels can reach it.
 | Action | Kind | Effect |
 |---|---|---|
 | **Run COD reconciliation now** | list action | Queues `reconcile_acs_cod_payouts` for the current schema (yesterday's date). Idempotent: rows are keyed on voucher plus payment date. A missed older date needs `manage.py reconcile_acs_cod --days N --silent`, see the flow page. |
-| **Mark as reconciled** | row and detail action, dialog with a required **Note** | `AcsService.reconcile_cod_payout` stamps `reconciled_at`, `reconciled_by` and the note under a row lock. Refuses a blank note, a payout tied to a shipment, and one already reconciled, with the reason shown verbatim. The payout amounts are never changed. |
+| **Mark as reconciled** | row and detail action, dialog with a required **Note** | `AcsCod.reconcile_cod_payout` stamps `reconciled_at`, `reconciled_by` and the note under a row lock. Refuses a blank note, a payout tied to a shipment, and one already reconciled, with the reason shown verbatim. The payout amounts are never changed. |
 
 Use **Mark as reconciled** only for money no shipment of the store can
 explain, typically a voucher created by hand in the ACS portal, after
@@ -91,7 +91,8 @@ gapless.
 | `grooveshop-django-api/src/admin/navigation.py` | `store_sidebar`, the **System → Reconciliation** menu |
 | `grooveshop-django-api/src/admin/mixins.py` | `IsSuperuserOnlyModelAdmin` |
 | `grooveshop-django-api/src/shipping_acs/admin.py` | `AcsPickupListAdmin`, `AcsCodPayoutAdmin`, `UnattributedPayoutFilter`, `ReconciledPayoutFilter`, the shipment actions |
-| `grooveshop-django-api/src/shipping_acs/services.py` | `reconcile_cod_payout`, `issue_daily_pickup_list` |
+| `grooveshop-django-api/src/shipping_acs/services/cod.py` | `AcsCod.reconcile_cod_payout` |
+| `grooveshop-django-api/src/shipping_acs/services/pickup_lists.py` | `AcsPickupLists.issue_daily_pickup_list` |
 | `grooveshop-django-api/src/shipping_acs/tasks.py` | `reconcile_acs_cod_payouts`, `alert_unremitted_cod_payouts`, `issue_daily_acs_pickup_list` |
 | `grooveshop-django-api/src/shipping_acs/attention.py` | `cod_remittance_days`, the dashboard rules |
 | `grooveshop-django-api/src/order/admin/invoice_counter.py` | `InvoiceCounterAdmin` |

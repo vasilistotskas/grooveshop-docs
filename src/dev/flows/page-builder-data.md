@@ -159,7 +159,7 @@ is the ordinary release, so the cache generation and the `builder` surface move
 then. A failure reaches a person: the store-staff email
 `ops.builder_schedule_failed` (`src/builder/emails.py`, listed on the store's Emails
 page, Greek and English) and a danger alert on the store dashboard
-(`src/admin/dashboard/store/widgets.py: StoreAlerts`) until someone acknowledges it
+(`src/admin/dashboard/store/alerts.py: StoreAlerts`) until someone acknowledges it
 (`POST schedules/<id>/acknowledge`, or the admin action in Content, Page
 builder, Scheduled publishes). Moving and cancelling a pending schedule is
 `PATCH` and `DELETE schedules/<id>`.

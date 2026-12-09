@@ -145,7 +145,7 @@ perms |= {
 platform-only. And these permissions only make the *pages* reachable —
 confining them to the operator's own row is a separate, object-level job
 done in the `ModelAdmin` by `self_service_tenant(request)`
-(`src/tenant/admin.py`), which returns `None` for superusers and on the public
+(`src/tenant/admin/tenant.py`), which returns `None` for superusers and on the public
 schema, so every caller reads a non-`None` result as "restrict to this one
 store". `TenantAdmin.get_queryset` filters to `pk=scope.pk`, and
 `get_readonly_fields` reduces the form to the
@@ -156,7 +156,7 @@ Superusers never touch any of this: `User.has_perm` short-circuits on
 
 ## The owner guards
 
-All four live in `UserTenantMembershipAdmin` (`src/tenant/admin.py`) and all
+All four live in `UserTenantMembershipAdmin` (`src/tenant/admin/membership.py`) and all
 four are scoped to `self_service_tenant(request)` — that is, they apply on
 a **store** console and not to a platform superuser working on the control
 plane.
@@ -344,7 +344,8 @@ that an operator could otherwise edit the wrong thing". See
 | `grooveshop-django-api/src/tenant/role_scopes.py` | `PLATFORM_ONLY_APP_LABELS`, `STORE_SHARED_APP_LABELS`, `STORE_SETTINGS_APP_LABELS`, `store_app_labels()`, `operational_app_labels()`, `TENANT_SELF_EDITABLE_FIELDS` |
 | `grooveshop-django-api/src/tenant/membership.py` | `get_membership`, `is_store_staff`, `is_platform_superuser`, `get_current_tenant` |
 | `grooveshop-django-api/src/tenant/api_tokens.py` | `PlatformStaffTokenAuthentication.validate_user` — an outstanding token dies with `is_staff` |
-| `grooveshop-django-api/src/tenant/admin.py` | `UserTenantMembershipAdmin` and its owner guards, `self_service_tenant`, `PublicSchemaModelChoiceField`, `TenantAdmin.get_queryset` / `get_readonly_fields` |
+| `grooveshop-django-api/src/tenant/admin/membership.py` | `UserTenantMembershipAdmin` and its owner guards |
+| `grooveshop-django-api/src/tenant/admin/tenant.py` | `self_service_tenant`, `TenantAdmin.get_queryset` / `get_readonly_fields` |
 | `grooveshop-django-api/src/admin/admin.py` | `MyAdminSite.has_permission` |
 | `grooveshop-django-api/src/admin/platform_site.py` | `PlatformAdminSite.has_permission` (superuser-only) |
 | `grooveshop-django-api/src/admin/forms.py` | `PlatformAdminAuthenticationForm` |
