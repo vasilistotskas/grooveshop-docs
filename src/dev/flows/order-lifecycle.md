@@ -1255,6 +1255,9 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/order/enum/status.py` | `OrderStatus`, `PaymentStatus`, `SETTLED_PAYMENT_STATUSES`, `RETURN_HANDLING_STATUSES` |
+| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: `order_status_for_shipment_state`, `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
+| `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `_has_left_sender`: whether a `new` shipment's tracking history shows it has left the sender |
+| `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs.can_cancel_voucher`, the cancellation guard |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger`: `captured`, `refunded`, `refundable`, `stored_value`, `stored_value_refundable`, `split_stored_value`, `refundable_value`, `refund_open`, `refund_status`, `held`, `excess_held`, `refundable_excess`, `overcharge_held`, `sync_overcharge`, `plan_refund`, `record_charge`, `record_cod_collection`, `record_refund`, `record_cod_refund`, `record_refund_reversal`, `settle_attempt`, `ensure_charge` |
 | `grooveshop-django-api/src/order/models/refund_attempt.py` | `RefundAttempt` (kinds `PROVIDER`, `STORED_VALUE`; `PENDING`, `SETTLED`, `DECLINED`; `reason_code`, `request_id`), `RefundReason`, `reconcile_after`, `live`, `overdue`, `stalled`, `with_provider_key`, `provider_key` |
 | `grooveshop-django-api/src/order/refunds/refund_lines.py` | `plan_pieces`, `held_values`, `covered_units`, `request_of`, `pending_request`: a refund by lines |
