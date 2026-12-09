@@ -145,7 +145,7 @@ perms |= {
 platform-only. And these permissions only make the *pages* reachable —
 confining them to the operator's own row is a separate, object-level job
 done in the `ModelAdmin` by `self_service_tenant(request)`
-(`src/tenant/admin.py`), which returns `None` for superusers and on the public
+(`src/tenant/admin/tenant.py`), which returns `None` for superusers and on the public
 schema, so every caller reads a non-`None` result as "restrict to this one
 store". `TenantAdmin.get_queryset` filters to `pk=scope.pk`, and
 `get_readonly_fields` reduces the form to the
@@ -156,7 +156,7 @@ Superusers never touch any of this: `User.has_perm` short-circuits on
 
 ## The owner guards
 
-All four live in `UserTenantMembershipAdmin` (`src/tenant/admin.py`) and all
+All four live in `UserTenantMembershipAdmin` (`src/tenant/admin/membership.py`) and all
 four are scoped to `self_service_tenant(request)` — that is, they apply on
 a **store** console and not to a platform superuser working on the control
 plane.
@@ -166,16 +166,19 @@ plane.
 | Only an owner may edit an owner | `has_change_permission` → `_may_act_on` | An admin cannot demote the owner and take the store. |
 | Only an owner may delete an owner | `has_delete_permission` → `_may_act_on` | Same, for removal. |
 | Only an owner may mint an owner | `formfield_for_choice_field` | The `owner` choice is stripped from the role dropdown for a non-owner. |
-| You may only grant into your own store | `formfield_for_foreignkey` | The `tenant` queryset is narrowed to `pk=scope.pk`; otherwise the dropdown would list every tenant, "and saving one would hand them a foothold in another merchant's admin". |
+| You may only grant into your own store | `get_fields`, `get_form` → `StoreTeamMemberForm` | A store console's add form has no store field: `StoreTeamMemberForm.clean` sets the store to the one the request is bound to, so a team row can only ever be for this store. |
 
-Two more, about *which user* can be picked. `UserAccount` is mirrored per
-schema, so an unqualified queryset on a store host resolves against that
-store's own customer table. The `user` field is therefore rendered through
-`PublicSchemaModelChoiceField`, which pins **rendering and validation** to
-`public`, and `get_autocomplete_fields` drops the `user` autocomplete on a
-store host entirely — the autocomplete AJAX view searches in the request's
-schema, so it would surface that store's shoppers and let one be bound
-into a public-identity foreign key.
+Two more, about *which user* can be picked. Staff identities live in
+`public` and are shared by every store, so a chooser listing them would show
+a store's admin every other store's people and the platform's operators.
+On a store console the add form (`StoreTeamMemberForm`) therefore has no user
+chooser: the person is named by the **exact email** of an existing platform
+account, looked up in `public` (`_public_schema_context`); nothing is listed,
+searched by prefix or suggested. An unknown address or someone already on the
+team is a form error. Search is off on a store console too
+(`get_search_fields`): it joins the user table, which a store host resolves
+to its own shoppers. The `user` and `tenant` autocompletes
+(`autocomplete_fields`) are only for the platform's control plane.
 
 ### The rule that is policy, not enforcement
 
@@ -319,9 +322,10 @@ that an operator could otherwise edit the wrong thing". See
   That is what `WithheldOnTenantHostModelAdmin` exists to stop; both
   symptoms were real production reports (2026-09-12). Check the model's
   admin class actually carries the mixin.
-- **A store admin picked a user and the wrong person was saved.** The
-  `user` field was not pinned to `public`. On a store host it must be
-  `PublicSchemaModelChoiceField` with no autocomplete.
+- **A store admin added someone and the wrong person was saved.** The add
+  form must be `StoreTeamMemberForm`, which looks the email up in `public`
+  (`UserTenantMembershipAdmin.get_form`); a store console never offers a user
+  chooser.
 - **A store has no owner.** Nothing prevented it. Restore one from
   <span class="sidebar-path">Control plane → Memberships</span> as a superuser.
 - **Permissions look stale within one request.** They are cached per user
@@ -344,7 +348,8 @@ that an operator could otherwise edit the wrong thing". See
 | `grooveshop-django-api/src/tenant/role_scopes.py` | `PLATFORM_ONLY_APP_LABELS`, `STORE_SHARED_APP_LABELS`, `STORE_SETTINGS_APP_LABELS`, `store_app_labels()`, `operational_app_labels()`, `TENANT_SELF_EDITABLE_FIELDS` |
 | `grooveshop-django-api/src/tenant/membership.py` | `get_membership`, `is_store_staff`, `is_platform_superuser`, `get_current_tenant` |
 | `grooveshop-django-api/src/tenant/api_tokens.py` | `PlatformStaffTokenAuthentication.validate_user` — an outstanding token dies with `is_staff` |
-| `grooveshop-django-api/src/tenant/admin.py` | `UserTenantMembershipAdmin` and its owner guards, `self_service_tenant`, `PublicSchemaModelChoiceField`, `TenantAdmin.get_queryset` / `get_readonly_fields` |
+| `grooveshop-django-api/src/tenant/admin/membership.py` | `UserTenantMembershipAdmin` and its owner guards; `StoreTeamMemberForm`, the add-by-email form |
+| `grooveshop-django-api/src/tenant/admin/tenant.py` | `self_service_tenant`, `TenantAdmin.get_queryset` / `get_readonly_fields` |
 | `grooveshop-django-api/src/admin/admin.py` | `MyAdminSite.has_permission` |
 | `grooveshop-django-api/src/admin/platform_site.py` | `PlatformAdminSite.has_permission` (superuser-only) |
 | `grooveshop-django-api/src/admin/forms.py` | `PlatformAdminAuthenticationForm` |

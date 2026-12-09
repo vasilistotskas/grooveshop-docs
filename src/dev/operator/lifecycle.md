@@ -49,12 +49,6 @@ permission for protected rows, so the red delete button does not render
 and the delete view answers 403 — otherwise the `ValidationError` would
 surface as a 500 behind a confirmation page.
 
-::: warning The docstring at the top of `src/tenant/admin.py` is out of date
-It says `public` and `webside` are protected. Protection is the row flag
-plus the public schema; no merchant schema is named anywhere in the code.
-The flag is what to check.
-:::
-
 ## Who may run these
 
 | Surface | Gate |
@@ -70,7 +64,7 @@ path.
 ::: info The **Active** field is read-only
 `is_active` changes only through the Suspend and Activate actions
 (`src/tenant/lifecycle.py`): it is in `TenantAdmin.readonly_fields`
-(`src/tenant/admin.py`) as it is in `TenantAdminSerializer`. Ticking it in
+(`src/tenant/admin/tenant.py`) as it is in `TenantAdminSerializer`. Ticking it in
 the form used to take a store offline without stamping `suspended_at`,
 without the media flush or the protected-tenant refusal, and left a store
 active by one rule and suspended by another.
@@ -459,7 +453,9 @@ of anything.
 |---|---|
 | `grooveshop-django-api/src/tenant/lifecycle.py` | `is_protected_tenant`, `destroy_refusal`, `suspend_tenant`, `activate_tenant` (queues the search re-sync), `export_tenant_data`, `has_tenant_export`, `destroy_tenant`, `DestroyRefused`, `DESTROY_TASKS_WAIT`, `_dispatch_media_flush`, `SUSPEND_COOLDOWN` |
 | `grooveshop-django-api/src/tenant/offboarding.py` | `purge_search_indexes`, `purge_tenant_files`, `latest_invoice_year`, `retention_until`, `INVOICE_RETENTION_BASIS`, the private/public path helpers |
-| `grooveshop-django-api/src/tenant/admin.py` | `suspend_tenants`, `activate_tenants`, `destroy_tenants` + confirmation page, `export_tenant_data_action`, `get_actions`, `has_delete_permission`, `TenantArchiveAdmin` |
+| `grooveshop-django-api/src/tenant/admin/tenant_actions.py` | `TenantActionsMixin`: `suspend_tenants`, `activate_tenants`, `destroy_tenants` + confirmation page, `export_tenant_data_action` |
+| `grooveshop-django-api/src/tenant/admin/tenant.py` | `TenantAdmin.get_actions`, `TenantAdmin.has_delete_permission` |
+| `grooveshop-django-api/src/tenant/admin/archive.py` | `TenantArchiveAdmin` |
 | `grooveshop-django-api/src/core/templates/admin/tenant/destroy_confirmation.html` | The second-click confirmation page |
 | `grooveshop-django-api/src/tenant/celery.py` | `holding_store`, `hold_store_for_destroy`: the store task lock |
 | `grooveshop-django-api/src/tenant/views.py` | `TenantAdminViewSet.destroy`/`suspend`/`activate`, `IsPlatformOperator`, `tenant_resolve` |
@@ -470,7 +466,7 @@ of anything.
 | `grooveshop-django-api/src/tenant/middleware_ws.py` | WebSocket 4004 for an inactive tenant |
 | `grooveshop-django-api/src/tenant/internal.py` | Internal tenant feed: active stores' domains and `suspendedSchemas` |
 | `grooveshop-django-api/src/tenant/celery.py` | `run_for_all_tenants`, `include_suspended`, `dispatch_on_commit` |
-| `grooveshop-django-api/src/tenant/lifecycle.py`, `grooveshop-django-api/src/tenant/admin.py` | `suspend_tenant` / `activate_tenant` and the media flush they queue; `is_active` read-only in the admin |
+| `grooveshop-django-api/src/tenant/lifecycle.py`, `grooveshop-django-api/src/tenant/admin/tenant.py` | `suspend_tenant` / `activate_tenant` and the media flush they queue; `is_active` read-only in the admin |
 | `grooveshop-media-stream/src/MediaStream/Validation/services/tenant-domains.service.ts`, `grooveshop-media-stream/src/MediaStream/API/controllers/media-stream-image.controller.ts` | The feed poll and the 503 for a suspended store |
 | `grooveshop-django-api/src/tenant/tasks.py` | `flush_tenant_media_task`, `purge_expired_tenant_archives` |
 | `grooveshop-django-api/src/tenant/media_flush.py` | The media-stream flush call and its fail-open behaviour |

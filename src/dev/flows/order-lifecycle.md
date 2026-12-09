@@ -93,12 +93,12 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | From → To | Moved by | Code path |
 |---|---|---|
 | PENDING → PROCESSING | Online payment webhook | `PaymentSettlementService.handle_payment_succeeded`, `viva_settlement.handle_payment_created`, `handle_stripe_checkout_completed`, all through `PaymentSettlementService.settle_paid` |
-| PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsService._advance_pending_order_to_processing`, `BoxNowService._advance_pending_order_to_processing` |
-| PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsService._apply_order_status_transition`, `AcsService._has_left_sender`, `BoxNowService._apply_order_status_transition` |
+| PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsOrderStatus._advance_pending_order_to_processing`, `BoxNowService._advance_pending_order_to_processing` |
+| PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsOrderStatus._apply_order_status_transition`, `_has_left_sender` (a function in `src/shipping_acs/services/tracking.py`), `BoxNowService._apply_order_status_transition` |
 | PENDING/PROCESSING → SHIPPED | Admin attaching tracking | `add_tracking_info` (`src/order/lifecycle/tracking.py`), `POST /api/v1/order/{id}/add_tracking` |
 | SHIPPED → DELIVERED | Carrier event | Both carriers' `_apply_order_status_transition` |
 | DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
-| SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsService.order_status_for_shipment_state` |
+| SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsOrderStatus.order_status_for_shipment_state` |
 | → CANCELED | Customer, staff, the cleanup task, or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderLifecycleService.cancel_order`, `OrderLifecycleService.cancel_for_dead_shipment` |
 | RETURNED → REFUNDED | Staff, manually; refused with `RefundOutstandingError` while `PaymentLedger.refund_open` holds. The admin action reports the refusal; `update_status` answers `409 refund_outstanding` naming what is left | `POST /api/v1/order/{id}/update_status`, the `mark_as_refunded` admin action |
 | Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it) | `OrderViewSet.update_status` (`src/order/views/order/fulfilment.py`), admin bulk actions in `src/order/admin/order_status_actions.py` |
@@ -313,7 +313,7 @@ restore stock** action shows it as an error message.
 The order list and detail serialize `can_be_canceled` from
 `Order.can_be_canceled_by_customer`: the status rule AND
 `ShippingService.can_cancel_shipment(order)`. The second half reads local
-rows only, never the carrier: `AcsService.can_cancel_voucher` (false once
+rows only, never the carrier: `AcsVoucherRepairs.can_cancel_voucher` (false once
 the voucher is on a pickup list) and `BoxNowService.can_cancel_shipment`
 (false once a parcel with a `parcel_id` is past `NEW`), the same guards the
 carriers apply before they call the courier. A `True` is not a promise;
@@ -712,7 +712,7 @@ repeating the refund of the same amount resumes it (`_attempts_to_resume`);
 the stored-value share of a refund by lines is resumed by the retry of its
 request instead (`retry_request_id`, see [Refund by lines](#refund-by-lines)).
 One older than the window is **stalled** (`RefundAttempt.objects.stalled()`).
-The store dashboard lists both kinds (`src/admin/dashboard/store/widgets.py:
+The store dashboard lists both kinds (`src/admin/dashboard/store/alerts.py:
 StoreAlerts._unknown_refunds`, "Refunds with an unknown outcome", and
 `_unfinished_returns`, "Gift card and points refunds left unfinished"; both
 need `order.change_order`).
@@ -1112,7 +1112,7 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
   them while snapshotting `_original_tracking_number`, which recurses
   through the manager. Every hot path in `src/order/checkout/service.py`,
   `src/order/payments/service.py`,
-  `src/shipping_acs/services.py` and the modules of `src/order/tasks/` follows this.
+  `src/shipping_acs/services/order_status.py` and the modules of `src/order/tasks/` follows this.
 - **A settled payment state is final.** `SETTLED_PAYMENT_STATUSES` is
   enforced in `PaymentSettlementService.handle_payment_failed`,
   `PaymentPollService._apply_polled_payment_status`, `PayWayService.check_payment_status`,
@@ -1255,6 +1255,9 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/order/enum/status.py` | `OrderStatus`, `PaymentStatus`, `SETTLED_PAYMENT_STATUSES`, `RETURN_HANDLING_STATUSES` |
+| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: `order_status_for_shipment_state`, `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
+| `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `_has_left_sender`: whether a `new` shipment's tracking history shows it has left the sender |
+| `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs.can_cancel_voucher`, the cancellation guard |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger`: `captured`, `refunded`, `refundable`, `stored_value`, `stored_value_refundable`, `split_stored_value`, `refundable_value`, `refund_open`, `refund_status`, `held`, `excess_held`, `refundable_excess`, `overcharge_held`, `sync_overcharge`, `plan_refund`, `record_charge`, `record_cod_collection`, `record_refund`, `record_cod_refund`, `record_refund_reversal`, `settle_attempt`, `ensure_charge` |
 | `grooveshop-django-api/src/order/models/refund_attempt.py` | `RefundAttempt` (kinds `PROVIDER`, `STORED_VALUE`; `PENDING`, `SETTLED`, `DECLINED`; `reason_code`, `request_id`), `RefundReason`, `reconcile_after`, `live`, `overdue`, `stalled`, `with_provider_key`, `provider_key` |
 | `grooveshop-django-api/src/order/refunds/refund_lines.py` | `plan_pieces`, `held_values`, `covered_units`, `request_of`, `pending_request`: a refund by lines |
@@ -1294,7 +1297,8 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/views/item.py`, `src/order/urls.py` | `OrderItemViewSet`: read-only list and detail, and `restock` |
 | `grooveshop-django-api/src/product/models/product.py` | `Product.vat`: NOT NULL, `on_delete=PROTECT` |
 | `grooveshop-django-api/src/order/line_snapshot.py`, `src/order/management/commands/backfill_line_snapshots.py` | The line name and SKU backfill |
-| `grooveshop-django-api/src/admin/dashboard/store/widgets.py` | The "Orders paid twice" row; `StoreAlerts`: `_unknown_refunds`, `_unfinished_returns`, `_deferred_receipts`, `_reversed_credits`, `_uncovered_refunds`, `_understated_receipts` |
+| `grooveshop-django-api/src/admin/dashboard/store/widgets.py` | The "Orders paid twice" row |
+| `grooveshop-django-api/src/admin/dashboard/store/alerts.py` | `StoreAlerts`: `_unknown_refunds`, `_unfinished_returns`, `_deferred_receipts`, `_reversed_credits`, `_uncovered_refunds`, `_understated_receipts` |
 | `grooveshop-django-api/src/order/admin/order_payment_actions.py`, `grooveshop-django-api/src/order/admin/order_helpers.py`, `grooveshop-django-api/src/order/admin/order_status_actions.py`, `grooveshop-django-api/src/order/admin/order_filters.py`, `grooveshop-django-api/src/order/admin/order_inlines.py`, `grooveshop-django-api/src/order/admin/order_fiscal_actions.py`, `grooveshop-django-api/src/order/admin/order.py` | `refund_payment`, `has_refund_permission`, `record_refund_outcome`, `acknowledge_uncovered`, `decide_chargeback` (`order_payment_actions.py`); `_restock` (`order_helpers.py`); `restock_returned`, `mark_as_canceled` and its courier and refund error messages (`order_status_actions.py`); `RefundOwedFilter`, `OverchargedFilter`, `BooksFilter`, `ChargebackDecisionFilter` (`order_filters.py`); `PaymentTransactionInline`, read-only `OrderItemInline` (`order_inlines.py`); `issue_receipt_now` and its deferral message (`order_fiscal_actions.py`); no add on `OrderAdmin` (`order.py`) |
 | `grooveshop-django-api/src/order/admin/forms.py` | `ReturnOrderForm`, `RestockReturnedForm`, `RecordRefundOutcomeForm` |
 | `grooveshop-django-api/src/order/admin/order_item.py` | `OrderItemAdmin` freezing `vat_rate` once the invoice has a MARK |
