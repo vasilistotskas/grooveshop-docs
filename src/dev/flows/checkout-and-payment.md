@@ -916,7 +916,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
   — from regressing COMPLETED, REFUNDED, PARTIALLY_REFUNDED or CANCELED.
 - **Money that arrived for a cancelled order is recorded, never
   fulfilled.** Both Stripe entry points stamp
-  every charge in `metadata["payments_after_cancel"]`, log at ERROR and refuse to mint a
+  every charge in the list `metadata["payments_after_cancel"]`, log at ERROR and refuse to mint a
   shipment.
 - **Attribution is analytics, never authorisation.** Every input but the
   agent protocol is shopper-controlled (that one needs the gateway's
