@@ -275,6 +275,8 @@ rest is built on it:
 | `free_threshold_rates(country_code, weight_grams, items)` | The rates that ship free above a threshold, on the `active_rate` gate, lowest threshold first; with a cart's weight and items, only those that can carry it. Feeds `free_shipping_info` and the cart's `freeShippingProgress` ([Promotions](/dev/flows/promotions-and-gift-cards#free-shipping-one-distance)) |
 | `initial_country_code()` | The first `shippable_country_codes()` entry, the country a caller with no address is judged for |
 | `product_shipping_from(product)` | The cheapest delivery of one product bought on its own, for the product page ([below](#the-product-page-s-shipping-price)) |
+| `cart_shipping_from(cart, promotion)` | The cheapest delivery of a cart as it is, for the cart and its drawer ([below](#the-cart-s-shipping-price)) |
+| `cheapest_delivery(country_code, items, order_value, free)` | The pricing both estimates share: `available_options` at the country's standing destinations, leaving out what cannot carry the parcel |
 
 The exceptions live in `src/shipping/exceptions.py`.
 
@@ -370,8 +372,9 @@ yet:
 3. The order value is `OrderQuoteService.threshold_value` of that price
    after the discount, so a carrier's threshold is judged as checkout
    judges it, and the promotion's `free_shipping` waives every carrier.
-4. `available_options` prices every offered delivery with the parcel the
-   cart would ship (the product plus the promotions' gifts, `gift_pairs`).
+4. `cheapest_delivery` runs `available_options` for every offered delivery
+   with the parcel the cart would ship (the product plus the promotions'
+   gifts, `gift_pairs`).
    A row flagged `exceeds_max_weight` or `exceeds_parcel_size` cannot carry
    it and does not count; a live-priced carrier (ACS) is asked for the
    parcel's weight bracket.
@@ -400,6 +403,33 @@ when the store entered no delivery days, and never sits under the ways to
 pay, where it would read as the cash-on-delivery fee. A cart that already
 has a route to free shipping leaves the line out: the product page's
 free-shipping notice shows the cart's own distance instead.
+
+### The cart's shipping price
+
+`GET /api/v1/shipping/cart` answers what delivering the cart the request
+names costs as it is, for the cart page's summary and the cart drawer in
+every design ("Μεταφορικά από X"), shown while the cart does not ship free.
+`ShippingService.cart_shipping_from(cart, promotion)` prices it through the
+same `cheapest_delivery` as the product page:
+
+- to `initial_country_code()`;
+- at `threshold_value` of the cart's `total_price` after its own promotion
+  evaluation (codes included);
+- with that evaluation's free shipping and gifts.
+
+The cart is found as every cart endpoint finds it (`CartService`, an
+`X-Cart-Token` accepted). `{estimate}` is `countryCode`, `price`, `currency`
+and `free`, or `null` when the request names no cart, the cart is empty or
+no delivery can take it. Neither Django nor the storefront caches it, since
+it moves with every line. It is not a field of the cart payload, which would
+price (and possibly ask ACS live) on every cart read.
+
+On the storefront, `useCartShippingFrom` asks `GET /api/shipping/cart`
+again whenever the cart's lines, total or codes change, and not at all
+while the cart ships free (`freeShippingProgress.free`) or is empty. The
+drawer asks only while it is open. The default design's summary writes the
+delivery row as "Δωρεάν", "από X" or "Στο επόμενο βήμα"; webside's summary
+adds a "Μεταφορικά: από X" row; the drawer adds a line under its subtotal.
 
 ### Dispatch on transaction commit
 
@@ -1503,12 +1533,13 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping/alerts.py`, `src/shipping/emails.py`, `src/shipping_acs/emails.py` | The two carrier alerts (`alert_admins_*`) and the ops email types they and the ACS tasks send |
 | `grooveshop-django-api/src/shipping/locks.py` | `lock_with_order`: the one lock order for an order and its shipment |
 | `grooveshop-django-api/src/shipping/utils.py` | `compute_total_weight_grams` |
-| `grooveshop-django-api/src/shipping/urls.py` | Options, free-shipping-info, policy, the product's shipping price, providers |
-| `grooveshop-django-api/src/shipping/views.py` | `ProductShippingView` and the other public shipping reads |
+| `grooveshop-django-api/src/shipping/urls.py` | Options, free-shipping-info, policy, the product's and the cart's shipping price, providers |
+| `grooveshop-django-api/src/shipping/views.py` | `ProductShippingView`, `CartShippingView` and the other public shipping reads |
 | `grooveshop-django-api/src/shipping/cache_surfaces.py` | The `shipping` surface, `PRODUCT_SHIPPING_VIEW`, `PRODUCT_SHIPPING_HANDLER` (also purged by the `products` and `promotions` surfaces) |
 | `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine.evaluate_single_unit` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/shipping/product/[product_id].get.ts` | The product's shipping price route, cached as `shipping.product` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useProductAssurances.ts` | The delivery row and its shipping line, for every design |
+| `grooveshop-storefront-ui-node-nuxt/server/api/shipping/cart.get.ts`, `grooveshop-storefront-ui-node-nuxt/app/composables/useCartShippingFrom.ts` | The cart's shipping price route (never cached) and the reader the cart summary and drawer share |
 | `grooveshop-django-api/src/shipping_acs/services/minting.py` | `AcsVoucherMinting.create_voucher_for_order`: the three-phase voucher mint |
 | `grooveshop-django-api/src/shipping_acs/services/mint_claims.py` | `AcsMintClaims`: the mint claim, the unknown-outcome state, `request_voucher_again`, `close_voucher_request`, `acs_answers_a_read`, `_record_expired_claims` |
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs`: `cancel_voucher`, `can_cancel_voucher`, `adopt_voucher`, `reset_shipment_for_remint` |
