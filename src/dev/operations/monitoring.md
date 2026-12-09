@@ -209,7 +209,10 @@ by a namespace regex.
 - Browser errors (uncaught Vue, startup and window errors, unhandled
   rejections) reach the logs as `log.source:client` with
   `log.action:client:*`, each distinct error once per page load
-  (`app/plugins/error-reporting.client.ts`).
+  (`app/plugins/error-reporting.client.ts`). Each names its page by route
+  pattern, never by path (a path can carry a token): `log.route` for the
+  page shown, and `log.navigatingTo` for the page a navigation in progress
+  is heading for, where a route middleware or a page's setup fails.
 - A page whose INP is over 200 ms sends one `log.action:client:inp` event
   at `warn` when it is hidden (`app/plugins/web-vitals.client.ts`): the
   interaction's target selector, its route name, its three phases and the
