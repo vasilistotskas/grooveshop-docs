@@ -427,11 +427,17 @@ it moves with every line. It is not a field of the cart payload, which would
 price (and possibly ask ACS live) on every cart read.
 
 On the storefront, `useCartShippingFrom` asks `GET /api/shipping/cart`
-again whenever the cart's lines, total or codes change, and not at all
-while the cart ships free (`freeShippingProgress.free`) or is empty. The
-drawer asks only while it is open. The default design's summary writes the
-delivery row as "Δωρεάν", "από X" or "Στο επόμενο βήμα"; webside's summary
-adds a "Μεταφορικά: από X" row; the drawer adds a line under its subtotal.
+again whenever the cart's lines, total, weight or codes change, and not at
+all while the cart ships free (`freeShippingProgress.free`) or is empty.
+Every reader (the drawer, the cart page) shares one key and one gate that
+depends on the cart alone: Nuxt keeps the options of the reader that made a
+key's entry and fetches nothing for a key that changed while it was
+disabled, so a gate of one reader's own (the drawer's open state) would
+leave the others on the old cart's price. Delivery is free when the cart
+ships free or Django prices its cheapest delivery at nothing. The default
+design's summary writes the delivery row as "Δωρεάν", "από X" or "Στο
+επόμενο βήμα"; webside's summary adds a "Μεταφορικά" row, "Δωρεάν" or "από
+X"; the drawer adds "Μεταφορικά από X" under its subtotal.
 
 ### Dispatch on transaction commit
 
