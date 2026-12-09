@@ -372,9 +372,12 @@ yet:
 3. The order value is `OrderQuoteService.threshold_value` of that price
    after the discount, so a carrier's threshold is judged as checkout
    judges it, and the promotion's `free_shipping` waives every carrier.
-4. `cheapest_delivery` runs `available_options` for every offered delivery
-   with the parcel the cart would ship (the product plus the promotions'
-   gifts, `gift_pairs`).
+4. `cheapest_delivery` runs `available_options` once per standing
+   destination of the country (`shipping.zones.standing_destinations`: the
+   base zone, and each region zone for a home delivery the base does not
+   offer), with the parcel the cart would ship (the product plus the
+   promotions' gifts, `gift_pairs`), and keeps each destination's
+   deliveries of the kinds it stands for.
    A row flagged `exceeds_max_weight` or `exceeds_parcel_size` cannot carry
    it and does not count; a live-priced carrier (ACS) is asked for the
    parcel's weight bracket.
@@ -1548,6 +1551,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-storefront-ui-node-nuxt/server/api/shipping/product/[product_id].get.ts` | The product's shipping price route, cached as `shipping.product` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useProductAssurances.ts` | The delivery row and its shipping line, for every design |
 | `grooveshop-storefront-ui-node-nuxt/server/api/shipping/cart.get.ts`, `grooveshop-storefront-ui-node-nuxt/app/composables/useCartShippingFrom.ts` | The cart's shipping price route (never cached) and the reader the cart summary and drawer share |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Cart/Summary.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/Cart/Drawer.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Storefront/Cart.vue` | Where the cart's shipping price is shown: the default summary's delivery row, the drawer's line under its subtotal, webside's "Μεταφορικά" row |
 | `grooveshop-django-api/src/shipping_acs/services/minting.py` | `AcsVoucherMinting.create_voucher_for_order`: the three-phase voucher mint |
 | `grooveshop-django-api/src/shipping_acs/services/mint_claims.py` | `AcsMintClaims`: the mint claim, the unknown-outcome state, `request_voucher_again`, `close_voucher_request`, `acs_answers_a_read`, `_record_expired_claims` |
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs`: `cancel_voucher`, `can_cancel_voucher`, `adopt_voucher`, `reset_shipment_for_remint` |
