@@ -24,7 +24,7 @@ All six live on `Tenant` (`src/tenant/models/tenant.py`). Open a store from
 <span class="sidebar-path">Control plane → Tenants</span>: the first four
 are in the **Plan & Billing** section of the change form and the two
 suspension fields are in the unnamed section at the top
-(`src/tenant/admin.py: TenantAdmin.fieldsets`).
+(`src/tenant/admin/tenant.py: TenantAdmin.fieldsets`).
 
 | Field | Meaning |
 |---|---|
@@ -89,7 +89,7 @@ a platform superuser — it is mounted exclusively on `PlatformAdminSite`
 (`src/admin/platform_site.py: get_urls`), so it is structurally absent from
 every merchant admin rather than reachable-but-403.
 
-| State | Condition | Badge (`src/tenant/admin.py: _STATE_BADGES`) |
+| State | Condition | Badge (`src/tenant/admin_labels.py: BILLING_BADGES`) |
 |---|---|---|
 | `suspended` | `suspended_at` is set — checked first, whatever the dates say | Suspended |
 | `trial` | plan is `trial` and either no term, or the term is further out than the warning window | Trial |
@@ -341,7 +341,9 @@ it are in [Scheduled work & platform data](/dev/operator/background-jobs).
 | `grooveshop-django-api/src/tenant/lifecycle.py` | `suspend_tenant`, `activate_tenant`, `is_protected_tenant`, `SUSPEND_COOLDOWN` |
 | `grooveshop-django-api/src/tenant/signals.py` | `reactivate_on_renewal` |
 | `grooveshop-django-api/src/tenant/tasks.py` | `process_tenant_billing` |
-| `grooveshop-django-api/src/tenant/admin.py` | `TenantAdmin` fieldsets, `readonly_fields`, `_STATE_BADGES`, `activate_tenants` |
+| `grooveshop-django-api/src/tenant/admin/tenant.py` | `TenantAdmin` fieldsets, `readonly_fields` |
+| `grooveshop-django-api/src/tenant/admin/tenant_actions.py` | `TenantActionsMixin.activate_tenants` |
+| `grooveshop-django-api/src/tenant/admin_labels.py` | `BILLING_BADGES`, `billing_badge`: the badge of each billing state |
 | `grooveshop-django-api/src/admin/platform_billing.py` | The **Plan & Billing** control-plane page |
 | `grooveshop-django-api/src/tenant/role_scopes.py` | `TENANT_SELF_EDITABLE_FIELDS` — why a merchant cannot edit plan or term |
 | `grooveshop-django-api/src/tenant/middleware.py` | `SuspendedTenantMiddleware` (503 for a suspended host) |

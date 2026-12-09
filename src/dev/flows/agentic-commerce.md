@@ -478,7 +478,7 @@ sends a protocol; see the chatbot's request below.
 **One order per agent checkout (Django #759; the gateway sends its checkout
 session id, `internal/checkout/flow.go`).** `POST /order` accepts `agentCheckout`, the checkout session's id,
 and Django believes it beside the same `X-Internal-Gateway` secret and from no
-other caller (`src/order/views/order.py: OrderViewSet._named_agent_checkout`);
+other caller (`src/order/views/order/create.py: OrderViewSet._named_agent_checkout`);
 from a caller without the secret it is dropped before validation, even when
 malformed, with no 400.
 The order stores it (`Order.agent_checkout`, unique when set), so a repeat of
@@ -523,7 +523,7 @@ same words as an unknown id (`internal/mcpsrv/order.go`).
 A shopper knows an order's number, not its UUID, so `track_order` also takes
 `orderNumber` with the email the order was placed with, through
 `POST /api/v1/order/lookup` (`LookupOrder`; in Django
-`src/order/views/order.py: OrderViewSet.lookup`). It opens an order served as a
+`src/order/views/order/viewset.py: OrderViewSet.lookup`). It opens an order served as a
 guest's within the same `GUEST_ORDER_ACCESS_DAYS`, compares the email without
 regard to case (`src/order/models/order.py: Order.opens_by_email`), and answers
 a wrong email, an unknown number and an order too old with one 404. In the chat, a signed-in
@@ -1695,7 +1695,7 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-django-api/src/core/api/throttling.py` | `GatewayIdentMixin`, `GatewayAnonThrottle`, `_gateway_ident`: gateway calls budgeted per cart or order, by every cart, order, payment, coupon and gift-card throttle |
 | `grooveshop-django-api/src/cart/agent_token.py` | `existing_gateway_subject`: the cart or order a gateway call names, only when it exists |
 | `grooveshop-django-api/src/core/cart_id.py`, `src/core/canonical_uuid.py` | The spellings a cart id and an order uuid are read in |
-| `grooveshop-django-api/src/order/views/order.py`, `grooveshop-django-api/src/order/models/order.py`, `grooveshop-django-api/src/order/throttles.py` | `OrderViewSet.lookup` (an order by number and email), `Order.opens_by_email`, `OrderLookupThrottle` (`order_lookup`) |
+| `grooveshop-django-api/src/order/views/order/viewset.py`, `grooveshop-django-api/src/order/models/order.py`, `grooveshop-django-api/src/order/throttles.py` | `OrderViewSet.lookup` (an order by number and email), `Order.opens_by_email`, `OrderLookupThrottle` (`order_lookup`) |
 | `grooveshop-agent-gateway/internal/mcpsrv/discovery.go` | `storeEntry`, `ARDHandler`, `AICatalogHandler` |
 | `grooveshop-agent-gateway/internal/mcpsrv/servercard.go` | `ServerCardHandler`, `IdentityFor`, `publisher`, `publicDocument` |
 | `grooveshop-agent-gateway/internal/storefront/urls.go` | `Site.Links` (page links in a language), `MCPServerCard` and the gateway's own endpoints |

@@ -182,7 +182,7 @@ that carry an existing context onto a re-materialised instance:
 |---|---|
 | `src/cart/services.py: CartService._bind_pricing` | Both materialisation methods route through here, so every instance a cart view receives is bound: retrieve, update, destroy, coupon apply and remove, the quote |
 | `src/order/checkout/service.py: CheckoutService.create_order_from_cart` | `bind_cart(cart, user)` at the top of the transaction, before any pricing maths |
-| `src/cart/views/cart.py: _carry_b2b_pricing` (three call sites) | The `for_detail()` reloads exist for prefetching; a fresh instance would price at retail, so the context is transplanted when the primary keys match — and the prefetched items are re-pointed at the bound cart, because `CartItem.objects.for_list()`'s `select_related("cart")` hands every line its own unbound cart |
+| `src/cart/services.py: CartService.load_for_detail` (three call sites in `src/cart/views/cart.py`) | The `for_detail()` reloads exist for prefetching; a fresh instance would price at retail, so the context is transplanted when the primary keys match — and the prefetched items are re-pointed at the bound cart, because `CartItem.objects.for_list()`'s `select_related("cart")` hands every line its own unbound cart |
 | `src/cart/views/item.py: _repoint_to_bound_cart` (two call sites) | Same problem on the item endpoints, for `get_object` and `list`; only items of the request's own cart are re-pointed, so staff listings of other carts stay untouched |
 
 **One path materialises a cart and does not bind.**
@@ -252,7 +252,7 @@ Invoice-at-checkout is **not** behind the B2B plan flag. The comment on
 rather than a foreign key, because guests have no account, the snapshot must
 survive later profile edits, and the tax register attaches to the order row.
 
-`src/order/serializers/order.py` validates the cross-field rules:
+`src/order/serializers/order_create.py` validates the cross-field rules (through `src/order/checkout/billing.py: billing_fields`):
 
 1. `document_type = INVOICE` while `B2B_INVOICING_ENABLED` is off is
    **rejected**, so the API cannot be used while the UI hides the toggle.
@@ -272,7 +272,7 @@ PDF, an email or a myDATA submission (`src/order/accounting/invoicing.py: receip
 refuses it). The order confirmation says an invoice was *requested*.
 
 Staff issue the invoice by hand in timologio. The order admin's
-`OrderAdmin.timologio_summary` (`src/order/admin/order.py`) lists the buyer identity and
+`OrderDisplaysMixin.timologio_summary` (`src/order/admin/order_displays.py`) lists the buyer identity and
 the VAT rows of the order, taken from `src/order/accounting/taxation.py`, and four fields on
 `Order` record what was issued: `timologio_invoice_number`,
 `timologio_invoice_mark`, `timologio_credit_number`, `timologio_credit_mark`.
@@ -391,16 +391,17 @@ points-earned promise and the redemption widget.
 | `grooveshop-django-api/src/b2b/vies.py` | VIES client and its unavailable path |
 | `grooveshop-django-api/src/b2b/views.py` | `profile`, `submit_profile`, `prices` and their gates |
 | `grooveshop-django-api/src/b2b/admin.py` | Approve, reject, suspend, import prices |
-| `grooveshop-django-api/src/cart/services.py` | `_bind_pricing` — the materialisation hook |
-| `grooveshop-django-api/src/cart/views/cart.py` | `_carry_b2b_pricing`, minimum-order refusal |
+| `grooveshop-django-api/src/cart/services.py` | `_bind_pricing` — the materialisation hook; `load_for_detail`, which carries the pricing onto the reloaded cart |
+| `grooveshop-django-api/src/cart/views/cart.py` | The three `load_for_detail` call sites |
 | `grooveshop-django-api/src/cart/views/item.py` | `_repoint_to_bound_cart` |
 | `grooveshop-django-api/src/cart/models/item.py` | `_b2b_resolved`, `price`, `final_price` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | The `b2bPricing` payload |
 | `grooveshop-django-api/src/order/checkout/service.py` | Binding, loyalty suppression, minimum gate, metadata marker |
 | `grooveshop-django-api/src/order/urls.py` | `order-items`: read-only, so a placed wholesale order's lines are never repriced |
 | `grooveshop-django-api/src/order/models/order.py` | Billing snapshot columns |
-| `grooveshop-django-api/src/order/serializers/order.py` | Invoice cross-field validation |
-| `grooveshop-django-api/src/order/admin/order.py` | `OrderAdmin.timologio_summary`, the `timologio_*` fields |
+| `grooveshop-django-api/src/order/serializers/order_create.py` and `grooveshop-django-api/src/order/checkout/billing.py` | Invoice cross-field validation |
+| `grooveshop-django-api/src/order/admin/order_displays.py` | `OrderDisplaysMixin.timologio_summary` |
+| `grooveshop-django-api/src/order/admin/order.py` | The `timologio_*` fields in `OrderAdmin`'s field list (`TIMOLOGIO_FIELDS`); the columns themselves are on `Order` in `src/order/models/order.py` |
 | `grooveshop-django-api/src/tenant/models/tenant.py` | `b2b_enabled` and the invoicing exception |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/b2b-enabled.ts` | Fail-closed two-tier gate |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useB2BPricing.ts` | Post-hydration price swap |

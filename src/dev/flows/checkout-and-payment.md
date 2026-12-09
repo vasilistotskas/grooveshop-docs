@@ -175,9 +175,11 @@ storefront's region field (`required`, disabled state and Zod rule)
 follows `selectedCountry.hasRegions` in checkout and the address forms.
 The country list itself is the full ISO 3166-1 set, seeded by
 `src/country/migrations/0012_seed_iso_countries.py`; only a rate makes a
-country shippable. `src/order/serializers/order.py` returns field-scoped 400s for a
-region in another country, a carrier with no active rate and a cart over
-the rate's weight cap.
+country shippable. `src/order/serializers/order_create.py` returns a field-scoped 400 for a
+region in another country; a carrier with no active rate and a cart over
+the rate's weight cap are refused by the checkout quote
+(`src/order/checkout/quote.py`, a `ShippingRefusedError` from
+`ShippingService.assert_available` in `src/shipping/services.py`).
 
 Two deliberate asymmetries: the storefront requires a street number that
 Django allows blank (the courier voucher needs one), and the Greek VAT
@@ -215,7 +217,7 @@ own copies under `app/components/variants/webside/Checkout/`).
   `ShippingCarrierInterface.address_of_pickup_point`: the BOX NOW locker, or
   the exact ACS station and branch) as the order's delivery address, with
   no region, floor, location type or address line 2
-  (`src/order/serializers/order.py`, the pickup branch of the order
+  (`src/order/serializers/order_create.py`, the pickup branch of the order
   validation). One snapshot is what the receipt, the ACS voucher and the order
   page read. Name, email and phone stay required.
 - **Refusals** (400, on the carrier's location field): `pickup_point_required`
@@ -318,7 +320,7 @@ quote) shows the new total for the shopper to accept with the next submit.
 
 ### 5. Order creation: one path, every pay way
 
-`POST /api/v1/order` (`OrderViewSet.create`, `src/order/views/order.py`)
+`POST /api/v1/order` (`OrderViewSet.create`, `src/order/views/order/create.py`)
 validates the body and the pay way, then calls
 `CheckoutService.create_order_from_cart` for every pay way. The body carries
 no payment; the cart comes from `X-Cart-Id`. The order is created
@@ -442,7 +444,7 @@ and what the order stores).
   has an `expectedTotal` always has a digest).
 - **The expected total.** `POST /api/v1/order` requires
   `expectedTotal` (`{amount, currency}`, minor units, as the quote returned it;
-  `OrderCreateFromCartSerializer.expected_total`, `src/order/serializers/order.py`):
+  `OrderCreateFromCartSerializer.expected_total`, `src/order/serializers/order_create.py`):
   an order without it is refused 400 on the field, and
   `CheckoutService.create_order_from_cart` needs it, so no order is placed
   without the total check. It is compared,
@@ -532,7 +534,7 @@ is pending, processing or failed counts, because each still holds its
 stock. The service raises `UnpaidOrderLimitError`, and
 `OrderViewSet.create` answers it as a 400 validation error on `pay_way_id`
 with the code `unpaid_order_limit` and a sentence naming the limit
-(`src/order/views/order.py`), before its generic `invalid_order_data`
+(`src/order/views/order/create.py`), before its generic `invalid_order_data`
 branch.
 
 Order creation stamps `payment_id = "offline_<uuid>"` for non-online
@@ -578,7 +580,7 @@ on the ledger, stamps `AMOUNT_MISMATCH_FLAG` on the order and refuses to
 mark it paid; staff are alerted once per payment, for good
 (`payment_mismatch_alerted_ids`). From then on the order detail serves
 `paymentAwaitsReview: true` (`src/order/payments/payment_hold.py:
-awaits_payment_review`, `src/order/serializers/order.py:
+awaits_payment_review`, `src/order/serializers/order_detail.py:
 OrderDetailSerializer.payment_awaits_review`) while the order is still
 undecided, that is PENDING with the charge not accepted (payment not
 COMPLETED, a refund in full or in part included). The flag is never
@@ -673,7 +675,7 @@ never recorded, and Stripe never redelivers past an accepted event id.
 order-first, the cart is cleared immediately (nothing is owed online),
 and `ShippingService.dispatch_create_shipment_task` fires on commit. The voucher mint
 advances PENDING to PROCESSING
-(`AcsService._advance_pending_order_to_processing`). Payment stays
+(`AcsOrderStatus._advance_pending_order_to_processing`). Payment stays
 `PENDING` until ACS remits, which the nightly reconcile detects —
 measured lag is around four days. That is by design, not a stuck order.
 The reconcile settles the order through `OfflineSettlementService.settle_cod_payment`
@@ -739,7 +741,7 @@ placeholder) and a cancel URL on this store.
   (`offersPayment` in `useCheckoutSuccess.ts`).
 - **What Django refuses.** `PaymentStartService.refusal`
   (`src/order/payments/start.py`), answered by `OrderViewSet._refusal_response`
-  (`src/order/views/order.py`): 400 `order_not_payable` for an order that is
+  (`src/order/views/order/payment.py`): 400 `order_not_payable` for an order that is
   paid or no longer PENDING, and 400 `payment_window_expired` once the total
   window is over (`payment_hold.window_closed`; a new link never extends the
   hold past `ORDER_ONLINE_PAYMENT_MAX_HOLD_MINUTES` from the order's
@@ -875,7 +877,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 - **Every order is created before its payment.** One creation path for
   every pay way; what follows it depends on `PaySettlement(pay_way.settlement)`
   and the provider's capabilities (`provider_supports(code, ...)`), never on a
-  provider name (`src/order/views/order.py`, `src/order/checkout/service.py`).
+  provider name (`src/order/views/order/create.py`, `src/order/checkout/service.py`).
 - **Credentials never fall back to platform settings.** An unconfigured
   provider is hidden from the pay-way list, refused at order creation
   and refused at checkout-session creation
@@ -1007,7 +1009,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 
 | File | Role |
 |---|---|
-| `grooveshop-django-api/src/order/views/order.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`), the checkout-session action, `_refusal_response`, `viva_return` |
+| `grooveshop-django-api/src/order/views/order/create.py`, `grooveshop-django-api/src/order/views/order/payment.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`; `create.py`), the checkout-session action, `_refusal_response`, `viva_return` (`payment.py`) |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService.create_order_from_cart`, `_create_order_locked`, `_enforce_unpaid_order_limit`, `_lock_order_products`, `_consume_stock_for_order`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping`, `_refuse_unpriced`, `validate_shipping_address` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment`, `confirm_offline_payment` |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService.flag_payment_mismatch` |
@@ -1018,6 +1020,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/shipping/enum/refusal.py` | `ShippingRefusal`: the quote's coded delivery refusals |
 | `grooveshop-django-api/src/cart/throttles.py`, `src/giftcard/throttles.py` | `CartQuoteThrottle`, `CartQuoteAnonThrottle`; `gift_card_code_throttles`, `GiftCardCodeThrottle` |
 | `grooveshop-django-api/src/shipping_acs/carrier.py` | `AcsCarrier._fetch_live_quote`: the cached live price |
+| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus._advance_pending_order_to_processing`: a cash-on-delivery order moves to PROCESSING when its voucher is minted |
 | `grooveshop-agent-gateway/internal/checkout/pricing.go` | The gateway's checkout pricing, from the quote |
 | `grooveshop-django-api/src/order/managers/order.py` | `holding_stock_for_online_payment`, the set the unpaid-order limit counts |
 | `grooveshop-django-api/src/order/exceptions.py` | `UnpaidOrderLimitError`, `ShippingAddressRefusedError` |
@@ -1025,7 +1028,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/migrations/0069_order_payment_id_unique.py` | Builds that index, refusing existing duplicates |
 | `grooveshop-django-api/src/core/db/migration_operations.py` | `AddUniqueConstraintAdaptively` |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger`: CHARGE, COD_COLLECTION, OFFLINE_COLLECTION, REFUND, CHARGEBACK and REFUND_REVERSAL rows, `refund_status` |
-| `grooveshop-django-api/src/order/serializers/order.py` | Field-scoped 400s for rate, weight cap and region; the required `expected_total`; `OrderDetailSerializer.payment_awaits_review` |
+| `grooveshop-django-api/src/order/serializers/order_create.py`, `grooveshop-django-api/src/order/serializers/order_detail.py` | Field-scoped 400s for rate, weight cap and region; the required `expected_total` (`order_create.py`); `OrderDetailSerializer.payment_awaits_review` (`order_detail.py`) |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Order/PayNow.vue`, `app/components/Order/AwaitingPaymentReminder.vue` | **Pay now** and the cart's and checkout's reminder |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/orderPayment.ts`, `app/composables/useOrderCheckoutSession.ts`, `app/composables/useAwaitingPaymentOrder.ts` | When a link is offered, the refusal codes that end the offer, the new link, the remembered order |
 | `grooveshop-django-api/src/order/payments/payment_hold.py` | `payment_review_orders`, `awaits_payment_review`, `swept_orders`, `decided_by` |
@@ -1048,7 +1051,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/checkout/attribution.py` | `classify`, the `KNOWN_SOURCES` / `CLICK_ID_PARAMS` registries, `source_label` |
 | `grooveshop-django-api/src/order/models/attribution.py` | `OrderAttribution` |
 | `grooveshop-django-api/src/order/enum/attribution.py` | `OrderSourceType` |
-| `grooveshop-django-api/src/order/serializers/order.py` | `OrderAttributionInputSerializer` (write), `OrderAttributionSerializer` (read) |
+| `grooveshop-django-api/src/order/serializers/order_create.py`, `grooveshop-django-api/src/order/serializers/order.py` | `OrderAttributionInputSerializer` (write, `order_create.py`), `OrderAttributionSerializer` (read, `order.py`) |
 | `grooveshop-django-api/src/order/filters.py` | `source` and `sourceType` order filters |
 | `grooveshop-django-api/src/order/inventory/stock.py` | `StockManager.reserve_cart_stock` (a cart's holds replaced under the cart lock), convert, decrement, increment, cleanup, `lock_products` |
 | `grooveshop-django-api/src/pay_way/services.py` | `is_provider_configured`, `filter_by_carrier`, `filter_by_shipping_kind` |

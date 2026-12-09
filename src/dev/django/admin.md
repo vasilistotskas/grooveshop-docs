@@ -42,7 +42,7 @@ mounted on the public host at all
 
 The copy reuses the store admin's own class. `PLATFORM_ADMIN_CLASSES`
 lists the exceptions, models the two sites describe differently. Today it
-has one: `user.UserAccount` → `src/user/admin.py: PlatformUserAdmin`. A
+has one: `user.UserAccount` → `src/user/admin/platform_user.py: PlatformUserAdmin`. A
 `UserAccount` is a shopper on a store host but a platform identity in
 public, and the store's `UserAdmin` reads store-only tables (loyalty,
 orders), which answered 500 on the platform. `PlatformUserAdmin` shows:
@@ -211,7 +211,7 @@ Pick the permission by what the action does:
   hold no `delete`, so they are not offered these;
 - `view` only for an action that reads and changes nothing. Each one is
   named in `READ_ONLY` in the guard with its reason: the CSV and XML
-  exports, `OrderAdmin.view_customer_orders_row` and BoxNow's three
+  exports, `OrderStatusActionsMixin.view_customer_orders_row` (the order admin's mixins, `src/order/admin/order_*.py`) and BoxNow's three
   label downloads. Any other action that asks for `view` alone fails.
 
 An action declared with Unfold's `@action` runs only with every
@@ -225,7 +225,7 @@ action's `has_<name>_permission(request, object_id)` with the id from
 the URL, a string, and any other action's with the request alone. It
 never passes the object. Such a method must not treat its argument as an
 instance: look the row up by the id, as
-`OrderAdmin.has_confirm_payment_permission` does. A detail action that
+`OrderPaymentActionsMixin.has_confirm_payment_permission` does. A detail action that
 copies its object uses a method of its own, because
 `has_add_permission` takes no object:
 `PromotionAdmin.has_duplicate_permission` asks `has_add_permission`,
@@ -565,7 +565,8 @@ holds lazy strings evaluated after the request has reset the language.
 |---|---|
 | `grooveshop-django-api/src/admin/admin.py` | `MyAdminSite`, cache page |
 | `grooveshop-django-api/src/admin/platform_site.py` | `PlatformAdminSite`, `register_platform_models`, `PLATFORM_ADMIN_CLASSES` |
-| `grooveshop-django-api/src/user/admin.py` | `UserAdmin` (store) and `PlatformUserAdmin` (platform identities) |
+| `grooveshop-django-api/src/user/admin/user.py` | `UserAdmin` (store) |
+| `grooveshop-django-api/src/user/admin/platform_user.py` | `PlatformUserAdmin` (platform identities) |
 | `grooveshop-django-api/src/tenant/deletion.py` | `PublicSchemaDeletionMixin`, deletes that skip tenant-only tables |
 | `grooveshop-django-api/src/admin/base.py` | `BaseModelAdmin`, filter mapping, JSON Schema editor |
 | `grooveshop-django-api/src/admin/mixins.py` | `WithheldOnTenantHostModelAdmin`, `IsSuperuserOnlyModelAdmin`, `StripeMirrorModelAdmin`, `AdminSiteLoginNextMixin`, `AdminFooterMixin` |

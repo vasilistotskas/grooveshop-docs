@@ -609,7 +609,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._sanitise_meta_context`, the closed key set |
-| `grooveshop-django-api/src/order/serializers/order.py` | `metaEventIds` on the order payload |
+| `grooveshop-django-api/src/order/serializers/order_detail.py` | `metaEventIds` on the order payload |
 | `grooveshop-django-api/src/meta_capi/services.py` | Event building, `is_capi_enabled`, consent check |
 | `grooveshop-django-api/src/meta_capi/signals.py` | Which domain events dispatch which CAPI events |
 | `grooveshop-django-api/src/meta_capi/tasks.py` | `_dispatch`, idempotency, retry split |
