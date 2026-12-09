@@ -275,7 +275,7 @@ rest is built on it:
 | `free_threshold_rates(country_code, weight_grams, items)` | The rates that ship free above a threshold, on the `active_rate` gate, lowest threshold first; with a cart's weight and items, only those that can carry it. Feeds `free_shipping_info` and the cart's `freeShippingProgress` ([Promotions](/dev/flows/promotions-and-gift-cards#free-shipping-one-distance)) |
 | `initial_country_code()` | The first `shippable_country_codes()` entry, the country a caller with no address is judged for |
 | `product_shipping_from(product)` | The cheapest delivery of one product bought on its own, for the product page ([below](#the-product-page-s-shipping-price)) |
-| `cart_shipping_from(cart, promotion)` | The cheapest delivery of a cart as it is, for the cart and its drawer ([below](#the-cart-s-shipping-price)) |
+| `cart_shipping_from(cart, user=...)` | The cheapest delivery of a cart as it is, for the cart and its drawer ([below](#the-cart-s-shipping-price)) |
 | `cheapest_delivery(country_code, items, order_value, free)` | The pricing both estimates share: `available_options` at the country's standing destinations, leaving out what cannot carry the parcel |
 
 The exceptions live in `src/shipping/exceptions.py`.
@@ -409,12 +409,14 @@ free-shipping notice shows the cart's own distance instead.
 `GET /api/v1/shipping/cart` answers what delivering the cart the request
 names costs as it is, for the cart page's summary and the cart drawer in
 every design ("Μεταφορικά από X"), shown while the cart does not ship free.
-`ShippingService.cart_shipping_from(cart, promotion)` prices it through the
+`ShippingService.cart_shipping_from(cart, user=...)` prices it through the
 same `cheapest_delivery` as the product page:
 
 - to `initial_country_code()`;
-- at `threshold_value` of the cart's `total_price` after its own promotion
-  evaluation (codes included);
+- over one read of the cart's lines, as checkout's quote takes it: the
+  promotions (codes included) are evaluated over those lines;
+- at `threshold_value` of those lines' `items_subtotal` after that
+  evaluation's discount;
 - with that evaluation's free shipping and gifts.
 
 The cart is found as every cart endpoint finds it (`CartService`, an
