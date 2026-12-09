@@ -49,13 +49,6 @@ permission for protected rows, so the red delete button does not render
 and the delete view answers 403 — otherwise the `ValidationError` would
 surface as a 500 behind a confirmation page.
 
-::: warning The docstrings in `src/tenant/admin/tenant_actions.py` and `TenantAdmin.has_delete_permission` are out of date
-The module docstring of `tenant_actions.py` and the docstring of `has_delete_permission` (`src/tenant/admin/tenant.py`)
-say `public` and `webside` are protected. Protection is the row flag
-plus the public schema; no merchant schema is named anywhere in the code.
-The flag is what to check.
-:::
-
 ## Who may run these
 
 | Surface | Gate |
