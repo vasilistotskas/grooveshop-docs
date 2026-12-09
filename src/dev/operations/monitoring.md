@@ -213,8 +213,8 @@ by a namespace regex.
   pattern, never by path (a path can carry a token): `log.route` for the
   page shown, and `log.navigatingTo` for the page the latest navigation is
   heading for until that page is shown. The first global route middleware
-  (`app/middleware/0.navigation-target.global.ts`) records it before any
-  other middleware runs, so a middleware failure and a new page's setup
+  (`app/middleware/0.navigation-target.global.ts`) records it before the
+  app's other middleware runs, so a middleware failure and a new page's setup
   error both name it; a navigation that threw keeps it until the next one
   starts.
 - A page whose INP is over 200 ms sends one `log.action:client:inp` event
