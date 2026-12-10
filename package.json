@@ -6,7 +6,7 @@
   "description": "GrooveShop platform documentation: tenant-admin guide (el/en) and developer reference",
   "type": "module",
   "engines": {
-    "node": ">=26.13.0"
+    "node": ">=26.15.0"
   },
   "scripts": {
     "sync:sources": "node scripts/sync-sources.mjs",
