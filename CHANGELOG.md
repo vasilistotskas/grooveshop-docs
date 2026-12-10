@@ -1,3 +1,10 @@
+## [1.2.342](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.341...v1.2.342) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump Node 26.15, pnpm 12.28, mermaid 12.4 and vue-tsc 3.4 ([#258](https://github.com/vasilistotskas/grooveshop-docs/issues/258)) ([68dbbff](https://github.com/vasilistotskas/grooveshop-docs/commit/68dbbff49878998d54b8bf0788d3bd149f710997))
+
 ## [1.2.341](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.340...v1.2.341) (2026-12-09)
 
 ## [1.2.340](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.339...v1.2.340) (2026-12-09)
