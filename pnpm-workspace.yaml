@@ -1,3 +1,8 @@
+# Refuse an install on a Node older than package.json's engines.node, as
+# media-stream does. pnpm 11+ reads only auth and registry settings from
+# .npmrc, so this lives here.
+engineStrict: true
+
 overrides:
   # katex 0.18.11 is deprecated by its publisher ("Accidentally published
   # with breaking changes. Use 0.19.0 instead."), and pnpm warns about it on
