@@ -1,3 +1,10 @@
+## [1.2.344](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.343...v1.2.344) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** bump pnpm 12.29 and @types/node ([#260](https://github.com/vasilistotskas/grooveshop-docs/issues/260)) ([ac69afe](https://github.com/vasilistotskas/grooveshop-docs/commit/ac69afe476e78cfe17f9283198cc19966a95c907))
+
 ## [1.2.343](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.342...v1.2.343) (2026-12-10)
 
 ## [1.2.342](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.341...v1.2.342) (2026-12-10)
