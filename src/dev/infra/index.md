@@ -48,7 +48,7 @@ pins until the root app refreshes.
 The infrastructure section of these docs is not written yet. The
 repository's `AGENTS.md` and the runbooks under `docs/` are the guide
 until then; the operator-facing procedures already have pages under
-[Deploying](/dev/operations/deploying), [Staging](/dev/operations/staging),
-[Secrets](/dev/operations/secrets) and [Backups](/dev/operations/backups),
+[Deploying](/operations/deploying), [Staging](/operations/staging),
+[Secrets](/operations/secrets) and [Backups](/operations/backups),
 and the environment map is under
-[Environments & domains](/dev/platform/environments).
+[Environments & domains](/platform/environments).

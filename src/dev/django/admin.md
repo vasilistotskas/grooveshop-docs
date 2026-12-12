@@ -461,7 +461,7 @@ for everyone.
 
 The cache page (`src/admin/admin.py: MyAdminSite.clear_cache_view`) requires
 `core.purge_cache`; purges are scoped to the store's own keys, host and
-edge zone. See [Caches & purging](/dev/operations/caches).
+edge zone. See [Caches & purging](/operations/caches).
 
 ## Template overrides
 

@@ -19,8 +19,8 @@ Two rules govern the whole record and are worth stating before the fields:
 - **A merchant may edit only an allowlist of it.** Everything else is
   read-only to them, including every commercial term.
 
-The console that edits this row is [The control plane](/dev/operator/);
-its hostnames are [Domains & certificates](/dev/operator/domains).
+The console that edits this row is [The control plane](/operator/);
+its hostnames are [Domains & certificates](/operator/domains).
 
 ## Diagram
 
@@ -52,7 +52,7 @@ flowchart LR
 `auto_create_schema = True`, so creating the row creates the schema and
 runs the tenant migrations against it, inside the caller's transaction (the
 migrate command checks each migration's deferred foreign keys as it goes; see
-[Onboarding](/dev/operator/onboarding#_2-create-the-tenant-record)). `bootstrap_platform` sets
+[Onboarding](/operator/onboarding#_2-create-the-tenant-record)). `bootstrap_platform` sets
 `auto_create_schema = False` on the instance before saving the public row,
 because that schema already exists.
 
@@ -78,8 +78,8 @@ inserting history rows would fail for the length of the rollout.
 (`SuspendedReason.MANUAL` / `BILLING`), `plan` (`TenantPlan`: trial, basic,
 pro, enterprise), `paid_until`, and the dunning bookkeeping pair
 `billing_notice_stage` / `billing_notice_term`. All of these are covered
-by [Plans, billing & dunning](/dev/operator/billing) and
-[Suspend, export & destroy](/dev/operator/lifecycle); the one thing to know
+by [Plans, billing & dunning](/operator/billing) and
+[Suspend, export & destroy](/operator/lifecycle); the one thing to know
 here is that `suspended_reason` is load-bearing rather than cosmetic —
 renewal-driven auto-reactivation (`src/tenant/signals.py: reactivate_on_renewal`)
 is scoped to `BILLING` only, so recording a payment can never resurrect a
@@ -100,7 +100,7 @@ only by the lifecycle actions and the billing task. `is_active`, `plan` and
 | `logo_light_url`, `logo_dark_url`, `favicon_url` | `URLField`, blank |
 | `socials_*` | Nine `URLField`s (discord, facebook, instagram, pinterest, reddit, tiktok, linkedin, twitter, youtube). `tenant_rules.validate_social_urls` requires `https://` on every non-empty one; empty hides the footer link |
 
-A store's colours, corners and fonts are not on this row: they are its theme document in the page builder ([`builder`](/dev/django/reference/builder/documents#where-a-store-s-theme-document-comes-from)).
+A store's colours, corners and fonts are not on this row: they are its theme document in the page builder ([`builder`](/django/reference/builder/documents#where-a-store-s-theme-document-comes-from)).
 
 ### Locales and currency
 
@@ -204,9 +204,9 @@ How the two tiers combine:
   (`src/admin/features.py: StoreFeatures`, through the same services and
   permission classes): plan off hides the feature's sidebar menu and
   dashboard rows; plan on with the runtime twin off keeps its setup pages,
-  marked "Off", without counters. See [Admin (Unfold)](/dev/django/admin).
+  marked "Off", without counters. See [Admin (Unfold)](/django/admin).
 
-See [Multi-tenancy](/dev/platform/multi-tenancy) for the same gate from the
+See [Multi-tenancy](/platform/multi-tenancy) for the same gate from the
 request's side.
 
 ### Vertical
@@ -339,7 +339,7 @@ strings. The keys come from `FIELD_ENCRYPTION_KEYS` (first encrypts, all
 decrypt), the empty string is stored empty, and a lookup on a non-empty
 value can never match, so filter on a plain column and compare in Python.
 Key rotation, the loss of a key and the `rotate_tenant_secrets` command are
-in [Encryption of merchant secrets at rest](/dev/django/reference/secret-encryption).
+in [Encryption of merchant secrets at rest](/django/reference/secret-encryption).
 Never print a credential value into a ticket, a log, a shell history or a
 document.
 
@@ -442,7 +442,7 @@ a common bug:
   is the case to look for.
 - **A branding change does not show**: Django purged its cache on save, but
   the Nuxt server holds the config for five minutes and rendered pages sit
-  in the SWR cache until purged — see [Caches & purging](/dev/operations/caches).
+  in the SWR cache until purged — see [Caches & purging](/operations/caches).
 - **A dropped locale 404s indexed URLs**: expected;
   `locale-available.global.ts` is doing its job. Restore the locale or
   redirect the URLs.

@@ -142,7 +142,7 @@ matches exactly or not at all, so a barcode one digit off finds nothing
 instead of a different product. `disableOnNumbers` stays off, because it
 would also stop typo matching on the numbers inside names and attribute
 values. The rationale is in
-[Index settings](/dev/django/reference/search/index-settings).
+[Index settings](/django/reference/search/index-settings).
 
 ### The two read endpoints
 
@@ -347,7 +347,7 @@ contract.
 
 The sync and settings commands live in `src/meili/management/commands/` and are
 covered in depth at
-[Meilisearch management commands](/dev/django/reference/search/management-commands).
+[Meilisearch management commands](/django/reference/search/management-commands).
 The one to know here is `meilisearch_apply_settings --all-tenants`, which
 the Argo CD PreSync job runs on every deploy, after the migrations
 (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml`).
@@ -473,11 +473,11 @@ every failure — tracking must never affect the shopper. It no-ops without a
 
 ## Related
 
-- [Search API reference](/dev/django/reference/api/search)
-- [CONTAINS operator](/dev/django/reference/search/contains-operator)
-- [Meilisearch management commands](/dev/django/reference/search/management-commands)
-- [Multi-tenancy](/dev/platform/multi-tenancy)
-- [Caches and purging](/dev/operations/caches)
+- [Search API reference](/django/reference/api/search)
+- [CONTAINS operator](/django/reference/search/contains-operator)
+- [Meilisearch management commands](/django/reference/search/management-commands)
+- [Multi-tenancy](/platform/multi-tenancy)
+- [Caches and purging](/operations/caches)
 
 ## Source
 

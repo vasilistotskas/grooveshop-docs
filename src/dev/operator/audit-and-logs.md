@@ -16,7 +16,7 @@ from the menu. The **System** group itself is only built when
 Store roles see a narrower slice of the same data on the record it
 belongs to; the table below names it. The owner-facing page that tells a
 merchant what to ask for is
-[When to contact support](/admin/help/contact-support).
+<a href="/admin/help/contact-support" target="_self">When to contact support</a>.
 
 ## The ledgers
 
@@ -74,7 +74,7 @@ on the detail page. ACS: **Shipment**, **Event time**, **Checkpoint
 action**, **Checkpoint location**, **Received at**. ACS has no push, so
 every ACS row comes from the 15-minute poll or a **Re-poll ACS tracking**
 click; a lag of up to fifteen minutes is normal. The voucher-state
-mapping these events drive is in [Shipping](/dev/flows/shipping).
+mapping these events drive is in [Shipping](/flows/shipping).
 
 ### Viva Webhook Events
 
@@ -88,7 +88,7 @@ no payload.
 | Outcome | Meaning |
 |---|---|
 | Processed | The order was updated. |
-| Skipped | Recorded but deliberately not applied: the transaction was not final, did not verify against Viva, or did not belong to the order. The exact rules are in [Checkout & payment](/dev/flows/checkout-and-payment). |
+| Skipped | Recorded but deliberately not applied: the transaction was not final, did not verify against Viva, or did not belong to the order. The exact rules are in [Checkout & payment](/flows/checkout-and-payment). |
 | Failed | A declared choice that no code path writes. A handler exception returns 500 and rolls the row back, so Viva redelivers. |
 
 "The customer says they paid but the order is pending": search the order
@@ -104,7 +104,7 @@ Pending, Sent and Failed; Skipped is a declared choice nothing writes, and
 an event that is never dispatched (no consent, `META_CAPI_ENABLED` off)
 leaves no row at all. A run of Failed rows usually means the store's CAPI
 access token on its profile expired. The dispatch itself is in
-[Analytics & consent](/dev/flows/analytics-and-consent).
+[Analytics & consent](/flows/analytics-and-consent).
 
 ### User Data Exports
 
@@ -123,7 +123,7 @@ Expired.
   meaningful edit, and only User Data Exports is pruned automatically.
 - Who purged the cache is not here: the Cache Purge Log is a
   platform-console screen, see
-  [Scheduled work & platform data](/dev/operator/background-jobs#cache-purge-log).
+  [Scheduled work & platform data](/operator/background-jobs#cache-purge-log).
 
 ## Source
 

@@ -9,7 +9,7 @@ The Django API went through an architecture programme (Django epic #558):
 the behaviour stays, the shape changes so that people and agents can work
 in small modules. This page records what has landed and the rules that hold
 it. The code wins over this page; the per-app map is
-[App map](/dev/django/reference/app-map).
+[App map](/django/reference/app-map).
 
 ## Where things live
 
@@ -62,7 +62,7 @@ it. The code wins over this page; the per-app map is
 | Import contracts | `[tool.importlinter]` in `pyproject.toml`, run with `PYTHONPATH=src uv run lint-imports` | `core` imports no domain app (a short ignore list); `shipping_acs` and `shipping_boxnow` never import each other; a carrier app is reached only through `shipping`; inside `order`, views and receivers are imported only by the URL confs and the app config, and the subpackages keep their layer order. A contract's `ignore_imports` only shrinks: fix the import, delete its line. |
 | Locked Celery task names | `tests/unit/core/test_celery_task_names_are_locked.py`, list in `tests/unit/core/celery_task_names.txt` | A task's name is an address held by queued messages, the beat schedule and `DeferredDispatch` rows. A task that moves keeps its name with `name=`; adding a task adds a line; removing or renaming one edits the list by hand, after checking the queue, the schedule and the deferred rows. |
 | Doc references | `tests/unit/test_doc_references.py` | Every path in backticks in the Django repository's docs and agent files exists, every app under `src/` is in the app map, and no doc cites a private memory note. |
-| Client IP | `tests/unit/core/test_client_ip_only_through_the_helper.py` | No code reads `REMOTE_ADDR` or `X-Forwarded-For` directly: the visitor's address comes from `edge_client_ip` or `client_ip_or_peer` (`src/core/client_ip.py`, see [Security](/dev/platform/security)). The one allowed exception, log lines in the Viva webhook, only shrinks. |
+| Client IP | `tests/unit/core/test_client_ip_only_through_the_helper.py` | No code reads `REMOTE_ADDR` or `X-Forwarded-For` directly: the visitor's address comes from `edge_client_ip` or `client_ip_or_peer` (`src/core/client_ip.py`, see [Security](/platform/security)). The one allowed exception, log lines in the Viva webhook, only shrinks. |
 
 ## Rules for a change that moves code
 

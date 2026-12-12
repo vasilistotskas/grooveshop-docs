@@ -118,7 +118,7 @@ Retention is a count, not an age: the bucket takes no lifecycle rule.
 | RabbitMQ queues | RabbitmqCluster PVC (5Gi) | no backup; in-flight tasks are lost on volume loss, `acks_late` limits the damage |
 | Meilisearch index | chart PVC on `longhorn-rwx` | no backup; rebuild with `meilisearch_sync_all_indexes --all-tenants` |
 | Logs | VictoriaLogs, 14-day retention capped at 8GiB | not a backup |
-| The sealed-secrets controller key | `sealed-secrets` namespace | exported by hand to a vault; see [Secrets](/dev/operations/secrets) |
+| The sealed-secrets controller key | `sealed-secrets` namespace | exported by hand to a vault; see [Secrets](/operations/secrets) |
 
 ## Restore
 
@@ -143,7 +143,7 @@ extensions. A production restore would follow the same shape:
 4. Scale the Deployments back, hard-refresh the Argo Application so the
    PreSync hook runs `migrate_schemas` if the dump predates the running
    code.
-5. Purge every cache layer ([Caches & purging](/dev/operations/caches))
+5. Purge every cache layer ([Caches & purging](/operations/caches))
    and resync Meilisearch.
 
 Test the restore on staging first; the refresh script is exactly that
@@ -197,7 +197,7 @@ What exists:
 What alerts on the backups: `GrooveShopBackupFailed`, `GrooveShopBackupStale`,
 `GrooveShopBackupsMissing` and `GrooveShopBackupSizeNearFreeTier` in
 `grooveshop-infrastructure/manifests/app-constructs/victoria-metrics/rules/vmrule-grooveshop.yaml` (see
-[Monitoring and alerting](/dev/operations/monitoring)). They watch the Longhorn
+[Monitoring and alerting](/operations/monitoring)). They watch the Longhorn
 backups to R2, not the dump itself: a nightly dump that did not happen is seen
 through the task mail above and the file listing.
 

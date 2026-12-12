@@ -15,7 +15,7 @@ certificate for a host that does not yet resolve to the cluster stays
 
 Nothing here is irreversible on its own. A half-onboarded store is an
 inert schema, a few ingress objects and a certificate; the destructive
-half of the story is [Suspend, export & destroy](/dev/operator/lifecycle).
+half of the story is [Suspend, export & destroy](/operator/lifecycle).
 The costly mistake in this direction is the **silent** one: a store that
 serves pages perfectly while a provider it never configured is simply
 absent.
@@ -77,7 +77,7 @@ it later means the slot admin's **Reset to preset**
    order exists and stock is decremented.
 4. **Never create a tenant while an Argo sync is in flight.** The tenant
    creation runs migrations inline and races the PreSync hook's
-   `migrate_schemas`; see [Deploying](/dev/operations/deploying).
+   `migrate_schemas`; see [Deploying](/operations/deploying).
 
 ## 1. DNS first
 
@@ -119,7 +119,7 @@ path (`media/{schema}/…`), so every store shares
 reports a dedicated `assetsDomain` / `staticDomain` only when an explicit
 `assets*` / `static*` `TenantDomain` row exists — that is a white-label
 opt-in, and it needs its own DNS, ingress hosts, certificates and domain
-rows. See [Domains & certificates](/dev/operator/domains).
+rows. See [Domains & certificates](/operator/domains).
 
 An unmapped host that resolves to the cluster but has no tenant ingress
 hits `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-tenant-catchall.yaml`: HTTP only,
@@ -257,7 +257,7 @@ a guaranteed no-op. Its trigger is step 4.
 Everything application-level lives on the `Tenant` row and is edited in
 the platform admin. Onboarding needs no ConfigMap change and — see step 5
 — normally no sealed secret either. The per-field reference is
-[The tenant record](/dev/operator/tenants); what matters here is the
+[The tenant record](/operator/tenants); what matters here is the
 **two classes of empty**, because they behave in opposite ways.
 
 **Configuration fields fall back.** `store_name`, `default_locale`,
@@ -339,7 +339,7 @@ while one is open, and a lost one is booked only if Viva reports it as a
 1797 refund-claim type (13, 46, 83, 90), which Viva does not document;
 otherwise the dispute reaches the merchant only through Viva's own
 email. The full lifecycle is in the Django reference,
-[Dispute lifecycle per provider](/dev/django/reference/order/payments#dispute-lifecycle-per-provider).
+[Dispute lifecycle per provider](/django/reference/order/payments#dispute-lifecycle-per-provider).
 BoxNow needs no
 per-tenant URL: the handler resolves the tenant from the signed parcel id
 before verifying the HMAC with that store's `box_now_webhook_secret`.
@@ -352,7 +352,7 @@ database rows, which is what lets an operator (or the merchant) rotate
 them without touching Kubernetes. Reach for a SealedSecret only for
 something Django needs at startup, before any request context exists, or
 for genuinely shared infrastructure. The workflow, if you do, is
-[Secrets](/dev/operations/secrets) — `untracked/secrets/seal.sh <env>`,
+[Secrets](/operations/secrets) — `untracked/secrets/seal.sh <env>`,
 never a hand-rolled `kubeseal`.
 
 The consequence of rows-not-secrets is worth stating plainly: **the tenant
@@ -537,7 +537,7 @@ and manifests, these parts of it are wrong today:
 | The login gate answers 400 "You do not have access to this store" | No such gate — isolation is the per-schema user table |
 | `tenant_create` takes `--name/--slug/--schema/--domain/--owner-email/--plan/--store-name` | Also `--trial-days` and `--extra-domains`, and **no** `--vertical`, which is why the vertical must be set before provisioning |
 | Seal per-tenant secrets before creating the ingress overlay | No per-tenant SealedSecret exists; onboarding needs no kubeseal run |
-| Rollback: `Tenant.objects.filter(...).update(is_active=False)` and `cleanup_tenant_schema` wipes the schema on the next weekly sweep; or `DROP SCHEMA … CASCADE` in psql | **There is no `cleanup_tenant_schema` command anywhere in the codebase**, and a raw update or a manual `DROP SCHEMA` bypasses every safety gate, the erasure record and the file/index cleanup. Use the lifecycle path — see [Suspend, export & destroy](/dev/operator/lifecycle) |
+| Rollback: `Tenant.objects.filter(...).update(is_active=False)` and `cleanup_tenant_schema` wipes the schema on the next weekly sweep; or `DROP SCHEMA … CASCADE` in psql | **There is no `cleanup_tenant_schema` command anywhere in the codebase**, and a raw update or a manual `DROP SCHEMA` bypasses every safety gate, the erasure record and the file/index cleanup. Use the lifecycle path — see [Suspend, export & destroy](/operator/lifecycle) |
 | `BOXNOW_WEBHOOK_SECRET` has no Tenant field counterpart | `Tenant.box_now_webhook_secret` exists and is tenant-only with no settings fallback; the same document's own field table already lists it |
 | The Viva legacy shared webhook path still works on a settings-fallback key, and the BoxNow handler falls back to settings | Neither falls back. `viva_wallet_credentials` and `box_now_credentials` are tenant-only; an empty webhook secret means the BoxNow webhook view answers 503, because it cannot verify a signature it has no secret for |
 

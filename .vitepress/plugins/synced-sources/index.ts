@@ -1,7 +1,7 @@
 import type { MarkdownRenderer } from 'vitepress'
 import { DOC_SOURCES } from '../../sources.ts'
 
-/** `src/`-relative folders that scripts/sync-sources.mjs fills. */
+/** `src/dev/`-relative folders that scripts/sync-sources.mjs fills (the developer site's srcDir). */
 const SYNCED_DIRS = DOC_SOURCES.map(source => `${source.to}/`)
 
 /** Whether markdown-it's `env` belongs to a page copied from a source repository. */

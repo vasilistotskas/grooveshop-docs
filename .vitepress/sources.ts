@@ -4,7 +4,8 @@
  *
  * `from` is relative to the workspace root (the parent of this repo, where
  * every GrooveShop repository is checked out as a sibling); `to` is
- * relative to `src/`. The copied tree is gitignored.
+ * relative to `src/dev/`, the developer site's source directory, so it is
+ * also the reference tree's path on that site. The copied tree is gitignored.
  *
  * What a release publishes is pinned in `sources.lock.json`: the source
  * repository's commit and the git tree of its `path` at that commit.
@@ -38,7 +39,7 @@ export const DOC_SOURCES: DocSource[] = [
     repository: 'vasilistotskas/grooveshop-django-api',
     path: 'docs',
     from: 'grooveshop-django-api/docs',
-    to: 'dev/django/reference',
+    to: 'django/reference',
   },
   {
     id: 'media',
@@ -46,6 +47,6 @@ export const DOC_SOURCES: DocSource[] = [
     repository: 'vasilistotskas/grooveshop-media-stream',
     path: 'docs',
     from: 'grooveshop-media-stream/docs',
-    to: 'dev/media/reference',
+    to: 'media/reference',
   },
 ]

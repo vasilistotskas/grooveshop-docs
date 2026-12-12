@@ -62,7 +62,7 @@ signing keys is `SIGNING_KEY_ENCRYPTION_KEY`: `openssl rand -base64 32` makes on
 and a Redis that already holds sealed keys opens only with the key that sealed them. `ENV=development` is what lets
 the example's short `INTERNAL_EVENTS_SECRET` boot: production and staging refuse
 one under 32 characters. Every other value `config.Load` refuses at start is
-listed in [Agent gateway](/dev/gateway/#configuration).
+listed in [Agent gateway](/gateway/#configuration).
 
 Set Django's `AGENT_GATEWAY_INTERNAL_SECRET` to the **same value** as the
 gateway's `INTERNAL_EVENTS_SECRET` (and `AGENT_GATEWAY_INTERNAL_URL` to the
@@ -76,7 +76,7 @@ credentials from an earlier answer serves `/chat`, `/acp` and the page editor's
 assistant (`/builder/assistant`) with them, marked
 `Stale`, until twice `TENANT_CACHE_TTL` after it fetched them; every other store,
 and every store after that, gets 503 there
-([Tenant resolution is one path](/dev/flows/agentic-commerce#tenant-resolution-is-one-path)).
+([Tenant resolution is one path](/flows/agentic-commerce#tenant-resolution-is-one-path)).
 The gateway's own routes on Django (the AI usage record, its internal order
 read, the domains feed) answer it 404. The same secret authenticates the
 order-event push the other way.
@@ -107,7 +107,7 @@ time:
   the pins in `grooveshop-infrastructure/manifests/app-directory/app-grooveshop-staging.yaml` change.
 
 The full runbook is `grooveshop-infrastructure/docs/staging.md`; the docs
-page is [Staging](/dev/operations/staging).
+page is [Staging](/operations/staging).
 
 ## Production
 
@@ -124,7 +124,7 @@ The PreSync hook Job runs four steps once per deploy before any pod rolls:
 `migrate_schemas`, `collectstatic`, the Meilisearch index-settings apply and
 the recommendation-slot backfill. Migrations must therefore be
 backwards-compatible with the running image. See
-[Deploying](/dev/operations/deploying).
+[Deploying](/operations/deploying).
 
 ## Domain families
 
@@ -139,7 +139,7 @@ tenant hostname must never appear as a platform default.
 | `assets.grooveshop.space` | The media stream, the default image origin | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-platform-assets.yaml` |
 | `static.grooveshop.space` | Static nginx, the default static origin | same file |
 | `payments.grooveshop.space` | UCP payment-handler documents served by the gateway | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-payments-handler.yaml` |
-| `maps.grooveshop.space` | The basemap's vector tiles for every storefront map, staging included (no `-staging` twin); see [Maps](/dev/operations/maps) | `overlays/production/maps/` |
+| `maps.grooveshop.space` | The basemap's vector tiles for every storefront map, staging included (no `-staging` twin); see [Maps](/operations/maps) | `overlays/production/maps/` |
 | `docs.grooveshop.space` | This site; `/dev` behind basic auth | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-docs.yaml` |
 
 Staging twins carry a `-staging` suffix on the first label.
@@ -173,7 +173,7 @@ build writes a `.env` from non-sensitive GitHub *variables* and
 placeholder secrets, and real secrets are supplied only at runtime through
 the sealed `frontend-secrets`
 (`grooveshop-storefront-ui-node-nuxt/.github/workflows/docker.yml`). See
-[Secrets](/dev/operations/secrets) for why.
+[Secrets](/operations/secrets) for why.
 
 ## Invariants
 

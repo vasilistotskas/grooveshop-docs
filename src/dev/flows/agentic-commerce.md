@@ -21,7 +21,7 @@ payment-provider secrets.
 | `POST /chat` | First-party shopping chatbot, SSE |
 | `/internal/*` | Cluster-only: Django order events and feed invalidation |
 
-A store's own team has a separate server on `/mcp/admin`, with its own sign-in and read-only admin tools: [Store-admin tools over MCP](/dev/flows/staff-mcp).
+A store's own team has a separate server on `/mcp/admin`, with its own sign-in and read-only admin tools: [Store-admin tools over MCP](/flows/staff-mcp).
 
 ## Diagram
 
@@ -467,7 +467,7 @@ which both calls already carry as `X-Internal-Gateway` (`cartHeaders`,
 `src/order/checkout/attribution_service.py: OrderAttributionService.input_from_request`). With it,
 Django books the source type `agent` ahead of every other signal, so the
 cart and the order read "AI agent (UCP)" or "AI agent (ACP)" in the admin;
-see [Checkout & payment](/dev/flows/checkout-and-payment#_9-acquisition-source).
+see [Checkout & payment](/flows/checkout-and-payment#_9-acquisition-source).
 An agent that fills a cart with the ergonomic `add_to_cart` tool on `/mcp`
 books it the same way with `agentProtocol: "mcp"`
 (`django.AgentProtocolMCP`, chosen per server surface by
@@ -1008,7 +1008,7 @@ called, and again inside the turn:
   one (`CHAT_RATE_LIMIT_PER_MIN`, `CHAT_RATE_LIMIT_BURST`).
 - A Redis turn quota shared by every pod (`ai.Quota`, `internal/ai/quota.go`,
   keys `ag:{schema}:chat:quota:…`; the page editor's assistant has its own
-  family, [Store-admin tools over MCP](/dev/flows/staff-mcp#the-page-editor-s-assistant)):
+  family, [Store-admin tools over MCP](/flows/staff-mcp#the-page-editor-s-assistant)):
   `CHAT_STORE_TURNS_PER_HOUR` per store per clock hour and
   `CHAT_VISITOR_TURNS_PER_DAY` per client IP per store per UTC day, counted only
   for a valid request and a loadable conversation. A turn is taken from both
@@ -1339,7 +1339,7 @@ the storefront serves neither.
 ### Order events
 
 Django keeps every event of an order an agent placed in its outbox, while
-`AGENT_GATEWAY_INTERNAL_URL` is set (`src/agent/outbox.py`, [Agent order events](/dev/django/reference/agent-order-events)):
+`AGENT_GATEWAY_INTERNAL_URL` is set (`src/agent/outbox.py`, [Agent order events](/django/reference/agent-order-events)):
 an `AgentOrderEvent` row written in the transaction of the change, its first
 attempt queued after the commit, the rest swept every minute per store. Each
 attempt POSTs to `/internal/events/order-status` with the shared
@@ -1610,7 +1610,7 @@ yourself, then bumping the pin in the infrastructure repo.
 - **The gateway pod crash-loops at start, or never turns ready.** `config.Load`
   refused a value and the error names the variable, or `SIGNING_KEY_ENCRYPTION_KEY`
   opens none of the sealed signing keys Redis holds (the process ends rather than
-  mint a second key), or Redis is down (unready, not a crash). See [Agent gateway](/dev/gateway/#configuration).
+  mint a second key), or Redis is down (unready, not a crash). See [Agent gateway](/gateway/#configuration).
 - **The token endpoint answers 500 after consent.** The client asked for
   `openid` and the environment has no `IDP_OIDC_PRIVATE_KEY`: Django logs
   `No active private key`, and `/.well-known/jwks.json` serves no keys.
@@ -1668,12 +1668,12 @@ yourself, then bumping the pin in the infrastructure repo.
 
 ## Related
 
-- [Multi-tenancy](/dev/platform/multi-tenancy)
-- [Checkout and payment](/dev/flows/checkout-and-payment)
-- [Order lifecycle](/dev/flows/order-lifecycle)
-- [B2B](/dev/flows/b2b)
-- [Agent gateway service](/dev/gateway/)
-- [Deploying](/dev/operations/deploying)
+- [Multi-tenancy](/platform/multi-tenancy)
+- [Checkout and payment](/flows/checkout-and-payment)
+- [Order lifecycle](/flows/order-lifecycle)
+- [B2B](/flows/b2b)
+- [Agent gateway service](/gateway/)
+- [Deploying](/operations/deploying)
 
 ## Source
 

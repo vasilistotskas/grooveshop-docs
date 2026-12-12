@@ -337,7 +337,7 @@ A cached list route keys its entry by every parameter it forwards to Django, rea
 off the route's validated query schema (`server/utils/queryCacheKey.ts:
 queryCacheKey`), so a read at `page=2` is never answered from the entry for page 1.
 Nine routes use it; the list and the reasoning are in
-[Storefront rendering contracts](/dev/nuxt/rendering#cache-keys-of-list-routes).
+[Storefront rendering contracts](/nuxt/rendering#cache-keys-of-list-routes).
 
 ### Stock flips and the page builder
 
@@ -527,7 +527,7 @@ cannot be the durable copy. Every call to the bucket has a deadline and fails
 to a miss or to serving the image uncached, so an outage of the bucket costs a
 request an encode, never a broken image. What is stored is a finite set of
 presets, and the renditions of an upload are made ahead of time (see
-[Media stream reference: renditions](/dev/media/reference/renditions)).
+[Media stream reference: renditions](/media/reference/renditions)).
 Django's
 `PROTECTED_FRAGMENTS` includes `image:` so a surface purge never touches
 it. The flush is per tenant: `POST /admin/cache/flush-tenant` with body
@@ -650,7 +650,7 @@ drops the feeds. There is no dry-run for this step. The gateway drops both
 cached documents and the store's failure mark, and bumps a counter so a sweep
 already running cannot write pre-change data back as fresh. After a failed
 sweep the gateway waits a minute before the next, unless an invalidation
-arrives first. See [Agentic commerce](/dev/flows/agentic-commerce#catalog-feeds).
+arrives first. See [Agentic commerce](/flows/agentic-commerce#catalog-feeds).
 
 ## Layer 6: Meilisearch
 
@@ -666,7 +666,7 @@ manage.py meilisearch_apply_settings --all-tenants   # also run by the PreSync h
 
 The daily `sync-meilisearch-indexes` beat entry fans out over tenants.
 Command reference:
-[Meilisearch management commands](/dev/django/reference/search/management-commands).
+[Meilisearch management commands](/django/reference/search/management-commands).
 
 ## Cloudflare
 

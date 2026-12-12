@@ -373,7 +373,7 @@ class IndexMixin(models.Model):
 `Model.meilisearch` is a queryset-like search descriptor. Greeklish shadow
 fields are produced at index time by `src/search/transliteration.py`. Keep
 `minWordSizeForTypos` identical across indexes; the storefront shows
-product and blog results for one query side by side. See [Search](/dev/flows/search).
+product and blog results for one query side by side. See [Search](/flows/search).
 
 ## Factories (`src/devtools/factories.py`)
 

@@ -1,6 +1,6 @@
 {
   "name": "grooveshop-docs",
-  "version": "1.2.346",
+  "version": "1.2.347",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
   "description": "GrooveShop platform documentation: tenant-admin guide (el/en) and developer reference",
@@ -11,7 +11,8 @@
   "scripts": {
     "sync:sources": "node scripts/sync-sources.mjs",
     "dev": "pnpm sync:sources && vitepress dev",
-    "build": "vitepress build && node scripts/postbuild.mjs && node scripts/check-fragments.mjs && node scripts/check-initial-load.mjs",
+    "dev:developer": "pnpm sync:sources && vitepress dev dev-site",
+    "build": "vitepress build && vitepress build dev-site && node scripts/postbuild.mjs && node scripts/check-links.mjs && node scripts/check-initial-load.mjs",
     "build:full": "pnpm sync:sources && pnpm build",
     "preview": "vitepress preview",
     "check:admin": "node scripts/check-admin-prose.mjs",

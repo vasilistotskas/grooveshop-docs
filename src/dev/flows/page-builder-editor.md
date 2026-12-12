@@ -7,10 +7,10 @@ description: "The storefront's visual page editor at /_builder: who may open it 
 
 The editor is where a store's staff compose its pages. It is a route of the
 storefront itself, `/_builder` on the store's own host, opened from the store
-admin with a single-use ticket ([Page builder foundation](/dev/flows/page-builder),
+admin with a single-use ticket ([Page builder foundation](/flows/page-builder),
 section 9). It reads and writes builder documents through staff-only proxy
 routes that forward the staff token to Django
-([Page builder data](/dev/flows/page-builder-data)).
+([Page builder data](/flows/page-builder-data)).
 
 It is built in slices. Today it opens a page with the store's section groups,
 shows their outline, changes their structure (move, also by dragging a row of
@@ -436,7 +436,7 @@ every design draws the preview with its own components and chrome.
 
 - **Framing.** Only that request, from a live staff session, may be framed,
   and only by the store's own pages; every answer to it is private
-  ([Security model](/dev/platform/security), "Framing"). The frame is
+  ([Security model](/platform/security), "Framing"). The frame is
   sandboxed (`allow-same-origin allow-scripts`): it cannot navigate the
   editor, open windows or send forms.
 - **Messages.** The editor and the framed page talk by `postMessage` on the
@@ -599,7 +599,7 @@ The address is `/_builder/preview/<token>?page=<slug>`
   `private, no-store` like the editor, and the data route adds
   `X-Robots-Tag: noindex, nofollow`.
 - Any HTTPS site may frame it (`frame-ancestors https:`, no
-  `X-Frame-Options`; [Security, Framing](/dev/platform/security#framing)), so
+  `X-Frame-Options`; [Security, Framing](/platform/security#framing)), so
   the merchant's AI app can show the draft inline. Every other store page
   stays unframeable, except as the editor's own preview for a live staff
   session.
@@ -673,7 +673,7 @@ A product rule also carries the **Stock** select (`QueryField.vue`, product sour
 absence of the `stock` key, so the select takes
 the key out of the descriptor (`builderQueryPatch` drops a key set to `undefined`)
 and an untouched list equals a reset one. A hand-picked list has no select. What
-the key does downstream is in [Page builder foundation](/dev/flows/page-builder#9-product-stock-colour-schemes-and-design-parts).
+the key does downstream is in [Page builder foundation](/flows/page-builder#9-product-stock-colour-schemes-and-design-parts).
 
 The editor stores only the descriptor or the id. The page route reads the data
 (`resolveBuilderData`), and the canvas keeps a node the published page would hide

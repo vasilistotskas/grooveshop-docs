@@ -16,19 +16,29 @@ pinned exactly in `package.json`) with two audiences:
 The root locale is English; Greek lives under `/el/`. The developer tree is
 English-only by decision, so it has no `/el/dev/` twin.
 
+The two audiences are **two VitePress sites built into one `dist/`**: the
+public site (`src/` without `src/dev/`, config `.vitepress/config.mts`) at `/`,
+and the developer site (`src/dev/`, config `dev-site/.vitepress/config.mts`) at
+the base `/dev/`, into `dist/dev/`. Everything the developer site emits (pages,
+JS chunks, its own search index, `hashmap.json`) lies under `/dev/`, the one
+prefix the ingress gates, and the public build holds nothing of it. Keep it
+that way: never add a developer page to the public site's sources, and never
+move the developer site's output out of its base.
+
 ## Commands
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm sync:sources     # copy sibling repos' docs/ into src/dev/<svc>/reference (gitignored)
-pnpm dev              # sync + dev server
-pnpm build            # vitepress build + postbuild artefacts into dist/
+pnpm dev              # sync + dev server, public site
+pnpm dev:developer    # sync + dev server, developer site (at /dev/)
+pnpm build            # both sites (public first: each build empties its outDir) + postbuild artefacts into dist/
 pnpm build:full       # sync + build (what CI does)
-pnpm preview          # serve dist/
+pnpm preview          # serve dist/, both sites; the image's nginx rules (the /dev redirect, the developer 404 page, caching) apply only in the image
 pnpm check:admin      # fails if the admin guide names anything from the codebase
 pnpm check:claims     # fails if a page cites a file that no longer exists, or a sidebar path the admin menu does not have
                       # (needs the sibling repos; it reports what it could not check)
-pnpm typecheck        # vue-tsc over .vitepress/
+pnpm typecheck        # vue-tsc over both sites' .vitepress/
 pnpm test             # synced reference pages build whatever HTML-looking text they hold; the gates' own tests
 ```
 
@@ -43,12 +53,12 @@ root than the gates read the code from (CI does). Sources are declared in
 
 ## Layout
 
-- `.vitepress/config.mts` — site config: locales, sidebars, local search, Mermaid, dead-link policy.
+- `.vitepress/config.mts` — the public site: locales, admin sidebars, its local search. `dev-site/.vitepress/config.mts` — the developer site: base `/dev/`, `srcDir` `src/dev`, dev sidebar, its own local search, the dead-link exemption for the synced trees; its theme re-exports `.vitepress/theme/`. `.vitepress/shared.ts` — what both share (Markdown plugins, head, Vite build options, theme footer and logo).
 - `.vitepress/sidebars/` — `admin-en.ts` and `admin-el.ts` must list the same paths; `dev.ts` appends the synced reference groups from `.vitepress/generated/reference-manifest.json`.
 - `.vitepress/plugins/mermaid/` — fenced ```` ```mermaid ```` blocks render through `<Mermaid>`; no third-party VitePress plugin is used anywhere (none supports VitePress 2).
 - `.vitepress/plugins/synced-sources/` — parses the synced reference pages with markdown-it's `html` option off, so a placeholder such as `<email>` in a source repository's doc is text, not a Vue element that fails the build. `pnpm test` (`scripts/synced-pages.test.mjs`) renders such pages and compiles them as the build does.
-- `scripts/sync-sources.mjs` — copies per-service reference docs in. `scripts/postbuild.mjs` — after every build writes `llms.txt` / `llms-full.txt` for the public tree and, separately, under `dist/dev/`, plus `sitemap.xml` (public pages only, hreflang pairs) and `robots.txt` (disallows `/dev/`). `scripts/check-initial-load.mjs` — the last step of `pnpm build`: fails when a page loads a JS file over 500 kB up front (Vite's own chunk warning is off, because the search index and Mermaid's layouts are large but lazy). `scripts/fix-frontmatter.mjs` — quotes frontmatter values that YAML would misparse; run it if a build fails with "incomplete explicit mapping pair".
-- The site has no `lastUpdated` and no VitePress `sitemap` option, both on purpose — see the comments in `.vitepress/config.mts`. Do not re-enable either without reading them.
+- `scripts/sync-sources.mjs` — copies per-service reference docs in (`to` in `sources.ts` is relative to `src/dev/`). `scripts/postbuild.mjs` — after every build writes `llms.txt` / `llms-full.txt` for the public tree and, separately, under `dist/dev/` (a developer page's Markdown links get the `/dev` base there, through `scripts/links.mjs`), plus `sitemap.xml` (public pages only, hreflang pairs) and `robots.txt` (disallows `/dev/`). `scripts/check-links.mjs` — fails on a link to a heading its page does not have, on a link between the two sites whose page is not built (each VitePress build checks only its own links), and on a root link in a Markdown twin whose target is not built. `scripts/check-initial-load.mjs` — the last step of `pnpm build`: fails when a page loads a JS file over 500 kB up front (Vite's own chunk warning is off, because the search index and Mermaid's layouts are large but lazy). `scripts/fix-frontmatter.mjs` — quotes frontmatter values that YAML would misparse; run it if a build fails with "incomplete explicit mapping pair".
+- The site has no `lastUpdated` and no VitePress `sitemap` option, both on purpose — see the comments in `.vitepress/shared.ts`. Do not re-enable either without reading them.
 - `docker/` — the site is served by `nginx-unprivileged`; `nginx.conf` is baked into the image (`try_files` handles `cleanUrls`).
 
 ## Authoring rules
@@ -61,7 +71,8 @@ These are the quality gate that makes the docs usable by AI agents. They are not
 - **The admin guide names NOTHING from the codebase.** No file paths, module, class, constant or app-label names, no "built by"/"rendered by" phrasing. The reader is a shop owner. On-screen labels, sidebar paths, admin URLs and the keys listed in Settings → Store Settings are allowed, because the reader sees those. Full rule and rewrite examples in `AUTHORING.md`. Developer pages are the opposite and must cite sources.
 - **Admin how-tos name the sidebar path exactly as Unfold renders it**, e.g. `Sales → Orders` or `Customers → Wholesale → Business Customers`. The store sidebar is built per request in the Django repo's `src/admin/navigation.py` (`store_sidebar`); the platform console's is `platform_sidebar` in the same module. If a title there changes, the docs change; Greek pages use the title's `msgstr` from `src/locale/el/LC_MESSAGES/django.po`.
 - **Screenshots are optional and never load-bearing.** The text must be correct on its own.
-- **Dead links fail the build.** Keep it that way; the only exemption is the synced `reference/` trees, whose links point at source files in their own repository. A link to a heading that its page does not have fails it too (`scripts/check-fragments.mjs`, a step of `pnpm build`, with no exemption): renaming a heading means updating the links to it.
+- **Dead links fail the build.** Keep it that way; the only exemption is the synced `reference/` trees, whose links point at source files in their own repository. A link to a heading that its page does not have fails it too (`scripts/check-links.mjs`, a step of `pnpm build`, with no exemption): renaming a heading means updating the links to it.
+- **Links on the developer site are written from its own root**: `/flows/order-lifecycle`, which VitePress serves as `/dev/flows/order-lifecycle`. A link from one site to the other leaves the client router: on a developer page an HTML anchor, `<a href="/admin/help/contact-support" target="_self">…</a>`; on a public page or in its config `target: _self` (`target="_self"` in Markdown). `scripts/check-links.mjs` checks those.
 - **Synced reference pages are read-only here.** Edit them in the owning repository (`grooveshop-django-api/docs/…`); the next build picks them up.
 - **Every admin page follows the same shape**: purpose → where to find it → step-by-step tasks → gotchas → related pages. Every flow page: summary → diagram → steps with the code path for each → invariants → failure modes → source table.
 - Diagrams are Mermaid in fenced blocks, never images.

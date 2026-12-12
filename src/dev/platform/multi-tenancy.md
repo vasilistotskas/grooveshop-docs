@@ -199,7 +199,7 @@ Rules the code encodes:
   so the table is the place. What else the accounts switch takes away (the
   identity routes, a sign-in a shopper already holds, in-app
   notifications): `src/tenant/customer_accounts.py` and
-  [Store features, "Customer accounts"](/dev/django/reference/store-features#customer-accounts).
+  [Store features, "Customer accounts"](/django/reference/store-features#customer-accounts).
 - The storefront decides every store feature from `TenantConfig.features`
   alone: `app/composables/useStoreFeature.ts` in the app, the route gates
   `app/utils/routeGate.ts: createFeatureGate` behind the
@@ -283,13 +283,13 @@ shopped in. Clients branch on stable codes, never on message text — the
 order-create 400 carries `error.type` (`src/order/enum/create_error.py:
 OrderCreateErrorType`), and its 409 for a changed total carries
 `code: "total_changed"` (the enum value follows a storefront release, see
-[OpenAPI contract](/dev/django/openapi-contract#a-new-value-in-a-response-enum-ships-consumer-first)).
+[OpenAPI contract](/django/openapi-contract#a-new-value-in-a-response-enum-ships-consumer-first)).
 
 Caches key on it in one place per layer: Django's `cache_page` suffixes
 its key with `request.LANGUAGE_CODE` (`django/utils/cache.py`), and every
 Nitro handler key goes through `tenantCacheKey`, which carries
 `host__locale__key__e<epoch>`; the last segment is the store's
-tenant-config epoch (see [Caches & purging](/dev/operations/caches#the-tenant-config-epoch)).
+tenant-config epoch (see [Caches & purging](/operations/caches#the-tenant-config-epoch)).
 
 ### Asset origins
 

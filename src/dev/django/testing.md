@@ -70,7 +70,7 @@ def test_list_is_not_n_plus_one(api_client, count_queries):
 ## Factories
 
 Every factory extends `CustomDjangoModelFactory` (`src/devtools/factories.py`);
-see [Base classes & patterns](/dev/django/patterns). Parler models get a
+see [Base classes & patterns](/django/patterns). Parler models get a
 translation per configured language automatically. `SortableModel.save()`
 assigns `sort_order` when none is set, so pass one explicitly only if the
 test asserts on ordering, and expect the model to renumber on collisions.
@@ -133,7 +133,7 @@ query. Warm the code path once before each measured block, then assert.
    a model changed; the `/migration-check` skill in the Django repo wraps
    this, and `/migration-safety-audit` reviews a new migration against the
    PreSync deploy model (schema lands before the new code rolls). The
-   synced [Migration Safety Rules](/dev/django/reference/migrations) page
+   synced [Migration Safety Rules](/django/reference/migrations) page
    is the reference.
 
 ## Coverage

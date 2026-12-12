@@ -33,9 +33,12 @@ page templates and the list of facts to verify.
    `<span class="sidebar-path">Sales → Orders</span>` or
    `<span class="sidebar-path">Customers → Wholesale → Business Customers</span>`.
 5. **Links** between pages are root-absolute (`/admin/sales/orders`,
-   `/el/admin/sales/orders`, `/dev/flows/order-lifecycle`). Only link to pages
-   that exist in the sidebar files under `.vitepress/sidebars/`. A dead link
-   fails the build.
+   `/el/admin/sales/orders`). The developer pages are their own site at the
+   base `/dev/`, so a link between them is written from that root
+   (`/flows/order-lifecycle`, served as `/dev/flows/order-lifecycle`), and a
+   link from a developer page to the admin guide is an HTML anchor with
+   `target="_self"` (see `AGENTS.md`). Only link to pages that exist in the
+   sidebar files under `.vitepress/sidebars/`. A dead link fails the build.
 6. **No versions in prose.** No dates unless they explain a still-live
    behaviour. No secrets, hostnames of tenants, or personal data. The platform
    host is `docs.grooveshop.space`; a tenant's own domain never appears.

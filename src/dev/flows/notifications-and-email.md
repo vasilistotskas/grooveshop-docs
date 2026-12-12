@@ -275,7 +275,7 @@ message id, and the failure's class and SMTP or HTTP code. It holds no
 address and no body, and a provider's error text is never stored, because it
 can quote the recipient. Rows older than `EMAIL_LOG_RETENTION_DAYS` (store
 setting, 90, `0` keeps) are deleted nightly with their provider events; see
-[Data retention](/dev/operations/data-retention).
+[Data retention](/operations/data-retention).
 
 **One delivery per dispatch.** Inside a task the row's `uuid` is the
 delivery id, derived from the task id plus the type, the recipient's hash
@@ -289,8 +289,8 @@ reads the row, and the transport sends, under an advisory lock on the
 delivery (`core.db.locks.held_across_calls`), so a copy that starts while
 another is sending waits for its answer and then finds the row `sent`. A
 send outside a task is a delivery of its own, under a fresh uuid. See
-[Email delivery](/dev/django/reference/emails/delivery) and
-[Copies of one dispatch](/dev/django/celery#copies-of-one-dispatch).
+[Email delivery](/django/reference/emails/delivery) and
+[Copies of one dispatch](/django/celery#copies-of-one-dispatch).
 
 `settings.EMAIL_TRANSPORT` picks the one transport that carries the mail:
 `smtp` (Django's backend over the `EMAIL_HOST*` relay) or `resend` (Resend's
@@ -305,7 +305,7 @@ borrowing the platform's (the platform's team does not own that domain);
 every other store and every platform type uses `RESEND_API_KEY`. A timeout,
 a connection error, a 5xx and a 429 are retried by the calling task; any
 other 4xx is permanent. Selecting `resend` while a store with its own verified domain has no key is refused: `migration_preflight` fails the deploy (`emails.E001`), the tenant admin refuses the save, and both dashboards flag the store. Production still sends over SMTP until the switch in
-[Resend setup](/dev/operations/resend) is made.
+[Resend setup](/operations/resend) is made.
 
 ### Provider events, the webhook and suppression
 
@@ -324,7 +324,7 @@ forward only. A permanent bounce adds an `EmailSuppression` for every email, a
 spam complaint one for marketing only plus an `EmailOptOut`. `send_email` asks
 the list before it renders: a suppressed address gets a `skipped_suppressed`
 row, and a required mail to a fully suppressed address is also logged as a
-warning. Setup and failure modes: [Resend setup](/dev/operations/resend).
+warning. Setup and failure modes: [Resend setup](/operations/resend).
 
 ### The admin pages
 
@@ -628,7 +628,7 @@ with arguments scrubbed by `_safe_repr`.
 
 Retry policy differs by intent, and no task retries every exception: each
 `autoretry_for` names a transient set from `src/core/retry.py` (see
-[Retry policy](/dev/django/celery#retry-policy)). The five
+[Retry policy](/django/celery#retry-policy)). The five
 **reservation-guarded** customer emails — confirmation,
 refund confirmation, status update, shipping notification and invoice — use
 `max_retries=3, default_retry_delay=300` (the status update adds backoff and
@@ -654,7 +654,7 @@ transaction has not committed.
 
 ### The production relay
 
-Until `EMAIL_TRANSPORT=resend` is set (see [Resend setup](/dev/operations/resend)),
+Until `EMAIL_TRANSPORT=resend` is set (see [Resend setup](/operations/resend)),
 transactional mail goes through **Resend's SMTP relay**, configured entirely as
 explicit `env` entries on all four Django containers (backend,
 celery-worker, celery-beat, flower) in
@@ -717,7 +717,7 @@ The credentials are deliberately **not** patched — they stay whatever the
 sealed secret holds, and Mailpit accepts them regardless because it runs
 with `MP_SMTP_AUTH_ACCEPT_ANY`. Mail therefore does not leave the cluster,
 so a staging refresh cannot email real customers. See
-[Staging](/dev/operations/staging).
+[Staging](/operations/staging).
 
 ## Invariants
 
@@ -764,7 +764,7 @@ so a staging refresh cannot email real customers. See
   tenant middleware runs first and closes 4004 before the ticket is ever
   read.
 - **Socket closes 4004.** `src/tenant/middleware_ws.py` found no active
-  tenant for the host. See [Multi-tenancy](/dev/platform/multi-tenancy).
+  tenant for the host. See [Multi-tenancy](/platform/multi-tenancy).
 - **No toast but the email arrived.** Expected for a guest order. For a
   signed-in customer, check whether the transition is in
   `_ORDER_STATUS_COPY` and whether `suppress_status_ws_<status>` was

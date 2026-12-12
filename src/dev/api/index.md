@@ -42,7 +42,7 @@ Customer tokens come from the allauth headless login flow
 (`/_allauth/app/v1/auth/login`) and are valid for the tenant that minted
 them. Store operators use `Authorization: StaffBearer <token>` from the
 platform login; AI agents use OAuth bearers on `/api/v1/agent/*` only. The
-full picture is in [Security model](/dev/platform/security).
+full picture is in [Security model](/platform/security).
 
 The tenant is chosen by the host you call (or `X-Forwarded-Host` from
 inside the cluster). There is no tenant parameter.
@@ -115,7 +115,7 @@ The Nuxt repository fetches `schema.json` from a **local** Django with
 derived YAML copies with `pnpm sync:schema`. Server routes validate both
 directions with the generated Zod schemas, so a contract change is always
 a Django change followed by a regeneration; see
-[OpenAPI contract](/dev/django/openapi-contract).
+[OpenAPI contract](/django/openapi-contract).
 
 ## Source
 

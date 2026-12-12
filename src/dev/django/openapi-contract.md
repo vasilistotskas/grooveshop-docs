@@ -32,12 +32,12 @@ flowchart LR
    `SPECTACULAR_SETTINGS`), enum names are pinned by
    `ENUM_NAME_OVERRIDES`, and every ViewSet action is described by the
    `@extend_schema_view(**create_schema_view_config(...))` decorator (see
-   [API conventions](/dev/django/api-conventions)). The committed
+   [API conventions](/django/api-conventions)). The committed
    `schema.yml` at the Django root is validated by the Code Quality CI job.
 
    A page builder document is opaque JSON in the schema: its blocks are
    the storefront's catalogue, not Django serializers (see
-   [Page builder](/dev/flows/page-builder)), so removing a block setting
+   [Page builder](/flows/page-builder)), so removing a block setting
    never changes the OpenAPI contract.
 2. **The storefront fetches it.** `pnpm generate:schema` runs
    `scripts/fetch-schema.mjs`, which reads `NUXT_DJANGO_URL` (default
@@ -111,7 +111,7 @@ storefront or gateway cannot merge.
 
 The worked case is `total_changed`, the refusal of an order whose
 `expectedTotal` is no longer the amount due (409 on `POST /api/v1/order`; see
-[Checkout and payment](/dev/flows/checkout-and-payment#one-total-the-checkout-quote)).
+[Checkout and payment](/flows/checkout-and-payment#one-total-the-checkout-quote)).
 `OrderCreateErrorType` (`src/order/enum/create_error.py`) is a response enum,
 and with `total_changed` added to it the contract check reported the
 storefront as broken (`response-property-enum-value-added` on the 400 and 409
@@ -125,7 +125,7 @@ three steps:
    repeat of an agent checkout that already placed its order is answered with that
    order before anything is validated, so it is not compared again); the
    409 also answers a locked quote that finds no cached live carrier price (see
-   [Checkout and payment](/dev/flows/checkout-and-payment#one-total-the-checkout-quote)).
+   [Checkout and payment](/flows/checkout-and-payment#one-total-the-checkout-quote)).
    The enum is unchanged.
 2. **Storefront release:** its generated validator lists `total_changed` in
    `OrderCreateErrorType`, and the release reaches production. The Zod enum is

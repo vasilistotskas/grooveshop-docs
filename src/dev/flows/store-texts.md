@@ -17,7 +17,7 @@ defaults at render time, skipping locked keys and keys its build no longer
 has.
 
 The Django side is described in depth in the synced
-[Store-editable texts reference](/dev/django/reference/store-texts); this page
+[Store-editable texts reference](/django/reference/store-texts); this page
 is the end-to-end flow.
 
 ## Diagram

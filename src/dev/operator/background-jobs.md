@@ -15,7 +15,7 @@ scopes that never grant a store operator a permission on a platform app.
 
 For the mechanics behind the schedule — the app factory, `TenantTask`,
 fan-out, the retry policy and the full job table — read
-[Celery and background jobs](/dev/django/celery). This page is about the
+[Celery and background jobs](/django/celery). This page is about the
 screens.
 
 ## Periodic Tasks
@@ -68,7 +68,7 @@ a year for that repeated hour, and that one needs no action.
 schema header set to `public`. That is correct for every entry, because every
 store-touching job is scheduled as a `fanout_*` wrapper that runs in `public` and
 dispatches into each tenant schema itself. See the fan-out section of
-[Celery and background jobs](/dev/django/celery). A run by hand is not recorded as
+[Celery and background jobs](/django/celery). A run by hand is not recorded as
 a run, so it does not move the next slot, and `celery.backend_cleanup` is refused
 because the settings do not declare it.
 
@@ -187,7 +187,7 @@ is `IsSuperuserOnlyModelAdmin` and read-only (`has_add_permission` and
 `has_change_permission` both return `False`).
 
 Which surfaces exist, what each one matches and when to purge is
-[Caches & purging](/dev/operations/caches).
+[Caches & purging](/operations/caches).
 
 ## Platform reference data
 
@@ -234,7 +234,7 @@ The cascade is the trap: **deleting a country deletes all of its regions**,
 and each of those nulls the region on every address and order that used it,
 across every store. Region is the surviving half of the old
 region-and-place pair on checkout — see
-[Checkout & payment](/dev/flows/checkout-and-payment).
+[Checkout & payment](/flows/checkout-and-payment).
 
 ### Sites
 
@@ -273,7 +273,7 @@ the only two places that query `Site` at all are `ensure_site` and the
 adapter above, and both match on the tenant's primary domain.
 
 Domains themselves — routing, TLS, the API twin — are
-[Domains & certificates](/dev/operator/domains); Sites is only the allauth
+[Domains & certificates](/operator/domains); Sites is only the allauth
 half.
 
 ## Failure modes
@@ -299,10 +299,10 @@ half.
 
 ## Related
 
-- [Celery and background jobs](/dev/django/celery) — the schedule itself
-- [Caches & purging](/dev/operations/caches) — the surfaces the log records
-- [The control plane](/dev/operator/) — the console these screens live in
-- [Platform staff & access](/dev/operator/team) — why a store cannot reach them
+- [Celery and background jobs](/django/celery) — the schedule itself
+- [Caches & purging](/operations/caches) — the surfaces the log records
+- [The control plane](/operator/) — the console these screens live in
+- [Platform staff & access](/operator/team) — why a store cannot reach them
 
 ## Source
 

@@ -44,11 +44,11 @@ flowchart LR
   (`grooveshop-infrastructure/.../overlays/production/tenants/TEMPLATE/ingress.yaml`).
   The page editor's assistant, `POST /builder/assistant`, is not routed: only
   the storefront's server calls it, inside the cluster
-  ([The page editor's assistant](/dev/flows/staff-mcp#the-page-editor-s-assistant)).
+  ([The page editor's assistant](/flows/staff-mcp#the-page-editor-s-assistant)).
 - The API host (`api.<tenant domain>`) goes straight to Django; the asset
   hosts go to the media stream and the static nginx; `maps.grooveshop.space`
   goes to the tile server (`pmtiles serve` over a Protomaps extract), which
-  every storefront map reads ([Maps](/dev/operations/maps)).
+  every storefront map reads ([Maps](/operations/maps)).
 - Redis is one instance with separate logical databases: Django cache,
   the Nuxt Nitro cache (`NUXT_REDIS_DB` in `frontend-config.yaml`), the
   media stream. The agent gateway is not one of them: it has its own Redis
@@ -140,7 +140,7 @@ flowchart LR
   that production has not shipped yet would make the generated Zod schema
   reject every live response.
 
-The full procedure is in [OpenAPI contract](/dev/django/openapi-contract).
+The full procedure is in [OpenAPI contract](/django/openapi-contract).
 
 ## Image URLs
 
@@ -172,10 +172,10 @@ admission control and per-resource deduplication.
 | Nuxt route cache | Nitro cache in Redis | `tenantCacheKey(event, ...)` from `server/utils/cacheKey.ts`: `host__locale__key__e<epoch>` | Every tenant-specific `defineCachedEventHandler` must use it; the locale keeps an English entry from being served to a Greek page, the epoch keeps an entry rendered from an old tenant config from being read after a purge, and the key carries a hash because Nitro strips punctuation |
 | Nuxt SWR pages | Nitro cache | `varies: ['host', 'x-device-class', 'x-tenant-epoch']` (`CACHED_PAGE_VARIES`) | Homepage, brand pages, blog and catalogue families (`nuxt.config.ts: routeRules`, `shared/constants/prerender.ts`); cached HTML is rendered anonymously by contract |
 | Gateway tenant config | Process memory 5 min, then the gateway's Redis `ag:tenant:<version>:{host}`, then Django | host | Singleflight, negative cache, stale-if-error; credentials stay in memory (`internal/tenant`) |
-| Gateway feeds and sessions | The gateway's own Redis (`redis-gateway`, no eviction) | `ag:{schema}:...` | Feeds have fresh and stale TTLs; checkout sessions expire after half an hour open, a day once ended; order links a year. It is state, not cache: [The gateway's own Redis](/dev/flows/agentic-commerce#the-gateway-s-own-redis) |
+| Gateway feeds and sessions | The gateway's own Redis (`redis-gateway`, no eviction) | `ag:{schema}:...` | Feeds have fresh and stale TTLs; checkout sessions expire after half an hour open, a day once ended; order links a year. It is state, not cache: [The gateway's own Redis](/flows/agentic-commerce#the-gateway-s-own-redis) |
 | Media stream | Memory, then Redis, then the rendition store (an R2 bucket) | `image:{schema}:…` from `Cache/utils/cache-namespace.util.ts: imageNamespace` | Per-tenant flush via `POST /admin/cache/flush-tenant` with the internal secret |
 
-Purging procedures are in [Caches & purging](/dev/operations/caches).
+Purging procedures are in [Caches & purging](/operations/caches).
 
 ## Ports
 

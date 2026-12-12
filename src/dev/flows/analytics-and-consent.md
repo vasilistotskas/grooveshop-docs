@@ -24,7 +24,7 @@ shows no cookie-settings entry, and no `banner_shown` impression is counted.
 Order acquisition source is deliberately **not** behind the banner: it is
 first-party, per-tab `sessionStorage`, keeps no click-id values, and leaves the
 browser only inside the shopper's own order. See
-[Checkout & payment](/dev/flows/checkout-and-payment#_9-acquisition-source).
+[Checkout & payment](/flows/checkout-and-payment#_9-acquisition-source).
 
 ## Diagram
 
@@ -348,7 +348,7 @@ one event however its task runs.
 
 Every server id is fixed before a task can run again, because a task queued
 after a commit can run more than once
-([Copies of one dispatch](/dev/django/celery#copies-of-one-dispatch)) and a
+([Copies of one dispatch](/django/celery#copies-of-one-dispatch)) and a
 fresh id per run was a second event at Meta. Without a browser-minted id,
 `Purchase` falls back to `purchase-<order id>` and `InitiateCheckout` to
 `initiate-checkout-<order id>`; `CompleteRegistration` is always
@@ -581,11 +581,11 @@ The script refuses to run unless the tenant's primary domain carries the
 
 ## Related
 
-- [Checkout and payment](/dev/flows/checkout-and-payment)
-- [Order lifecycle](/dev/flows/order-lifecycle)
-- [Security model](/dev/platform/security)
-- [Staging](/dev/operations/staging)
-- [Storefront service](/dev/nuxt/)
+- [Checkout and payment](/flows/checkout-and-payment)
+- [Order lifecycle](/flows/order-lifecycle)
+- [Security model](/platform/security)
+- [Staging](/operations/staging)
+- [Storefront service](/nuxt/)
 
 ## Source
 

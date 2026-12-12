@@ -1,7 +1,7 @@
 /**
  * Copy per-service reference docs from their sibling repositories into
- * src/, and write the sidebar manifest that .vitepress/sidebars/dev.ts
- * reads.
+ * src/dev/ (the developer site's source directory), and write the sidebar
+ * manifest that .vitepress/sidebars/dev.ts reads.
  *
  * Sources are declared in .vitepress/sources.ts. The workspace root (the
  * directory holding every grooveshop-* repo) defaults to the parent of this
@@ -19,7 +19,7 @@ import { REPO, repoDir } from './workspace.mjs'
 // commits pinned in sources.lock.json, kept apart from the workspace's
 // up-to-date checkouts that the citation and admin-prose gates read.
 const SOURCES = process.env.GROOVESHOP_SOURCES ? resolve(process.env.GROOVESHOP_SOURCES) : null
-const SRC = join(REPO, 'src')
+const DEV_SRC = join(REPO, 'src', 'dev')
 const MANIFEST = join(REPO, '.vitepress', 'generated', 'reference-manifest.json')
 
 // .vitepress/sources.ts is TypeScript; Node strips the types on import on
@@ -94,7 +94,7 @@ for (const source of DOC_SOURCES) {
   // repository is found as every other script finds it (scripts/workspace.mjs).
   const [repository, ...inside] = source.from.split('/')
   const from = SOURCES ? join(SOURCES, source.from) : join(repoDir(repository), ...inside)
-  const to = join(SRC, source.to)
+  const to = join(DEV_SRC, source.to)
   if (!existsSync(from)) {
     console.error(`sync-sources: missing ${from} — check out the repository next to this one or set GROOVESHOP_WORKSPACE (or GROOVESHOP_SOURCES)`)
     process.exit(1)
@@ -123,6 +123,7 @@ for (const source of DOC_SOURCES) {
   })
 
   // Landing page for the group so /dev/<svc>/reference/ itself resolves.
+  // `base` is a link on the developer site, which prefixes its own /dev/.
   const index = [
     '---',
     `title: ${source.title}`,

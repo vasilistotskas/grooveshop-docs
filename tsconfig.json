@@ -11,6 +11,6 @@
     "resolveJsonModule": true,
     "types": ["node", "vitepress/client"]
   },
-  "include": [".vitepress/**/*.ts", ".vitepress/**/*.mts", ".vitepress/**/*.vue"],
-  "exclude": [".vitepress/cache", ".vitepress/generated", "dist", "node_modules"]
+  "include": [".vitepress/**/*.ts", ".vitepress/**/*.mts", ".vitepress/**/*.vue", "dev-site/.vitepress/**/*.ts", "dev-site/.vitepress/**/*.mts"],
+  "exclude": [".vitepress/cache", ".vitepress/generated", "dev-site/.vitepress/cache", "dist", "node_modules"]
 }

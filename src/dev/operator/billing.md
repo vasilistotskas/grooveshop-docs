@@ -65,7 +65,7 @@ Two things follow, and both are easy to get wrong:
   hold (`src/tenant/membership.py: tenant_plan_allows`). Moving a store from
   `basic` to `pro` changes no feature on its own; the operator flips the
   matching flag in the **Features** section of the same change form. See
-  [The tenant record](/dev/operator/tenants).
+  [The tenant record](/operator/tenants).
 - **The one place the rank is consulted withholds nothing today.**
   `RecommendationStrategy.min_plan` ranks a strategy against the tenant's
   plan (`plan_allows()`), but every shipped strategy —
@@ -261,7 +261,7 @@ load-bearing.
   `suspended_reason` together.
 
 Note that clearing `suspended_at` also clears the anchor for the 24-hour
-destroy cooldown. See [Suspend, export & destroy](/dev/operator/lifecycle).
+destroy cooldown. See [Suspend, export & destroy](/operator/lifecycle).
 
 ### Know what a suspension does
 
@@ -287,8 +287,8 @@ Nothing is deleted.
 It is defined in `src/tenant/tasks.py` rather than `src/tenant/billing.py` only
 because Celery autodiscovery scans `tasks.py` modules. Everything about
 the beat schedule, fan-out and the result backend is in
-[Celery and background jobs](/dev/django/celery); the console screens for
-it are in [Scheduled work & platform data](/dev/operator/background-jobs).
+[Celery and background jobs](/django/celery); the console screens for
+it are in [Scheduled work & platform data](/operator/background-jobs).
 
 ## Invariants
 
@@ -315,7 +315,7 @@ it are in [Scheduled work & platform data](/dev/operator/background-jobs).
   is only written after a successful send, so a stage of 0 on a past-due
   term means no mail left the process. A stage of 1 with no mail received
   is a delivery problem, not a dunning one — see
-  [Notifications & email](/dev/flows/notifications-and-email).
+  [Notifications & email](/flows/notifications-and-email).
 - **A store was expected to be suspended and is still serving.**
   `AUTO_SUSPEND` is off in every environment. That is the default, not a
   misconfiguration.
@@ -327,10 +327,10 @@ it are in [Scheduled work & platform data](/dev/operator/background-jobs).
 
 ## Related
 
-- [The tenant record](/dev/operator/tenants) — the plan flags and what a merchant may edit
-- [Suspend, export & destroy](/dev/operator/lifecycle) — the rest of the suspension path
-- [Celery and background jobs](/dev/django/celery) — the schedule this task sits in
-- [Scheduled work & platform data](/dev/operator/background-jobs) — the console screens for it
+- [The tenant record](/operator/tenants) — the plan flags and what a merchant may edit
+- [Suspend, export & destroy](/operator/lifecycle) — the rest of the suspension path
+- [Celery and background jobs](/django/celery) — the schedule this task sits in
+- [Scheduled work & platform data](/operator/background-jobs) — the console screens for it
 
 ## Source
 

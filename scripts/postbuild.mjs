@@ -1,5 +1,6 @@
 /**
- * Post-build artefacts, written into dist/ after `vitepress build`.
+ * Post-build artefacts, written into dist/ after both `vitepress build`s
+ * (the public site into dist/, the developer site into dist/dev/).
  *
  *   <route>.md              raw markdown twin of every page
  *   dist/llms.txt           sectioned index of the PUBLIC pages
@@ -24,13 +25,15 @@
  *    HTML, so a model never parses a rendered page to read a document. The
  *    HTML URL is named alongside it for humans.
  *
- * The /dev prefix sits behind basic-auth at the ingress, so its corpora and
- * markdown twins inherit that gate; the split keeps internal architecture out
- * of the public corpus while still giving an authenticated agent one file.
+ * The /dev prefix sits behind basic-auth at the ingress, so the developer
+ * site's corpora and markdown twins, written under dist/dev/, inherit that
+ * gate; the split keeps internal architecture out of the public corpus while
+ * still giving an authenticated agent one file.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withDevBase } from './links.mjs'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = join(REPO, 'src')
@@ -69,6 +72,7 @@ function parse(file) {
   const h1 = body.match(/^#\s+(.+?)\s*$/m)
   const rel = relative(SRC, file).replace(/\\/g, '/')
   const route = `/${rel.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')}`
+  const isDev = rel.startsWith('dev/')
   return {
     rel,
     route,
@@ -79,8 +83,11 @@ function parse(file) {
     mdPath: rel,
     title: fm.title ?? h1?.[1] ?? route,
     description: fm.description ?? '',
-    body: body.trim(),
-    isDev: rel.startsWith('dev/'),
+    // A developer page links from its own site's root; its twin and the
+    // corpora are served under /dev/, so its links get that base, as the
+    // rendered page's do (scripts/links.mjs).
+    body: (isDev ? withDevBase(body) : body).trim(),
+    isDev,
     isGreek: rel.startsWith('el/'),
   }
 }

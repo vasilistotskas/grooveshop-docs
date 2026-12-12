@@ -575,7 +575,7 @@ from the stored columns (no query per row) and `prior_price` /
 `announced_discount_percent` in the Meilisearch document. `discountPercent`,
 `discountValue` and `priceSavePercent` are the merchant's markdown, deprecated
 for one release. Full reference:
-[Product pricing](/dev/django/reference/product-pricing).
+[Product pricing](/django/reference/product-pricing).
 
 ### Gift cards: a ledger, not a balance column
 
@@ -785,7 +785,7 @@ whose plan enables it, and Django still gates the data.
 - **Non-monetary applications still write redemption rows**, or their usage
   limits count nothing.
 - **A wholesale cart does not stack retail promotions** unless
-  `B2B_ALLOW_PROMOTIONS` is on — see [B2B](/dev/flows/b2b).
+  `B2B_ALLOW_PROMOTIONS` is on — see [B2B](/flows/b2b).
 - **Gift cards reduce what the provider is charged, not the taxable order
   value.** The card sale itself is never submitted to myDATA.
 - **A disabled feature 404s.** Both tiers, both services, both storefront
@@ -860,11 +860,11 @@ whose plan enables it, and Django still gates the data.
 
 ## Related
 
-- [Checkout and payment](/dev/flows/checkout-and-payment)
-- [Order lifecycle](/dev/flows/order-lifecycle)
-- [B2B](/dev/flows/b2b)
-- [Loyalty](/dev/flows/loyalty)
-- [Caches and purging](/dev/operations/caches)
+- [Checkout and payment](/flows/checkout-and-payment)
+- [Order lifecycle](/flows/order-lifecycle)
+- [B2B](/flows/b2b)
+- [Loyalty](/flows/loyalty)
+- [Caches and purging](/operations/caches)
 
 ## Source
 
