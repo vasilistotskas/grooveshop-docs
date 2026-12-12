@@ -33,6 +33,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withDevBase } from './links.mjs'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = join(REPO, 'src')
@@ -71,6 +72,7 @@ function parse(file) {
   const h1 = body.match(/^#\s+(.+?)\s*$/m)
   const rel = relative(SRC, file).replace(/\\/g, '/')
   const route = `/${rel.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')}`
+  const isDev = rel.startsWith('dev/')
   return {
     rel,
     route,
@@ -81,8 +83,11 @@ function parse(file) {
     mdPath: rel,
     title: fm.title ?? h1?.[1] ?? route,
     description: fm.description ?? '',
-    body: body.trim(),
-    isDev: rel.startsWith('dev/'),
+    // A developer page links from its own site's root; its twin and the
+    // corpora are served under /dev/, so its links get that base, as the
+    // rendered page's do (scripts/links.mjs).
+    body: (isDev ? withDevBase(body) : body).trim(),
+    isDev,
     isGreek: rel.startsWith('el/'),
   }
 }

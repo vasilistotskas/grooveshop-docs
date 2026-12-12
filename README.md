@@ -52,7 +52,7 @@ somewhere else.
 
 ```bash
 pnpm build:full      # sync sources, build both sites to dist/, write the llms/sitemap/robots files (what CI does)
-pnpm preview         # serve dist/
+pnpm preview         # serve dist/, both sites (the /dev redirect, the developer 404 page and caching come from the image's nginx)
 pnpm typecheck       # vue-tsc over both sites' .vitepress/
 pnpm test            # synced reference pages build whatever HTML-looking text they hold
 pnpm check:admin     # fails if the admin guide names anything from the codebase
