@@ -14,7 +14,7 @@ SHIPPED while payment is still PENDING, and it is why nothing should ever
 derive one from the other.
 
 The exhaustive reference, including the audit history behind each rule,
-is [Order system](/dev/django/reference/order/). This page is the
+is [Order system](/django/reference/order/). This page is the
 operational view: who moves what, and what each move sets off.
 
 ## Diagram
@@ -142,8 +142,8 @@ authenticated with `X-Internal-Token`.
 The gateway delivers the platform's webhook within the call and answers the
 outcome: a 2xx is delivered, a 503 is tried again later, a 422 failed for good.
 An order's events go out in the order they happened. See
-[Agent order events](/dev/django/reference/agent-order-events) and
-[Agentic commerce](/dev/flows/agentic-commerce).
+[Agent order events](/django/reference/agent-order-events) and
+[Agentic commerce](/flows/agentic-commerce).
 
 ### Notification suppression on chained transitions
 
@@ -215,7 +215,7 @@ Entry points:
 | Customer or guest | `POST /api/v1/order/{id}/cancel` (`OrderViewSet.cancel`; guests authorise with `?uuid=`, for `GUEST_ORDER_ACCESS_DAYS` after the order) | `True` |
 | Store staff | The same action (the view passes `not is_store_staff(user)`), or the `mark_as_canceled` bulk action in `src/order/admin/order_status_actions.py` | `False` |
 | Automatic | `auto_cancel_stuck_pending_orders`, always with `refund_payment=False` | `False` |
-| Carrier-driven | `OrderLifecycleService.cancel_for_dead_shipment`, called only by the ACS status sync for a retired voucher. BoxNow never calls it: a `canceled` parcel event leaves the order as it is, and `src/order/lifecycle/follow_up.py` flags it only while it is PENDING or PROCESSING and not awaiting its online payment (see [Shipping](/dev/flows/shipping)). Always `refund_payment=False` | `False` |
+| Carrier-driven | `OrderLifecycleService.cancel_for_dead_shipment`, called only by the ACS status sync for a retired voucher. BoxNow never calls it: a `canceled` parcel event leaves the order as it is, and `src/order/lifecycle/follow_up.py` flags it only while it is PENDING or PROCESSING and not awaiting its online payment (see [Shipping](/flows/shipping)). Always `refund_payment=False` | `False` |
 
 #### A customer cancel asks the courier first
 
@@ -241,7 +241,7 @@ shipment change, no history row. The body is
 (`src/order/enum/cancel_error.py: OrderCancelErrorType`); clients branch on
 `error.type`, never on `detail`. The split rides the carrier exception
 hierarchy in `src/shipping/exceptions.py` (see
-[Shipping](/dev/flows/shipping)), so order code never imports a carrier.
+[Shipping](/flows/shipping)), so order code never imports a carrier.
 
 Because the courier is asked before the lock, the order can move on while
 it answers (most likely a staff status edit). The locked re-check then
@@ -300,7 +300,7 @@ a later run), so an outage costs one timeout per courier per run. The run's limi
 orders looked at, so one courier's backlog never holds up another's cancels.
 The customer cancel is unchanged: it asks first, as above. A
 dead-shipment cancel does not ask: the shipment is already canceled
-([Shipping](/dev/flows/shipping)). A customer cancel, which already asked, writes the
+([Shipping](/flows/shipping)). A customer cancel, which already asked, writes the
 `shipment_cancel` breadcrumb on the metadata before the save so the
 cascade skips. A carrier refusal (a plain `CarrierError`) is the answer at
 once and never stops the cancel: it is logged, kept in `metadata["cancellation"]["shipment_cancel"]["error"]`,
@@ -328,8 +328,8 @@ beside a carrier-aware field listed orders whose own flag said no.
 Every refund, made in the admin, by a cancel or in a provider's dashboard,
 ends the same way: a REFUND row on the payment ledger, or value written
 back onto the order's gift cards and points, and `payment_status` derived
-from both. The exhaustive reference is §7.2 in [refunds](/dev/django/reference/order/refunds)
-and §7.3 in [the payment ledger](/dev/django/reference/order/payment-ledger).
+from both. The exhaustive reference is §7.2 in [refunds](/django/reference/order/refunds)
+and §7.3 in [the payment ledger](/django/reference/order/payment-ledger).
 
 #### The payment ledger
 
@@ -357,7 +357,7 @@ delivery the provider repeats records nothing the second time, and the
 | Kind | Writers |
 |---|---|
 | CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_settlement.handle_payment_created` (the verified amount); each books it through `settle_paid`, and `LedgerEntries.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
-| COD_COLLECTION | `OfflineSettlementService.settle_cod_payment` (`src/order/payments/offline_settlement.py`), in the same atomic step as the payment status (see [Shipping](/dev/flows/shipping)) |
+| COD_COLLECTION | `OfflineSettlementService.settle_cod_payment` (`src/order/payments/offline_settlement.py`), in the same atomic step as the payment status (see [Shipping](/flows/shipping)) |
 | OFFLINE_COLLECTION | `OfflineSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order_payment_actions.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `LedgerEntries.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
 | REFUND | `RefundService.refund_order` (step 3 through `RefundService.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva._handle_reversal_created`, through `LedgerEntries.record_refund`; cash or a confirmed transfer the merchant paid back through `LedgerEntries.record_cod_refund` (`is_cash_collection` covers both) |
 | REFUND_REVERSAL | `handle_stripe_refund_failed` (`refund.failed`, `refund.updated`, `charge.refund.updated`), through `LedgerEntries.record_refund_reversal` |
@@ -394,7 +394,7 @@ refund never creates an amount owed (`src/order/models/order.py`).
 
 Orders paid before the ledger existed were backfilled from what their rows
 prove (`src/order/migrations/0067_backfill_payment_transactions.py`); §7.3 in
-[the payment ledger page](/dev/django/reference/order/payment-ledger) lists what the backfill
+[the payment ledger page](/django/reference/order/payment-ledger) lists what the backfill
 could not reconstruct.
 
 #### Refund paths
@@ -511,7 +511,7 @@ and every redelivery, changes nothing, and it settles the live attempt
 that made it. `VivaWebhookEvent.outcome` records `skipped` for every
 refusal and `processed` for a booked refund. The tenant's Viva account
 must have the *Transaction Reversal Created* webhook subscribed, or no
-dashboard refund reaches the order (see [Onboarding](/dev/operator/onboarding)).
+dashboard refund reaches the order (see [Onboarding](/operator/onboarding)).
 
 **The `order_refunded` contract** (`src/order/signals/__init__.py`): it is sent
 once per REFUND row the ledger took and always carries `amount`, a `Money`
@@ -539,7 +539,7 @@ spent points a refund has not restored yet, then takes the earning back:
 with `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` on (the default) the whole
 earning, even below zero, and a negative balance refuses every redemption
 until later earnings pay it off; off, clamped at zero. See
-[Loyalty](/dev/flows/loyalty).
+[Loyalty](/flows/loyalty).
 
 `Order.status` is never moved by a refund. The table only reaches REFUNDED
 from RETURNED, and that move is refused with `RefundOutstandingError`
@@ -563,7 +563,7 @@ retail credit carries exactly the lines' rates: returning one 13% item of a
 24%/13% order credits 13% only. A bare amount is a **goodwill refund**,
 allocated pro rata over the headroom as before. The full rule set is "Refund
 by lines" and "The Return and refund dialog" in §7.2 of
-[the refunds page](/dev/django/reference/order/refunds); this is the map.
+[the refunds page](/django/reference/order/refunds); this is the map.
 
 ```mermaid
 flowchart TD
@@ -726,7 +726,7 @@ lock, and the credit is issued from it alone
 (`src/order/accounting/credit_documents.py: credit_breakdown(..., allocation)`). The order
 in which credits are issued can no longer change one. The full rule set, with
 every edge case, is the "VAT split" part of the credit documents section in
-[the VAT split page](/dev/django/reference/order/fiscal-credit-vat-split); the invariants are
+[the VAT split page](/django/reference/order/fiscal-credit-vat-split); the invariants are
 replayed by `tests/integration/order/test_credit_invariants.py`.
 
 - **The rows.** `CreditAllocation` (`src/order/models/credit_allocation.py`,
@@ -864,7 +864,7 @@ admin offers `vat_rate` for correction only until the order's invoice
 carries a MARK; a correction rewrites the order's `OrderVatLine` rows
 (`src/order/vat_snapshot.py: write_vat_lines`), which the turnover report reads.
 The admin cannot add a line (see below). The full rationale, with the legal references, is in
-[section 3.5 of the order records page](/dev/django/reference/order/creation-records#_3-5-vat-on-an-order-orderitem-vat-rate-src-order-accounting-taxation-py).
+[section 3.5 of the order records page](/django/reference/order/creation-records#_3-5-vat-on-an-order-orderitem-vat-rate-src-order-accounting-taxation-py).
 
 ### A placed order's lines are a record
 
@@ -946,7 +946,7 @@ by itself. The refund and
 dispute events find the order through the ledger's CHARGE row for the intent
 (`src/order/webhooks/stripe.py: _locked_order_for_stripe_intent`), so an event on
 the second intent reaches the ledger and moves the flag. The full rule is §7.3
-of [the payment ledger page](/dev/django/reference/order/payment-ledger).
+of [the payment ledger page](/django/reference/order/payment-ledger).
 
 ### Auto-cancel of stuck pending orders
 
@@ -1039,7 +1039,7 @@ end of `auto_cancel_stuck_pending_orders` counts the same set. The
 refusal is `UnpaidOrderLimitError`, a 400 with the code
 `unpaid_order_limit` on `pay_way_id`. It is counted under the cart row
 lock, so two carts of one customer racing can overshoot by the number in
-flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
+flight. See [Checkout & payment](/flows/checkout-and-payment).
 
 ## Invariants
 

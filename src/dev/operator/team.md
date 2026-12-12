@@ -291,7 +291,7 @@ in `src/admin/navigation.py`), so neither needs to hide the other's links;
 `src/admin/permissions.py: platform_environment` paints the **Control plane**
 badge in the header — "the two look alike enough
 that an operator could otherwise edit the wrong thing". See
-[The control plane](/dev/operator/).
+[The control plane](/operator/).
 
 ## Invariants
 
@@ -334,10 +334,10 @@ that an operator could otherwise edit the wrong thing". See
 
 ## Related
 
-- [The control plane](/dev/operator/) — the console itself
-- [The tenant record](/dev/operator/tenants) — what a merchant may edit on their own row
-- [Admin (Unfold)](/dev/django/admin) — the two `AdminSite` classes
-- [Security model](/dev/platform/security)
+- [The control plane](/operator/) — the console itself
+- [The tenant record](/operator/tenants) — what a merchant may edit on their own row
+- [Admin (Unfold)](/django/admin) — the two `AdminSite` classes
+- [Security model](/platform/security)
 
 ## Source
 

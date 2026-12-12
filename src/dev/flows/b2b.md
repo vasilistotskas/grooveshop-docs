@@ -207,7 +207,7 @@ drift on wholesale reorders, not money lost.
 Lines are priced only at checkout: no admin surface or API route adds a
 line to a placed order or changes one's product, quantity or price (the
 staff `order-items` write routes were removed; `src/order/urls.py`). See
-[Order lifecycle](/dev/flows/order-lifecycle#a-placed-order-s-lines-are-a-record).
+[Order lifecycle](/flows/order-lifecycle#a-placed-order-s-lines-are-a-record).
 
 `CartItem.price` and `CartItem.final_price` read
 `getattr(self.cart, "_b2b_pricing", None)` and fall back to retail. The
@@ -277,7 +277,7 @@ the VAT rows of the order, taken from `src/order/accounting/taxation.py`, and fo
 `Order` record what was issued: `timologio_invoice_number`,
 `timologio_invoice_mark`, `timologio_credit_number`, `timologio_credit_mark`.
 The storefront's checkout fields and the buyer's `billing_*` snapshot are
-unchanged. See [§7.4 of the order reference](/dev/django/reference/order/fiscal-mydata) (`docs/order/fiscal-mydata.md` in the Django repository) for the
+unchanged. See [§7.4 of the order reference](/django/reference/order/fiscal-mydata) (`docs/order/fiscal-mydata.md` in the Django repository) for the
 retail documents the platform does issue.
 
 ### Storefront
@@ -373,11 +373,11 @@ points-earned promise and the redemption widget.
 
 ## Related
 
-- [Loyalty](/dev/flows/loyalty)
-- [Promotions and gift cards](/dev/flows/promotions-and-gift-cards)
-- [Checkout and payment](/dev/flows/checkout-and-payment)
-- [Agentic commerce](/dev/flows/agentic-commerce)
-- [Multi-tenancy](/dev/platform/multi-tenancy)
+- [Loyalty](/flows/loyalty)
+- [Promotions and gift cards](/flows/promotions-and-gift-cards)
+- [Checkout and payment](/flows/checkout-and-payment)
+- [Agentic commerce](/flows/agentic-commerce)
+- [Multi-tenancy](/platform/multi-tenancy)
 
 ## Source
 

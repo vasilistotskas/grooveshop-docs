@@ -29,7 +29,7 @@ per-store sweep fans out to every active store, suspended ones included: a
 store's billing state does not pause a deletion the platform promised. A sweep
 holds its store's task lock while it runs, so destroying a store waits for it
 (and the other way round) instead of letting a sweep's next batch fall through
-to the public schema; see [Suspend, export & destroy](/dev/operator/lifecycle#destroy).
+to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destroy).
 
 | What is deleted | Scope | Kept for | Setting |
 |---|---|---|---|

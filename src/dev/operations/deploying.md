@@ -148,7 +148,7 @@ Because it reads the database, not the git history, it also catches a pin
 that skips a Django release. The expand migration and its contract then
 arrive together, and the fix is to pin the intermediate release first. The
 rule and the two-release recipe are the synced
-[Migration Safety Rules](/dev/django/reference/migrations). The runbook
+[Migration Safety Rules](/django/reference/migrations). The runbook
 for a failed preflight is in `grooveshop-infrastructure/docs/deploying.md`.
 
 Read the hook's log while it is alive:
@@ -175,6 +175,16 @@ through the same gates as any push (`build.yml`) and commits them as a
 docs change reaches a new image tag without a docs-repo edit; moving the
 image pin in the infra repository stays the deploy step, as for every
 release.
+
+The image holds two VitePress builds in one tree: the public site at `/`
+and this developer site, built on its own at the base `/dev/` (the `build`
+script in `grooveshop-docs/package.json` runs both). Every file the
+developer site emits, its pages, JS chunks, search index and hashmap,
+therefore lies under `/dev/`, the one prefix the ingress gates, and the
+public build holds none of it. The image's nginx
+(`grooveshop-docs/docker/nginx.conf`) serves everything under `/dev/` with
+`Cache-Control: private`, so Cloudflare in front of the host never stores
+a copy of a gated response.
 
 The workload is `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/docs.yaml` in the shared construct: Deployment
 `docs-deployment` running nginx on port 80 behind Service `docs-svc`, with
@@ -213,7 +223,7 @@ kubectl -n argocd patch app app-grooveshop-staging --type merge \
   -p '{"operation":{"sync":{"syncStrategy":{"hook":{}}}}}'
 ```
 
-See [Staging](/dev/operations/staging).
+See [Staging](/operations/staging).
 
 ## `base/` edits reach production immediately
 
@@ -244,7 +254,7 @@ pattern is wrong.
 
 The purge endpoint is for merchant-time invalidation — a Django edit that
 must show before a route's TTL — and every layer and command is in
-[Caches & purging](/dev/operations/caches). Diagnose a suspected stale
+[Caches & purging](/operations/caches). Diagnose a suspected stale
 page without purging by appending `?cb=<timestamp>`: a fresh cache key
 renders fresh, so old text on the bare URL and new text with `?cb=` is an
 entry inside the current build's TTL, not a failed deploy.
@@ -308,6 +318,7 @@ Deployment.
 | `grooveshop-django-api/src/core/management/commands/migration_preflight.py`, `src/core/db/migration_safety.py` | PreSync step 0 and its classifier |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/docker.yml`, `grooveshop-media-stream/.github/workflows/docker.yml`, `grooveshop-docs/.github/workflows/docker.yml` | Image publish on release |
 | `grooveshop-docs/.github/workflows/sources.yml`, `scripts/source-lock.mjs`, `sources.lock.json` | The pinned reference-docs commits and the job that moves them |
+| `grooveshop-docs/package.json`, `grooveshop-docs/docker/nginx.conf` | The developer site's own build at `/dev/`, the public site without it, and the `private` caching of everything under `/dev/` |
 | `grooveshop-agent-gateway/.github/workflows/release.yml` | Tag-triggered release and image |
 | `grooveshop-storefront-ui-node-nuxt/nuxt.config.ts`, `shared/constants/prerender.ts` | SWR route rules |
 | `grooveshop-storefront-ui-node-nuxt/server/api/admin/cache/purge.post.ts` | Purge endpoint |

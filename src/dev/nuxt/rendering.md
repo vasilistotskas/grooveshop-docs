@@ -6,7 +6,7 @@ description: "How the storefront draws what depends on the visitor while its pag
 # Storefront rendering contracts
 
 The storefront serves most pages from Nitro's cache, rendered once without a
-visitor and replayed to everyone (see [Caches and purging](/dev/operations/caches),
+visitor and replayed to everyone (see [Caches and purging](/operations/caches),
 layer 3). Anything that depends on who is looking therefore has to appear
 **after** the browser has mounted, as a patch over the HTML it was sent. A
 component that draws the signed-in state in its first client render hydrates over

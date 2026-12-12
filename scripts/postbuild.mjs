@@ -1,5 +1,6 @@
 /**
- * Post-build artefacts, written into dist/ after `vitepress build`.
+ * Post-build artefacts, written into dist/ after both `vitepress build`s
+ * (the public site into dist/, the developer site into dist/dev/).
  *
  *   <route>.md              raw markdown twin of every page
  *   dist/llms.txt           sectioned index of the PUBLIC pages
@@ -24,9 +25,10 @@
  *    HTML, so a model never parses a rendered page to read a document. The
  *    HTML URL is named alongside it for humans.
  *
- * The /dev prefix sits behind basic-auth at the ingress, so its corpora and
- * markdown twins inherit that gate; the split keeps internal architecture out
- * of the public corpus while still giving an authenticated agent one file.
+ * The /dev prefix sits behind basic-auth at the ingress, so the developer
+ * site's corpora and markdown twins, written under dist/dev/, inherit that
+ * gate; the split keeps internal architecture out of the public corpus while
+ * still giving an authenticated agent one file.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'

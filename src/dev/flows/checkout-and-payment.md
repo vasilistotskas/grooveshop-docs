@@ -17,7 +17,7 @@ before any money moves. What follows the order differs by the pay way's
 provider name.
 
 For the exhaustive status tables and the audit history, read
-[Order system](/dev/django/reference/order/) — this page is the
+[Order system](/django/reference/order/) — this page is the
 cross-service narrative.
 
 ## Diagram
@@ -62,7 +62,7 @@ comes from the same cart row. Before any total is computed, order
 creation re-locks the cart and re-binds wholesale pricing
 (`src/order/checkout/service.py: CheckoutService.create_order_from_cart`, step 2.4 of its locked
 half `_create_order_locked`, calling `B2BPricingService.bind_cart`). The binding runs on **every**
-materialisation, never once — see [B2B](/dev/flows/b2b).
+materialisation, never once — see [B2B](/flows/b2b).
 
 Every call that changes the cart answers with the whole cart as `GET /cart`
 would read it, so the storefront never follows a change with a reload: an
@@ -77,13 +77,13 @@ answer replaces it in place with "Added" or the failure
 (`app/composables/useAddToCart.ts`, `app/utils/toast.ts`); stock is Django's
 to judge, so "Added" never shows before it answers. The cart payload carries
 no suggestions: the cart page and drawer ask for them
-([Recommendations](/dev/flows/recommendations#the-storefront-strip)).
+([Recommendations](/flows/recommendations#the-storefront-strip)).
 
 Loyalty redemption and gift cards are priced under row locks in the same
 transaction so the amount quoted and the amount recorded on the order
 cannot drift; the detail lives in
-[Loyalty](/dev/flows/loyalty) and
-[Promotions & gift cards](/dev/flows/promotions-and-gift-cards).
+[Loyalty](/flows/loyalty) and
+[Promotions & gift cards](/flows/promotions-and-gift-cards).
 
 ### 2. Stock is reserved, then consumed
 
@@ -163,7 +163,7 @@ raise `ShippingAddressRefusedError` (`src/order/exceptions.py`), so a
 delivery refused at the last moment (for example, a carrier or rate switched
 off while the shopper was checking out) answers the same 400
 `invalid_shipping_address` with its field errors as the earlier check.
-Carrier rules live in the adapter, not here — see [Shipping](/dev/flows/shipping).
+Carrier rules live in the adapter, not here — see [Shipping](/flows/shipping).
 
 **Region is required only where the country has regions, and must belong
 to it.** `src/country/address.py: address_errors` owns both rules,
@@ -385,7 +385,7 @@ and what the order stores).
 - **Points pay for goods, never for shipping or a fee.** The cap on a
   redemption is the goods after promotions (`threshold_value`), one value for
   the quote, order creation and `POST /loyalty/redeem`; see
-  [Loyalty](/dev/flows/loyalty#redeeming).
+  [Loyalty](/flows/loyalty#redeeming).
 - **`POST /api/v1/cart/quote`** takes the checkout's choices, every one
   optional (`CartQuoteRequestSerializer`). A delivery is priced once
   `shippingKind` and `countryId` are both given (order creation prices a
@@ -413,7 +413,7 @@ and what the order stores).
     has a code of its own (`src/shipping/enum/refusal.py: ShippingRefusal`:
     `shipping_unavailable`, `shipping_region_unavailable` (the delivery
     reaches the country but not the region's [shipping
-    zone](/dev/flows/shipping#shipping-zones)), `shipping_parcel_too_large`,
+    zone](/flows/shipping#shipping-zones)), `shipping_parcel_too_large`,
     `shipping_weight_exceeded`) so a client drops the selection instead of
     matching translated text; order creation keeps `invalid_order_data` with
     `fieldErrors` for the same four. The rest: `pay_way_unavailable`,
@@ -462,7 +462,7 @@ and what the order stores).
   not refused. A live carrier price that left its cache is refused as
   `total_changed` whatever total the client sent. `error.type` is `invalid_order_data` for now: the
   enum value follows a storefront release, see
-  [OpenAPI contract](/dev/django/openapi-contract#a-new-value-in-a-response-enum-ships-consumer-first).
+  [OpenAPI contract](/django/openapi-contract#a-new-value-in-a-response-enum-ships-consumer-first).
   The storefront and the gateway send it on every order (the gateway since
   v1.49.0), which is why it could become required; the Django reference is
   `docs/order/creation.md` §3.0.
@@ -614,7 +614,7 @@ Retrieve Transaction an event needs is made before the order row is locked
 (`viva_settlement.apply_event` with the event's `EventRead`). The handler
 records its real outcome on `VivaWebhookEvent.outcome`, so a refused event
 reads `skipped`, not `processed`. Refunds and the ledger are covered in
-[Order lifecycle](/dev/flows/order-lifecycle).
+[Order lifecycle](/flows/order-lifecycle).
 
 After payment Viva redirects to a static URL configured per tenant in the
 merchant portal. It lands on the Nitro route
@@ -625,7 +625,7 @@ merchant portal. It lands on the Nitro route
 browser-versus-webhook race, because the code was recorded at session
 creation. That page keeps the order in the browser and replaces itself with the
 plain `/checkout/success`, so the uuid never reaches a tracker: see
-[Addresses that hold a secret](/dev/flows/analytics-and-consent#addresses-that-hold-a-secret).
+[Addresses that hold a secret](/flows/analytics-and-consent#addresses-that-hold-a-secret).
 
 **Stripe — secondary, order-first like Viva.** The storefront creates the
 order first, then `POST /api/v1/order/{id}/create_checkout_session` opens a
@@ -682,10 +682,10 @@ The reconcile settles the order through `OfflineSettlementService.settle_cod_pay
 (`src/order/payments/offline_settlement.py`),
 which writes `payment_status=COMPLETED` and a `COD_COLLECTION` ledger row
 in one atomic step under the order lock; see
-[Shipping](/dev/flows/shipping). That collection counts as money
+[Shipping](/flows/shipping). That collection counts as money
 received: a refund of it has no provider to call, so staff record the
 repayment they made themselves (`refund_order(..., repayment_reference=...)`,
-a `manual` REFUND row; see [Order lifecycle](/dev/flows/order-lifecycle)).
+a `manual` REFUND row; see [Order lifecycle](/flows/order-lifecycle)).
 
 This waiting period is specific to `courier_cash`. It is **not** shared
 by the other collect-on-delivery settlement: `PaySettlement`'s
@@ -751,7 +751,7 @@ placeholder) and a cancel URL on this store.
 - **The reminder.** The checkout records the order it placed that awaits
   payment in `localStorage["order-awaiting-payment"]` as `{ uuid, until }`
   (its uuid and payment deadline, nothing else; strictly necessary storage,
-  see [Analytics & consent](/dev/flows/analytics-and-consent), dropped past the
+  see [Analytics & consent](/flows/analytics-and-consent), dropped past the
   deadline and moved by a new link: `rememberAwaitingPaymentOrder`,
   `extendAwaitingPaymentOrder`). The cart and the checkout read the order again
   from Django (`useAwaitingPaymentOrder`) and, while
@@ -778,7 +778,7 @@ placeholder) and a cancel URL on this store.
 The purchase pixels fire once per order from the success page, keyed on
 the Meta event id Django minted at creation, and only when the shopper
 arrived through a real checkout — see
-[Analytics & consent](/dev/flows/analytics-and-consent).
+[Analytics & consent](/flows/analytics-and-consent).
 
 ### 8. Idempotency
 
@@ -805,7 +805,7 @@ arrived through a real checkout — see
   body is validated and again under the cart lock. Believed only beside the
   gateway's `X-Internal-Gateway` secret. Full rules in the Django repo's
   `docs/order/creation.md` §3.2; see
-  [Agentic commerce](/dev/flows/agentic-commerce#order-events).
+  [Agentic commerce](/flows/agentic-commerce#order-events).
 - **Stripe webhooks.** `metadata["webhook_processed_<event_id>"]`,
   written under `select_for_update` before processing, except the
   fee events, which write the fee onto the CHARGE row and are safe to
@@ -850,7 +850,7 @@ with the shopper's own order.
 so Django sees the shopper's `User-Agent`, not the pod's: an in-app
 browser that strips `Referer` still names itself there. The agent
 gateway sends only `attribution.agentProtocol`; see
-[Agentic commerce](/dev/flows/agentic-commerce).
+[Agentic commerce](/flows/agentic-commerce).
 
 **Classification, in Django.** `src/order/checkout/attribution.py: classify` is pure
 and first-match-wins: agent protocol, then `utm_source` (`paid` when the
@@ -870,7 +870,7 @@ two filters, read-only fields on the order's Additional Information tab
 and the store dashboard's "Where orders come from" card
 (`src/admin/dashboard/store/queries.py: order_sources`, the top five sources
 plus "Other" for the selected period). The per-field reference
-is section 3.4 of [Order system: what an order records when it is created](/dev/django/reference/order/creation-records#_3-4-acquisition-source-src-order-checkout-attribution-py).
+is section 3.4 of [Order system: what an order records when it is created](/django/reference/order/creation-records#_3-4-acquisition-source-src-order-checkout-attribution-py).
 
 ## Invariants
 
@@ -882,7 +882,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
   provider is hidden from the pay-way list, refused at order creation
   and refused at checkout-session creation
   (`PayWayService.is_provider_configured`). See
-  [Multi-tenancy](/dev/platform/multi-tenancy).
+  [Multi-tenancy](/platform/multi-tenancy).
 - **Shipping never falls back to settings.** No active `ShippingRate`
   means no option, no quote and a 400 at order creation, on both sides
   (`src/shipping/services.py`, `src/order/checkout/service.py`,
@@ -986,13 +986,13 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
   is **not** returned at that moment; only
   `auto_cancel_stuck_pending_orders` releases it, after
   `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES`. See
-  [Order lifecycle](/dev/flows/order-lifecycle).
+  [Order lifecycle](/flows/order-lifecycle).
 - **Shopper abandons the hosted page.** The order sits PENDING with a
   live cart. `auto_cancel_stuck_pending_orders` closes it once the
   payment link has expired (`Order.payment_hold_expires_at`, from
   `ORDER_ONLINE_PAYMENT_HOLD_MINUTES`) plus
   `ORDER_ONLINE_PAYMENT_GRACE_MINUTES`; see
-  [Order lifecycle](/dev/flows/order-lifecycle).
+  [Order lifecycle](/flows/order-lifecycle).
 - **Reservation expires mid-checkout.** `cleanup_expired_stock_reservations`
   marks it consumed. `_consume_stock_for_order` then releases the lapsed
   hold and decrements the shortfall directly, so a lapsed TTL does not

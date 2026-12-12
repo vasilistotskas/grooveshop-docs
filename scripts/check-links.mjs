@@ -1,0 +1,89 @@
+/**
+ * Fails the build on a link VitePress's own dead-link check cannot see.
+ *
+ * 1. A link that names a heading its target page does not have. VitePress
+ *    fails the build for a link to a page that does not exist, but it does
+ *    not look at the part after `#`. A heading that is renamed keeps every
+ *    link to it building, and the reader lands at the top of the page
+ *    instead of the section.
+ * 2. A link from one site to the other. The public site and the developer
+ *    site (`/dev/`) are separate builds (.vitepress/shared.ts), and each
+ *    build checks only its own pages, so a link that crosses (the public
+ *    home page's "Developer docs", a developer page pointing at the admin
+ *    guide) is checked here against the other build's output.
+ *
+ * This reads the built HTML, so it checks the paths and ids VitePress really
+ * wrote (it strips accents from a heading's id and from a link's fragment
+ * alike), for every page of both sites, the synced reference trees included.
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+/** The developer site's output, the build at the base `/dev/`. */
+const DEV_DIST = join(DIST, 'dev')
+
+function* htmlFiles(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) yield* htmlFiles(path)
+    else if (entry.name.endsWith('.html')) yield path
+  }
+}
+
+const pages = new Map()
+for (const page of htmlFiles(DIST)) {
+  const html = readFileSync(page, 'utf8')
+  pages.set(page, {
+    html,
+    ids: new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1])),
+  })
+}
+
+/** The built file a link's path part leads to, from the page that holds the link. */
+function targetOf(from, path) {
+  if (path === '') return from
+  const base = path.startsWith('/') ? join(DIST, path) : resolve(dirname(from), path)
+  if (base.endsWith('.html')) return base
+  return existsSync(`${base}.html`) ? `${base}.html` : join(base, 'index.html')
+}
+
+const isDev = file => file === DEV_DIST || file.startsWith(DEV_DIST + sep)
+/** A path with an extension other than .html is a file (`/dev/llms.txt`), not a page. */
+const isPagePath = path => !/\.(?!html$)[a-z0-9]+$/i.test(path.replace(/\/$/, ''))
+
+const shown = path => relative(DIST, path).split(sep).join('/')
+const dead = []
+const missingHeading = []
+
+for (const [page, { html }] of pages) {
+  // The page's own content and its outline; the site chrome above it links to no heading.
+  const content = html.slice(Math.max(html.indexOf('<main'), 0))
+  for (const match of content.matchAll(/<a\s[^>]*href="([^"#]*)(?:#([^"]*))?"/g)) {
+    const [, rawPath, fragment] = match
+    if (/^[a-z][a-z0-9+.-]*:/i.test(rawPath) || rawPath.startsWith('//')) continue
+    const path = rawPath.replaceAll('&amp;', '&')
+    const file = targetOf(page, path)
+    const target = pages.get(file)
+    if (!target) {
+      // Within one site, a page that is not built is VitePress's own dead-link
+      // error (or a synced reference page's exempt link to a source file).
+      if (isDev(page) !== isDev(file) && isPagePath(path)) dead.push(`${shown(page)} links to ${path}`)
+      continue
+    }
+    if (!fragment) continue
+    const id = decodeURIComponent(fragment)
+    if (!target.ids.has(id)) missingHeading.push(`${shown(page)} links to ${path}#${id}`)
+  }
+}
+
+if (dead.length > 0 || missingHeading.length > 0) {
+  for (const line of new Set(dead)) console.error(`check-links: ${line}`)
+  if (dead.length > 0) console.error('check-links: no such page on the other site. Links between the public and the developer site are checked only here.')
+  for (const line of new Set(missingHeading)) console.error(`check-links: ${line}`)
+  if (missingHeading.length > 0) console.error('check-links: no such heading on the target page. A renamed heading needs its links updated.')
+  process.exit(1)
+}
+
+console.log(`check-links: ${pages.size} page(s), every link between the two sites and every linked heading exists`)

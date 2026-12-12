@@ -1,7 +1,7 @@
 /**
  * Fails the build when a page loads a JavaScript file over budget up front.
  *
- * Replaces Vite's chunk-size warning (switched off in .vitepress/config.mts),
+ * Replaces Vite's chunk-size warning (switched off in .vitepress/shared.ts),
  * which flags every chunk over 500 kB, lazy or not. On this site the large
  * chunks are all lazy: the local search index and Mermaid's layout engines.
  * What a reader pays on every page is the module script and the

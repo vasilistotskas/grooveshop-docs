@@ -10,11 +10,11 @@ screens, all `IsSuperuserOnlyModelAdmin` (`src/admin/mixins.py`), so only a
 platform superuser can open them and a store role is refused by URL too.
 Merchants see the effect of these routines on their orders and shipments;
 they ask the platform for anything here through
-[When to contact support](/admin/help/contact-support).
+<a href="/admin/help/contact-support" target="_self">When to contact support</a>.
 
 How the pickup list and the nightly COD import work is in
-[Shipping → Labels and the pickup list](/dev/flows/shipping#labels-and-the-pickup-list)
-and [Shipping → COD payout reconciliation](/dev/flows/shipping#cod-payout-reconciliation).
+[Shipping → Labels and the pickup list](/flows/shipping#labels-and-the-pickup-list)
+and [Shipping → COD payout reconciliation](/flows/shipping#cod-payout-reconciliation).
 This page covers the screens.
 
 ## ACS Pickup Lists

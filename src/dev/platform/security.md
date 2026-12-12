@@ -86,7 +86,7 @@ member in while Redis is down: `manage.py changepassword <email>` (through
 `kubectl --context grooveshop exec` in a backend pod) sets a password without
 the cache, but the next sign-in is still refused, and `reset_staff_mfa`
 needs the cache to clear the counters. Restore Redis first. The full design is in
-[Staff identity](/dev/django/reference/api-staff-identity).
+[Staff identity](/django/reference/api-staff-identity).
 
 ## Authorisation
 
@@ -147,7 +147,7 @@ dedicated `suspend` and `activate` actions rather than a writable
 
 Plan and runtime feature gates answer 404, not 403, so a disabled feature
 does not reveal that it exists. They are described in
-[Multi-tenancy](/dev/platform/multi-tenancy).
+[Multi-tenancy](/platform/multi-tenancy).
 
 ## CSRF and CORS per tenant
 
@@ -189,7 +189,7 @@ policy. The maps need two entries: the origin of
 `NUXT_PUBLIC_MAPS_TILE_JSON_URL` (the platform maps host) in `connect-src`,
 where MapLibre's worker fetches the TileJSON and the tiles, and
 `worker-src 'self'` for that worker, a same-origin `/_nuxt/` file. No tile
-provider appears anywhere; see [Maps](/dev/operations/maps).
+provider appears anywhere; see [Maps](/operations/maps).
 
 ### Framing
 
@@ -199,7 +199,7 @@ response it sees, the API's included). One function decides the exceptions
 (`builderFraming`, `server/utils/builderSession.ts`), and it is called on the
 request itself:
 
-- **The page editor's preview** (the editor itself is in [Page builder foundation](/dev/flows/page-builder))
+- **The page editor's preview** (the editor itself is in [Page builder foundation](/flows/page-builder))
   shows the store's real pages in an iframe of the editor. A request gets
   `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` only when both
   hold: it asks for the page as the preview (the `builder-canvas` query
@@ -279,7 +279,7 @@ views (`src/settings/api.py: DEFAULT_THROTTLE_RATES`).
   encrypted at rest (`src/core/db/encrypted_fields.py: EncryptedCharField`,
   Fernet with the keys in `FIELD_ENCRYPTION_KEYS`); key handling and
   rotation are in
-  [Encryption of merchant secrets at rest](/dev/django/reference/secret-encryption).
+  [Encryption of merchant secrets at rest](/django/reference/secret-encryption).
 - **Comparisons are constant-time** (`secrets.compare_digest` in Django,
   the media stream's `InternalSecretGuard`), and internal endpoints fail
   closed when the secret is empty.

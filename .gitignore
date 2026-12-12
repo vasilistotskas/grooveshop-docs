@@ -1,6 +1,7 @@
 node_modules
 dist
 .vitepress/cache
+dev-site/.vitepress/cache
 .vitepress/generated
 
 # Per-service reference docs are copied in by scripts/sync-sources.mjs

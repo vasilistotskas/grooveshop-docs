@@ -102,7 +102,7 @@ a task killed mid-run is redelivered, so a body must be safe to run twice
   `shutdown`, ...) still raise. Measurements and the full reasoning:
   `grooveshop-django-api/docs/deferred-dispatch.md`. The
   `GrooveShopBrokerAlarm` alert pages for the alarm
-  ([Monitoring](/dev/operations/monitoring#alerts)).
+  ([Monitoring](/operations/monitoring#alerts)).
 - Results: `CELERY_RESULT_BACKEND` is fixed in `src/settings/celery.py` to
   `core.result_backend.TenantDatabaseBackend`, the database backend plus the
   store a failure belongs to. `django_celery_results` is in `SHARED_APPS` **only**, and `TENANT_APPS`
@@ -182,7 +182,7 @@ non-suspended store), or every store including suspended ones
 | Beat entry | Task | Runs in | Cadence | Notes |
 |---|---|---|---|---|
 | `monitor-system-health` | `core.tasks.monitor_system_health` (a task name only; the handler is in `src/tenant/tasks.py`) | `public` | every 30 min † | Emails `ADMINS` and raises on any failed check, including Redis persistence status |
-| `scheduled-database-backup` | `core.tasks.scheduled_database_backup` (a task name only; the handler is in `src/tenant/tasks.py`) | `public` | daily 03:00 † | `pg_dump` into `backups/scheduled` on the backups PVC; see [Backups](/dev/operations/backups). Dropped when `DATABASE_BACKUPS_ENABLED` is off (staging) |
+| `scheduled-database-backup` | `core.tasks.scheduled_database_backup` (a task name only; the handler is in `src/tenant/tasks.py`) | `public` | daily 03:00 † | `pg_dump` into `backups/scheduled` on the backups PVC; see [Backups](/operations/backups). Dropped when `DATABASE_BACKUPS_ENABLED` is off (staging) |
 | `cleanup-old-backups` | `core.tasks.cleanup_old_backups` | `public` | Sun 05:00 † | 30-day retention on `backups/` (`kwargs`). Dropped with the entry above |
 | `clear-duplicate-history` | `tenant.tasks.fanout_clear_duplicate_history` | every store | daily 05:00 † | `core.tasks.clear_duplicate_history_task`: simple-history pruning |
 | `clear-old-history` | `tenant.tasks.fanout_clear_old_history` | every store | Sun 03:00 † | `core.tasks.clear_old_history_task`, 365 days |
@@ -231,11 +231,11 @@ non-suspended store), or every store including suspended ones
 | `expire-gift-cards` | `tenant.tasks.fanout_expire_gift_cards` | every store | daily 03:00 † | `giftcard.tasks.expire_gift_cards` |
 | `deliver-scheduled-gift-cards` | `tenant.tasks.fanout_deliver_scheduled_gift_cards` | every store | daily 06:00 † | `giftcard.tasks.deliver_scheduled_gift_cards`: cards bought with a future `deliver_at` |
 | `send-gift-card-expiry-reminders` | `tenant.tasks.fanout_send_gift_card_expiry_reminders` | every store | daily 06:00 † | `giftcard.tasks.send_gift_card_expiry_reminders` |
-| `finish-pending-shipment-cancels` | `tenant.tasks.fanout_finish_pending_shipment_cancels` | every store, suspended too | every `ORDER_SHIPMENT_CANCEL_SWEEP_EVERY_MINUTES` (15) min | `order.tasks.finish_pending_shipment_cancels`: asks the courier for every CANCELED order still carrying `metadata.shipment_cancel_pending` older than `ORDER_SHIPMENT_CANCEL_SWEEP_AFTER_SECONDS`, and asks again for a courier that gave no answer until `ORDER_SHIPMENT_CANCEL_RETRY_HOURS` (24) after the cancel (see [Order lifecycle](/dev/flows/order-lifecycle#staff-and-system-cancels-are-best-effort-at-the-courier)) |
+| `finish-pending-shipment-cancels` | `tenant.tasks.fanout_finish_pending_shipment_cancels` | every store, suspended too | every `ORDER_SHIPMENT_CANCEL_SWEEP_EVERY_MINUTES` (15) min | `order.tasks.finish_pending_shipment_cancels`: asks the courier for every CANCELED order still carrying `metadata.shipment_cancel_pending` older than `ORDER_SHIPMENT_CANCEL_SWEEP_AFTER_SECONDS`, and asks again for a courier that gave no answer until `ORDER_SHIPMENT_CANCEL_RETRY_HOURS` (24) after the cancel (see [Order lifecycle](/flows/order-lifecycle#staff-and-system-cancels-are-best-effort-at-the-courier)) |
 | `auto-cancel-stuck-pending-orders` | `tenant.tasks.fanout_auto_cancel_stuck_pending_orders` | every store | every 15 min | `order.tasks.auto_cancel_stuck_pending_orders`: the only place failed-payment stock is released |
 | `complete-paid-delivered-orders` | `tenant.tasks.fanout_complete_paid_delivered_orders` | every store | hourly | `order.tasks.complete_paid_delivered_orders`: DELIVERED and paid → COMPLETED for what the carrier poll and the COD reconcile did not advance inline |
-| `reconcile-pending-refunds` | `tenant.tasks.fanout_reconcile_pending_refunds` | every store, suspended too | hourly | `order.tasks.reconcile_pending_refunds`: asks the provider about every refund attempt `PENDING` past `REFUND_RECONCILE_AFTER_MINUTES` and settles or declines only on an unambiguous answer (`src/order/refunds/refund_reconciliation.py`; see [Order lifecycle](/dev/flows/order-lifecycle#unknown-outcomes)) |
-| `allocate-credit-sources` | `tenant.tasks.fanout_allocate_credit_sources` | every store, suspended too | every 5 min | `order.tasks.allocate_credit_sources`: decides every credit source with no allocation and issues receipts deferred on them (`src/order/accounting/credit_allocation_backfill.py`; see [Order lifecycle](/dev/flows/order-lifecycle#credit-allocation)) |
+| `reconcile-pending-refunds` | `tenant.tasks.fanout_reconcile_pending_refunds` | every store, suspended too | hourly | `order.tasks.reconcile_pending_refunds`: asks the provider about every refund attempt `PENDING` past `REFUND_RECONCILE_AFTER_MINUTES` and settles or declines only on an unambiguous answer (`src/order/refunds/refund_reconciliation.py`; see [Order lifecycle](/flows/order-lifecycle#unknown-outcomes)) |
+| `allocate-credit-sources` | `tenant.tasks.fanout_allocate_credit_sources` | every store, suspended too | every 5 min | `order.tasks.allocate_credit_sources`: decides every credit source with no allocation and issues receipts deferred on them (`src/order/accounting/credit_allocation_backfill.py`; see [Order lifecycle](/flows/order-lifecycle#credit-allocation)) |
 | `check-low-stock-products` | `tenant.tasks.fanout_check_low_stock_products` | every store | hourly | `product.tasks.check_low_stock_products` |
 | `refresh-tenant-stats` | `tenant.tasks.fanout_refresh_stats_snapshots` | every store | every 30 min | `tenant.tasks.refresh_stats_snapshot`: the control plane's per-store figures (`TenantStatsSnapshot`); a suspended store keeps its last snapshot |
 | `send-review-request-emails` | `tenant.tasks.fanout_send_review_request_emails` | every store | daily 12:00 † | `order.tasks.send_review_request_emails`: one reminder per order `REVIEW_REQUEST_DELAY_DAYS` days after delivery (`src/order/communications/review_request.py`) |
@@ -243,18 +243,18 @@ non-suspended store), or every store including suspended ones
 | `send-checkout-abandonment-emails` | `tenant.tasks.fanout_send_checkout_abandonment_emails` | every store | daily 06:00 † | `order.tasks.send_checkout_abandonment_emails` |
 | `sync-boxnow-lockers` | `tenant.tasks.fanout_sync_boxnow_lockers` | every store | daily 02:00 † | `shipping_boxnow.tasks.sync_boxnow_lockers` |
 | `poll-boxnow-tracking` | `tenant.tasks.fanout_poll_boxnow_tracking_batch` | every store | every 15 min | `shipping_boxnow.tasks.poll_boxnow_tracking_batch`: defence against a missed webhook; `expires: 300` |
-| `settle-uncertain-boxnow-creations` | `tenant.tasks.fanout_settle_uncertain_boxnow_creations` | every store, suspended too | every 15 min | `shipping_boxnow.tasks.settle_uncertain_boxnow_creations`: settles BoxNow creations whose outcome stayed uncertain past `BOXNOW_CREATION_SETTLE_SECONDS`; `expires: 300`; see [Shipping](/dev/flows/shipping#creations-whose-answer-was-lost) |
+| `settle-uncertain-boxnow-creations` | `tenant.tasks.fanout_settle_uncertain_boxnow_creations` | every store, suspended too | every 15 min | `shipping_boxnow.tasks.settle_uncertain_boxnow_creations`: settles BoxNow creations whose outcome stayed uncertain past `BOXNOW_CREATION_SETTLE_SECONDS`; `expires: 300`; see [Shipping](/flows/shipping#creations-whose-answer-was-lost) |
 | `sync-acs-stations` | `tenant.tasks.fanout_sync_acs_stations` | every store | daily 03:07 † | `shipping_acs.tasks.sync_acs_stations`: off the poll grid, as the download takes the polls' background slot |
 | `issue-acs-pickup-list` | `tenant.tasks.fanout_issue_daily_acs_pickup_list` | every store | Mon-Fri 16:30 | `shipping_acs.tasks.issue_daily_acs_pickup_list`: an unprinted-voucher refusal returns `blocked_unprinted` and notes each held-back order, no email; only other refusals fail |
 | `poll-acs-tracking` | `tenant.tasks.fanout_poll_acs_tracking_batch` | every store | every `ACS_TRACKING_POLL_EVERY_MINUTES` (15) min | `shipping_acs.tasks.poll_acs_tracking_batch`: the shipments whose `next_poll_at` falls before the next run, spaced to what the poll slot serves and capped at `batch_capacity`; each poll expires at the next run and is never retried; `expires: 300` |
-| `issue-held-acs-vouchers` | `tenant.tasks.fanout_issue_held_acs_vouchers` | every store | every 5 min | `shipping_acs.tasks.issue_held_acs_vouchers`: sends the voucher requests held while the store's voucher hold was in force, one first (after a read ACS answers), the rest once a voucher returns; the only retry of a held request; `expires: 240`; [the hold](/dev/flows/shipping#the-voucher-hold-requests-wait-while-acs-is-failing) |
+| `issue-held-acs-vouchers` | `tenant.tasks.fanout_issue_held_acs_vouchers` | every store | every 5 min | `shipping_acs.tasks.issue_held_acs_vouchers`: sends the voucher requests held while the store's voucher hold was in force, one first (after a read ACS answers), the rest once a voucher returns; the only retry of a held request; `expires: 240`; [the hold](/flows/shipping#the-voucher-hold-requests-wait-while-acs-is-failing) |
 | `check-stale-acs-shipments` | `tenant.tasks.fanout_check_stale_acs_shipments` | every store | daily 09:00 | `shipping_acs.tasks.check_stale_acs_shipments` |
 | `reconcile-acs-cod-payouts` | `tenant.tasks.fanout_reconcile_acs_cod_payouts` | every store | daily 02:30 † | `shipping_acs.tasks.reconcile_acs_cod_payouts`: idempotent on `(voucher_no, cod_payment_date)` |
 | `alert-unremitted-acs-cod` | `tenant.tasks.fanout_alert_unremitted_cod_payouts` | every store | daily 03:00 † | `shipping_acs.tasks.alert_unremitted_cod_payouts` |
 | `clear-development-logs` | `core.tasks.clear_development_log_files_task` | `public` | daily 04:00 † | Only inside Docker Compose (`/.dockerenv` and no `KUBERNETES_SERVICE_HOST`), never in Kubernetes; `kwargs` 7 days |
 
 The retention periods behind the `purge-*` entries are listed in
-[Data retention](/dev/operations/data-retention).
+[Data retention](/operations/data-retention).
 
 ## Task modules by domain
 
@@ -345,8 +345,8 @@ the lock is bounded well inside that wait (the Conversions API request by
 `META_CAPI_TIMEOUT_SECONDS`).
 
 The reference pages hold the per-app detail:
-[Deferred dispatch](/dev/django/reference/deferred-dispatch) and
-[Email delivery](/dev/django/reference/emails/delivery).
+[Deferred dispatch](/django/reference/deferred-dispatch) and
+[Email delivery](/django/reference/emails/delivery).
 
 ## Eager mode in tests
 
@@ -354,7 +354,7 @@ The reference pages hold the per-app detail:
 runs the body inline, and an autouse fixture runs `transaction.on_commit`
 callbacks immediately. A test therefore sees the full signal cascade of an
 `OrderFactory` call, which is why files are pinned to one xdist worker
-(`--dist loadfile`). See [Testing](/dev/django/testing).
+(`--dist loadfile`). See [Testing](/django/testing).
 
 ## Adding a task
 
@@ -373,7 +373,7 @@ callbacks immediately. A test therefore sees the full signal cascade of an
 4. Write the unit test against the task function; eager mode means no
    broker is needed.
 5. For anything user-visible, declare the email as an email type in the app's
-   `emails.py`, send it through `send_email`, and follow [Notifications & email](/dev/flows/notifications-and-email).
+   `emails.py`, send it through `send_email`, and follow [Notifications & email](/flows/notifications-and-email).
 
 ## Failure modes
 

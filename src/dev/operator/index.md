@@ -15,8 +15,8 @@ store's schema. The two share `BaseModelAdmin` and most `ModelAdmin`
 classes, and nothing else.
 
 This page is the map of that console. The record it mostly edits is on
-[The tenant record](/dev/operator/tenants); the hosts it routes are on
-[Domains & certificates](/dev/operator/domains).
+[The tenant record](/operator/tenants); the hosts it routes are on
+[Domains & certificates](/operator/domains).
 
 ## Diagram
 
@@ -63,7 +63,7 @@ stock install: the `Control plane` subheader, the `hub` symbol,
 consoles look alike enough to edit the wrong one), a `COMMAND` block that
 only turns on the ⌘K palette's history (what the palette finds is
 `src/admin/search.py: CommandSearchMixin`, shared with the store site; see
-[Admin (Unfold)](/dev/django/admin#command-palette)), and the sidebar below. `SITE_DROPDOWN` is
+[Admin (Unfold)](/django/admin#command-palette)), and the sidebar below. `SITE_DROPDOWN` is
 `src/admin/navigation.py: ops_site_dropdown`, shared with the store site: the
 `ADMIN_OPS_LINKS` consoles (Flower, Mailpit, Meilisearch, RabbitMQ), each
 only when its `ADMIN_*_URL` is set. The **Help & Guides** link sits in the
@@ -131,7 +131,7 @@ One exemption, `src/admin/mixins.py: STORE_SELF_SERVICE_APP_LABELS`: the
 `TenantAdmin.get_queryset` scopes a merchant to their own row and
 `get_readonly_fields` allowlists only their own fields. That is the
 merchant self-service surface — see
-[The tenant record](/dev/operator/tenants).
+[The tenant record](/operator/tenants).
 
 `role_scopes.PLATFORM_ONLY_APP_LABELS` looks like the tenant-host set and is
 not; do not substitute it. It also names `allauth_idp_oidc`, which every store
@@ -139,7 +139,7 @@ has its own copy of, so withholding on it would hide OIDC clients a store
 genuinely owns. It also names `auth`, which is dual-listed and therefore absent from
 `shared_only_app_labels()`: `Group` is **not** withheld on a store host, only
 unlinked from that sidebar and denied to every store role — see
-[Platform staff & access](/dev/operator/team). The two sets answer different
+[Platform staff & access](/operator/team). The two sets answer different
 questions: `PLATFORM_ONLY_APP_LABELS` is "may a role hold permissions here",
 `shared_only_app_labels()` is "does this store have its own copy of the
 table".
@@ -199,11 +199,11 @@ namespace.
 | Entry | Model or page | What it is for |
 |---|---|---|
 | **Dashboard** | `platform_admin:index` | Estate counters and the store table — see below |
-| **Tenants** | `tenant.Tenant` | The store record: identity, branding, locales, plan flags, credentials, and the suspend/activate/destroy actions. [The tenant record](/dev/operator/tenants), [Suspend, export & destroy](/dev/operator/lifecycle) |
-| **Plan & Billing** | `src/admin/platform_billing.py: PlanBillingView` | A custom Unfold page mounted only here. Documents how plans actually work and classifies every store with the same `src/tenant/billing.py: billing_state` the nightly dunning task acts on, so the page can never disagree with the automation. [Plans, billing & dunning](/dev/operator/billing) |
-| **Tenant Domains** | `tenant.TenantDomain` | Every hostname the platform serves, and which store it resolves to. [Domains & certificates](/dev/operator/domains) |
-| **Memberships** | `tenant.UserTenantMembership` | Staff grants: which public identity may operate which store, and in what role. [Platform staff & access](/dev/operator/team) |
-| **Tenant Archives** | `tenant.TenantArchive` | What offboarding kept of a destroyed store: the erasure record and the retained invoices' legal basis and expiry. Read-only. [Suspend, export & destroy](/dev/operator/lifecycle) |
+| **Tenants** | `tenant.Tenant` | The store record: identity, branding, locales, plan flags, credentials, and the suspend/activate/destroy actions. [The tenant record](/operator/tenants), [Suspend, export & destroy](/operator/lifecycle) |
+| **Plan & Billing** | `src/admin/platform_billing.py: PlanBillingView` | A custom Unfold page mounted only here. Documents how plans actually work and classifies every store with the same `src/tenant/billing.py: billing_state` the nightly dunning task acts on, so the page can never disagree with the automation. [Plans, billing & dunning](/operator/billing) |
+| **Tenant Domains** | `tenant.TenantDomain` | Every hostname the platform serves, and which store it resolves to. [Domains & certificates](/operator/domains) |
+| **Memberships** | `tenant.UserTenantMembership` | Staff grants: which public identity may operate which store, and in what role. [Platform staff & access](/operator/team) |
+| **Tenant Archives** | `tenant.TenantArchive` | What offboarding kept of a destroyed store: the erasure record and the retained invoices' legal basis and expiry. Read-only. [Suspend, export & destroy](/operator/lifecycle) |
 
 ### Identity
 
@@ -219,7 +219,7 @@ namespace.
 |---|---|---|
 | **Countries** | `country.Country` | Shared reference data. One merchant editing it changes it for every store, which is why it is here and not in a store's admin |
 | **Regions** | `region.Region` | Same |
-| **Cache Purge Log** | `src/core/cache/models.py: CachePurgeLog` | One public-schema row per purge across the whole estate. [Caches & purging](/dev/operations/caches) |
+| **Cache Purge Log** | `src/core/cache/models.py: CachePurgeLog` | One public-schema row per purge across the whole estate. [Caches & purging](/operations/caches) |
 | **Sites** | `sites.Site` | One `django_site` row per store domain, minted by `src/tenant/provisioning.py: ensure_site`. This is what allauth resolves a per-store `SocialApp` against |
 
 ### Background Jobs
@@ -239,8 +239,8 @@ they are platform operations and never one store's.
 written; the result backend is `django-db` and the manifests deliberately
 do not override it (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`). Task Results is therefore a short
 failure log for the whole estate, not a task history. See
-[Scheduled work & platform data](/dev/operator/background-jobs) and
-[Celery & background jobs](/dev/django/celery).
+[Scheduled work & platform data](/operator/background-jobs) and
+[Celery & background jobs](/django/celery).
 
 ## The dashboard
 
@@ -277,7 +277,7 @@ escapes `content` — a tenant-supplied store name can never inject markup.
 
 The header carries **New store** (the `Tenant` add form, which provisions
 through `src/tenant/provisioning.py` — see
-[Onboarding a store](/dev/operator/onboarding)), **Plan & Billing** and
+[Onboarding a store](/operator/onboarding)), **Plan & Billing** and
 **Domains**.
 
 ## Invariants

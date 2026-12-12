@@ -19,8 +19,11 @@ static nginx image from the platform's own cluster.
 | Admin guide: getting started, catalog, sales, customers, shipping, marketing, content, settings | [`/admin/`](https://docs.grooveshop.space/admin/), [`/el/admin/`](https://docs.grooveshop.space/el/admin/) | English and Greek, page for page | public |
 | Developer reference: platform architecture, multi-tenancy, end-to-end flows, operations, per-service reference | [`/dev/`](https://docs.grooveshop.space/dev/) | English | behind basic auth |
 
-The build also writes `llms.txt` and `llms-full.txt` for the public pages and a
-separate pair under `/dev/`, a `sitemap.xml` of public pages with hreflang
+The two are separate VitePress builds into one `dist/`: the public site at `/`,
+and the developer site at the base `/dev/` (`dist/dev/`, its own JS chunks and
+search index included), so the gate on `/dev/` covers everything the developer
+pages produce. The build also writes `llms.txt` and `llms-full.txt` for the
+public pages and a separate pair under `/dev/`, a `sitemap.xml` of public pages with hreflang
 pairs, and a `robots.txt` that disallows `/dev/`.
 
 The source of `/dev/` is public in this repository; the basic-auth gate only
@@ -34,7 +37,8 @@ siblings of this one.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm dev             # public site
+pnpm dev:developer   # developer site, at /dev/
 ```
 
 `pnpm dev` first runs `pnpm sync:sources`, which copies the per-service
@@ -47,9 +51,9 @@ somewhere else.
 ## Common commands
 
 ```bash
-pnpm build:full      # sync sources, build to dist/, write the llms/sitemap/robots files (what CI does)
+pnpm build:full      # sync sources, build both sites to dist/, write the llms/sitemap/robots files (what CI does)
 pnpm preview         # serve dist/
-pnpm typecheck       # vue-tsc over .vitepress/
+pnpm typecheck       # vue-tsc over both sites' .vitepress/
 pnpm test            # synced reference pages build whatever HTML-looking text they hold
 pnpm check:admin     # fails if the admin guide names anything from the codebase
 pnpm check:claims    # fails if a page cites a file that no longer exists (needs the sibling repos)
@@ -73,7 +77,8 @@ pnpm check:claims    # fails if a page cites a file that no longer exists (needs
 src/admin/          English admin guide
 src/el/admin/       Greek admin guide
 src/dev/            developer reference (synced reference/ trees are gitignored)
-.vitepress/         config, sidebars, sources.ts, theme and local plugins
+.vitepress/         public site config, shared config, sidebars, sources.ts, theme and local plugins
+dev-site/.vitepress/ developer site config (base /dev/, srcDir src/dev)
 scripts/            source sync and lock, postbuild, the check:* gates
 docker/             Dockerfile and nginx.conf for the release image
 sources.lock.json   the source-repository commits a release publishes

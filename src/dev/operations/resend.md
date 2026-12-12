@@ -16,7 +16,7 @@ Source: `src/emails/transport.py`, `src/emails/resend.py`, `src/emails/sender.py
 `src/tenant/models/tenant.py` (`Tenant.resend_api_key`, `Tenant.resend_webhook_secret`),
 `src/settings/email.py` (`EMAIL_TRANSPORT`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`),
 `src/emails/webhooks.py`, `src/emails/events.py`, `src/emails/suppression.py`, `docs/emails.md` in the
-Django repository, [Secrets](/dev/operations/secrets).
+Django repository, [Secrets](/operations/secrets).
 
 ## Who sends through which team
 
@@ -48,7 +48,7 @@ hand in the Resend dashboard.
 3. In the platform's tenant admin, tab "Email & Security", set **Resend API
    key** and **Resend webhook signing secret** on the store's row, then tick
    **From Email verified** (with **From Email** set). Both are encrypted at
-   rest ([Secret encryption](/dev/django/reference/secret-encryption)) and
+   rest ([Secret encryption](/django/reference/secret-encryption)) and
    editable by platform staff only; a store role sees "set / not set".
 4. Save the key and the secret in the platform's password manager in the
    same step. They exist nowhere else in readable form.

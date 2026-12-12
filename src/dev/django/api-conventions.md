@@ -9,7 +9,7 @@ Everything is mounted under `api/v1/` from `src/urls/__init__.py`, served by DRF
 ViewSets built on `BaseModelViewSet`, and described by drf-spectacular. The
 Nuxt storefront never calls Django directly from the browser; its server
 routes proxy and validate against the generated contract
-(see [OpenAPI contract](/dev/django/openapi-contract)).
+(see [OpenAPI contract](/django/openapi-contract)).
 
 ## camelCase everywhere
 
@@ -40,7 +40,7 @@ authenticators, in this order:
    else, which is why it can coexist with Knox: two authenticators that
    both claim `Bearer` cannot. It stamps the user as a public-schema
    identity (see the synced
-   [API staff identity](/dev/django/reference/api-staff-identity) page).
+   [API staff identity](/django/reference/api-staff-identity) page).
 3. `rest_framework.authentication.SessionAuthentication`: the Django
    session, used by the admin and the browsable API.
 
@@ -59,7 +59,7 @@ write (guest checkout, contact form, cart mutations) sets
 `permission_classes = [AllowAny]` explicitly. Store-scoped administrative
 routes use `StoreStaffModelPermissions`; object ownership uses
 `IsOwnerOrAdmin` and `IsOwnerOrAdminOrGuest`. Details and code in
-[Base classes & patterns](/dev/django/patterns).
+[Base classes & patterns](/django/patterns).
 
 Throttling is global (`AnonRateThrottle`, `UserRateThrottle`, disabled when
 `DEBUG`) plus named scopes for contact, feedback, attachments, payment,
@@ -74,7 +74,7 @@ is the single trusted hop. A guest's cart, order and payment calls made
 through the agent gateway are budgeted per cart or order rather than per
 address, when they carry the gateway's secret and name a cart or an order;
 otherwise they fall back to the client address
-([Agentic commerce](/dev/flows/agentic-commerce#django-s-rate-limits-on-gateway-calls)).
+([Agentic commerce](/flows/agentic-commerce#django-s-rate-limits-on-gateway-calls)).
 
 ## Pagination
 
