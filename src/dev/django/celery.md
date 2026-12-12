@@ -72,7 +72,7 @@ because a deterministic failure retried only repeats itself, and
 that breaks this. The ACS pickup list, for example, retries only
 `AcsRetryableError`: an unprinted-voucher refusal returns `blocked_unprinted`
 and notes the orders, and any other ACS refusal fails the task without a retry
-(`src/shipping_acs/tasks/vouchers.py`).
+(`src/shipping_acs/tasks/maintenance.py`).
 `task_acks_late=True` plus `CELERY_TASK_REJECT_ON_WORKER_LOST = True` means
 a task killed mid-run is redelivered, so a body must be safe to run twice
 ([Copies of one dispatch](#copies-of-one-dispatch)).

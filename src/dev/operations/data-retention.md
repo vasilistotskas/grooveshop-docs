@@ -16,7 +16,7 @@ Source: `src/core/retention.py`, `src/core/tasks.py`, `src/core/history.py`,
 `src/tenant/tasks.py` (the `fanout_purge_*` wrappers; a carrier's are in its
 own `tasks.py`), `src/settings/schedule.py`
 (`CELERY_BEAT_SCHEDULE`), `src/settings/domain.py` and `src/settings/integrations.py` (the retention constants), `src/settings/store_settings.py` (`EXTRA_SETTINGS_DEFAULTS`),
-`src/shipping_acs/tasks/`, `src/shipping_acs/models/voucher_hold.py`,
+`src/shipping_acs/tasks/maintenance.py` (the purges) and `src/shipping_acs/tasks/fanout.py` (their `fanout_purge_*` wrappers), `src/shipping_acs/models/voucher_hold.py`,
 `src/shipping_acs/voucher_hold.py`, `src/shipping_boxnow/tasks.py`,
 `src/recommendation/tasks.py`, `src/order/tasks/periodic.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
 `src/emails/tasks.py`, `src/builder/tasks.py`,

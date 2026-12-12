@@ -1258,6 +1258,8 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: `order_status_for_shipment_state`, `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `_has_left_sender`: whether a `new` shipment's tracking history shows it has left the sender |
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs.can_cancel_voucher`, the cancellation guard |
+| `grooveshop-django-api/src/shipping_boxnow/services/tracking.py` | `BoxNowTracking`: `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
+| `grooveshop-django-api/src/shipping_boxnow/services/cancellation.py` | `BoxNowCancellation.can_cancel_shipment`, the cancellation guard |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger` (reads): `captured`, `refunded`, `refundable`, `refundable_value`, `refund_open`, `refund_status`, `plan_refund`, `fully_returned` |
 | `grooveshop-django-api/src/order/payments/stored_value.py` | `StoredValues`: `stored_value`, `stored_value_refundable`, `split_stored_value` |
 | `grooveshop-django-api/src/order/payments/overcharge.py` | `Overcharge`: `held`, `excess_held`, `refundable_excess`, `overcharge_held`, `sync_overcharge` |
