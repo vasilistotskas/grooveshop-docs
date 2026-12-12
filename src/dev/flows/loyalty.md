@@ -418,7 +418,7 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/loyalty/models/tier.py` | `LoyaltyTier`, `required_level`, multiplier |
 | `grooveshop-django-api/src/loyalty/models/pause.py` | `LoyaltyPause`, the spans the programme was off |
 | `grooveshop-django-api/src/core/models.py` | `FeaturePauseModel`: `open_at`, `close_at`, `active_cutoff` |
-| `grooveshop-django-api/src/tenant/switches.py` | `on_switch_change`, the hook that queues `sync_loyalty_pause` |
+| `grooveshop-django-api/src/tenant/switches.py`, `grooveshop-django-api/src/loyalty/signals.py` | `on_switch_change` (`switches.py`), the hook that queues `loyalty.tasks.sync_loyalty_pause` (registered in `signals.py`) |
 | `grooveshop-django-api/src/loyalty/enum.py` | `TransactionType`, `PriceBasis` |
 | `grooveshop-django-api/src/loyalty/services.py` | `is_enabled`, award, `reverse_order_points`, `restore_spent_points`, redeem, tiers, expiry, bonus |
 | `grooveshop-django-api/src/loyalty/signals.py` | Order hooks (reversal on cancel, on REFUNDED through `order_refunded` or `order_stored_value_returned`, on a chargeback that completes the return, and on the REFUNDED status), tier-change detection, tier-up notification |
@@ -435,6 +435,7 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/b2b/services.py` | `loyalty_allowed`, `suppresses_loyalty` |
 | `grooveshop-django-api/src/order/checkout/service.py` | Redemption at order create, wholesale suppression |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService._loyalty_discount`, `_redeemable_points`: the cap and the one price of a redemption |
+| `grooveshop-django-api/src/order/checkout/quote_types.py` | `threshold_value`: the goods after promotions, the cap's base |
 | `grooveshop-django-api/src/cart/views/cart.py` | `quote`: the redemption priced before the order |
 | `grooveshop-django-api/src/settings/store_settings.py`, `grooveshop-django-api/src/settings/schedule.py` | `LOYALTY_*` defaults (`LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` included), beat schedule |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/loyalty-enabled.ts` | Fail-open two-tier gate |

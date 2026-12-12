@@ -145,10 +145,11 @@ uses it and no phone library of its own:
 - `isPlausiblePhone(raw, country)` checks the national pattern and
   lengths; any other `+` number gets a plain E.164 check, so a Greek
   mobile can ship to a Cypriot locker.
-- `stripDialCodeForDisplay` and `dialCodeLabel` drive the dial-code
-  badge, which follows the delivery country in checkout, the form's
-  country in the address book and the profile country in account
-  settings. The validation message quotes the country's `example_mobile`.
+- `dialCodeLabel` is the dial-code badge text and `detectPhoneCountry`
+  reads a typed or pasted `+<code>` number into its country (both used by
+  `app/components/Form/PhoneInput.vue`). The badge follows the delivery
+  country in checkout, the form's country in the address book and the
+  profile country in account settings. The validation message quotes the country's `example_mobile`.
 
 The storefront always submits E.164; `PHONENUMBER_DEFAULT_REGION` on the
 Django side only matters for input that is not.
@@ -1057,7 +1058,8 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/order/webhooks/viva/endpoint.py`, `grooveshop-django-api/src/order/webhooks/viva/verification.py`, `grooveshop-django-api/src/order/webhooks/viva/tenants.py` | The endpoint and verification handshake (`endpoint.py`), the source-IP and signature checks and `_verify_viva_reversal` (`verification.py`), tenant candidate resolution (`tenants.py`) |
 | `grooveshop-django-api/src/order/webhooks/viva/payments.py`, `grooveshop-django-api/src/order/webhooks/viva/reversals.py`, `grooveshop-django-api/src/order/webhooks/viva/disputes.py`, `grooveshop-django-api/src/order/webhooks/viva/gift_cards.py` | Event handlers 1796/1797/1798 (`payments.py`, `reversals.py`), the dispute event 2054 (`_handle_account_transaction_event`, `disputes.py`), gift card purchases (`gift_cards.py`) |
 | `grooveshop-django-api/src/order/models/viva_webhook_event.py` | Viva idempotency table |
-| `grooveshop-django-api/src/order/webhooks/stripe/` | Every dj-stripe receiver: `payments.py`, `checkout.py`, `refunds.py`, `disputes.py`; `lookup.py` finds the order for an intent |
+| `grooveshop-django-api/src/order/webhooks/stripe/payments.py`, `grooveshop-django-api/src/order/webhooks/stripe/checkout.py`, `grooveshop-django-api/src/order/webhooks/stripe/refunds.py`, `grooveshop-django-api/src/order/webhooks/stripe/disputes.py` | The dj-stripe receivers: payments, checkout sessions, refunds, disputes |
+| `grooveshop-django-api/src/order/webhooks/stripe/lookup.py` | `_locked_order_for_stripe_intent`: finds the order for an intent |
 | `grooveshop-django-api/src/order/signals/handlers.py` | The order signal chain |
 | `grooveshop-django-api/src/order/checkout/attribution.py` | `classify`, the `KNOWN_SOURCES` / `CLICK_ID_PARAMS` registries, `source_label` |
 | `grooveshop-django-api/src/order/models/attribution.py` | `OrderAttribution` |
@@ -1076,7 +1078,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useQuotedPayWayOptions.ts` | The pay ways with the fee the quote priced for each |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/checkoutOrder.ts` | `quoteRequestOf`, `buildOrderCreateBody` (carries `expectedTotal`), `classifyOrderError` (`total_changed`) |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/quote.post.ts` | The quote proxy |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/phone.ts` | `normalizePhone`, `isPlausiblePhone`, `stripDialCodeForDisplay`, `dialCodeLabel` |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/phone.ts` | `normalizePhone`, `isPlausiblePhone`, `dialCodeLabel`, `detectPhoneCountry` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | Submit orchestration, idempotency key, the online and offline flows |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Per-tab landing capture and the override rule |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/attribution.client.ts` | Runs the capture once per page load |

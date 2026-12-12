@@ -79,7 +79,10 @@ pull request.
 | `grooveshop-django-api/pyproject.toml` | `[tool.importlinter]` contracts |
 | `grooveshop-django-api/src/settings/__init__.py` | The settings package |
 | `grooveshop-django-api/src/order/checkout/quote.py`, `grooveshop-django-api/src/order/checkout/shipping_quote.py`, `grooveshop-django-api/src/order/checkout/pay_way_quote.py` | `OrderQuoteService`, `ShippingQuote`, `PayWayQuote` |
-| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation; `validation.py` holds `CheckoutValidation` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation |
+| `grooveshop-django-api/src/order/checkout/validation.py` | `CheckoutValidation`: the checkout's checks |
+| `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields`: the order's fields at creation |
+| `grooveshop-django-api/src/order/checkout/quote_types.py` | The quote's types and `threshold_value` |
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: provider payment events and `settle_paid` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: bank-transfer confirmation and cash-on-delivery settlement |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService`: payment after cancel, amount mismatch, payment without order |

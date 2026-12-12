@@ -575,6 +575,7 @@ Applications.
 | `grooveshop-django-api/src/page_config/management/commands/legal_text_status.py` | Which tenants have legal pages behind the platform text |
 | `grooveshop-django-api/src/recommendation/presets.py` | `seed_recommendation_slots`, `reset_slot_to_preset` |
 | `grooveshop-django-api/src/core/utils/tenant_urls.py` | `resolve_tenant_api_domain`, tenant-scoped link building |
+| `grooveshop-django-api/src/order/webhooks/viva/endpoint.py` | The webhook endpoint and its GET verification challenge |
 | `grooveshop-django-api/src/order/webhooks/viva/disputes.py`, `grooveshop-django-api/src/order/webhooks/viva/payments.py`, `grooveshop-django-api/src/order/webhooks/viva/reversals.py` | The Viva events the webhook processes: 1796, 1797, 1798, and 2054 for disputes (`_handle_account_transaction_event`) |
 | `grooveshop-django-api/src/urls/__init__.py` | allauth mounted at `accounts/` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts` | Social login posts to the tenant's own API origin |

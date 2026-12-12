@@ -1295,7 +1295,9 @@ flight. See [Checkout & payment](/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/payments/viva_provider.py` | Viva's `refund_payment`, `find_refunds`, `confirm_refund`, `order_viva_codes`, `VIVA_REFUND_TRANSACTION_TYPE_IDS` |
 | `grooveshop-django-api/src/order/webhooks/viva/verification.py`, `grooveshop-django-api/src/order/webhooks/viva/reversals.py` | `_verify_viva_reversal` (`verification.py`), `_handle_reversal_created`, `_record_viva_chargeback` (`reversals.py`) |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_post_save` fan-out, `handle_order_refunded`, `handle_order_stored_value_returned` and every other domain receiver |
-| `grooveshop-django-api/src/order/webhooks/stripe/refunds.py` | `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed`; the other Stripe receivers sit beside it in `payments.py`, `checkout.py` and `disputes.py` |
+| `grooveshop-django-api/src/order/webhooks/stripe/refunds.py` | `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed` |
+| `grooveshop-django-api/src/order/webhooks/stripe/payments.py`, `grooveshop-django-api/src/order/webhooks/stripe/checkout.py`, `grooveshop-django-api/src/order/webhooks/stripe/disputes.py` | The other Stripe receivers, beside `refunds.py` |
+| `grooveshop-django-api/src/order/webhooks/stripe/lookup.py` | `_locked_order_for_stripe_intent` |
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones (in `fiscal.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
@@ -1338,6 +1340,6 @@ flight. See [Checkout & payment](/flows/checkout-and-payment).
 | `grooveshop-django-api/src/settings/schedule.py`, `grooveshop-django-api/src/settings/domain.py` | `CELERY_BEAT_SCHEDULE` entries and their cadences (schedule), `REFUND_RECONCILE_AFTER_MINUTES` (domain) |
 | `grooveshop-agent-gateway/internal/server/internalapi.go` | `POST /internal/events/order-status` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/[id]/cancel.post.ts` | Cancel proxy that returns the typed refusal body |
-| `grooveshop-storefront-ui-node-nuxt/server/utils/error.ts` | `forwardUpstreamClientError`, `forwardUpstreamDocumentedError` |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/error.ts` | `forwardUpstreamDocumentedError` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/Account/OrderDetail.vue` | Cancel button gated on `canBeCanceled`, `CANCEL_REFUSAL_KEYS`; each line printed by its `productName` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/CheckoutSuccess.vue`, `app/components/variants/webside/Storefront/` | The checkout success lines and the webside copies, by `productName` |

@@ -174,9 +174,11 @@ Resolution is one module, `src/shipping/zones.py`:
 
 Every gate below reads `destination_rates`, and the quote and both
 order-creation paths pass the order's region for a home delivery. The quote
-resolves the carrier once and hands it to the order
-(`CheckoutQuote.shipping_choice`, `CheckoutOrderFields._assign_shipping_provider`),
-so the price charged and the carrier assigned come from the same zone, and
+resolves the carrier once (`ShippingQuote._carrier`, which calls
+`resolve_home_delivery_provider` for a home delivery that names none) and keeps
+it in `CheckoutQuote.shipping_choice`; `CheckoutOrderFields._assign_shipping_provider`
+reads that choice and never resolves again, so the price charged and the carrier
+assigned come from the same zone, and
 the automatic pick considers only carriers the quote's gate takes
 (`carrier_offers`). A carrier that has the rate elsewhere in the country but not in
 the region's zone raises `ShippingRegionUnavailableError` (a
@@ -350,10 +352,15 @@ a code of its own (`shipping_unavailable`, `shipping_parcel_too_large`,
 `shipping_weight_exceeded`, `src/shipping/enum/refusal.py`), order creation
 with `invalid_order_data` and `fieldErrors`. A
 live carrier price is resolved before the order-create transaction and read
-from the adapter's cache inside it (`ShippingService.resolve_live_price`). A bare `home_delivery` request resolves through
-`resolve_home_delivery_provider`, and `_resolve_shipping_provider` uses
-the **same helper** to set the order's FK — otherwise the order would be
-priced against one carrier's rate and served by another.
+from the adapter's cache inside it (`ShippingService.resolve_live_price`). A bare `home_delivery` request (no carrier named) is resolved
+once, by `ShippingQuote._carrier` through `resolve_home_delivery_provider`, and
+the result is kept in `CheckoutQuote.shipping_choice`. The price is charged
+for that carrier, and `CheckoutOrderFields._assign_shipping_provider` sets the
+order's `shipping_kind` and `shipping_provider` from the same choice, so the
+order is never priced against one carrier's rate and served by another. The
+field validation of order creation (`src/order/checkout/validation.py`) calls
+`resolve_home_delivery_provider` on its own, only to refuse an unserved region
+early; it does not set the order's carrier.
 
 ### The product page's shipping price
 
@@ -1382,11 +1389,13 @@ move `Order.status`, which the carrier events drive separately.
 - **Every availability check goes through `ShippingService.active_rate`**:
   options, quotes, promo free shipping, the shippable-country filter and
   order validation cannot disagree about what a store ships.
-- **`ShippingQuote.shipping_cost` and
-  `CheckoutOrderFields._assign_shipping_provider` resolve `home_delivery` through
-  `resolve_home_delivery_provider`**, so the price charged and the carrier
-  assigned always agree; a missing `shippingKind` is a home delivery for both
-  (`ShippingQuote.delivery_kind`).
+- **The carrier is resolved once per quote.** `ShippingQuote._carrier` resolves a
+  `home_delivery` that names none through `resolve_home_delivery_provider`,
+  `ShippingQuote.shipping_cost` prices that carrier, and
+  `CheckoutOrderFields._assign_shipping_provider` assigns the quote's
+  `CheckoutQuote.shipping_choice` to the order, so the price charged and the
+  carrier assigned always agree; a missing `shippingKind` is a home delivery for
+  both (`ShippingQuote.delivery_kind`).
 - **A BoxNow locker must be in the order's country**; an unsynced locker is
   accepted, a mismatched one is not.
 - **Operational alerts are `ops.*` email types** sent through
@@ -1536,10 +1545,11 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping/admin.py` | `ShippingZoneAdmin` with `ShippingRateInline`; `ShippingProviderAdmin` |
 | `grooveshop-django-api/src/shipping/carriers/flat_rate.py` | Merchant-fulfilled, lifecycle-only adapter |
 | `grooveshop-django-api/src/country/filters.py` | `?shippable=true` |
-| `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `ShippingQuote.shipping_cost`, `delivery_kind` |
-| `grooveshop-django-api/src/order/checkout/quote_types.py` | `threshold_value` |
+| `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `ShippingQuote.shipping_cost`, `delivery_kind`, `_carrier` |
+| `grooveshop-django-api/src/order/checkout/quote_types.py` | `threshold_value`, `CheckoutQuote.shipping_choice` |
+| `grooveshop-django-api/src/order/checkout/validation.py` | the field validation's early `resolve_home_delivery_provider` call |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.resolve_live_shipping` |
-| `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._assign_shipping_provider` |
+| `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._assign_shipping_provider` (reads `quote.shipping_choice`) |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._resolve_live_shipping` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment` |
 | `grooveshop-django-api/src/order/payments/ledger_entries.py` | `LedgerEntries.record_cod_collection` |
@@ -1571,7 +1581,8 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping_acs/client.py` | `AcsClient._exchange` and `_never_connected`: which transport failures are `AcsOutcomeUnknownError` |
 | `grooveshop-django-api/src/shipping_acs/attention.py` | `voucher_request_unknown_q`, `voucher_requests_unknown`, `voucher_requests_waiting`, `needs_no_voucher`, `unrecognised_vouchers`, `voucher_request_held_q`, `voucher_requests_held`, `voucher_holds_holding_requests` |
 | `grooveshop-django-api/src/shipping_acs/models/` | `AcsShipment.voucher_request_unknown_at`, `voucher_request_held_at`, `voucher_request_retried_at`, `AcsUnrecognisedVoucher`, `AcsVoucherHold` |
-| `grooveshop-django-api/src/admin/dashboard/store/queries.py` | The ACS counters of the dashboard, including `acs_voucher_holds` and `acs_voucher_hold_since` |
+| `grooveshop-django-api/src/shipping_acs/attention_rows.py` | `attention_counts` (the `acs_voucher_holds` counter) and `_voucher_held_since`, the ACS rows of the dashboard's "Needs attention" list |
+| `grooveshop-django-api/src/admin/dashboard/store/queries.py` | `attention_counts`, which merges each carrier's counts into the dashboard |
 | `grooveshop-django-api/src/admin/navigation.py` | `store_sidebar`: the ACS voucher holds menu entry under Shipping |
 | `grooveshop-django-api/src/shipping_acs/tasks/` | Every ACS beat task and its alerts, one module per concern: `vouchers.py` (including `issue_held_acs_vouchers`), `maintenance.py`, `tracking.py`, `cod.py`, `fanout.py` |
 | `grooveshop-django-api/src/settings/schedule.py`, `grooveshop-django-api/src/settings/integrations.py` | The `issue-held-acs-vouchers` beat entry (schedule), `ACS_VOUCHER_HOLD_RETRY_SECONDS`, `ACS_VOUCHER_HOLD_RETRY_MAX_SECONDS` (integrations) |
