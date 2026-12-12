@@ -72,7 +72,7 @@ because a deterministic failure retried only repeats itself, and
 that breaks this. The ACS pickup list, for example, retries only
 `AcsRetryableError`: an unprinted-voucher refusal returns `blocked_unprinted`
 and notes the orders, and any other ACS refusal fails the task without a retry
-(`src/shipping_acs/tasks.py`).
+(`src/shipping_acs/tasks/maintenance.py`).
 `task_acks_late=True` plus `CELERY_TASK_REJECT_ON_WORKER_LOST = True` means
 a task killed mid-run is redelivered, so a body must be safe to run twice
 ([Copies of one dispatch](#copies-of-one-dispatch)).
@@ -139,7 +139,7 @@ it, for platform superusers, only when `ADMIN_FLOWER_URL` is set.
 
 Beat fires in `public`. A task that reads store tables is registered under
 a `fanout_*` wrapper in `src/tenant/tasks.py`, or, for a carrier's task, in
-the carrier app's own `tasks.py` (`src/shipping_acs/tasks.py`,
+the carrier app's own `tasks.py` (`src/shipping_acs/tasks/fanout.py`,
 `src/shipping_boxnow/tasks.py`) under the name
 `tenant.tasks.fanout_<name>` (`@shared_task(base=TenantTask,
 name="tenant.tasks.fanout_<name>")`), so `src/tenant/tasks.py` names no
@@ -272,7 +272,7 @@ The retention periods behind the `purge-*` entries are listed in
 | `src/order/tasks/periodic.py` | the beat sweeps: `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels`, delivered-order completion, stock-reservation cleanup, checkout abandonment and review-request emails, pending-fee purge |
 | `src/agent/tasks.py` | the agent gateway's order events: `deliver_agent_order_event` (an event's first attempt), `deliver_due_agent_order_events` (the sweep), `purge_expired_agent_order_events` |
 | `src/order/communications/notifications.py` | the `notify_*_live` tasks that push order-placed, status-changed, payment-confirmed and refunded events over the WebSocket |
-| `src/shipping_acs/tasks.py` | voucher creation, station sync, tracking polls, pickup list (and the order notes for a refused one), COD reconciliation and alerts, arrival notification |
+| `src/shipping_acs/tasks/` | `vouchers.py` (voucher creation, held vouchers), `maintenance.py` (station sync, pickup list and the order notes for a refused one, purges), `tracking.py` (tracking polls, stale shipments, arrival notification), `cod.py` (COD reconciliation and alerts), `fanout.py` (the tenant fan-out wrappers) |
 | `src/shipping_boxnow/tasks.py` | shipment creation, locker sync, webhook processing, tracking polls, the uncertain-creation sweep, arrival notification |
 | `src/product/tasks.py` | back-in-stock, price-drop and low-stock alerts |
 | `src/giftcard/tasks.py` | delivery, receipts, expiry, reminders, refund-to-card |
@@ -408,7 +408,7 @@ callbacks immediately. A test therefore sees the full signal cascade of an
 | `grooveshop-django-api/src/tenant/celery.py` | `TenantTask`, `holding_store`, `hold_store_for_destroy`, `run_for_all_tenants`, `dispatch_on_commit` |
 | `grooveshop-django-api/src/settings/database.py` | `_release_session_locks`: the pool's reset, `pg_advisory_unlock_all()` on every returned connection |
 | `grooveshop-django-api/src/tenant/tasks.py` | Fan-out wrappers |
-| `grooveshop-django-api/src/shipping_acs/tasks.py`, `grooveshop-django-api/src/shipping_boxnow/tasks.py` | The carriers' own fan-out wrappers, under `tenant.tasks.fanout_<name>` |
+| `grooveshop-django-api/src/shipping_acs/tasks/fanout.py`, `grooveshop-django-api/src/shipping_boxnow/tasks.py` | The carriers' own fan-out wrappers, under `tenant.tasks.fanout_<name>` |
 | `grooveshop-django-api/src/core/monitored_task.py` | `MonitoredTask` |
 | `grooveshop-django-api/src/core/tasks.py` | System tasks |
 | `grooveshop-django-api/src/cart/tasks.py`, `src/user/tasks.py`, `src/meili/tasks.py` | The cart cleanups, the inactive-user mail and the index sync, which keep their `core.tasks.*` task names |

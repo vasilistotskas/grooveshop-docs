@@ -671,7 +671,7 @@ Nothing is deleted automatically: a voucher made in ACS's own portal looks
 the same as an orphan.
 
 **Where staff see it.** The shipment admin
-(`src/shipping_acs/admin.py: AcsShipmentAdmin`) has the detail actions
+(`src/shipping_acs/admin/shipment.py: AcsShipmentAdmin`) has the detail actions
 `adopt_voucher`, `request_voucher_again`, `close_voucher_request` and the `voucher_unknown` value of
 the "Needs attention" filter; `AcsUnrecognisedVoucherAdmin` has `delete_at_acs`
 and `mark_checked`. The store dashboard counts both
@@ -794,7 +794,7 @@ defaults). Only a failure of the request that has the turn adds to
 #### The sweep: `issue_held_acs_vouchers`
 
 A held request outlives the task's retries, and there was no task that issues
-missing vouchers, so `src/shipping_acs/tasks.py: issue_held_acs_vouchers` is the
+missing vouchers, so `src/shipping_acs/tasks/vouchers.py: issue_held_acs_vouchers` is the
 one retry. Beat entry `issue-held-acs-vouchers` runs
 `tenant.tasks.fanout_issue_held_acs_vouchers` every 5 minutes per store
 (`expires: 240`); it skips a store without ACS credentials. Per store:
@@ -827,8 +827,8 @@ acts on its answer: a second press while one request is already allowed changes
 nothing, writes no admin log entry and dispatches nothing. Otherwise it writes
 the log entry and dispatches `issue_held_acs_vouchers` on commit. It skips the
 wait and the read, not the one-request rule. The shipment filter value
-`voucher_held` and the read-only `voucher_request_held_at` field are in
-`src/shipping_acs/admin.py`; the dashboard row is `acs_voucher_holds` in
+`voucher_held` filter values are in `src/shipping_acs/admin/filters.py` and the
+read-only `voucher_request_held_at` field is in `src/shipping_acs/admin/shipment.py`; the dashboard row is `acs_voucher_holds` in
 `src/admin/dashboard/store/queries.py` (cache key `store:attention:v3`), drawn while
 the hold is closed or requests wait behind it
 (`attention.voucher_holds_holding_requests`).
@@ -907,12 +907,12 @@ can be read as a record separator by ACS.
 ### Pricing and station countries
 
 ACS is the only adapter with a `live_quote`: it returns
-`_fetch_live_quote` only when `ACS_DYNAMIC_PRICING_ENABLED` is on, and
+`live_quote._fetch_live_quote` (`src/shipping_acs/live_quote.py`) only when `ACS_DYNAMIC_PRICING_ENABLED` is on, and
 `None` when the setting is off or the live call fails, in which case
 `quote` charges the rate's `price`. The free-shipping threshold is
 applied before `live_quote` is ever called.
 
-The station sync in `src/shipping_acs/tasks.py` covers the countries that
+The station sync (`src/shipping_acs/tasks/maintenance.py: sync_acs_stations`) covers the countries that
 have an active ACS rate; `AcsStations.sync_stations(country=...)` takes
 the country as a required argument. The voucher uses `order.country_id`
 and `live_quote` receives the real destination country and region, so
@@ -1009,7 +1009,7 @@ Two failure shapes are deliberate, and pinned by
   batch would reproduce the all-or-nothing failure this path exists to
   cure.
 - **An empty merge returns `b""`, not a valid PDF of nothing.**
-  `src/shipping_acs/admin.py: bulk_print_labels` then returns `None` so the
+  `src/shipping_acs/admin/shipment.py: bulk_print_labels` then returns `None` so the
   browser gets no download and the per-failure `message_user` errors
   stand — a zero-page PDF would read as a successful print.
 
@@ -1124,7 +1124,7 @@ shipment that is not in a final state (`poll_boxnow_tracking_batch` in
 `src/shipping_boxnow/tasks.py`), applies the event on a later run.
 BoxNow does not. A `canceled` parcel event (webhook or tracking poll) is
 recorded on the shipment and moves no order
-(`BoxNowService._apply_order_status_transition`): BoxNow defines it as
+(`BoxNowTracking._apply_order_status_transition`): BoxNow defines it as
 "canceled by the sender", and the sender is the store, so the parcel was
 canceled on purpose (a wrong locker, a re-issue). `OrderLifecycleService.cancel_for_dead_shipment`
 has ACS as its only caller. The open order keeps its status, stock and
@@ -1137,7 +1137,7 @@ independent of the age rule (`ORDER_FOLLOW_UP_DAYS`), so an order that
 meets both stays flagged for its age after the first one clears. The
 canceled-parcel part clears when the order leaves those statuses or when
 the admin's "Create BoxNow parcel now" calls
-`BoxNowService.reset_shipment_for_reissue`, which sets the shipment to
+`BoxNowCancellation.reset_shipment_for_reissue`, which sets the shipment to
 `PENDING_CREATION` before `create_boxnow_shipment_for_order` is dispatched:
 the flag can therefore clear while no new parcel exists yet, and a P-coded
 BoxNow refusal raises the usual shipment-creation alert instead. A P410 (a
@@ -1193,7 +1193,7 @@ PENDING instead of skipping an order that is paid but unrecorded. It
 returns `True` only to the call that settled the order, and only that call
 sends `order_paid` and attempts the auto-advance, so the nightly reconcile
 and the staff **Record COD received outside ACS** action
-(`src/shipping_acs/admin.py`, `AcsCod.record_cod_received_outside_acs`,
+(`src/shipping_acs/admin/shipment.py`, `AcsCod.record_cod_received_outside_acs`,
 which goes through the same method) settle one order once.
 
 Unattributable rows are still persisted (it is real money) and reported
@@ -1212,7 +1212,7 @@ precisely a delivered parcel.
 
 ## BoxNow
 
-`BoxNowService.create_shipment_for_order` uses the same three-phase claim
+`BoxNowShipmentCreation.create_shipment_for_order` uses the same three-phase claim
 design. Lockers are synced nightly into `BoxNowLocker` by
 `sync_boxnow_lockers` (per-tenant fanout — the table is tenant-scoped)
 and served to the picker through `GET /api/v1/shipping/boxnow/lockers`
@@ -1260,7 +1260,7 @@ transaction. The full rules are in the
   parcel ends the stamp early.
 - **The sweep settles what stays uncertain.**
   `settle_uncertain_boxnow_creations` (every 15 minutes, per store,
-  suspended stores too) runs `BoxNowService.settle_uncertain_creation` for
+  suspended stores too) runs `BoxNowUncertainCreation.settle_uncertain_creation` for
   each shipment with no parcel whose stamp is older than the settle time.
   A canceled order's cancel is finished. For a live order, one parcel
   BoxNow lists for its terms is saved; nothing listed sends the creation
@@ -1347,7 +1347,7 @@ Response contract, because BoxNow retries until 200: 200 accepted
 (including duplicates), 400 malformed, 401 bad signature, 500 transient,
 503 misconfigured.
 
-`BoxNowService.apply_webhook_event` dedupes on the CloudEvents `id`
+`BoxNowTracking.apply_webhook_event` dedupes on the CloudEvents `id`
 (`webhook_message_id`) **and** on a SHA-256 fingerprint of the signed
 `data` bytes, so a replay under a forged id still collides. It applies a
 state change only when the event is newer than `last_event_at`, so a
@@ -1422,7 +1422,7 @@ move `Order.status`, which the carrier events drive separately.
   the carrier from `cancel_order`, the only path that cancels an order,
   guarded by the `shipment_cancel` breadcrumb so it fires once.
 - **Both carriers' cancel is idempotent on a canceled shipment**
-  (`AcsVoucherRepairs.cancel_voucher`, `BoxNowService.cancel_shipment`), so a
+  (`AcsVoucherRepairs.cancel_voucher`, `BoxNowCancellation.cancel_shipment`), so a
   customer who retries after a cancel that stopped half way is not
   refused.
 - **A COD order's payment status and its `COD_COLLECTION` ledger row are
@@ -1539,7 +1539,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.shipping_cost`, `threshold_value`, `delivery_kind`, `resolve_live_shipping` |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._assign_shipping_provider`, `_resolve_live_shipping` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment` |
-| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.record_cod_collection` |
+| `grooveshop-django-api/src/order/payments/ledger_entries.py` | `LedgerEntries.record_cod_collection` |
 | `grooveshop-django-api/src/shipping/factories.py` | `django_get_or_create = ("code",)` — the defaults trap |
 | `grooveshop-django-api/src/shipping/alerts.py`, `src/shipping/emails.py`, `src/shipping_acs/emails.py` | The two carrier alerts (`alert_admins_*`) and the ops email types they and the ACS tasks send |
 | `grooveshop-django-api/src/shipping/locks.py` | `lock_with_order`: the one lock order for an order and its shipment |
@@ -1561,21 +1561,28 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping_acs/services/cod.py` | `AcsCod`: COD reconcile (`_mark_cod_order_paid_if_pending`, `record_cod_received_outside_acs`, `reconcile_cod_payout`) |
 | `grooveshop-django-api/src/shipping_acs/services/documents.py` | `AcsDocuments.fetch_label_bytes` / `fetch_labels_pdf` |
 | `grooveshop-django-api/src/shipping_acs/services/stations.py` | `AcsStations.sync_stations` |
-| `grooveshop-django-api/src/shipping_acs/admin.py` | `bulk_print_labels`, `issue_pickup_list_now`, `retire_shipments`, `record_cod_received_outside_acs`, `adopt_voucher`, `request_voucher_again`, `close_voucher_request`, the `voucher_unknown` and `voucher_held` filter values, `AcsUnrecognisedVoucherAdmin` (`delete_at_acs`, `mark_checked`), `AcsVoucherHoldAdmin` (`allow_one_request`) and the `label_printed_at` empty filter |
+| `grooveshop-django-api/src/shipping_acs/admin/shipment.py` | `bulk_print_labels`, `issue_pickup_list_now`, `retire_shipments`, `record_cod_received_outside_acs`, `adopt_voucher`, `request_voucher_again`, `close_voucher_request` |
+| `grooveshop-django-api/src/shipping_acs/admin/filters.py` | The `voucher_unknown` and `voucher_held` filter values and the `label_printed_at` empty filter |
+| `grooveshop-django-api/src/shipping_acs/admin/vouchers.py` | `AcsUnrecognisedVoucherAdmin` (`delete_at_acs`, `mark_checked`), `AcsVoucherHoldAdmin` (`allow_one_request`) |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `CARRIER_RETRY` and `carrier_session`: the one HTTP retry rule of both carrier clients |
 | `grooveshop-django-api/src/shipping_acs/client.py` | `AcsClient._exchange` and `_never_connected`: which transport failures are `AcsOutcomeUnknownError` |
 | `grooveshop-django-api/src/shipping_acs/attention.py` | `voucher_request_unknown_q`, `voucher_requests_unknown`, `voucher_requests_waiting`, `needs_no_voucher`, `unrecognised_vouchers`, `voucher_request_held_q`, `voucher_requests_held`, `voucher_holds_holding_requests` |
 | `grooveshop-django-api/src/shipping_acs/models/` | `AcsShipment.voucher_request_unknown_at`, `voucher_request_held_at`, `voucher_request_retried_at`, `AcsUnrecognisedVoucher`, `AcsVoucherHold` |
 | `grooveshop-django-api/src/admin/dashboard/store/queries.py` | The ACS counters of the dashboard, including `acs_voucher_holds` and `acs_voucher_hold_since` |
 | `grooveshop-django-api/src/admin/navigation.py` | `store_sidebar`: the ACS voucher holds menu entry under Shipping |
-| `grooveshop-django-api/src/shipping_acs/tasks.py` | Every ACS beat task and its alerts, including `issue_held_acs_vouchers` |
+| `grooveshop-django-api/src/shipping_acs/tasks/` | Every ACS beat task and its alerts, one module per concern: `vouchers.py` (including `issue_held_acs_vouchers`), `maintenance.py`, `tracking.py`, `cod.py`, `fanout.py` |
 | `grooveshop-django-api/src/settings/schedule.py`, `grooveshop-django-api/src/settings/integrations.py` | The `issue-held-acs-vouchers` beat entry (schedule), `ACS_VOUCHER_HOLD_RETRY_SECONDS`, `ACS_VOUCHER_HOLD_RETRY_MAX_SECONDS` (integrations) |
 | `grooveshop-django-api/src/shipping_acs/config.py` | `print_type` and other clamped provider-metadata reads |
 | `grooveshop-django-api/src/shipping_acs/views/station.py` | The station routes the picker and the gateway read; 404 for a store without ACS credentials |
 | `grooveshop-django-api/src/shipping_acs/carrier.py` | ACS adapter, `live_quote`, `supported_settlements`, `is_kind_enabled` |
+| `grooveshop-django-api/src/shipping_acs/live_quote.py` | `_fetch_live_quote`: the cached live price |
 | `grooveshop-django-api/src/shipping_boxnow/webhook.py` | Raw-bytes `data` extraction and HMAC verification |
 | `grooveshop-django-api/src/shipping_boxnow/views/webhook.py` | Tenant resolution and the response contract |
-| `grooveshop-django-api/src/shipping_boxnow/services.py` | Shipment creation, the P410 take-over (`_take_over_existing_parcel`), `settle_uncertain_creation`, `apply_webhook_event`, locker sync (`skipped_no_country`), COD on delivery, `cancel_shipment` (`_cancel_unrecorded_parcel`) and `can_cancel_shipment` |
+| `grooveshop-django-api/src/shipping_boxnow/services/creation.py` | `BoxNowShipmentCreation.create_shipment_for_order`, the P410 take-over (`_take_over_existing_parcel`) |
+| `grooveshop-django-api/src/shipping_boxnow/services/uncertain.py` | `BoxNowUncertainCreation.settle_uncertain_creation` |
+| `grooveshop-django-api/src/shipping_boxnow/services/tracking.py` | `BoxNowTracking.apply_webhook_event`, `sync_shipment_state`, `_apply_order_status_transition`, COD on delivery (`_mark_cod_order_paid_on_delivery`) |
+| `grooveshop-django-api/src/shipping_boxnow/services/lockers.py` | `BoxNowLockers.sync_lockers` (`skipped_no_country`) |
+| `grooveshop-django-api/src/shipping_boxnow/services/cancellation.py` | `BoxNowCancellation.cancel_shipment` (`_cancel_unrecorded_parcel`), `can_cancel_shipment`, `reset_shipment_for_reissue` |
 | `grooveshop-django-api/src/shipping_boxnow/tasks.py` | Creation task, `settle_uncertain_boxnow_creations`, the tracking poll, the 429 wait (`BoxNowTask`) |
 | `grooveshop-django-api/src/settings/integrations.py` | `BOXNOW_CREATION_SETTLE_SECONDS`, `BOXNOW_CREDENTIALS_ALERT_INTERVAL_SECONDS`, `BOXNOW_RATE_LIMIT_DEFAULT_SECONDS`, `BOXNOW_RETRY_AFTER_MAX_SECONDS` |
 | `grooveshop-django-api/src/shipping_boxnow/carrier.py` | BoxNow adapter, `supported_settlements`, the locker-country check in `validate_order_payload` |

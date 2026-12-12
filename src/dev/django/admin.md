@@ -572,7 +572,7 @@ holds lazy strings evaluated after the request has reset the language.
 | `grooveshop-django-api/src/admin/mixins.py` | `WithheldOnTenantHostModelAdmin`, `IsSuperuserOnlyModelAdmin`, `StripeMirrorModelAdmin`, `AdminSiteLoginNextMixin`, `AdminFooterMixin` |
 | `grooveshop-django-api/src/admin/system.py` | `override_third_party_admins`: the package admins re-registered on the store site |
 | `grooveshop-django-api/src/promotion/admin.py` | `PromotionAdmin.has_duplicate_permission`, a copy's own permission method |
-| `grooveshop-django-api/src/shipping_acs/admin.py` | `AcsUnrecognisedVoucherAdmin.has_delete_at_acs_permission`, a deletion's own permission method |
+| `grooveshop-django-api/src/shipping_acs/admin/vouchers.py` | `AcsUnrecognisedVoucherAdmin.has_delete_at_acs_permission`, a deletion's own permission method |
 | `grooveshop-django-api/tests/unit/admin/test_actions_declare_permissions.py` | Every action declares its permission; `READ_ONLY`, `THIRD_PARTY_ADMINS`, `THIRD_PARTY_URLS` |
 | `grooveshop-django-api/tests/integration/admin/test_action_permissions.py` | Every action refused without its permission; detail-action permission methods read no object |
 | `grooveshop-django-api/src/admin/displays.py`, `src/admin/filters.py`, `src/admin/datasets.py` | Shared displays, filters, datasets |

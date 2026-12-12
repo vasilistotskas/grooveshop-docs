@@ -424,7 +424,7 @@ else the store's language.
 `send_admin_new_order_email`, the B2B application, dispute, low-stock,
 review-pending and stale-ACS alerts all wrap their render in
 `translation.override(store_language())` (`src/order/tasks/email.py`,
-`src/b2b/tasks.py`, `src/product/tasks.py`, `src/shipping_acs/tasks.py`), never in
+`src/b2b/tasks.py`, `src/product/tasks.py`, `src/shipping_acs/tasks/tracking.py`), never in
 the worker's active locale. So do the contact-form and feedback
 notifications (`src/contact/tasks.py`), which also set the submitter's address
 as `Reply-To` after validating it as one bare address.

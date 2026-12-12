@@ -113,7 +113,7 @@ what each has not got back. The points share is
 a positive `ADJUST` naming the refund attempt
 (`PointsTransaction.refund_attempt`), never more than is still spent on
 the order, under the user row lock so a racing cancel cannot restore the
-same points twice. XP is not touched. `PaymentLedger.stored_value` reads
+same points twice. XP is not touched. `StoredValues.stored_value` (`src/order/payments/stored_value.py`) reads
 what is still owed from these rows (REDEEM less positive ADJUST), valued
 at the order's loyalty discount in proportion.
 
@@ -422,7 +422,8 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/loyalty/enum.py` | `TransactionType`, `PriceBasis` |
 | `grooveshop-django-api/src/loyalty/services.py` | `is_enabled`, award, `reverse_order_points`, `restore_spent_points`, redeem, tiers, expiry, bonus |
 | `grooveshop-django-api/src/loyalty/signals.py` | Order hooks (reversal on cancel, on REFUNDED through `order_refunded` or `order_stored_value_returned`, on a chargeback that completes the return, and on the REFUNDED status), tier-change detection, tier-up notification |
-| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED; `stored_value`, what the order's points are still owed |
+| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
+| `grooveshop-django-api/src/order/payments/stored_value.py` | `StoredValues.stored_value`, what the order's points are still owed |
 | `grooveshop-django-api/src/loyalty/tasks.py` | `process_order_points`, `reverse_order_points`, expiry, tier-up notification |
 | `grooveshop-django-api/src/order/refunds/service.py` | `RefundService.refund_order`: the refund that pays back the provider first and returns the excess to gift cards and spent points |
 | `grooveshop-django-api/src/loyalty/views/loyalty.py` | Summary, transactions, redeem, product points, tiers |

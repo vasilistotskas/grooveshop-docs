@@ -378,8 +378,8 @@ and what the order stores).
   (`CheckoutService._refuse_unpriced`). This 409 is a separate refusal from the
   `expectedTotal` comparison below, and its quote is the one the order would
   have been created at. ACS's live price is cached per country, region and
-  weight bracket for five minutes (`src/shipping_acs/carrier.py:
-  AcsCarrier._fetch_live_quote`), so a polled quote does not reach the carrier
+  weight bracket for five minutes (`src/shipping_acs/live_quote.py:
+  _fetch_live_quote`), so a polled quote does not reach the carrier
   each time, and a failed call is remembered for 60 seconds (the stored rate is
   charged meanwhile), so an outage is not re-asked on every attempt.
 - **Points pay for goods, never for shipping or a fee.** The cap on a
@@ -548,7 +548,7 @@ remainder is what the payment is opened for.
 
 **Viva Wallet — primary, hosted redirect.** The order is created first,
 then `POST /api/v1/order/{id}/create_checkout_session` mints a Viva order
-code (`src/order/payments/payment.py: VivaWalletPaymentProvider.create_checkout_session`)
+code (`src/order/payments/viva_provider.py: VivaWalletPaymentProvider.create_checkout_session`)
 and the storefront sets `window.location.href` to the hosted page
 (`app/components/VivaWalletCheckout.vue`). Every issued code is appended
 to `metadata["viva_order_codes"]` — a shopper can pay on an older
@@ -602,7 +602,7 @@ Viva places it, captured, on one of the order's codes
 (`_viva_charge_for`). The payment status, PARTIALLY_REFUNDED or REFUNDED,
 follows from the ledger's sums (`src/order/payments/payment_ledger.py:
 PaymentLedger.refund_status`). A refund that leaves a never-confirmed
-PENDING order holding none of the customer's money (`PaymentLedger.held`)
+PENDING order holding none of the customer's money (`Overcharge.held`, `src/order/payments/overcharge.py`)
 cancels it; one that leaves part held flags the order
 (`PaymentReviewService.flag_payment_mismatch`, `src/order/payments/payment_review.py`). An order already waiting for review
 is left to the store. A reversal whose parent cannot be read or is not the
@@ -697,7 +697,7 @@ reconcile.
 name there is no terminal: BoxNow emails a Viva payment link after
 pickup and activates the collection PIN when it clears. The `delivered`
 webhook event is therefore proof of payment, and
-`BoxNowService._mark_cod_order_paid_on_delivery` moves the order's
+`BoxNowTracking._mark_cod_order_paid_on_delivery` moves the order's
 payment status from PENDING to `COMPLETED` with
 `payment_method="boxnow_cod"`, through the same `settle_cod_payment`
 step and its `COD_COLLECTION` row. It leaves `Order.status` alone. There is
@@ -1019,7 +1019,7 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/enum/create_error.py` | `TOTAL_CHANGED_CODE`, `OrderCreateErrorType` |
 | `grooveshop-django-api/src/shipping/enum/refusal.py` | `ShippingRefusal`: the quote's coded delivery refusals |
 | `grooveshop-django-api/src/cart/throttles.py`, `src/giftcard/throttles.py` | `CartQuoteThrottle`, `CartQuoteAnonThrottle`; `gift_card_code_throttles`, `GiftCardCodeThrottle` |
-| `grooveshop-django-api/src/shipping_acs/carrier.py` | `AcsCarrier._fetch_live_quote`: the cached live price |
+| `grooveshop-django-api/src/shipping_acs/live_quote.py` | `_fetch_live_quote`: the cached live price |
 | `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus._advance_pending_order_to_processing`: a cash-on-delivery order moves to PROCESSING when its voucher is minted |
 | `grooveshop-agent-gateway/internal/checkout/pricing.go` | The gateway's checkout pricing, from the quote |
 | `grooveshop-django-api/src/order/managers/order.py` | `holding_stock_for_online_payment`, the set the unpaid-order limit counts |
@@ -1027,7 +1027,8 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/models/order.py` | `PAYMENT_ID_UNIQUE_CONSTRAINT` and the partial unique index on `payment_id` |
 | `grooveshop-django-api/src/order/migrations/0069_order_payment_id_unique.py` | Builds that index, refusing existing duplicates |
 | `grooveshop-django-api/src/core/db/migration_operations.py` | `AddUniqueConstraintAdaptively` |
-| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger`: CHARGE, COD_COLLECTION, OFFLINE_COLLECTION, REFUND, CHARGEBACK and REFUND_REVERSAL rows, `refund_status` |
+| `grooveshop-django-api/src/order/payments/ledger_entries.py` | `LedgerEntries`: writes the CHARGE, COD_COLLECTION, OFFLINE_COLLECTION, REFUND, CHARGEBACK and REFUND_REVERSAL rows |
+| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger`: reads the rows, `refund_status` |
 | `grooveshop-django-api/src/order/serializers/order_create.py`, `grooveshop-django-api/src/order/serializers/order_detail.py` | Field-scoped 400s for rate, weight cap and region; the required `expected_total` (`order_create.py`); `OrderDetailSerializer.payment_awaits_review` (`order_detail.py`) |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Order/PayNow.vue`, `app/components/Order/AwaitingPaymentReminder.vue` | **Pay now** and the cart's and checkout's reminder |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/orderPayment.ts`, `app/composables/useOrderCheckoutSession.ts`, `app/composables/useAwaitingPaymentOrder.ts` | When a link is offered, the refusal codes that end the offer, the new link, the remembered order |
@@ -1043,7 +1044,10 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/country/phone.py` | Phone metadata from `phonenumbers` |
 | `grooveshop-django-api/src/country/filters.py` | `?shippable=true` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | Required `country_id`, `free_threshold_value`, `CartQuoteRequestSerializer` |
-| `grooveshop-django-api/src/order/payments/payment.py` | `PaymentProvider` capabilities, `StripePaymentProvider` (`create_checkout_session`, `process_payment` for a gift-card purchase), `VivaWalletPaymentProvider` (`landed_charges`), `_PROVIDERS` registry, `money_from_minor_units`, `provider_amount` |
+| `grooveshop-django-api/src/order/payments/payment.py` | The `_PROVIDERS` registry: `get_payment_provider_class`, `get_payment_provider`, `registered_provider_codes` |
+| `grooveshop-django-api/src/order/payments/provider.py` | `PaymentProvider` capabilities, `money_from_minor_units`, `provider_amount` |
+| `grooveshop-django-api/src/order/payments/stripe_provider.py` | `StripePaymentProvider` (`create_checkout_session`, `process_payment` for a gift-card purchase) |
+| `grooveshop-django-api/src/order/payments/viva_provider.py` | `VivaWalletPaymentProvider` (`landed_charges`) |
 | `grooveshop-django-api/src/order/webhooks/viva.py` | Verification handshake, tenant candidate resolution, event handlers 1796/1797/1798 and the dispute event 2054 (`_handle_account_transaction_event`), `_verify_viva_reversal` |
 | `grooveshop-django-api/src/order/models/viva_webhook_event.py` | Viva idempotency table |
 | `grooveshop-django-api/src/order/webhooks/stripe.py` | Every dj-stripe receiver |
