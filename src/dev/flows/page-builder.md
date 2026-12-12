@@ -148,6 +148,20 @@ A section or block is a default-exported `defineBlock({...})` in
     variants (`app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`,
     `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue`)
     read each part through `useButtonElement` and mark it with `button.mark`.
+- **The search band's field and the contact links** are static parts too:
+  `search_bar` (version 1 to 2, `app/blocks/search_bar.block.ts`) makes a
+  `search` part (`search@1`), `faq` (2 to 3, `app/blocks/faq.block.ts`) a
+  `contactButton` part (`button@1`, `limits.maxBlocks` 30 to 31) and
+  ekfyseosfyteias' `contact_panel` (2 to 3, `app/blocks/contact_panel.block.ts`)
+  a `primaryButton` part (`button@1`). Each step is `upgradeIntoParts` with no
+  moved settings (Django: `block_upgrades.py`), so a stored node gets an empty,
+  enabled part and draws what it always drew (vectors:
+  `test/fixtures/builder/upgrade-cases.json`). `PageSection/SearchBar.vue` reads
+  `useSearchElement`; `PageSection/Faq.vue` and
+  `variants/ekfyseosfyteias/ContactPanel.vue` read `useButtonElement` with the
+  section's own label and contact route as `given`. Hiding `contactButton` hides
+  the whole sentence; with a `subheading` set the sentence, and so the part, is
+  not drawn.
 - **The heroes' buttons, pictures and search** are static parts too:
   - `hero_showcase` (version 2 to 3, `app/blocks/hero_showcase.block.ts`):
     `/image`, `/mobileImage`, `/imageDecorative` and `/imageLink` moved into
