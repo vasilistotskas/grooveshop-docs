@@ -16,6 +16,7 @@ hero:
     - theme: alt
       text: Developer docs
       link: /dev/
+      target: _self
 features:
   - title: Admin guide
     details: Every section of the store admin — catalog, orders, shipping, promotions, customers, settings — with step-by-step tasks and the gotchas that matter.
@@ -23,7 +24,9 @@ features:
   - title: Developer docs
     details: Architecture, multi-tenancy, end-to-end flows and per-service reference, written so that engineers and AI agents can act on them safely.
     link: /dev/
+    target: _self
   - title: Machine-readable
     details: Every section is also published as llms.txt and llms-full.txt for agents and search tools.
     link: /dev/#for-ai-agents
+    target: _self
 ---

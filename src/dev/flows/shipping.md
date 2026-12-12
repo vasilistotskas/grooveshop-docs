@@ -266,13 +266,13 @@ rest is built on it:
 
 | Method | Role |
 |---|---|
-| `quote(...) -> Money` | Price, evaluated in a fixed order: availability (`ShippingUnavailableError`), weight cap (`ShippingWeightExceededError`), free-shipping threshold (judged on `OrderQuoteService.threshold_value`, see [Checkout and payment](/dev/flows/checkout-and-payment#_4-shipping-method-decides-which-pay-ways-exist)), then the adapter's `live_quote` or the rate's `price` |
+| `quote(...) -> Money` | Price, evaluated in a fixed order: availability (`ShippingUnavailableError`), weight cap (`ShippingWeightExceededError`), free-shipping threshold (judged on `OrderQuoteService.threshold_value`, see [Checkout and payment](/flows/checkout-and-payment#_4-shipping-method-decides-which-pay-ways-exist)), then the adapter's `live_quote` or the rate's `price` |
 | `assert_available(...)` | Availability and cap without a price; used when a free-shipping promotion zeroes the cost, so a promo can never ship to a country the store does not serve |
 | `shippable_country_codes()` | Countries with at least one active rate whose carrier passes the quote's gate (`shipping.zones.offered`; one adapter answer per carrier and kind, `kind_enabled_countries`), ordered by `Country.sort_order`; backs `GET /api/v1/country?shippable=true` (`src/country/filters.py`), which returns nothing on the platform host |
 | `resolve_home_delivery_provider(country_code, weight_grams, region_id)` | The active home-delivery carrier with the lowest `priority` in the destination's zone; when none is in the region's zone, the country's, so the refusal names the region |
 | `available_options(country_code, region_id)` | Checkout options; the country is required (400 without it), the region picks the zone |
 | `free_shipping_info(country_code)` | The store's standing "free shipping from X" promise, for a page with no cart; defaults to `initial_country_code()` and echoes the `country_code` it used |
-| `free_threshold_rates(country_code, weight_grams, items)` | The rates that ship free above a threshold, on the `active_rate` gate, lowest threshold first; with a cart's weight and items, only those that can carry it. Feeds `free_shipping_info` and the cart's `freeShippingProgress` ([Promotions](/dev/flows/promotions-and-gift-cards#free-shipping-one-distance)) |
+| `free_threshold_rates(country_code, weight_grams, items)` | The rates that ship free above a threshold, on the `active_rate` gate, lowest threshold first; with a cart's weight and items, only those that can carry it. Feeds `free_shipping_info` and the cart's `freeShippingProgress` ([Promotions](/flows/promotions-and-gift-cards#free-shipping-one-distance)) |
 | `initial_country_code()` | The first `shippable_country_codes()` entry, the country a caller with no address is judged for |
 | `product_shipping_from(product)` | The cheapest delivery of one product bought on its own, for the product page ([below](#the-product-page-s-shipping-price)) |
 | `cart_shipping_from(cart, user=...)` | The cheapest delivery of a cart as it is, for the cart and its drawer ([below](#the-cart-s-shipping-price)) |
@@ -289,7 +289,7 @@ ones that mean "the courier gave no answer" derive from
 from an outage by these two classes alone, without importing a carrier:
 a customer cancel answers 400 `parcel_with_courier` for a `CarrierError`
 and 503 `courier_unreachable` for a `CarrierUnavailableError`
-([Order lifecycle](/dev/flows/order-lifecycle)). A new carrier gets the
+([Order lifecycle](/flows/order-lifecycle)). A new carrier gets the
 same behaviour by deriving its errors the same way.
 
 The other endpoints that call a carrier tell the two apart the same way,
@@ -316,7 +316,7 @@ that locks the shipment's row before its order's, which deadlocks against a
 staff cancel that locks the order first). A path that only touches the shipment
 locks the shipment alone and does not write the order in that transaction. An
 order cancel holds no shipment lock at all: it commits, then asks the courier
-([Order lifecycle](/dev/flows/order-lifecycle#staff-and-system-cancels-are-best-effort-at-the-courier)).
+([Order lifecycle](/flows/order-lifecycle#staff-and-system-cancels-are-best-effort-at-the-courier)).
 ACS's `cancel_voucher` never reads or writes the order, so it locks the
 shipment alone. BoxNow and ACS use the same function.
 
@@ -342,7 +342,7 @@ threshold value, so the quote and the order agree for the same pricing inputs. T
 between two requests (a price, a promotion, a rate), and then the later total
 differs: every order is created with the quote's `expectedTotal`, which is
 required, and only at that total (409 `total_changed`
-otherwise; see [Checkout and payment](/dev/flows/checkout-and-payment#one-total-the-checkout-quote)).
+otherwise; see [Checkout and payment](/flows/checkout-and-payment#one-total-the-checkout-quote)).
 The `shippingOptions` of the quote are the `available_options` rows priced as an
 order would be, each with `waivedBy`. A delivery that cannot be priced is a
 `ShippingRefusedError` (an `InvalidOrderDataError`): the quote answers it with
@@ -1236,7 +1236,7 @@ alerts. Every decision
 below looks the order up with `GET /api/v1/parcels?orderNumber=`, once per
 payment mode and over every page, and makes no BoxNow call inside a
 transaction. The full rules are in the
-[BoxNow reference](/dev/django/reference/order/shipping-boxnow).
+[BoxNow reference](/django/reference/order/shipping-boxnow).
 
 - **A P410 takes the parcel over.** Exactly one live `new` parcel with no
   cancel requested, for the same locker, `paymentMode` and COD amount, is

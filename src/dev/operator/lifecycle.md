@@ -368,7 +368,7 @@ option — it is a storage-limitation breach in its own right, art.
 Everything in the "Erased" table. There is no soft delete, no tombstone
 with the data behind it, and no undo. The only route back is a restore of
 the PostgreSQL backup, which is nightly and — see
-[Backups](/dev/operations/backups) — currently in-cluster only. Anything
+[Backups](/operations/backups) — currently in-cluster only. Anything
 the store wrote since the last dump is gone, and the media files are not
 in the database dump at all.
 

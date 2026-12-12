@@ -25,7 +25,7 @@ The distinction between the second and third rows is structural, not a
 flag: `UserTenantMembership` lives in the public schema and its `user`
 foreign key targets the public user table, so a shopper cannot hold one
 (`src/tenant/models/tenant.py`, class docstring). See
-[Security model](/dev/platform/security) for what each identity may do.
+[Security model](/platform/security) for what each identity may do.
 
 ## What a tenant gets
 
@@ -36,7 +36,7 @@ Django app that owns each capability is named so you can find it.
 |---|---|---|
 | Storefront | `grooveshop-storefront-ui-node-nuxt` | SSR on the tenant's own domain; branding, theme colours, logos, locales and currency come from the `Tenant` row via `GET /api/v1/tenant/resolve` |
 | Admin panel | `grooveshop-django-api/src/admin/` (Unfold) | Served on the tenant's API host at `/admin/`; permissions derived from the membership role |
-| Catalogue, cart, orders | `src/product/`, `src/cart/`, `src/order/` | Stock reservations, invoices, order state machine — see [Order lifecycle](/dev/flows/order-lifecycle) |
+| Catalogue, cart, orders | `src/product/`, `src/cart/`, `src/order/` | Stock reservations, invoices, order state machine — see [Order lifecycle](/flows/order-lifecycle) |
 | Payments | `src/pay_way/`, `src/tenant/credentials.py` | Viva Wallet primary, Stripe secondary, cash on delivery; credentials are tenant-only fields with no platform fallback |
 | Shipping | `src/shipping/`, `src/shipping_acs/`, `src/shipping_boxnow/` | Carrier abstraction plus two Greek carrier integrations |
 | Search | `src/search/`, `src/meili/` | Meilisearch, one index set per tenant schema, Greeklish transliteration at index time |
@@ -45,14 +45,14 @@ Django app that owns each capability is named so you can find it.
 | Loyalty | `src/loyalty/` | Points, XP, tiers, rewards; one switch controls both earning and redeeming |
 | Blog and CMS | `src/blog/`, `src/builder/`, `src/page_config/` | Blog with categories and comments; the page builder's pages and menus; content pages and the legal documents |
 | Recommendations | `src/recommendation/` | Typed product relations plus scored strategies; strategies are further gated by plan rank |
-| Agentic commerce | `grooveshop-agent-gateway`, `src/agent/` | MCP tools, UCP and ACP checkout, product feeds, chatbot — see [Agentic commerce](/dev/flows/agentic-commerce) |
+| Agentic commerce | `grooveshop-agent-gateway`, `src/agent/` | MCP tools, UCP and ACP checkout, product feeds, chatbot — see [Agentic commerce](/flows/agentic-commerce) |
 | Notifications and email | `src/notification/`, `src/core/templates/emails/` | WebSocket notifications and transactional email, branded per tenant |
 | Analytics | `src/meta_capi/`, `Tenant` pixel fields | Meta Conversions API server-side, plus the Meta, TikTok, OpenAI and Google Analytics browser ids (`meta_pixel_id`, `tiktok_pixel_id`, `openai_pixel_id`, `ga_tracking_id`); all tenant-only and consent-gated in the storefront |
 
 Which of these a given store can use is a **two-tier** decision: a
 plan-level flag on the `Tenant` row set by the operator, and a runtime
 setting the merchant flips in their own admin. Both must be on. The
-mechanism is described in [Multi-tenancy](/dev/platform/multi-tenancy).
+mechanism is described in [Multi-tenancy](/platform/multi-tenancy).
 
 ## The platform control plane
 
@@ -158,7 +158,7 @@ tasks running in the store and refuses (`busy`) if they do not end; it records a
 | Production | Namespace `grooveshop` | Automated Argo CD sync | One Application for the platform, one generated Application per tenant overlay |
 
 Details, domain families and configuration conventions are in
-[Environments & domains](/dev/platform/environments).
+[Environments & domains](/platform/environments).
 
 ## Invariants
 

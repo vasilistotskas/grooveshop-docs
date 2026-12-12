@@ -41,7 +41,7 @@ through Nuxt.
   that fail to a miss), and render an
   upload's renditions before anyone asks, as background work that yields to
   requests (`Renditions/`, `common/utils/rendition.util.ts`; see
-  [renditions](/dev/media/reference/renditions)).
+  [renditions](/media/reference/renditions)).
 - Cache under the `image:{schema}:…` namespace in memory and Redis, with
   every rendition in an R2 bucket (the rendition store), and flush one tenant on every replica on
   request (`POST /admin/cache/flush-tenant` with `x-internal-secret`; the
@@ -77,10 +77,10 @@ pnpm run cache:clear    # Redis + file system cache
 ## Reference
 
 The repository's own `docs/` folder is copied in at build time under
-[Media stream reference](/dev/media/reference/): the per-request log line,
+[Media stream reference](/media/reference/): the per-request log line,
 the metrics and the LogsQL / PromQL queries that use them
 (`docs/observability.md` in `grooveshop-media-stream`), and how renditions are
 bounded, stored and pre-generated (`docs/renditions.md`). The repository's
 `AGENTS.md` covers the rest until more of it is written; the URL contract
 with the storefront is described under
-[Architecture](/dev/platform/architecture).
+[Architecture](/platform/architecture).

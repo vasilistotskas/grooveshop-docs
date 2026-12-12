@@ -106,7 +106,7 @@ different moments.
 **Spent points come back in parts, with the refund.** A refund is in the
 value of what came back, and the provider's money is paid back first
 (`RefundService.refund_order`, see
-[Order lifecycle](/dev/flows/order-lifecycle#refunds)). Only the excess
+[Order lifecycle](/flows/order-lifecycle#refunds)). Only the excess
 goes back onto the order's gift cards and points, split in proportion to
 what each has not got back. The points share is
 `LoyaltyService.restore_spent_points(order, points, refund_attempt=...)`:
@@ -400,15 +400,15 @@ storefront never advertises a reward the backend will not grant.
   settings request and no fallback, so a tenant config that did not load
   takes the page with it. Right after the merchant switches loyalty on, a
   pod can serve its old tenant config until the `store_pages` purge moves
-  the store's epoch (see [Caches & purging](/dev/operations/caches#the-tenant-config-epoch)).
+  the store's epoch (see [Caches & purging](/operations/caches#the-tenant-config-epoch)).
 
 ## Related
 
-- [B2B](/dev/flows/b2b)
-- [Checkout and payment](/dev/flows/checkout-and-payment)
-- [Order lifecycle](/dev/flows/order-lifecycle)
-- [Celery and background jobs](/dev/django/celery)
-- [Notifications and email](/dev/flows/notifications-and-email)
+- [B2B](/flows/b2b)
+- [Checkout and payment](/flows/checkout-and-payment)
+- [Order lifecycle](/flows/order-lifecycle)
+- [Celery and background jobs](/django/celery)
+- [Notifications and email](/flows/notifications-and-email)
 
 ## Source
 

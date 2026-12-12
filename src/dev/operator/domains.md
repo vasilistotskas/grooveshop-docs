@@ -157,7 +157,7 @@ CSRF — moves to the new generation at once. Covering the siblings is
 load-bearing: the payload embeds cross-row derivations, so adding an
 `assets*` row changes what the *primary* domain resolves to. No Redis
 delete is involved, so a Redis outage during the change cannot leave the
-old payload served ([Caches & purging](/dev/operations/caches)). Nuxt's
+old payload served ([Caches & purging](/operations/caches)). Nuxt's
 five-minute copy still has to expire on its own.
 
 ## The host families a store needs
@@ -429,9 +429,9 @@ brand domain, or the white-label asset hosts):
 | Storefront healthy, WebSocket closes 4004, social login 404s at the form POST | The `api.<primary>` `TenantDomain` row is missing. Django derives the value but refuses to serve the host |
 | Store is reachable but shows another store's logo in feeds or emails | The store has no `assets*` row and is on the shared platform origin — correct — **or** a tenant hostname has leaked into a platform default, which is a bug |
 | "Store not found" on every route | Resolve returned 404: no row for that host, or the tenant is `is_active=False`. On staging, remember the refresh script re-clones production's rows |
-| Every request answers 503 | `SuspendedTenantMiddleware` — the store is suspended. See [Suspend, export & destroy](/dev/operator/lifecycle) |
+| Every request answers 503 | `SuspendedTenantMiddleware` — the store is suspended. See [Suspend, export & destroy](/operator/lifecycle) |
 | Admin login POSTs 403 on a new host | Cookie `Domain` scope. `TenantCookieDomainMiddleware` derives it from the host; a host shape it cannot reduce (no dot) keeps the configured default |
-| Old images or links persist after a domain change | The resolve cache was purged, but Nuxt holds the config for five minutes and rendered pages sit in the SWR cache — see [Caches & purging](/dev/operations/caches) |
+| Old images or links persist after a domain change | The resolve cache was purged, but Nuxt holds the config for five minutes and rendered pages sit in the SWR cache — see [Caches & purging](/operations/caches) |
 | A tenant's Ingress keeps reverting | The directory is registered in the parent overlay as well as the ApplicationSet, and two Applications are self-healing against each other |
 | TLS still serves but certificates stop renewing | An Ingress was renamed, recreated or pruned and its Certificates were garbage-collected. Compare TLS secrets against Certificates |
 

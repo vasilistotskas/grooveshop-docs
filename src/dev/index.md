@@ -43,11 +43,11 @@ tree sits behind basic auth at the ingress.
 
 ## Where to start
 
-1. [Platform overview](/dev/platform/overview) — what the product is and who uses it.
-2. [Architecture](/dev/platform/architecture) — how the services connect.
-3. [Multi-tenancy](/dev/platform/multi-tenancy) — the constraint that shapes every change.
+1. [Platform overview](/platform/overview) — what the product is and who uses it.
+2. [Architecture](/platform/architecture) — how the services connect.
+3. [Multi-tenancy](/platform/multi-tenancy) — the constraint that shapes every change.
 4. The flow you are about to touch, under **Flows**.
-5. If you are running the platform rather than changing it, start at [The control plane](/dev/operator/) instead.
+5. If you are running the platform rather than changing it, start at [The control plane](/operator/) instead.
 6. The owning service's guide and reference.
 
 ## For AI agents

@@ -13,6 +13,7 @@
 dist
 node_modules
 .vitepress/cache
+dev-site/.vitepress/cache
 
 # Repo-level docs about the repo, not site content
 AGENTS.md

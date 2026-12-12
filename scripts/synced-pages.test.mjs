@@ -17,7 +17,8 @@ import { mermaidPlugin } from '../.vitepress/plugins/mermaid/index.ts'
 import { syncedSourcesPlugin } from '../.vitepress/plugins/synced-sources/index.ts'
 import { DOC_SOURCES } from '../.vitepress/sources.ts'
 
-const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
+// The developer site's srcDir: page paths are relative to it, as in its build.
+const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'dev')
 const md = await createMarkdownRenderer(SRC, {
   config(md) {
     md.use(mermaidPlugin)
@@ -26,7 +27,7 @@ const md = await createMarkdownRenderer(SRC, {
 })
 
 const SYNCED = `${DOC_SOURCES[0].to}/fixture.md`
-const AUTHORED = 'dev/fixture.md'
+const AUTHORED = 'fixture.md'
 
 /** The body as scripts/sync-sources.mjs writes it: inside a `v-pre` container. */
 const synced = body => `:::: v-pre\n${body}\n::::\n`

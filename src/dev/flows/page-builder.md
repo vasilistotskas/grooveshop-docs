@@ -14,10 +14,10 @@ that catalogue**, adding only the checks it alone can make. This page covers
 what exists in the storefront: the catalogue, the links of a block, the blocks
 and the navigation menus, how pages and menus are rendered from the builder, and
 the staff session. The Django side (documents, versions, releases) is in
-[Page builder data](/dev/flows/page-builder-data). The editor is in
-[Page builder editor](/dev/flows/page-builder-editor).
+[Page builder data](/flows/page-builder-data). The editor is in
+[Page builder editor](/flows/page-builder-editor).
 
-It follows the pattern of [Store-editable texts](/dev/flows/store-texts): a
+It follows the pattern of [Store-editable texts](/flows/store-texts): a
 build-time collection, a public tenant-free endpoint whose content hash is its
 ETag, and a Django side that keeps its own copy and refuses to save without
 one.
@@ -768,7 +768,7 @@ end to end:
    `_stock`; any other value is `invalid_data_value`, and a `picked` list with a
    `stock` key is refused as an unknown key). It adds no facet to the list's
    `BuilderReference` row, which is why a stock flip purges by any list (see
-   [Caches and purging](/dev/operations/caches#stock-flips-and-the-page-builder)).
+   [Caches and purging](/operations/caches#stock-flips-and-the-page-builder)).
 3. The storefront turns it into Django's query
    (`server/utils/builderData/queries.ts: productQuery`): `inStockFirst` orders by
    `-availabilityPriority,<ordering>` (the product list's `availability_priority`

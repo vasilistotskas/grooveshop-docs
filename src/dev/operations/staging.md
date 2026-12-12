@@ -136,7 +136,7 @@ The admin's site dropdown links to it, for platform superusers, when
 - **Production's Redis page cache.** The Nitro SWR cache is Redis and
   independent of the database, so a refreshed staging renders fresh and
   looks correct while production serves the pre-deploy page. See
-  [Caches & purging](/dev/operations/caches).
+  [Caches & purging](/operations/caches).
 - **Real carrier and payment traffic.** ACS is off, Viva is demo, Stripe
   is test.
 - **Production load.** The overlay patches pin both HPAs to a single
@@ -153,7 +153,7 @@ argocd app sync app-grooveshop-staging
 argocd app wait app-grooveshop-staging --health --timeout 1200
 ```
 
-or the `kubectl patch` form in [Deploying](/dev/operations/deploying). The
+or the `kubectl patch` form in [Deploying](/operations/deploying). The
 PreSync hook runs the same steps as production. Watch it with
 `kubectl -n grooveshop-staging logs -f -l app.kubernetes.io/component=backend-prepare`.
 

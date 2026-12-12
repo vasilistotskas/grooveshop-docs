@@ -16,14 +16,14 @@ secrets.
 
 | Path | Surface |
 |---|---|
-| `/mcp` | MCP server (streamable HTTP): the UCP checkout tools and `get_order`, ergonomic commerce tools, account tools for linked shoppers. A UCP platform's RFC 9421 signature is verified on a request that carries one, and `get_order` takes only signed ones: [Signed platform calls](/dev/flows/agentic-commerce#signed-platform-calls) |
-| `/mcp/admin` | The store's own team's MCP server (`internal/adminmcp`), behind a staff bearer: reads by role, and page-builder draft edits that never publish: [Store-admin tools over MCP](/dev/flows/staff-mcp) |
+| `/mcp` | MCP server (streamable HTTP): the UCP checkout tools and `get_order`, ergonomic commerce tools, account tools for linked shoppers. A UCP platform's RFC 9421 signature is verified on a request that carries one, and `get_order` takes only signed ones: [Signed platform calls](/flows/agentic-commerce#signed-platform-calls) |
+| `/mcp/admin` | The store's own team's MCP server (`internal/adminmcp`), behind a staff bearer: reads by role, and page-builder draft edits that never publish: [Store-admin tools over MCP](/flows/staff-mcp) |
 | `GET /.well-known/ucp` | UCP business profile, including the platform payment handler |
-| `GET /mcp/server-card`, `/.well-known/ard.json`, `/.well-known/ai-catalog.json` | Agent discovery: the MCP Server Card, the ARD manifest and the AI Catalog, the last two cut from one entry (`internal/mcpsrv/discovery.go`); see [Agentic commerce](/dev/flows/agentic-commerce) |
+| `GET /mcp/server-card`, `/.well-known/ard.json`, `/.well-known/ai-catalog.json` | Agent discovery: the MCP Server Card, the ARD manifest and the AI Catalog, the last two cut from one entry (`internal/mcpsrv/discovery.go`); see [Agentic commerce](/flows/agentic-commerce) |
 | `/acp/checkout_sessions*` | ACP agentic checkout REST (create, get, update, complete, cancel), gated per tenant by the tenant's own `acpBearerToken` |
 | `/feeds/*` | Product feeds: `google.xml`, `meta.xml`, `tiktok.xml`, `acp.json` |
 | `POST /chat` | First-party shopping chatbot (SSE) over an OpenAI-compatible provider; provider, model, key and reasoning effort come from the store's AI profile |
-| `POST /builder/assistant` | The page editor's AI assistant (SSE, `internal/builderassistant`). Only the storefront's server calls it, in the cluster: no public route leads here, and it skips the per-client rate limiter. It runs `/mcp/admin`'s page tools on a copy of the edited page and streams proposals: [The page editor's assistant](/dev/flows/staff-mcp#the-page-editor-s-assistant) |
+| `POST /builder/assistant` | The page editor's AI assistant (SSE, `internal/builderassistant`). Only the storefront's server calls it, in the cluster: no public route leads here, and it skips the per-client rate limiter. It runs `/mcp/admin`'s page tools on a copy of the edited page and streams proposals: [The page editor's assistant](/flows/staff-mcp#the-page-editor-s-assistant) |
 | `/internal/*` | Cluster-only: Django's order-event push and feed invalidation, shared-secret header |
 | `/healthz`, `/readyz`, `/metrics` | Process-only liveness, readiness gated on Redis and the startup check of the signing keys (Django health is reported in the body but never flips it), Prometheus |
 
@@ -37,7 +37,7 @@ checkout calls are anonymous and therefore always see retail prices; only
 
 | Package | Role |
 |---|---|
-| `cmd/gateway` | Wiring (config, clients, mux) and `serve`, the one piece of logic: the shutdown windows (a 10 second drain, then a final window that holds an order completion to its end), the read and idle timeouts, and the context that ends every request and MCP tool call at the cut. See [Shutdown and logs](/dev/flows/agentic-commerce#shutdown-and-logs) |
+| `cmd/gateway` | Wiring (config, clients, mux) and `serve`, the one piece of logic: the shutdown windows (a 10 second drain, then a final window that holds an order completion to its end), the read and idle timeouts, and the context that ends every request and MCP tool call at the cut. See [Shutdown and logs](/flows/agentic-commerce#shutdown-and-logs) |
 | `internal/server` | Route table (`routes.go`) and internal routes |
 | `internal/tenant` | Host-only tenant resolution, caching, feature gates |
 | `internal/django` | Typed API client with forwarded headers and error sentinels |
@@ -90,7 +90,7 @@ and then misbehave stops the pod at start instead:
 `ASSETS_HOST`, `STOREFRONT_DEFAULT_LOCALE`, `STAFF_CONNECT_HOST` and
 `SIGNING_KEY_ENCRYPTION_KEY` are required, and a missing one is named in the
 error. `REDIS_URL` names the gateway's own Redis, never the platform's shared
-one: [The gateway's own Redis](/dev/flows/agentic-commerce#the-gateway-s-own-redis). `ENV` defaults to
+one: [The gateway's own Redis](/flows/agentic-commerce#the-gateway-s-own-redis). `ENV` defaults to
 `production`, and the `.env.example` placeholder for the secret is shorter than
 production and staging accept, so it boots only under `ENV=development` or
 `test`.
@@ -113,4 +113,4 @@ production and staging accept, so it boots only under `ENV=development` or
 
 The gateway section of these docs is not written yet. The repository's
 `AGENTS.md` is the guide until then, and the end-to-end flow is described
-under [Agentic commerce](/dev/flows/agentic-commerce).
+under [Agentic commerce](/flows/agentic-commerce).

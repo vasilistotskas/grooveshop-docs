@@ -13,7 +13,7 @@ engine inferred. The feedback loop is three event kinds sharing one
 server-side when an order is created and never accepted from a client.
 
 The deep design document lives at
-[Product recommendations engine](/dev/django/reference/recommendations-engine).
+[Product recommendations engine](/django/reference/recommendations-engine).
 This page is the cross-service path: what runs where, and what breaks.
 
 ## Diagram
@@ -394,10 +394,10 @@ drawer and in webside's strip); the cached body is anonymous.
 
 ## Related
 
-- [Product recommendations engine](/dev/django/reference/recommendations-engine)
-- [Caches and purging](/dev/operations/caches)
-- [Celery and background jobs](/dev/django/celery)
-- [Order lifecycle](/dev/flows/order-lifecycle)
+- [Product recommendations engine](/django/reference/recommendations-engine)
+- [Caches and purging](/operations/caches)
+- [Celery and background jobs](/django/celery)
+- [Order lifecycle](/flows/order-lifecycle)
 
 ## Source
 
