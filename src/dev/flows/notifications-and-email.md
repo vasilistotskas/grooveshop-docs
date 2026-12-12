@@ -409,7 +409,7 @@ not, so a type the store does not send today keeps its opt-out and
 ### Language selection
 
 `Order.language_code` is captured at creation from the active request
-locale (`CheckoutService._seed_language_code`, validated against
+locale (`CheckoutOrderFields._seed_language_code`, validated against
 `settings.LANGUAGES`). Every customer-facing order email wraps its render
 in `translation.override(get_order_language(order))`
 (`src/core/utils/i18n.py`), which falls back to the user's language and then
@@ -812,6 +812,7 @@ so a staging refresh cannot email real customers. See
 | `grooveshop-django-api/src/order/lifecycle/service.py` | `OrderLifecycleService.confirm`: the once-per-order claim of `Order.confirmed_at`, never for a canceled order; `_cancel_order_locked` silences the cancel of an unconfirmed order |
 | `grooveshop-django-api/src/order/lifecycle/confirmation.py` | `due_for_confirmation`, `paid_online`, `backfill_confirmed_at` |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_created`, `handle_order_confirmed` (the emails and the one toast) |
+| `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._seed_language_code`: `Order.language_code` at creation |
 | `grooveshop-django-api/src/notification/models/notification.py` | `Notification` fields, expiry |
 | `grooveshop-django-api/src/notification/models/user.py` | `NotificationUser`, seen state |
 | `grooveshop-django-api/src/notification/enum.py` | Kind, category, priority, `NotificationTypeEnum` |
