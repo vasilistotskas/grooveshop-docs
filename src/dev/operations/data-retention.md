@@ -16,7 +16,7 @@ Source: `src/core/retention.py`, `src/core/tasks.py`, `src/core/history.py`,
 `src/tenant/tasks.py` (the `fanout_purge_*` wrappers; a carrier's are in its
 own `tasks.py`), `src/settings/schedule.py`
 (`CELERY_BEAT_SCHEDULE`), `src/settings/domain.py` and `src/settings/integrations.py` (the retention constants), `src/settings/store_settings.py` (`EXTRA_SETTINGS_DEFAULTS`),
-`src/shipping_acs/tasks.py`, `src/shipping_acs/models/voucher_hold.py`,
+`src/shipping_acs/tasks/`, `src/shipping_acs/models/voucher_hold.py`,
 `src/shipping_acs/voucher_hold.py`, `src/shipping_boxnow/tasks.py`,
 `src/recommendation/tasks.py`, `src/order/tasks/periodic.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
 `src/emails/tasks.py`, `src/builder/tasks.py`,
@@ -65,7 +65,7 @@ A carrier checkpoint is deleted when it is older than the period **and** its
 shipment is in a terminal state (`shipping_acs.enum.shipment_state.TERMINAL_STATES`,
 `shipping_boxnow.models.shipment.TERMINAL_STATES`). A BoxNow webhook event row
 is also the replay guard for that webhook, so replay protection does not rest
-on the rows alone: `BoxNowService.apply_webhook_event` ignores an event whose
+on the rows alone: `BoxNowTracking.apply_webhook_event` ignores an event whose
 HMAC-signed `data.time` is older than `BOXNOW_WEBHOOK_MAX_EVENT_AGE_DAYS`
 (env, 90 days), and `src/settings/integrations.py` refuses a window that is not shorter than
 `CARRIER_TRACKING_EVENT_RETENTION_DAYS`. Every event the window admits still

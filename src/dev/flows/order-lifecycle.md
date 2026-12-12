@@ -93,8 +93,8 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | From → To | Moved by | Code path |
 |---|---|---|
 | PENDING → PROCESSING | Online payment webhook | `PaymentSettlementService.handle_payment_succeeded`, `viva_settlement.handle_payment_created`, `handle_stripe_checkout_completed`, all through `PaymentSettlementService.settle_paid` |
-| PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsOrderStatus._advance_pending_order_to_processing`, `BoxNowService._advance_pending_order_to_processing` |
-| PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsOrderStatus._apply_order_status_transition`, `_has_left_sender` (a function in `src/shipping_acs/services/tracking.py`), `BoxNowService._apply_order_status_transition` |
+| PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsOrderStatus._advance_pending_order_to_processing`, `BoxNowTracking._advance_pending_order_to_processing` |
+| PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsOrderStatus._apply_order_status_transition`, `_has_left_sender` (a function in `src/shipping_acs/services/tracking.py`), `BoxNowTracking._apply_order_status_transition` |
 | PENDING/PROCESSING → SHIPPED | Admin attaching tracking | `add_tracking_info` (`src/order/lifecycle/tracking.py`), `POST /api/v1/order/{id}/add_tracking` |
 | SHIPPED → DELIVERED | Carrier event | Both carriers' `_apply_order_status_transition` |
 | DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
@@ -314,7 +314,7 @@ The order list and detail serialize `can_be_canceled` from
 `Order.can_be_canceled_by_customer`: the status rule AND
 `ShippingService.can_cancel_shipment(order)`. The second half reads local
 rows only, never the carrier: `AcsVoucherRepairs.can_cancel_voucher` (false once
-the voucher is on a pickup list) and `BoxNowService.can_cancel_shipment`
+the voucher is on a pickup list) and `BoxNowCancellation.can_cancel_shipment`
 (false once a parcel with a `parcel_id` is past `NEW`), the same guards the
 carriers apply before they call the courier. A `True` is not a promise;
 the cancel still asks the courier. Staff and system cancels keep
@@ -337,7 +337,7 @@ and §7.3 in [the payment ledger](/dev/django/reference/order/payment-ledger).
 record of money a provider or a courier moved for an order. It is
 append-only, like `GiftCardTransaction`: a row is never updated, and the
 foreign key to the order is `PROTECT`. Rows are written only through
-`src/order/payments/payment_ledger.py: PaymentLedger`, and every writer holds the order
+`src/order/payments/ledger_entries.py: LedgerEntries`, and every writer holds the order
 row lock.
 
 | Column | Meaning |
@@ -356,15 +356,15 @@ delivery the provider repeats records nothing the second time, and the
 
 | Kind | Writers |
 |---|---|
-| CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_settlement.handle_payment_created` (the verified amount); each books it through `settle_paid`, and `PaymentLedger.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
+| CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_settlement.handle_payment_created` (the verified amount); each books it through `settle_paid`, and `LedgerEntries.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
 | COD_COLLECTION | `OfflineSettlementService.settle_cod_payment` (`src/order/payments/offline_settlement.py`), in the same atomic step as the payment status (see [Shipping](/dev/flows/shipping)) |
-| OFFLINE_COLLECTION | `OfflineSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order_payment_actions.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `PaymentLedger.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
-| REFUND | `RefundService.refund_order` (step 3 through `RefundService.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva._handle_reversal_created`, through `PaymentLedger.record_refund`; cash or a confirmed transfer the merchant paid back through `PaymentLedger.record_cod_refund` (`is_cash_collection` covers both) |
-| REFUND_REVERSAL | `handle_stripe_refund_failed` (`refund.failed`, `refund.updated`, `charge.refund.updated`), through `PaymentLedger.record_refund_reversal` |
-| CHARGEBACK | `PaymentLedger.record_chargeback`, from `handle_stripe_dispute_closed` (a lost dispute) and `viva._record_viva_chargeback` (a 1797 of a Refund Claimed type, or a lost-dispute status) |
+| OFFLINE_COLLECTION | `OfflineSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order_payment_actions.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `LedgerEntries.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
+| REFUND | `RefundService.refund_order` (step 3 through `RefundService.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva._handle_reversal_created`, through `LedgerEntries.record_refund`; cash or a confirmed transfer the merchant paid back through `LedgerEntries.record_cod_refund` (`is_cash_collection` covers both) |
+| REFUND_REVERSAL | `handle_stripe_refund_failed` (`refund.failed`, `refund.updated`, `charge.refund.updated`), through `LedgerEntries.record_refund_reversal` |
+| CHARGEBACK | `LedgerEntries.record_chargeback`, from `handle_stripe_dispute_closed` (a lost dispute) and `viva._record_viva_chargeback` (a 1797 of a Refund Claimed type, or a lost-dispute status) |
 
 What the order paid with gift cards and loyalty points is not on this
-ledger. `PaymentLedger.stored_value` reads it from the gift-card ledger
+ledger. `StoredValues.stored_value` reads it from the gift-card ledger
 (the order's REDEEM total less its REFUND_CREDIT total; `GiftCardService.credit_refund` splits a credit between the cards) and the points ledger (REDEEM less
 positive ADJUST rows, valued in proportion to the order's loyalty
 discount), never from a counter.
@@ -481,7 +481,7 @@ when every share was), with `complete`, `value_returned` and
 `paid_something` as the questions callers ask. `declined["error"]` can
 carry raw provider text, so it goes to logs and staff screens, never to a
 customer. An order whose capture the ledger never recorded is read from the
-provider once (`PaymentLedger.ensure_charge`); a capture the provider
+provider once (`LedgerEntries.ensure_charge`); a capture the provider
 cannot confirm refuses the refund with a staff NOTE.
 
 Stripe answers `succeeded` for a partial refund as for a full one, so a
@@ -491,7 +491,7 @@ sums do. `succeeded` and `pending` are recorded
 refusal, which records nothing and leaves Stripe's refund id and status in
 the NOTE (`Refund via <provider> was not processed: …`). Stripe amounts
 are integers in the currency's own smallest unit and go through
-`src/order/payments/payment.py: money_from_minor_units`.
+`src/order/payments/provider.py: money_from_minor_units`.
 
 **Viva 1797.** The event's `TransactionId` is the refund, a transaction
 of its own; `ParentId` names the payment it reverses.
@@ -600,7 +600,7 @@ flowchart TD
    count: units put back on the shelf. A goodwill refund holds no line.
 3. **Points** (`CreditAllocation.points`). A stored-value share keeps only
    its gift-card part as room (`credit_allocation.scale_pieces`, with
-   `PaymentLedger.split_stored_value`) and the points part in `points`: never
+   `StoredValues.split_stored_value`) and the points part in `points`: never
    room, never credit, never read by `headroom`, `counting()` or the credit
    documents, but counted by `holding()`, so a line refunded in full partly
    in points is never offered again. Settling the share scales the points to
@@ -622,7 +622,7 @@ flowchart TD
    amount gets the same waiting refusal.
 6. **No duplicate payment out of lines.** The lines are goods, owed in full
    at their own rates, so the share is all goods (`goods_claimed` equals its
-   amount), `PaymentLedger.refundable_excess` is left where it was, and the
+   amount), `Overcharge.refundable_excess` is left where it was, and the
    duplicate stays refundable as a bare amount.
 7. **Retry** (`retry_request_id`). A request by lines is always planned
    fresh; it never matches a live attempt by amount (`_resumable` excludes
@@ -671,18 +671,18 @@ overdue attempt is never sent to the provider again. Three things resolve a
 the allocation):
 
 1. **The provider's webhook**: `refund.created` / `refund.updated` or Viva
-   1797, through `PaymentLedger.record_refund`.
+   1797, through `LedgerEntries.record_refund`.
 2. **The hourly lookup**: beat entry `reconcile-pending-refunds` →
    `tenant.tasks.fanout_reconcile_pending_refunds` (suspended stores
    included) → `order.tasks.reconcile_pending_refunds` →
    `src/order/refunds/refund_reconciliation.py: reconcile_overdue`, which asks
-   `PaymentProvider.find_refunds` for each overdue attempt (`src/order/payments/payment.py`).
+   `PaymentProvider.find_refunds` for each overdue attempt (`src/order/payments/provider.py`, implemented in `stripe_provider.py` and `viva_provider.py`).
    **Stripe** lists the PaymentIntent's refunds (the list call filters by
    `payment_intent`, not by metadata) and keeps the one whose
    `metadata.refund_attempt` is the attempt's `provider_key`: `succeeded`
    and `pending` settle, `failed` and `canceled` decline, `requires_action`
    decides nothing. **Viva** lists `GET /api/transactions/?ordercode=`
-   (Basic auth) for each of the order's codes (`order_viva_codes` in `src/order/payments/payment.py`)
+   (Basic auth) for each of the order's codes (`order_viva_codes` in `src/order/payments/viva_provider.py`)
    and keeps the children of the payment (`ParentId`) of a refund or void
    `TransactionTypeId` (`VIVA_REFUND_TRANSACTION_TYPE_IDS`) for exactly the
    attempt's amount: `StatusId` `F` settles, `E` declines. A Viva refund
@@ -733,7 +733,7 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   migration `0102_credit_allocation`): one row per VAT rate per source, gross.
   Exactly one source column is set (a check constraint): `refund_attempt` (a
   share of `refund_order`, allocated in `_claim_refund`), `refund` (a booked
-  refund no attempt claimed, allocated in `PaymentLedger.record_refund`) or
+  refund no attempt claimed, allocated in `LedgerEntries.record_refund`) or
   `decision` (a goods-returned `ChargebackDecision`, allocated in
   `decide_chargebacks`). `moved_at` is when the money moved, empty while in
   flight. The source's first row also carries `goods_claimed`, `uncovered`,
@@ -753,7 +753,7 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   receipt row (an in-flight claim counts), less the credits issued, each
   counted by its own `vat_breakdown`.
 - **The duplicate-payment excess goes first and owes no credit**
-  (`PaymentLedger.refundable_excess`, `excess_held`): what the ledger holds
+  (`Overcharge.refundable_excess`, `excess_held`): what the ledger holds
   above what the order is still for (`calculate_order_total_amount()` less
   `credit_allocation.goods_returned`), capped at what the provider still holds
   (captures less refunds less every dispute). It is read at the source's own
@@ -774,11 +774,11 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   is a loss, never credited, and never eats a duplicate payment. A
   goods-returned one is a credit source at its decision, capped to the
   headroom. The settlement credit waits until every chargeback of the order
-  is decided. `PaymentLedger.overcharge_held`, behind `Order.overcharged_at`,
+  is decided. `Overcharge.overcharge_held`, behind `Order.overcharged_at`,
   is a different figure: it counts what disputes took and the goods of a
   returned chargeback.
 - **Points owe no credit** (they are a discount the receipt never held;
-  `PaymentLedger.split_stored_value`); value returned onto a gift card does.
+  `StoredValues.split_stored_value`); value returned onto a gift card does.
 - **Money past the receipt** is kept as `uncovered`, noted on the order and
   listed on the store dashboard ("Refunded money beyond the receipt",
   `credit_allocation.beyond_receipt_orders`), and the order list's
@@ -912,9 +912,9 @@ edited. So no surface edits one:
 
 ### An order paid twice
 
-`src/order/payments/payment_ledger.py: PaymentLedger.sync_overcharge` runs for every new
+`src/order/payments/overcharge.py: Overcharge.sync_overcharge` runs for every new
 ledger row, under the order lock. It sets `Order.overcharged_at` while
-`PaymentLedger.overcharge_held` is positive: what the ledger holds (captured,
+`Overcharge.overcharge_held` is positive: what the ledger holds (captured,
 less refunded, less charged back) above what the order is still for
 (`calculate_order_total_amount()` less the goods already returned, by refunds
 and by chargebacks staff decided came back), by more than
@@ -1102,7 +1102,7 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 - **A net overpayment is flagged, never silently booked or refunded.**
   `Order.overcharged_at` is set only while captured, less refunded, less
   charged back exceeds what the order is still for by more than
-  `PAYMENT_AMOUNT_TOLERANCE` (`PaymentLedger.overcharge_held`), and follows
+  `PAYMENT_AMOUNT_TOLERANCE` (`Overcharge.overcharge_held`), and follows
   the ledger in both directions.
 - **An order's tax documents never re-read the catalogue's VAT.** The
   invoice and myDATA split each line at `OrderItem.vat_rate` and tax
@@ -1258,7 +1258,10 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: `order_status_for_shipment_state`, `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `_has_left_sender`: whether a `new` shipment's tracking history shows it has left the sender |
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs.can_cancel_voucher`, the cancellation guard |
-| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger`: `captured`, `refunded`, `refundable`, `stored_value`, `stored_value_refundable`, `split_stored_value`, `refundable_value`, `refund_open`, `refund_status`, `held`, `excess_held`, `refundable_excess`, `overcharge_held`, `sync_overcharge`, `plan_refund`, `record_charge`, `record_cod_collection`, `record_refund`, `record_cod_refund`, `record_refund_reversal`, `settle_attempt`, `ensure_charge` |
+| `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger` (reads): `captured`, `refunded`, `refundable`, `refundable_value`, `refund_open`, `refund_status`, `plan_refund`, `fully_returned` |
+| `grooveshop-django-api/src/order/payments/stored_value.py` | `StoredValues`: `stored_value`, `stored_value_refundable`, `split_stored_value` |
+| `grooveshop-django-api/src/order/payments/overcharge.py` | `Overcharge`: `held`, `excess_held`, `refundable_excess`, `overcharge_held`, `sync_overcharge` |
+| `grooveshop-django-api/src/order/payments/ledger_entries.py` | `LedgerEntries` (writes): `record_charge`, `record_cod_collection`, `record_refund`, `record_refund_reversal`, `record_chargeback`, `settle_attempt`, `ensure_charge`, `cod_refund_reference`, `has_cod_refund` |
 | `grooveshop-django-api/src/order/models/refund_attempt.py` | `RefundAttempt` (kinds `PROVIDER`, `STORED_VALUE`; `PENDING`, `SETTLED`, `DECLINED`; `reason_code`, `request_id`), `RefundReason`, `reconcile_after`, `live`, `overdue`, `stalled`, `with_provider_key`, `provider_key` |
 | `grooveshop-django-api/src/order/refunds/refund_lines.py` | `plan_pieces`, `held_values`, `covered_units`, `request_of`, `pending_request`: a refund by lines |
 | `grooveshop-django-api/src/order/migrations/0105_refund_reason_request_and_points.py` | `RefundAttempt.reason_code`, `request_id`, `CreditAllocation.points` |
@@ -1284,7 +1287,9 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/lifecycle/tracking.py` | `add_tracking_info` |
 | `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._snapshot_line_discounts`, the line discounts frozen at creation |
 | `grooveshop-django-api/src/order/refunds/service.py` | `RefundService`: `refund_order`, `_claim_refund`, `_allocate_claim`, `_allocate_lines_claim`, `_waiting_error`, `reason_text`, `_attempts_to_resume`, `_pending_request_shares`, `unresumable_reason`, `_require_resumable`, `resumes_a_refund`, `_make_refund`, `book_share`, `_return_stored_value`, `RefundResult`, `_note_refund_declined` |
-| `grooveshop-django-api/src/order/payments/payment.py` | `refund_payment` per provider (Stripe writes `metadata.refund_attempt`), `find_refunds` and `confirm_refund` per provider, `StripePaymentProvider.retrieve_refund`, `refund_attempt_key`, `_ACCEPTED_REFUND_STATUSES`, `money_from_minor_units`, `VIVA_REFUND_TRANSACTION_TYPE_IDS` |
+| `grooveshop-django-api/src/order/payments/provider.py` | `refund_payment`, `find_refunds` and `confirm_refund` (the contract), `money_from_minor_units` |
+| `grooveshop-django-api/src/order/payments/stripe_provider.py` | Stripe's `refund_payment` (writes `metadata.refund_attempt`), `find_refunds`, `confirm_refund`, `StripePaymentProvider.retrieve_refund`, `refund_attempt_key`, `_ACCEPTED_REFUND_STATUSES` |
+| `grooveshop-django-api/src/order/payments/viva_provider.py` | Viva's `refund_payment`, `find_refunds`, `confirm_refund`, `order_viva_codes`, `VIVA_REFUND_TRANSACTION_TYPE_IDS` |
 | `grooveshop-django-api/src/order/webhooks/viva.py` | `_verify_viva_reversal`, `_handle_reversal_created`, `_record_viva_chargeback` |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_post_save` fan-out, `handle_order_refunded`, `handle_order_stored_value_returned` and every other domain receiver |
 | `grooveshop-django-api/src/order/webhooks/stripe.py` | `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed` and every other Stripe receiver |

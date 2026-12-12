@@ -25,7 +25,7 @@ merchant what to ask for is
 | Stock Logs | `order.StockLog` | `src/order/inventory/stock.py: StockManager` (reserve, release, decrement, increment); `src/product/signals.py` for a manual stock edit | **Stock activity** tab on the product (`src/product/admin/stock_history.py: StockLogDataset`) |
 | Order History | `order.OrderHistory` | `OrderHistory.log_*` helpers (`src/order/models/history.py`), called from the order services, webhooks and tasks | **Order History** tab on the order (`src/order/admin/order_inlines.py: OrderHistoryInline`) |
 | Order Item History | `order.OrderItemHistory` | the same module, per line | none |
-| BoxNow Events | `shipping_boxnow.BoxNowParcelEvent` | the BoxNow webhook and the tracking poll (`src/shipping_boxnow/services.py`, `src/shipping_boxnow/tasks.py`) | events tab on the BoxNow shipment (`BoxNowParcelEventInline`) |
+| BoxNow Events | `shipping_boxnow.BoxNowParcelEvent` | the BoxNow webhook and the tracking poll (`src/shipping_boxnow/services/tracking.py`, `src/shipping_boxnow/tasks.py`) | events tab on the BoxNow shipment (`BoxNowParcelEventInline`) |
 | ACS Tracking Events | `shipping_acs.AcsTrackingEvent` | the tracking poll only (`src/shipping_acs/services/tracking.py`); ACS pushes nothing | events tab on the ACS shipment (`AcsTrackingEventInline`) |
 | Viva Webhook Events | `order.VivaWebhookEvent` | `src/order/webhooks/viva.py`, one row per applied delivery | none |
 | Meta CAPI Event Log | `meta_capi.MetaCapiEventLog` | `src/meta_capi/tasks.py` | none |
@@ -143,7 +143,7 @@ Expired.
 | `grooveshop-django-api/src/order/inventory/stock.py` | `StockManager` |
 | `grooveshop-django-api/src/product/admin/stock_history.py` | `StockLogDataset` (store-side stock tab) and the product's stock-history report page |
 | `grooveshop-django-api/src/shipping_boxnow/admin.py` | `BoxNowParcelEventAdmin`, `BoxNowParcelEventInline` |
-| `grooveshop-django-api/src/shipping_acs/admin.py` | `AcsTrackingEventAdmin`, `AcsTrackingEventInline` |
+| `grooveshop-django-api/src/shipping_acs/admin/logs.py`, `grooveshop-django-api/src/shipping_acs/admin/shipment.py` | `AcsTrackingEventAdmin` (`logs.py`), `AcsTrackingEventInline` (`shipment.py`) |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `AcsTracking.poll_shipment_tracking`: the tracking poll that records ACS tracking events |
 | `grooveshop-django-api/src/meta_capi/admin.py` | `MetaCapiEventLogAdmin` |
 | `grooveshop-django-api/src/meta_capi/models.py` | `MetaCapiEventStatus` |
