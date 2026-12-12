@@ -32,10 +32,10 @@ it. The code wins over this page; the per-app map is
   `stacking`, `bxgy`, `scope`, `teasers`, `redemptions`, `results`), with `coupons`,
   `product_offers` and `coupon_picker` beside it.
 - **`order` is one Django app split into subpackages**: `accounting`,
-  `checkout` (`quote.py`: `OrderQuoteService`), `communications`, `enum`,
+  `checkout` (`quote.py`: `OrderQuoteService`, with the quote's parts beside it in `shipping_quote.py`, `pay_way_quote.py` and `quote_types.py`), `communications`, `enum`,
   `inventory`, `lifecycle`, `payments`, `refunds`, `reporting`, `models`,
   `serializers`, `signals`, `views`. order creation lives in
-  `src/order/checkout/service.py` (`CheckoutService`) and payment settlement in
+  `src/order/checkout/service.py` (`CheckoutService`, its checks and field rules in `validation.py` and `order_fields.py`) and payment settlement in
   `src/order/payments/service.py` (`PaymentSettlementService`).
   `src/order/admin/` is a package, one module per model admin
   (`order.py` holds `OrderAdmin`).
@@ -78,8 +78,8 @@ pull request.
 |---|---|
 | `grooveshop-django-api/pyproject.toml` | `[tool.importlinter]` contracts |
 | `grooveshop-django-api/src/settings/__init__.py` | The settings package |
-| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService` |
-| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation and checkout validation |
+| `grooveshop-django-api/src/order/checkout/quote.py`, `grooveshop-django-api/src/order/checkout/shipping_quote.py`, `grooveshop-django-api/src/order/checkout/pay_way_quote.py` | `OrderQuoteService`, `ShippingQuote`, `PayWayQuote` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService`: order creation; `validation.py` holds `CheckoutValidation` |
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: provider payment events and `settle_paid` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: bank-transfer confirmation and cash-on-delivery settlement |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService`: payment after cancel, amount mismatch, payment without order |

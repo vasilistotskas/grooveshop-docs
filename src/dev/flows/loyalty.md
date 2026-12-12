@@ -170,7 +170,7 @@ on the order cannot drift. It checks that the program
 is enabled, the points amount is positive, the currency is supported (EUR or
 USD), the balance covers it, and the resulting discount does not exceed
 `max_discount` — which every caller sets to the **goods after promotions**
-(`OrderQuoteService.threshold_value`), excluding shipping and payment fees.
+(`threshold_value`), excluding shipping and payment fees.
 Points pay for goods, never for shipping or a fee, and the cap is one value
 for the quote, order creation and
 `POST /api/v1/loyalty/redeem` (which reads it from the order's stored items
