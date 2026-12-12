@@ -89,14 +89,14 @@ cannot drift; the detail lives in
 
 `POST /api/v1/cart/reserve-stock` (`src/cart/views/cart.py: reserve_stock`)
 makes the cart's holds exactly its current quantities, through
-`src/order/inventory/stock.py: StockManager.reserve_cart_stock`. One transaction locks the
+`src/order/inventory/reservations.py: StockReservations.reserve_cart_stock`. One transaction locks the
 `Cart` row first (`select_for_update`, the lock checkout takes first), then
 every product the old or the new set touches in pk order, releases **all**
 of the cart's unconsumed holds (expired ones included, each with its
 `StockLog` line) and reserves one `StockReservation` per product, keyed on
 the cart UUID as `session_id`, with a TTL from the store setting
 `STOCK_RESERVATION_TTL_MINUTES` (default 30,
-`StockManager.get_reservation_ttl_minutes`). The holds are replaced, never
+`StockReservations.get_reservation_ttl_minutes`). The holds are replaced, never
 stacked: the cart's own earlier holds never count against it, a retry is
 idempotent, and a line that changed or left the cart is freed in the same
 step. Holds of other carts still count, so two carts exclude each other for
@@ -109,7 +109,7 @@ The `reservation_ids` in the answer are informational: the ids from an
 earlier answer are already released. The storefront calls it as step 1 of
 `app/composables/useCheckoutSubmit.ts: onSubmit`.
 
-At order creation `CheckoutService._consume_stock_for_order` takes the cart's
+At order creation `CheckoutStockConsumption._consume_stock_for_order` takes the cart's
 holds by cart (every unconsumed reservation whose `session_id` is the cart
 UUID), never by id, and reconciles them against the cart rather than
 converting them blindly: a
@@ -153,7 +153,7 @@ uses it and no phone library of its own:
 The storefront always submits E.164; `PHONENUMBER_DEFAULT_REGION` on the
 Django side only matters for input that is not.
 
-Django re-validates in `CheckoutService.validate_shipping_address`: the nine
+Django re-validates in `CheckoutValidation.validate_shipping_address`: the nine
 required fields, an email format check, a phone length band, a country
 check, **an active shipping rate for the chosen carrier, kind and
 country**, and then whatever the chosen carrier adds through
@@ -178,7 +178,7 @@ The country list itself is the full ISO 3166-1 set, seeded by
 country shippable. `src/order/serializers/order_create.py` returns a field-scoped 400 for a
 region in another country; a carrier with no active rate and a cart over
 the rate's weight cap are refused by the checkout quote
-(`src/order/checkout/quote.py`, a `ShippingRefusedError` from
+(`src/order/checkout/shipping_quote.py`, a `ShippingRefusedError` from
 `ShippingService.assert_available` in `src/shipping/services.py`).
 
 Two deliberate asymmetries: the storefront requires a street number that
@@ -252,25 +252,25 @@ when a provider code is present and to `filter_by_shipping_kind` when it
 is not — home delivery is provider-agnostic in checkout, so the second
 form intersects the rules of every carrier that serves the kind.
 
-Order creation and the quote ask one rule for the same answer: `OrderQuoteService.offered_pay_ways`
-(`src/order/checkout/quote.py`) lists the pay ways a shopper is offered for
+Order creation and the quote ask one rule for the same answer: `PayWayQuote.offered_pay_ways`
+(`src/order/checkout/pay_way_quote.py`) lists the pay ways a shopper is offered for
 the chosen delivery (active, through a provider the store holds credentials
 for, not excluded for that delivery), and
-`OrderQuoteService.offered_pay_way` accepts a pay way exactly when it is on
+`PayWayQuote.offered_pay_way` accepts a pay way exactly when it is on
 that list, before the order is created (order creation and the cart's
 checkout calls both ask it).
 A home delivery that names no carrier (the storefront never names one) is
 judged by every carrier that could take it. An order sent without a
 `shippingKind` is a home delivery for the price, the carrier it is assigned
-and this rule alike: all three read `OrderQuoteService.delivery_kind`. A stale
+and this rule alike: all three read `ShippingQuote.delivery_kind`. A stale
 client cannot place an order with a method checkout would never have offered;
 the refusal is 400 `pay_way_unavailable`, its message under `payWayId` on
 order creation.
 
 **Shipping is priced from the rate, never from a setting.** Every
 caller — the quote and order creation —
-goes through `OrderQuoteService.shipping_cost`
-(`src/order/checkout/quote.py`), which calls `ShippingService.quote`. A free-shipping promotion zeroes the price but
+goes through `ShippingQuote.shipping_cost`
+(`src/order/checkout/shipping_quote.py`), which calls `ShippingService.quote`. A free-shipping promotion zeroes the price but
 still calls `ShippingService.assert_available`, so it cannot ship to a
 country the store does not serve. The storefront reads no shipping
 setting either: `shippingPrice` is the live option price or `null`
@@ -279,12 +279,12 @@ retry that blocks the step, not a fallback number.
 `src/cart/serializers/cart.py` requires `country_id` for the same reason.
 
 **Free shipping and a free pay-way fee are judged on one value.**
-`OrderQuoteService.threshold_value(cart_total, discount_total)` is the products
+`threshold_value(cart_total, discount_total)` (`src/order/checkout/quote_types.py`) is the products
 after promotion and coupon discounts, never below zero, excluding shipping
 and the pay-way fee; loyalty points and gift cards are payment, not
 discounts, and do not move it. `ShippingService.quote` makes a rate free
 when that value reaches `ShippingRate.free_shipping_threshold` (a `NULL`
-threshold is never free), and `OrderQuoteService.calculate_payment_method_fee`
+threshold is never free), and `PayWayQuote.calculate_payment_method_fee`
 waives the fee when it reaches a non-zero `PayWay.free_threshold`.
 `OrderQuoteService.quote` computes it once and passes it to both, for every
 caller: the quote (`src/cart/views/cart.py`) and order creation, so the
@@ -375,7 +375,7 @@ and what the order stores).
   (the cart changed in between, or the entry expired) rolls the creation back
   with `ShippingPriceUnresolvedError`; the cart is priced again with nothing
   locked and answered as 409 `total_changed` carrying that quote
-  (`CheckoutService._refuse_unpriced`). This 409 is a separate refusal from the
+  (`CheckoutValidation._refuse_unpriced`). This 409 is a separate refusal from the
   `expectedTotal` comparison below, and its quote is the one the order would
   have been created at. ACS's live price is cached per country, region and
   weight bracket for five minutes (`src/shipping_acs/live_quote.py:
@@ -509,7 +509,7 @@ repeatable): one provider payment settles one order.
 **Products are locked in primary-key order.** Order creation locks every
 product the order touches (cart lines, the session's reservations,
 free-gift products) in one statement ordered by pk
-(`CheckoutService._lock_order_products` calling
+(`CheckoutStockConsumption._lock_order_products` calling
 `src/order/inventory/stock.py: StockManager.lock_products`), before the first
 `OrderItem` insert; the cart-item query locks only the cart lines
 (`of=("self",)`). Two carts holding the same products in different line
@@ -525,7 +525,7 @@ no longer locks products through its join.
 
 Before it creates anything, order creation refuses an online-settled
 order from a customer who already has `ORDER_MAX_UNPAID_ONLINE_ORDERS`
-unpaid online orders waiting (`CheckoutService._enforce_unpaid_order_limit`,
+unpaid online orders waiting (`AgentCheckout._enforce_unpaid_order_limit`,
 per-store setting, default 5, `0` off; the customer is the account, or the
 guest email). The orders counted are
 `src/order/managers/order.py: holding_stock_for_online_payment`: PENDING,
@@ -557,7 +557,7 @@ session, and both the webhook and the return endpoint resolve by
 
 The webhook is a machine-to-machine call that lands on the public schema,
 since Viva knows nothing about the tenant boundary
-(`src/order/webhooks/viva.py: viva_wallet_webhook`). A GET is Viva's
+(`src/order/webhooks/viva/endpoint.py: viva_wallet_webhook`). A GET is Viva's
 verification handshake and returns the tenant's
 `webhook_verification_key` when set, otherwise fetches one from Viva and
 returns that — the stored key is a cache, not a requirement. A POST
@@ -642,7 +642,7 @@ mints is a gift-card purchase's (`StripePaymentProvider.process_payment`,
 behind `supports_payment_intent`). dj-stripe receives webhooks on a per-tenant, UUID-routed
 endpoint, so django-tenants selects the schema and dj-stripe verifies
 against that schema's `WebhookEndpoint` secret. Handlers live in
-`src/order/webhooks/stripe.py`: `payment_intent.succeeded`,
+`src/order/webhooks/stripe/` (`payments.py`, `checkout.py`, `refunds.py`, `disputes.py`): `payment_intent.succeeded`,
 `payment_intent.payment_failed`, `payment_intent.requires_action`,
 `charge.succeeded` / `charge.updated` (the fee, `handle_stripe_charge_fee`),
 `refund.created` / `refund.updated` (one handler, `handle_stripe_refund_made`),
@@ -729,8 +729,8 @@ placeholder) and a cancel URL on this store.
   button on the account's order page
   (`app/components/Storefront/Account/OrderDetail.vue`) and on the order
   confirmation (`CheckoutSuccess.vue`, both designs). A failed payment sends
-  no email (`src/order/webhooks/stripe.py: handle_stripe_payment_failed`,
-  `src/order/webhooks/viva.py: _handle_payment_failed`). A canceled
+  no email (`src/order/webhooks/stripe/payments.py: handle_stripe_payment_failed`,
+  `src/order/webhooks/viva/payments.py: _handle_payment_failed`). A canceled
   payment returns to the order's page.
 - **When it is offered** (`app/utils/orderPayment.ts: offersPaymentLink`):
   `paymentHoldExpiresAt` is set (only while the order is PENDING, online and
@@ -794,7 +794,7 @@ arrived through a real checkout — see
   (section 5); order creation itself takes no payment.
 - **The same checkout again.** A shopper who goes back and orders the same
   thing again gets the cart's unpaid online order back, `201`, instead of a
-  second order holding the same stock: `CheckoutService._resume_same_checkout`,
+  second order holding the same stock: `SameCheckout._resume_same_checkout`,
   under the cart lock and before the cart is validated, compares the
   checkout's fingerprint (`src/order/checkout/resume.py`) with the order's. A
   changed checkout places a new order.
@@ -1010,11 +1010,17 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/order/views/order/create.py`, `grooveshop-django-api/src/order/views/order/payment.py` | `OrderViewSet.create` (`_named_agent_checkout`, `_create_order`; `create.py`), the checkout-session action, `_refusal_response`, `viva_return` (`payment.py`) |
-| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService.create_order_from_cart`, `_create_order_locked`, `_enforce_unpaid_order_limit`, `_lock_order_products`, `_consume_stock_for_order`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping`, `_refuse_unpriced`, `validate_shipping_address` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService.create_order_from_cart`, `_create_order_locked`, `_quote_under_lock`, `_require_quoted_total`, `_resolve_live_shipping` |
+| `grooveshop-django-api/src/order/checkout/validation.py` | `CheckoutValidation._refuse_unpriced`, `validate_shipping_address` |
+| `grooveshop-django-api/src/order/checkout/stock_consumption.py` | `CheckoutStockConsumption._lock_order_products`, `_consume_stock_for_order` |
+| `grooveshop-django-api/src/order/checkout/agent_checkout.py`, `grooveshop-django-api/src/order/checkout/same_checkout.py` | `AgentCheckout._enforce_unpaid_order_limit`; `SameCheckout._resume_same_checkout` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment`, `confirm_offline_payment` |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService.flag_payment_mismatch` |
 | `grooveshop-django-api/src/order/checkout/attribution_service.py` | `OrderAttributionService`: `input_from_request`, `classify_for_store`, `record` |
-| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService`: `quote`, `shipping_cost`, `threshold_value`, `free_shipping_progress`, `calculate_payment_method_fee`, `offered_pay_ways`, `delivery_kind`, `resolve_live_shipping`; `CheckoutQuote`, `ExpectedTotal` |
+| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService`: `quote`, `resolve_live_shipping` |
+| `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `ShippingQuote`: `shipping_cost`, `free_shipping_progress`, `delivery_kind` |
+| `grooveshop-django-api/src/order/checkout/pay_way_quote.py` | `PayWayQuote`: `calculate_payment_method_fee`, `offered_pay_ways`, `offered_pay_way` |
+| `grooveshop-django-api/src/order/checkout/quote_types.py` | `threshold_value`, `CheckoutQuote`, `ExpectedTotal`, `FreeShippingProgress` |
 | `grooveshop-django-api/src/order/serializers/quote.py` | `CartQuoteSerializer`, the quote's response |
 | `grooveshop-django-api/src/order/enum/create_error.py` | `TOTAL_CHANGED_CODE`, `OrderCreateErrorType` |
 | `grooveshop-django-api/src/shipping/enum/refusal.py` | `ShippingRefusal`: the quote's coded delivery refusals |
@@ -1048,16 +1054,18 @@ is section 3.4 of [Order system: what an order records when it is created](/dev/
 | `grooveshop-django-api/src/order/payments/provider.py` | `PaymentProvider` capabilities, `money_from_minor_units`, `provider_amount` |
 | `grooveshop-django-api/src/order/payments/stripe_provider.py` | `StripePaymentProvider` (`create_checkout_session`, `process_payment` for a gift-card purchase) |
 | `grooveshop-django-api/src/order/payments/viva_provider.py` | `VivaWalletPaymentProvider` (`landed_charges`) |
-| `grooveshop-django-api/src/order/webhooks/viva.py` | Verification handshake, tenant candidate resolution, event handlers 1796/1797/1798 and the dispute event 2054 (`_handle_account_transaction_event`), `_verify_viva_reversal` |
+| `grooveshop-django-api/src/order/webhooks/viva/endpoint.py`, `grooveshop-django-api/src/order/webhooks/viva/verification.py`, `grooveshop-django-api/src/order/webhooks/viva/tenants.py` | The endpoint and verification handshake (`endpoint.py`), the source-IP and signature checks and `_verify_viva_reversal` (`verification.py`), tenant candidate resolution (`tenants.py`) |
+| `grooveshop-django-api/src/order/webhooks/viva/payments.py`, `grooveshop-django-api/src/order/webhooks/viva/reversals.py`, `grooveshop-django-api/src/order/webhooks/viva/disputes.py`, `grooveshop-django-api/src/order/webhooks/viva/gift_cards.py` | Event handlers 1796/1797/1798 (`payments.py`, `reversals.py`), the dispute event 2054 (`_handle_account_transaction_event`, `disputes.py`), gift card purchases (`gift_cards.py`) |
 | `grooveshop-django-api/src/order/models/viva_webhook_event.py` | Viva idempotency table |
-| `grooveshop-django-api/src/order/webhooks/stripe.py` | Every dj-stripe receiver |
+| `grooveshop-django-api/src/order/webhooks/stripe/` | Every dj-stripe receiver: `payments.py`, `checkout.py`, `refunds.py`, `disputes.py`; `lookup.py` finds the order for an intent |
 | `grooveshop-django-api/src/order/signals/handlers.py` | The order signal chain |
 | `grooveshop-django-api/src/order/checkout/attribution.py` | `classify`, the `KNOWN_SOURCES` / `CLICK_ID_PARAMS` registries, `source_label` |
 | `grooveshop-django-api/src/order/models/attribution.py` | `OrderAttribution` |
 | `grooveshop-django-api/src/order/enum/attribution.py` | `OrderSourceType` |
 | `grooveshop-django-api/src/order/serializers/order_create.py`, `grooveshop-django-api/src/order/serializers/order.py` | `OrderAttributionInputSerializer` (write, `order_create.py`), `OrderAttributionSerializer` (read, `order.py`) |
 | `grooveshop-django-api/src/order/filters.py` | `source` and `sourceType` order filters |
-| `grooveshop-django-api/src/order/inventory/stock.py` | `StockManager.reserve_cart_stock` (a cart's holds replaced under the cart lock), convert, decrement, increment, cleanup, `lock_products` |
+| `grooveshop-django-api/src/order/inventory/reservations.py` | `StockReservations.reserve_cart_stock` (a cart's holds replaced under the cart lock), `convert_reservation_to_sale`, `cleanup_expired_reservations` |
+| `grooveshop-django-api/src/order/inventory/stock.py` | `StockManager.decrement_stock`, `increment_stock`, `lock_products` |
 | `grooveshop-django-api/src/pay_way/services.py` | `is_provider_configured`, `filter_by_carrier`, `filter_by_shipping_kind` |
 | `grooveshop-django-api/src/pay_way/enum/settlement.py` | `PaySettlement` and why the old booleans were replaced |
 | `grooveshop-django-api/src/pay_way/migrations/0019_seed_default_pay_ways.py` | Which pay-ways a fresh tenant gets |

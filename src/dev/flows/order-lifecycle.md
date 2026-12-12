@@ -405,10 +405,10 @@ could not reconstruct.
 | A cancel (`cancel_order` → `_refund_canceled_order`) | After the cancel has committed, `refund_order(amount=None)`: everything still refundable, for an order with a `payment_id` and a pay way that is paid or still holds refundable money. A refusal before any provider call (a dispute open, nothing left, no credentials) is written to the order's history in plain words and returned as `refund_info["refunded"] = False`; `refund_info["dispute_open"]` says the refund waits for the dispute |
 | The admin's `mark_as_canceled` bulk action | The same path. It calls `cancel_order(order, customer_initiated=False)` with no `refund_payment` argument, and the parameter **defaults to `True`**, so bulk-cancelling a paid order does refund it |
 | `POST /api/v1/order-items/{id}/restock` (`src/order/views/item.py: restock`) and the **Restock returned items** detail action (`src/order/admin/order_status_actions.py: OrderStatusActionsMixin.restock_returned`, `RestockReturnedForm`) | Staff only, on a DELIVERED, COMPLETED or RETURNED order (`RETURN_HANDLING_STATUSES`). Puts returned units back in stock and records them on the line (`refunded_quantity`, `is_refunded`), both through `OrderItem.refund` (`src/order/models/item.py`), which the return dialog's restock switch calls too; when a reason is given, it is appended to `OrderItem.notes` (`Restock reason: <reason>`) under the line's row lock on every path. A refused restock answers 400 (logged at INFO) and an unexpected failure is a logged 500. It **moves no money**: a line's snapshot price is not what the customer paid for it (tax, shared discounts, shipping), so money is decided at order level |
-| Stripe `refund.created` / `refund.updated` (`src/order/webhooks/stripe.py: handle_stripe_refund_made`) | One REFUND per Stripe refund id (`re_...`), the key the in-app refund, the reconciliation lookup and `refund.failed` all use, so a refund is one row however it arrives. Whether it counts is read from Stripe's current state (`StripePaymentProvider.retrieve_refund`), never from the event: `succeeded` and `pending` book (`_ACCEPTED_REFUND_STATUSES`), anything else books nothing. A refund carrying our attempt key in `metadata.refund_attempt` settles exactly that attempt (`RefundAttempt.objects.with_provider_key`); one without it (a dashboard refund) settles the PENDING attempt of the same charge and amount, whatever its age, or is booked as a refund nobody claimed. A refund of a payment the ledger does not hold yet raises, so Stripe redelivers it. A Stripe error on the read propagates for the same reason |
+| Stripe `refund.created` / `refund.updated` (`src/order/webhooks/stripe/refunds.py: handle_stripe_refund_made`) | One REFUND per Stripe refund id (`re_...`), the key the in-app refund, the reconciliation lookup and `refund.failed` all use, so a refund is one row however it arrives. Whether it counts is read from Stripe's current state (`StripePaymentProvider.retrieve_refund`), never from the event: `succeeded` and `pending` book (`_ACCEPTED_REFUND_STATUSES`), anything else books nothing. A refund carrying our attempt key in `metadata.refund_attempt` settles exactly that attempt (`RefundAttempt.objects.with_provider_key`); one without it (a dashboard refund) settles the PENDING attempt of the same charge and amount, whatever its age, or is booked as a refund nobody claimed. A refund of a payment the ledger does not hold yet raises, so Stripe redelivers it. A Stripe error on the read propagates for the same reason |
 | Stripe `charge.refunded` (`handle_stripe_charge_refunded`) | Books no order refund: its cumulative `amount_refunded` names no refund. It only voids a purchased gift card once the refunds reach the purchase amount |
 | Stripe `refund.failed` and its siblings (`handle_stripe_refund_failed`) | Acts only on a refund Stripe NOW reports `failed` or `canceled` (`retrieve_refund`). One REFUND_REVERSAL keyed on the refund id, capped at what the ledger holds as refunded on that charge; `payment_status` derived again; a staff NOTE and the `ops.refund_failed` operational email (the store's switch). The refund's allocation is scaled down by everything reversed (`credit_allocation.free_reversed`): a credit not issued yet is issued for what stands, one already issued stays and is listed by the store dashboard until an accountant cancels it, and a refund the receipt was netted by leaves the receipt understated (see [Credit allocation](#credit-allocation)). The customer email, the gift-card credit and the points released stand |
-| Viva event 1797 (`src/order/webhooks/viva.py: _handle_reversal_created`) | A refund made anywhere, the Viva dashboard included; see below |
+| Viva event 1797 (`src/order/webhooks/viva/reversals.py: _handle_reversal_created`) | A refund made anywhere, the Viva dashboard included; see below |
 
 **`refund_order(order, amount=None, reason="", *, repayment_reference="", lines=(), include_shipping=False, reason_code="", retry_request_id=None)`**
 (`src/order/refunds/service.py`) runs in three steps, so that **no transaction is
@@ -824,7 +824,7 @@ on the lines it covers, not on every line: the engine splits each applied
 promotion over the cart lines in its scope
 (`src/promotion/engine/stacking.py: clamp`, reported as
 `CartDiscountResult.line_discounts`), both checkout paths freeze that on the
-order lines (`src/order/checkout/service.py: CheckoutService._snapshot_line_discounts`), and
+order lines (`src/order/checkout/order_fields.py: CheckoutOrderFields._snapshot_line_discounts`), and
 the loyalty redemption, being order-wide, is spread over the value left on
 every line (`src/order/checkout/discounts.py: spread_by_remaining_value`). One rule
 (`src/order/checkout/discounts.py: allocate_capped`, largest remainder to the cent)
@@ -944,7 +944,7 @@ tenant), so it is booked and flagged like any second payment. The staff **Return
 first (`PaymentLedger.plan_refund`), so it cannot target the second payment
 by itself. The refund and
 dispute events find the order through the ledger's CHARGE row for the intent
-(`src/order/webhooks/stripe.py: _locked_order_for_stripe_intent`), so an event on
+(`src/order/webhooks/stripe/lookup.py: _locked_order_for_stripe_intent`), so an event on
 the second intent reaches the ledger and moves the flag. The full rule is §7.3
 of [the payment ledger page](/dev/django/reference/order/payment-ledger).
 
@@ -1025,7 +1025,8 @@ online payment. Nothing happens at the moment the payment fails.
 
 Because an unpaid online order holds stock for the whole never-completed
 window, how many one customer can have waiting is bounded per store:
-`CheckoutService._enforce_unpaid_order_limit`, step 2.3 of
+`AgentCheckout._enforce_unpaid_order_limit`
+(`src/order/checkout/agent_checkout.py`), step 2.3 of
 `create_order_from_cart`, refuses a new order with an online
 settlement when the account (or, for a guest, the email, compared
 case-insensitively among guest orders) already has
@@ -1287,14 +1288,14 @@ flight. See [Checkout & payment](/dev/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: `confirm_offline_payment`, `settle_cod_payment` |
 | `grooveshop-django-api/src/order/payments/payment_poll.py` | `PaymentPollService._apply_polled_payment_status` |
 | `grooveshop-django-api/src/order/lifecycle/tracking.py` | `add_tracking_info` |
-| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._snapshot_line_discounts`, the line discounts frozen at creation |
+| `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._snapshot_line_discounts`, the line discounts frozen at creation |
 | `grooveshop-django-api/src/order/refunds/service.py` | `RefundService`: `refund_order`, `_claim_refund`, `_allocate_claim`, `_allocate_lines_claim`, `_waiting_error`, `reason_text`, `_attempts_to_resume`, `_pending_request_shares`, `unresumable_reason`, `_require_resumable`, `resumes_a_refund`, `_make_refund`, `book_share`, `_return_stored_value`, `RefundResult`, `_note_refund_declined` |
 | `grooveshop-django-api/src/order/payments/provider.py` | `refund_payment`, `find_refunds` and `confirm_refund` (the contract), `money_from_minor_units` |
 | `grooveshop-django-api/src/order/payments/stripe_provider.py` | Stripe's `refund_payment` (writes `metadata.refund_attempt`), `find_refunds`, `confirm_refund`, `StripePaymentProvider.retrieve_refund`, `refund_attempt_key`, `_ACCEPTED_REFUND_STATUSES` |
 | `grooveshop-django-api/src/order/payments/viva_provider.py` | Viva's `refund_payment`, `find_refunds`, `confirm_refund`, `order_viva_codes`, `VIVA_REFUND_TRANSACTION_TYPE_IDS` |
-| `grooveshop-django-api/src/order/webhooks/viva.py` | `_verify_viva_reversal`, `_handle_reversal_created`, `_record_viva_chargeback` |
+| `grooveshop-django-api/src/order/webhooks/viva/verification.py`, `grooveshop-django-api/src/order/webhooks/viva/reversals.py` | `_verify_viva_reversal` (`verification.py`), `_handle_reversal_created`, `_record_viva_chargeback` (`reversals.py`) |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_post_save` fan-out, `handle_order_refunded`, `handle_order_stored_value_returned` and every other domain receiver |
-| `grooveshop-django-api/src/order/webhooks/stripe.py` | `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed` and every other Stripe receiver |
+| `grooveshop-django-api/src/order/webhooks/stripe/refunds.py` | `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed`; the other Stripe receivers sit beside it in `payments.py`, `checkout.py` and `disputes.py` |
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones (in `fiscal.py`), `send_refund_confirmation_email` and `_claim_refund_email` |

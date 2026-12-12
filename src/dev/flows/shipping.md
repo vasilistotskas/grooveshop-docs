@@ -175,7 +175,7 @@ Resolution is one module, `src/shipping/zones.py`:
 Every gate below reads `destination_rates`, and the quote and both
 order-creation paths pass the order's region for a home delivery. The quote
 resolves the carrier once and hands it to the order
-(`CheckoutQuote.shipping_choice`, `CheckoutService._assign_shipping_provider`),
+(`CheckoutQuote.shipping_choice`, `CheckoutOrderFields._assign_shipping_provider`),
 so the price charged and the carrier assigned come from the same zone, and
 the automatic pick considers only carriers the quote's gate takes
 (`carrier_offers`). A carrier that has the rate elsewhere in the country but not in
@@ -266,7 +266,7 @@ rest is built on it:
 
 | Method | Role |
 |---|---|
-| `quote(...) -> Money` | Price, evaluated in a fixed order: availability (`ShippingUnavailableError`), weight cap (`ShippingWeightExceededError`), free-shipping threshold (judged on `OrderQuoteService.threshold_value`, see [Checkout and payment](/dev/flows/checkout-and-payment#_4-shipping-method-decides-which-pay-ways-exist)), then the adapter's `live_quote` or the rate's `price` |
+| `quote(...) -> Money` | Price, evaluated in a fixed order: availability (`ShippingUnavailableError`), weight cap (`ShippingWeightExceededError`), free-shipping threshold (judged on `threshold_value`, see [Checkout and payment](/dev/flows/checkout-and-payment#_4-shipping-method-decides-which-pay-ways-exist)), then the adapter's `live_quote` or the rate's `price` |
 | `assert_available(...)` | Availability and cap without a price; used when a free-shipping promotion zeroes the cost, so a promo can never ship to a country the store does not serve |
 | `shippable_country_codes()` | Countries with at least one active rate whose carrier passes the quote's gate (`shipping.zones.offered`; one adapter answer per carrier and kind, `kind_enabled_countries`), ordered by `Country.sort_order`; backs `GET /api/v1/country?shippable=true` (`src/country/filters.py`), which returns nothing on the platform host |
 | `resolve_home_delivery_provider(country_code, weight_grams, region_id)` | The active home-delivery carrier with the lowest `priority` in the destination's zone; when none is in the region's zone, the country's, so the refusal names the region |
@@ -334,8 +334,8 @@ heavy cart to a capped destination (BoxNow Cyprus, 4000 g) gets a
 disabled option with a reason instead of a silently empty step. Rows
 sort by `(priority, provider_code)`.
 
-Order pricing goes through the same service. `OrderQuoteService.shipping_cost`
-(`src/order/checkout/quote.py`) is the single entry point for every caller
+Order pricing goes through the same service. `ShippingQuote.shipping_cost`
+(`src/order/checkout/shipping_quote.py`) is the single entry point for every caller
 (`POST /cart/quote` in `src/cart/views/cart.py`, and order creation) and
 calls `ShippingService.quote`; `OrderQuoteService.quote` hands it the
 threshold value, so the quote and the order agree for the same pricing inputs. The inputs can change
@@ -369,7 +369,7 @@ yet:
    classification, stacking and clamp over a one-line cart priced at
    `final_price`, with the live automatic promotions only (no code; a
    `first_order_only` promotion is left out, as for any anonymous cart).
-3. The order value is `OrderQuoteService.threshold_value` of that price
+3. The order value is `threshold_value` of that price
    after the discount, so a carrier's threshold is judged as checkout
    judges it, and the promotion's `free_shipping` waives every carrier.
 4. `cheapest_delivery` runs `available_options` once per standing
@@ -1382,11 +1382,11 @@ move `Order.status`, which the carrier events drive separately.
 - **Every availability check goes through `ShippingService.active_rate`**:
   options, quotes, promo free shipping, the shippable-country filter and
   order validation cannot disagree about what a store ships.
-- **`OrderQuoteService.shipping_cost` and
-  `CheckoutService._assign_shipping_provider` resolve `home_delivery` through
+- **`ShippingQuote.shipping_cost` and
+  `CheckoutOrderFields._assign_shipping_provider` resolve `home_delivery` through
   `resolve_home_delivery_provider`**, so the price charged and the carrier
   assigned always agree; a missing `shippingKind` is a home delivery for both
-  (`OrderQuoteService.delivery_kind`).
+  (`ShippingQuote.delivery_kind`).
 - **A BoxNow locker must be in the order's country**; an unsynced locker is
   accepted, a mismatched one is not.
 - **Operational alerts are `ops.*` email types** sent through
@@ -1536,8 +1536,11 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping/admin.py` | `ShippingZoneAdmin` with `ShippingRateInline`; `ShippingProviderAdmin` |
 | `grooveshop-django-api/src/shipping/carriers/flat_rate.py` | Merchant-fulfilled, lifecycle-only adapter |
 | `grooveshop-django-api/src/country/filters.py` | `?shippable=true` |
-| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.shipping_cost`, `threshold_value`, `delivery_kind`, `resolve_live_shipping` |
-| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._assign_shipping_provider`, `_resolve_live_shipping` |
+| `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `ShippingQuote.shipping_cost`, `delivery_kind` |
+| `grooveshop-django-api/src/order/checkout/quote_types.py` | `threshold_value` |
+| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.resolve_live_shipping` |
+| `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._assign_shipping_provider` |
+| `grooveshop-django-api/src/order/checkout/service.py` | `CheckoutService._resolve_live_shipping` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment` |
 | `grooveshop-django-api/src/order/payments/ledger_entries.py` | `LedgerEntries.record_cod_collection` |
 | `grooveshop-django-api/src/shipping/factories.py` | `django_get_or_create = ("code",)` — the defaults trap |

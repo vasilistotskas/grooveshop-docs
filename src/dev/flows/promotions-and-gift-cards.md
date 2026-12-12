@@ -220,11 +220,11 @@ store's `getOfferNearMisses`).
 ### Free shipping: one distance
 
 A cart can reach free shipping two ways, and checkout
-(`OrderQuoteService.shipping_cost`) honours both: a live FREE_SHIPPING promotion
+(`ShippingQuote.shipping_cost`) honours both: a live FREE_SHIPPING promotion
 waives every carrier's price (`free=promotion_result.free_shipping`), and a
 carrier's `ShippingRate.free_shipping_threshold` zeroes that carrier and kind
-once `OrderQuoteService.threshold_value` reaches it. The cart tells the shopper ONE distance,
-`freeShippingProgress`, decided by `OrderQuoteService.free_shipping_progress` with
+once `threshold_value` reaches it. The cart tells the shopper ONE distance,
+`freeShippingProgress`, decided by `ShippingQuote.free_shipping_progress` with
 those same two rules, so the line cannot promise what checkout will not give:
 
 ```mermaid
@@ -692,7 +692,7 @@ total, over the order's life. The provider refund only ever covers the
 provider-charged remainder.
 
 A refund of a gift-card **purchase** is a Viva 1797 against the purchase
-(`src/order/webhooks/viva.py: _process_gift_card_purchase_event`),
+(`src/order/webhooks/viva/gift_cards.py: _process_gift_card_purchase_event`),
 verified by the same `_verify_viva_reversal` as an order refund but bound
 to the purchase's own order code, since that code is visible to the buyer.
 A Refund Claimed type (the cardholder's bank taking the money back) voids
@@ -903,7 +903,8 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/cart/views/cart.py` | `apply_coupon`, `remove_coupon`, `list_coupons`, `quote` |
 | `grooveshop-django-api/src/giftcard/throttles.py` | `GiftCardCheckThrottle`, `GiftCardCodeThrottle`, `gift_card_code_throttles` |
 | `grooveshop-django-api/src/order/checkout/service.py` | Where order creation runs the locked evaluation, `record_redemptions` and `clear_after_order` |
-| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.quote`, `threshold_value`, `free_shipping_progress`, `FreeShippingProgress` |
+| `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.quote` |
+| `grooveshop-django-api/src/order/checkout/quote_types.py`, `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `threshold_value`, `FreeShippingProgress` (`quote_types.py`), `ShippingQuote.free_shipping_progress` (`shipping_quote.py`) |
 | `grooveshop-django-api/src/shipping/services.py` | `free_threshold_rates`, `initial_country_code` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | `free_shipping_progress`, `promotion_near_miss` (with `freeShipping`) |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Shipping/FreeShippingNotice.vue` | The default free-shipping line and meter |
@@ -913,7 +914,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `handle_purchase_reversal`, expiry, `sync_pause` |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
-| `grooveshop-django-api/src/order/webhooks/viva.py` | `_process_gift_card_purchase_event`: purchase refunds accumulated, card voided at the purchase amount |
+| `grooveshop-django-api/src/order/webhooks/viva/gift_cards.py` | `_process_gift_card_purchase_event`: purchase refunds accumulated, card voided at the purchase amount |
 | `grooveshop-django-api/src/giftcard/tasks.py` | Delivery, receipts, reminders, expiry, refund credit |
 | `grooveshop-django-api/src/giftcard/admin.py` | `save_model` issuing, Resend delivery action |
 | `grooveshop-django-api/src/giftcard/views.py` | `check`, `purchase`, `purchase_status`, `mine` |
