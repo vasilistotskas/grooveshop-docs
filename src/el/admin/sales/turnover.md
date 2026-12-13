@@ -82,5 +82,5 @@ description: Δείτε τον τζίρο σας για όποια περίοδ�
 - [Παραγγελίες](/el/admin/sales/orders)
 - [Επιστροφές χρημάτων και αμφισβητήσεις](/el/admin/sales/refunds-and-disputes)
 - [Αποδείξεις και πιστωτικά παραστατικά](/el/admin/sales/receipts)
-- [Πίνακας Ελέγχου](/el/admin/getting-started/dashboard)
+- [Πίνακας ελέγχου](/el/admin/getting-started/dashboard)
 - [Ρόλοι και ομάδα](/el/admin/getting-started/roles-and-team)

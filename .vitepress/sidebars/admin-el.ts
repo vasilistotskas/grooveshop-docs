@@ -51,7 +51,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Ειδοποιήσεις', link: '/el/admin/customers/notifications' },
       { text: 'Εταιρικοί πελάτες', link: '/el/admin/customers/business-customers' },
       { text: 'Ομάδες πελατών & τιμοκατάλογοι', link: '/el/admin/customers/groups-and-price-lists' },
-      { text: 'Πιστότητα', link: '/el/admin/customers/loyalty' },
+      { text: 'Loyalty', link: '/el/admin/customers/loyalty' },
       { text: 'Συνδρομές newsletter', link: '/el/admin/customers/subscriptions' },
       { text: 'Εξαγωγή δεδομένων (GDPR)', link: '/el/admin/customers/data-exports' },
     ],
@@ -70,7 +70,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     text: 'Περιεχόμενο',
     items: [
       { text: 'Σελίδες', link: '/el/admin/content/pages' },
-      { text: 'Δημιουργός σελίδων', link: '/el/admin/content/page-builder' },
+      { text: 'Page Builder', link: '/el/admin/content/page-builder' },
       { text: 'Κείμενα καταστήματος', link: '/el/admin/content/storefront-texts' },
       {
         text: 'Blog',
