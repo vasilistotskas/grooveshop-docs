@@ -170,7 +170,8 @@ Declared in `grooveshop-django-api/src/settings/domain.py`:
 | Signed in, but not on that store's team | 403 page, no consent form |
 | A superuser with no authenticator yet | Asked to set one up in the admin first |
 | One staff member's AI app already has `STAFF_AGENT_WAITING_PROPOSALS_LIMIT` waiting proposals in the store | 409 `too_many_proposals`: decide waiting proposals in the admin or wait for them to expire |
-| The record a waiting proposal would overwrite changed since it was proposed (or the action's serializer changed across a deploy) | 409 `proposal_stale`: nothing is applied; the AI app must propose it again |
+| The record a waiting proposal would overwrite changed since it was proposed, or the action now reads the stored input as another value (a deploy changed its serializer) | 409 `proposal_stale`: nothing is applied; the AI app must propose it again |
+| The stored input no longer validates against the action (a deploy tightened it) | 400 with the field errors (`_still_reads`, `src/agent/actions/proposals.py`): nothing is applied and the proposal keeps waiting until it is declined or expires |
 | Django down | Gateway 503 on verification; `unavailable` on a tool |
 
 ## The page editor's assistant

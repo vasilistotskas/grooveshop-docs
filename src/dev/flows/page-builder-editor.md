@@ -467,7 +467,7 @@ every design draws the preview with its own components and chrome.
   store's grids and gaps are unchanged, and it does not depend on a design
   passing attributes to its root; a shopper's page has none. A click on a
   section selects it (`pick`), whatever it was on. On the canvas only,
-  `PageSection/Renderer.vue` calls `provideBuilderPartMark()`, and
+  `PageSection/Renderer.vue` calls `provideBuilderMark()`, and
   `useBuilderMark` (`app/composables/useBuilderMark.ts`) marks any
   static part's own element from the `nodeId` that `sectionProps`
   (`shared/builder/props.ts`) attaches to its props — at any depth, so a click

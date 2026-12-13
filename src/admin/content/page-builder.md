@@ -361,7 +361,7 @@ A line the store has no data for is left out, and the section disappears when no
 
 The section draws nothing when the newsletter is switched off or when the chosen newsletter cannot take sign-ups (deleted, inactive, not a newsletter topic, or — when **Newsletter** is left empty — the store has no default newsletter topic; see [Newsletter subscriptions](/admin/customers/subscriptions#put-a-newsletter-form-on-the-store)).
 
-**A page shows one newsletter form.** The footer of your store has a newsletter form too. On a page that has a **Newsletter sign-up** section, the footer's form is not shown, so the visitor sees one form and not two. Every other page keeps the footer's form. This holds in both designs.
+**A page shows one newsletter form.** The footer of your store has a newsletter form too. On a page where a **Newsletter sign-up** section shows its form, the footer's form is not shown, so the visitor sees one form and not two. Every other page keeps the footer's form, including a page whose section draws nothing (see above). This holds in both designs.
 
 ## Show blog categories as tiles
 
