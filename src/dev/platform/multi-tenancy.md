@@ -62,10 +62,13 @@ the `history_user` on simple-history tables.
 
 **Django.** `django_tenants.middleware.main.TenantMainMiddleware` looks the
 request host up in `TenantDomain` and switches the connection's search
-path. It runs third in `MIDDLEWARE`: `src/core/middleware/health_probe.py`
+path. It runs fifth in `MIDDLEWARE`: `src/core/middleware/health_probe.py`
 answers kubelet probes first (their `Host` is a pod IP that no row can
-match), and `src/tenant/internal.py: InternalDomainsMiddleware` answers the
-cluster-internal domains feed second. Immediately after resolution
+match), `src/core/middleware/correlation_id.py` and
+`src/core/middleware/access_log.py` run outside tenant resolution next, and
+`src/tenant/internal.py: InternalRoutesMiddleware` answers the cluster-internal
+route table (the media-stream domains feed and the releases sync endpoint)
+fourth. Immediately after resolution
 `src/tenant/middleware.py: SuspendedTenantMiddleware` returns 503 for an
 inactive store, and `TenantCookieDomainMiddleware` rewrites the session and
 CSRF cookie `Domain` to the request host's registrable scope on the way
@@ -402,7 +405,7 @@ are the bugs it exists to catch.
 | `grooveshop-django-api/src/settings/application.py`, `grooveshop-django-api/src/settings/database.py` | `SHARED_APPS`, `TENANT_APPS`, `MIDDLEWARE` (application); `DATABASE_ROUTERS`, `PUBLIC_SCHEMA_URLCONF` (database) |
 | `grooveshop-django-api/src/tenant/middleware.py` | Suspension, cookie domain, CSRF origin rule |
 | `grooveshop-django-api/src/tenant/middleware_ws.py` | WebSocket tenant resolution |
-| `grooveshop-django-api/src/tenant/internal.py` | Internal domains feed and token check |
+| `grooveshop-django-api/src/tenant/internal.py` | `InternalRoutesMiddleware` route table (domains feed and releases sync) and token check |
 | `grooveshop-django-api/src/tenant/views.py` | `tenant_resolve` |
 | `grooveshop-django-api/src/tenant/serializers.py` | `TenantConfigSerializer`, folded gates, domain derivation |
 | `grooveshop-django-api/src/tenant/features.py` | `STORE_FEATURES`, `effective_features`: what `features` on the resolve payload says |

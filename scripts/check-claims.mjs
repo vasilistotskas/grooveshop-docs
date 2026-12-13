@@ -473,7 +473,7 @@ const problems = []
 for (const what of SIDEBAR?.unreadable ?? []) {
   problems.push(`could not read ${what}: it moved or its shape changed, so update adminSidebar() in scripts/check-claims.mjs`)
 }
-const stats = { paths: 0, screens: 0 }
+const stats = { paths: 0, screens: 0, guides: 0 }
 
 /** A citation that looks like a path: has a slash or a known code extension. */
 const PATH_RE = /`([A-Za-z0-9_.\-/]+\.(?:py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|json|html|txt|toml|lock|mod|sh))(?::[^`]*)?`/g
@@ -579,7 +579,103 @@ for (const file of walk(SRC, /\.md$/)) {
   })
 }
 
-console.log(`check-claims: ${stats.paths} path(s) and ${stats.screens} sidebar path(s) checked`)
+const WHATS_NEW_NON_ENTRY_FILES = new Set(['README.md', 'entry.schema.json', 'glossary.yaml'])
+const PUBLIC_SERVICE_REPOS = REPOS.filter(r => !SCOPED_ONLY.has(r))
+
+/** Extract every `link: '...'` / `link: "..."` from a VitePress admin sidebar file. */
+function readSidebarLinks(filePath) {
+  if (!existsSync(filePath)) return null
+  const src = readFileSync(filePath, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+  const links = new Set()
+  for (const m of src.matchAll(/\blink\s*:\s*(?:'([^']*)'|"([^"]*)")/g)) {
+    const link = m[1] ?? m[2]
+    if (link) links.add(link)
+  }
+  return links.size ? links : null
+}
+
+/** Read a top-level `guide` scalar from a What's New YAML entry, or null when unset. */
+function readEntryGuide(yamlText) {
+  for (const line of yamlText.split(/\r?\n/)) {
+    const m = /^guide\s*:\s*(.*)$/.exec(line)
+    if (!m) continue
+    const raw = m[1].trim()
+    if (!raw || raw === 'null' || raw === '~') return null
+    if (raw.startsWith('\'')) {
+      const quoted = /^'((?:''|[^'])*)'(?:\s+#.*)?$/.exec(raw)
+      const val = quoted ? quoted[1].replaceAll('\'\'', '\'') : raw.slice(1)
+      return val || null
+    }
+    if (raw.startsWith('"')) {
+      const quoted = /^"((?:\\.|[^"\\])*)"(?:\s+#.*)?$/.exec(raw)
+      if (quoted) {
+        try {
+          return JSON.parse(`"${quoted[1]}"`) || null
+        }
+        catch {
+          return quoted[1] || null
+        }
+      }
+      return raw.slice(1) || null
+    }
+    const val = raw.replace(/\s+#.*$/, '').trim()
+    if (!val || val === 'null' || val === '~') return null
+    return val
+  }
+  return null
+}
+
+/**
+ * Every `whats-new/*.yaml` entry in the four public service repositories whose
+ * `guide` is set must resolve to a page listed in BOTH admin sidebars (en as
+ * given; el prefixed with `/el`).
+ */
+function checkWhatsNewGuides() {
+  const entriesWithGuide = []
+  for (const repoName of PUBLIC_SERVICE_REPOS) {
+    if (!present.includes(repoName)) continue
+    const dir = join(repoDir(repoName), 'whats-new')
+    if (!existsSync(dir)) continue
+    if (!statSync(dir).isDirectory()) {
+      problems.push(`${repoName}/whats-new  exists but is not a directory`)
+      continue
+    }
+    for (const name of readdirSync(dir).sort()) {
+      if (WHATS_NEW_NON_ENTRY_FILES.has(name)) continue
+      if (!/\.ya?ml$/i.test(name)) continue
+      const full = join(dir, name)
+      if (!statSync(full).isFile()) continue
+      const guide = readEntryGuide(readFileSync(full, 'utf8'))
+      if (guide !== null) entriesWithGuide.push({ file: `${repoName}/whats-new/${name}`, guide })
+    }
+  }
+  if (!entriesWithGuide.length) return
+
+  const enLinks = readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-en.ts'))
+  const elLinks = readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-el.ts'))
+  if (!enLinks || !elLinks) {
+    problems.push('could not read the admin sidebars (.vitepress/sidebars/admin-en.ts and .vitepress/sidebars/admin-el.ts): update checkWhatsNewGuides() in scripts/check-claims.mjs')
+    return
+  }
+
+  for (const { file, guide } of entriesWithGuide) {
+    stats.guides++
+    const enLink = guide
+    const elLink = `/el${guide}`
+    const missing = []
+    if (!enLinks.has(enLink)) missing.push(`admin-en.ts (${enLink})`)
+    if (!elLinks.has(elLink)) missing.push(`admin-el.ts (${elLink})`)
+    if (missing.length) {
+      problems.push(`${file}  guide "${guide}" is missing from ${missing.join(' and ')}`)
+    }
+  }
+}
+
+checkWhatsNewGuides()
+
+console.log(`check-claims: ${stats.paths} path(s), ${stats.screens} sidebar path(s) and ${stats.guides} What's New guide link(s) checked`)
 if (absent.length) {
   console.log(`check-claims: ${skipped} citation(s) skipped — these repositories are not checked out here: ${absent.join(', ')}`)
 }

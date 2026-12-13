@@ -74,8 +74,8 @@ probes carry a pod IP as `Host`, which no row can match),
 `src/core/middleware/correlation_id.py: CorrelationIdMiddleware` and
 `src/core/middleware/access_log.py: AccessLogMiddleware` (so a request that
 fails tenant resolution still gets an id and a log line), and
-`src/tenant/internal.py: InternalDomainsMiddleware` (the cluster-internal
-domains feed). Matching is **exact** — a host that looks derivable but has
+`src/tenant/internal.py: InternalRoutesMiddleware` (the cluster-internal
+route table: the media-stream domains feed and the releases sync endpoint). Matching is **exact** — a host that looks derivable but has
 no row is a host Django refuses to serve.
 
 Immediately after resolution:
@@ -448,7 +448,7 @@ brand domain, or the white-label asset hosts):
 | `grooveshop-django-api/src/tenant/serializers.py` | `primary_domain`, `api_domain`, `assets_domain`, `static_domain` |
 | `grooveshop-django-api/src/tenant/cache.py` | `tenant_resolve_key` |
 | `grooveshop-django-api/src/tenant/signals.py` | `invalidate_domain_caches` and the sibling purge |
-| `grooveshop-django-api/src/tenant/internal.py` | The internal domains feed |
+| `grooveshop-django-api/src/tenant/internal.py` | `InternalRoutesMiddleware`: cluster-internal route table (domains feed and releases sync) |
 | `grooveshop-django-api/src/core/utils/tenant_urls.py` | `_resolve_prefixed_service_domain`, `_has_prefix_boundary`, the three resolvers |
 | `grooveshop-django-api/src/settings/application.py`, `grooveshop-django-api/src/settings/database.py` | `MIDDLEWARE` order (application), `PUBLIC_SCHEMA_URLCONF` (database) |
 | `grooveshop-storefront-ui-node-nuxt/server/middleware/0.tenant.ts`, `server/utils/tenant.ts` | Host resolution and the five-minute cache |

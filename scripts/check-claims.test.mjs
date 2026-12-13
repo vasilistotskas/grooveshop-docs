@@ -22,7 +22,7 @@ after(() => {
  * is not listed is not checked out, which is what CI looks like for the private
  * grooveshop-infrastructure.
  */
-function runGate({ page, repos }) {
+function runGate({ page, repos, sidebars = null }) {
   const root = mkdtempSync(join(tmpdir(), 'check-claims-'))
   roots.push(root)
   const docs = join(root, 'grooveshop-docs')
@@ -30,6 +30,11 @@ function runGate({ page, repos }) {
   for (const name of ['check-claims.mjs', 'workspace.mjs']) copyFileSync(join(SCRIPTS, name), join(docs, 'scripts', name))
   mkdirSync(join(docs, 'src', 'dev'), { recursive: true })
   writeFileSync(join(docs, 'src', 'dev', 'page.md'), page)
+  if (sidebars) {
+    mkdirSync(join(docs, '.vitepress', 'sidebars'), { recursive: true })
+    if (sidebars.en !== undefined) writeFileSync(join(docs, '.vitepress', 'sidebars', 'admin-en.ts'), sidebars.en)
+    if (sidebars.el !== undefined) writeFileSync(join(docs, '.vitepress', 'sidebars', 'admin-el.ts'), sidebars.el)
+  }
   for (const [repo, files] of Object.entries(repos)) {
     // A list names empty files; an object maps each file to its content.
     const contents = Array.isArray(files) ? Object.fromEntries(files.map(f => [f, ''])) : files
@@ -194,4 +199,87 @@ test('a slot the sidebar places that no carrier declares fails as unreadable', (
   const { status, output } = runGate({ page, repos: { 'grooveshop-django-api': django } })
   assert.equal(status, 1)
   assert.match(output, /could not read the carriers' "shipments" admin pages/)
+})
+
+const ADMIN_SIDEBARS = {
+  en: `export const adminSidebarEn = [
+    { text: 'Getting started', items: [
+      { text: "What's new", link: '/admin/getting-started/whats-new' },
+      { text: 'English only', link: '/admin/getting-started/en-only' },
+    ] },
+  ]\n`,
+  el: `export const adminSidebarEl = [
+    { text: 'Ξεκινώντας', items: [
+      { text: 'Τι νέο υπάρχει', link: '/el/admin/getting-started/whats-new' },
+      { text: 'Greek only', link: '/el/admin/getting-started/el-only' },
+    ] },
+  ]\n`,
+}
+
+test('a whats-new entry whose guide is in both admin sidebars passes (and non-entry files are skipped)', () => {
+  const repos = {
+    'grooveshop-media-stream': {
+      'src/app.module.ts': '',
+      'whats-new/README.md': 'guide: /admin/not-a-page\n',
+      'whats-new/entry.schema.json': '{"guide": "/admin/not-a-page"}\n',
+      'whats-new/glossary.yaml': '- en: Alert\n  el: Alert\n',
+      'whats-new/no-guide.yaml': 'kind: fixed\nguide: null\n',
+      'whats-new/live-entry.yaml': 'kind: new\nguide: /admin/getting-started/whats-new\n',
+    },
+  }
+  const { status, output } = runGate({ page: 'See `src/app.module.ts`.\n', repos, sidebars: ADMIN_SIDEBARS })
+  assert.equal(status, 0, output)
+  assert.match(output, /1 What's New guide link\(s\) checked/)
+})
+
+test('a whats-new entry whose guide is missing from both admin sidebars fails', () => {
+  const repos = {
+    'grooveshop-media-stream': {
+      'src/app.module.ts': '',
+      'whats-new/broken.yaml': 'kind: new\nguide: /admin/getting-started/missing\n',
+    },
+  }
+  const { status, output } = runGate({ page: 'See `src/app.module.ts`.\n', repos, sidebars: ADMIN_SIDEBARS })
+  assert.equal(status, 1)
+  assert.match(output, /grooveshop-media-stream\/whats-new\/broken\.yaml {2}guide "\/admin\/getting-started\/missing" is missing from admin-en\.ts \(\/admin\/getting-started\/missing\) and admin-el\.ts \(\/el\/admin\/getting-started\/missing\)/)
+})
+
+test('a whats-new entry whose guide is only in one admin sidebar fails', () => {
+  const enOnly = runGate({
+    page: 'See `src/app.module.ts`.\n',
+    repos: {
+      'grooveshop-media-stream': {
+        'src/app.module.ts': '',
+        'whats-new/en-only.yaml': "kind: new\nguide: '/admin/getting-started/en-only'\n",
+      },
+    },
+    sidebars: ADMIN_SIDEBARS,
+  })
+  assert.equal(enOnly.status, 1)
+  assert.match(enOnly.output, /grooveshop-media-stream\/whats-new\/en-only\.yaml {2}guide "\/admin\/getting-started\/en-only" is missing from admin-el\.ts \(\/el\/admin\/getting-started\/en-only\)/)
+
+  const elOnly = runGate({
+    page: 'See `src/app.module.ts`.\n',
+    repos: {
+      'grooveshop-media-stream': {
+        'src/app.module.ts': '',
+        'whats-new/el-only.yaml': 'kind: new\nguide: "/admin/getting-started/el-only"\n',
+      },
+    },
+    sidebars: ADMIN_SIDEBARS,
+  })
+  assert.equal(elOnly.status, 1)
+  assert.match(elOnly.output, /grooveshop-media-stream\/whats-new\/el-only\.yaml {2}guide "\/admin\/getting-started\/el-only" is missing from admin-en\.ts \(\/admin\/getting-started\/el-only\)/)
+})
+
+test('a whats-new entry with a guide fails closed when the admin sidebars cannot be read', () => {
+  const repos = {
+    'grooveshop-media-stream': {
+      'src/app.module.ts': '',
+      'whats-new/live-entry.yaml': 'kind: new\nguide: /admin/getting-started/whats-new\n',
+    },
+  }
+  const { status, output } = runGate({ page: 'See `src/app.module.ts`.\n', repos })
+  assert.equal(status, 1)
+  assert.match(output, /could not read the admin sidebars/)
 })
