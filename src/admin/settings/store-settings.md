@@ -274,6 +274,7 @@ See [Messages & feedback](/admin/customers/messages-and-feedback).
 | `AGENT_HOSTED_PAYMENT_ENABLED` | An AI assistant can choose an online payment, and the customer pays on Viva Wallet's or Stripe's page. | on |
 | `PRODUCT_FEEDS_ENABLED` | The feeds (product files for Meta, TikTok and Google). They stop when `AGENT_COMMERCE_ENABLED` is off. | on |
 | `STAFF_AI_ACCESS_ENABLED` | Your team can [connect their own AI app](/admin/getting-started/ai-apps) to read the store, each with what their role allows. What the app reads goes to its provider. Turning it off blocks every app at once; turning it back on lets apps connected before read again. | off |
+| `AGENT_PROPOSAL_TTL_MINUTES` | How many minutes a [change your team's AI app proposes](/admin/getting-started/ai-apps#changes-the-app-proposes) (one that customers would see or be told about) waits for someone to confirm it in <span class="sidebar-path">Settings → AI Changes</span>. After that it expires and the app has to ask again. From 10 to 10080 (one week). | 60 |
 
 ### Analytics
 

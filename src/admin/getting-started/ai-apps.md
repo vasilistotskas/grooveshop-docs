@@ -31,6 +31,8 @@ Each person sees only what their [role](/admin/getting-started/roles-and-team) a
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
 
+Your AI app can work with the blog: it can list your posts (with their state: draft, scheduled or published) and read one, create a new post as a draft (texts in each language, category, tags and a cover image from the media library) and change a draft. It never publishes, and it cannot change a post that is already published or scheduled. You publish from the admin; a post can be published only with an author and a category, so you set them if the app did not. If you connected the app before 12 Dec 2026, disconnect it and connect it again once to allow the blog. This needs the blog turned on for your store.
+
 ## Edit your pages from the app
 
 Ask the app for a change in plain words, for example "add a questions section to the About page, in Greek and English". It changes the page's **draft**, never what visitors see:
@@ -50,6 +52,20 @@ Some apps can show the change right in the conversation. Under each change they 
 - **Undo** puts the draft back to how it was just before that change. If the page changed since (you or a colleague saved it, or it was published), Undo does nothing and says so: go back through the page's history in the page builder instead. If Undo fails for another reason, nothing changes, it says so, and you can press it again.
 
 After an Undo, press **Show preview** again to see the restored draft. An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Προβολή προεπισκόπησης**, **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
+
+## Changes the app proposes
+
+Any change that customers would see or be told about never runs on the AI app's word alone. Drafts (such as page-builder drafts or draft blog posts) apply right away because they change nothing shoppers see, while live or customer-facing changes are only **proposed** and wait for a person to confirm them in the admin.
+
+To review, approve or decline proposed changes, open <span class="sidebar-path">Settings → AI Changes</span>. The list shows every change your team's AI apps made or proposed, with the columns **Created at**, **Action**, **Tier**, **State**, **Store user**, **AI app**, **Target** and **Expires at**, and filters for **State** (**Proposed**, **Applied**, **Declined**, **Expired**), **Tier**, **Store user**, **AI app** and **Created at**.
+
+1. Open a change in **Proposed** state (or follow the link the app gave you) while signed in to your own admin account.
+2. Check **Proposed input**, which compares the proposed values beside what is in the store now.
+3. Click **Approve** to make the change as you, or **Decline** to drop it without changing anything. Both buttons appear only while the proposal is still waiting and only if your role allows you to make that change yourself. The AI app can check whether a proposal was approved, declined or expired, but it can never approve or decline one itself.
+
+- **Expiry.** Each proposal expires after the number of minutes set in `AGENT_PROPOSAL_TTL_MINUTES` under <span class="sidebar-path">Settings → Store Settings</span> (60 minutes by default; you can set it from 10 minutes up to 10080 minutes, one week). Once it expires, it can no longer be approved and the app has to propose it again.
+- **Changed since it was proposed.** If the record the proposal would change was edited in the meantime, approving it is refused as stale and nothing is overwritten. Ask the app to propose the change again against the current values.
+- **Limit on waiting proposals.** Each team member's AI app can have only a limited number of proposals waiting in the store at once. Once that limit is reached, new proposals are refused until waiting ones are approved, declined or expire.
 
 ## Turn it on for your store
 
