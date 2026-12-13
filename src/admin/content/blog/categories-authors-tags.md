@@ -52,7 +52,8 @@ The links are not shown on the page. Search engines read them, together with the
 - **Related posts**: under each post the store suggests other published posts from the same category or with tags in common. That is the tags' main job.
 - **The default store design shows no tag list** (some store designs do), and a tag's **Active** does not change the related posts. To stop a tag linking posts, remove it from them or delete it.
 - **The category list shows no indentation.** Dragging changes the order only among categories with the same parent; check the **Parent** column before you drag.
-- **Deleting a category also deletes its subcategories.** Their posts are left without a category, not deleted.
+- **Deleting a category also deletes its subcategories.** Their posts are not deleted: they are left without a category, and the published ones go back to draft, because a published post needs a category. Give them a category and publish them again.
+- **Deleting an author profile** works the same way: its posts stay, without an author, and the published ones go back to draft.
 - **The author's name** comes from their user account; correct it there. Only the **Bio**, **Website** and **Public profiles** come from this form.
 - A user has at most one author profile, and cannot be deleted while they have it. Delete the profile first.
 - The **Posts** columns count drafts and scheduled posts too. The store counts published posts only.
