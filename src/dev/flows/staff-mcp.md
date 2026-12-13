@@ -184,7 +184,7 @@ sequenceDiagram
 | `Authorization: StaffBearer <token>` present, and Django's `GET /api/v1/builder/staff-session` accepts it | 401 `session_expired` |
 | The person still holds a role, and it is `admin`, `owner` or `superuser` | 403 `cannot_edit` |
 | Django throttled the check | 429 `rate_limited`, its `Retry-After` |
-| On `POST /builder/assistant/plan`, the reference (`references`): caps on image count, size and dimensions, HTML size and parser depth, and image format (PNG, or a baseline or extended sequential JPEG with no more scans than components; other JPEG kinds are refused, PNG recommended) | 400 `reference_rejected` (the cap in the message) |
+| On `POST /builder/assistant/plan`, the reference (`references`): caps on image count, size and dimensions, HTML size, and image format (PNG, or a baseline or extended sequential JPEG with no more scans than components; other JPEG kinds are refused, PNG recommended) | 400 `reference_rejected` (the cap in the message) |
 | The document: `documentKey` a page, template or group, a draft that decodes, `nodeId` a node it holds (`adminmcp.NewEditorTurn`), and on a `change` turn carrying `plan`, the plan passes the gateway's checks | 400 `bad_request`, in `locale` |
 | The store's brand guide (`GET /api/v1/builder/brand-guide`, `django.Client.GetBrandGuide` with the editor's `StaffBearer`; Django answers 200 with `revision: 0` when none is saved yet; skipped on `POST /builder/assistant/plan`) | Same refusal mapping as the session check (`401 session_expired`, `403 cannot_edit`, `429 rate_limited` with `Retry-After`, else `503 unavailable`); spends no quota turn |
 | The store's monthly AI budget (`ai.Budget`, shared with the chat) | 403 `budget_exhausted` with `resetsAt`, Django's renewal date |
