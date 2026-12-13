@@ -31,6 +31,8 @@ Each person sees only what their [role](/admin/getting-started/roles-and-team) a
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
 
+Your AI app can work with the blog: it can list your posts (with their state: draft, scheduled or published) and read one, create a new post as a draft (texts in each language, category, tags and a cover image from the media library) and change a draft. It never publishes, and it cannot change a post that is already published or scheduled. You publish from the admin; a post can be published only with an author and a category, so you set them if the app did not. If you connected the app before 12 Dec 2026, disconnect it and connect it again once to allow the blog. This needs the blog turned on for your store.
+
 ## Edit your pages from the app
 
 Ask the app for a change in plain words, for example "add a questions section to the About page, in Greek and English". It changes the page's **draft**, never what visitors see:

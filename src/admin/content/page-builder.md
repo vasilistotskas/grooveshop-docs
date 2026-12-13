@@ -245,7 +245,7 @@ The picture, the search field and the two buttons are parts of the hero — **Im
 | **Search field** | **Placeholder** | Replaces the old **Search field text** setting: the question inside the field. Empty: the store's own search wording, such as “Search the shop”. In the **Bold** style the field has its own search button beside it, except on a phone. There is no separate switch for search: use **Hide from shoppers**, above its settings, to hide the search field. |
 | **Main button** and **Second button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | **Label** and **Link** set what the button says and where it leads (a page of your store or another site; a link to another site opens that address). **Default** keeps the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow (the arrow not on a phone). Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** draws the button without that shade and arrow. |
 
-Any part can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own **Label** and **Placeholder**, as every text has. Pages saved before keep their picture, search and buttons: existing settings move into these parts automatically, and a hero whose search was switched off has its **Search field** part hidden.
+Any part can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own **Label** and **Placeholder**, as every text has. Pages saved before keep their picture, search and buttons: existing settings move into these parts automatically, and a hero whose search was switched off has its **Search field** part hidden. The hero also has an **Extras** part where you can add up to six extra elements under the buttons; see [Add extra elements to a hero or Call to action](#add-extra-elements-to-a-hero-or-call-to-action).
 
 On a phone the parts are stacked in the order heading, subheading, picture, search, buttons, product. On a phone the two buttons share one line, each taking half; a longer text wraps inside its button, so no word is cut. On a phone the featured product's buy button sits on its own row under the picture and the text; in the **Bold** style it stays beside the price, as an icon. On a desk the text, the search and the buttons are on the left, and the picture over the product on the right. With neither a picture nor a product, the hero is a single column.
 
@@ -294,6 +294,22 @@ What does not show:
 - **Hide from shoppers**, above a button's settings, takes the button away (on **Loyalty programme**, even when its fields are empty). A button part cannot be moved or removed.
 - Each language has its own **Label**. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)): the button disappears on **Call to action** and **Feature grid**, and on **Loyalty programme** goes back to its default page.
 - **Pages saved before keep their buttons.** Existing button texts and links in every language move into these parts automatically, with nothing for you to do.
+- **Call to action** also has an **Extras** part where you can add up to six extra elements under the text; see [Add extra elements to a hero or Call to action](#add-extra-elements-to-a-hero-or-call-to-action).
+
+## Add extra elements to a hero or Call to action
+
+**Hero with picture and search** and **Call to action** have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
+
+What each element takes:
+
+- **Badge**: **Label**, **Colour**, **Style**, **Size**, **Icon**, **Icon after the label** (drawn only with a label or an icon).
+- **Button**: **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** (drawn only with both **Label** and **Link**).
+- **Separator**: **Label**, **Icon**, **Colour**, **Size**, **Line** (**Solid**, **Dashed** or **Dotted**), **Direction**, **Label position**.
+- **Alert**: **Title**, **Description**, **Icon**, **Colour**, **Style** (drawn only with a title or a description).
+- **Avatar**: **Picture**, **Picture description**, **Icon**, **Text**, **Colour**, **Size** (a missing picture falls back to the icon, the text, then the first letters of the description).
+- **Image**: **Image**, **Image on phones**, **Decorative image**, **Link** (an image with only a phone version shows on phones and tablets only).
+
+A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge and alert in the secondary colour, subtle (large for the badge); button in the secondary colour, outlined, large; avatar neutral, extra large.
 
 ## Picture and button on Image with text
 

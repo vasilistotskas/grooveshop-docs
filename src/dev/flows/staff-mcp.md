@@ -173,19 +173,20 @@ sequenceDiagram
   GW->>API: POST tenant/ai-usage (feature builder)
 ```
 
-**Route.** `POST /builder/assistant` on the store's host (the store from the real `Host` header). Only the storefront's server calls it, in the cluster; no ingress routes it. It skips the gateway's per-client rate limiter as `/internal/*` does (`exceptInCluster`, `internal/server/routes.go`), because every editor arrives from the storefront pods' addresses and would share one bucket.
+**Route.** `POST /builder/assistant` and `POST /builder/assistant/plan` on the store's host (the store from the real `Host` header). Only the storefront's server calls them, in the cluster; no ingress routes them. Both skip the gateway's per-client rate limiter as `/internal/*` does (`exceptInCluster`, `internal/server/routes.go`), because every editor arrives from the storefront pods' addresses and would share one bucket.
 
 **Before the stream**, in this order, each refusal JSON `{error, code}` with the message in the request's `locale`; the 404, and the 400 for a body that does not decode or fails its field checks, speak the store's default:
 
 | Check | Refusal |
 |---|---|
 | The store's AI profile is valid | 404 `assistant_unavailable` |
-| The body: one JSON object of known fields, `documentKey` and `document.draft` present, `nodeId` null or non-empty, `mode` `change` or `ideas` (with a node), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, `locale` a language tag, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES` | 400 `bad_request` |
+| The body: one JSON object of known fields, `documentKey` present, `locale` a language tag. On `POST /builder/assistant`: `document.draft` present, `nodeId` null or non-empty, `mode` `change` or `ideas` (with a node), optional `plan` (`change` mode only; later turns carry the plan, never the images), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES`. On `POST /builder/assistant/plan`: `mode` `plan`, `references` (`images[{mediaType,data}]`, `html`, `textsAreMine`) present, no `document`, `nodeId`, `history` or `plan`, at most `BUILDER_REFERENCE_MAX_BODY_BYTES` | 400 `bad_request` |
 | `Authorization: StaffBearer <token>` present, and Django's `GET /api/v1/builder/staff-session` accepts it | 401 `session_expired` |
 | The person still holds a role, and it is `admin`, `owner` or `superuser` | 403 `cannot_edit` |
 | Django throttled the check | 429 `rate_limited`, its `Retry-After` |
-| The document: `documentKey` a page, template or group, a draft that decodes, `nodeId` a node it holds (`adminmcp.NewEditorTurn`) | 400 `bad_request`, in `locale` |
-| The store's brand guide (`GET /api/v1/builder/brand-guide`, `django.Client.GetBrandGuide` with the editor's `StaffBearer`; Django answers 200 with `revision: 0` when none is saved yet) | Same refusal mapping as the session check (`401 session_expired`, `403 cannot_edit`, `429 rate_limited` with `Retry-After`, else `503 unavailable`); spends no quota turn |
+| On `POST /builder/assistant/plan`, the reference (`references`): caps on image count, size and dimensions, HTML size and parser depth, and image format (PNG, or a baseline or extended sequential JPEG with no more scans than components; other JPEG kinds are refused, PNG recommended) | 400 `reference_rejected` (the cap in the message) |
+| The document: `documentKey` a page, template or group, a draft that decodes, `nodeId` a node it holds (`adminmcp.NewEditorTurn`), and on a `change` turn carrying `plan`, the plan passes the gateway's checks | 400 `bad_request`, in `locale` |
+| The store's brand guide (`GET /api/v1/builder/brand-guide`, `django.Client.GetBrandGuide` with the editor's `StaffBearer`; Django answers 200 with `revision: 0` when none is saved yet; skipped on `POST /builder/assistant/plan`) | Same refusal mapping as the session check (`401 session_expired`, `403 cannot_edit`, `429 rate_limited` with `Retry-After`, else `503 unavailable`); spends no quota turn |
 | The store's monthly AI budget (`ai.Budget`, shared with the chat) | 403 `budget_exhausted` with `resetsAt`, Django's renewal date |
 | The turn quota: `BUILDER_ASSISTANT_STORE_TURNS_PER_HOUR` per store per clock hour and `BUILDER_ASSISTANT_STAFF_TURNS_PER_DAY` per staff member per store per UTC day, in Redis (`ai.Quota`, `ag:{schema}:builder:quota:…`), spent only for a turn every check above lets through, so no refusal costs a turn | 429 `rate_limited`, `Retry-After` until the window resets |
 | Redis or Django failed in any check | 503 `unavailable` |
@@ -200,7 +201,8 @@ sequenceDiagram
 | `tool` | `{name, status: running\|done\|error, nodeId?}` | Before and after each tool call; `nodeId` is the node it names |
 | `proposal` | `{draft, i18n}` | The whole copy after each write that succeeded |
 | `ideas` | `{options: [{title, summary, draft, i18n}]}` | After `offer_ideas`, the whole page per option |
-| `error` | `{message, code, retryAfter?}` | `rate_limited` (the provider throttled; `retryAfter` its wait), `provider_error`, `turn_timeout`, `shutting_down`, `turn_failed` |
+| `plan` | `{textsAreMine, sections: [{type, intent, textsSeen, layoutNotes}], unmatched: [{what, why}]}` | A `plan` turn's result, after `tool` events for `propose_page_plan`; no `proposal` |
+| `error` | `{message, code, retryAfter?}` | `rate_limited` (the provider throttled; `retryAfter` its wait), `provider_error`, `reference_unreadable`, `plan_invalid`, `turn_timeout`, `shutting_down`, `turn_failed` |
 | `done` | `{}` | The turn finished |
 
 A stream that ends without `done` or `error` is a failed turn; a caller that leaves cancels the model call. After the last event the turn's tokens are reported to Django as feature `builder`, on a context the shutdown cannot end, bounded by `UPSTREAM_TIMEOUT`: the same tail as the chat's, so the shutdown window needs nothing more. The person keeps a change in the editor, which saves it with `assistant: true`.
