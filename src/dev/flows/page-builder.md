@@ -64,8 +64,8 @@ A section or block is a default-exported `defineBlock({...})` in
 - `schema`: a Zod object, the settings.
 - `translatable` and `refs`: JSON pointers into the settings. A translatable
   setting may be written per language; a ref names another record
-  (`product`, `category`, `blogCategory`, `blogPost`, `page`, `contentPage` or
-  `media`) that Django checks exists. A pointer may name a whole
+  (`product`, `category`, `blogCategory`, `blogPost`, `page`, `contentPage`,
+  `topic` or `media`) that Django checks exists. A pointer may name a whole
   string-array setting (`/bullets`) or a leaf inside an object (`/prompt/title`):
   the overlay value then replaces it, and is validated against that sub-schema.
   These two have no wildcards. Every reader and writer of a settings pointer in
@@ -216,10 +216,10 @@ sections and child blocks:
   drafted from Nuxt UI's `UButton` (`label`, `to`, `color`, `variant`, `size`,
   `icon`). `scripts/builder/draft-element.ts <type>` drafts a Nuxt UI element
   from the component's prop types, read with the TypeScript compiler over
-  Nuxt's generated app tsconfig, so a theme prop's values (`color`, `variant`,
-  `size`) are this build's theme, and from the allowlist
-  `scripts/builder/elements.ts` (never `as`, `ui`, `class`, events or raw
-  HTML). The draft is reviewed and committed like any block, and
+  Nuxt's generated app tsconfig, so a `choice` prop's values (`color`,
+  `variant`, `size`, `orientation`) are the ones this build's theme types, and
+  from the allowlist `scripts/builder/elements.ts` (never `as`, `ui`, `class`,
+  events or raw HTML). The draft is reviewed and committed like any block, and
   `test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade
   or a theme change moves a prop an element maps, so the element gets a
   reviewed version and upgrade step instead of pages that no longer render as
@@ -231,7 +231,7 @@ sections and child blocks:
   (`builderField.link()`). Alt text lives on the media asset itself, per
   language. `useImageElement` resolves ready assets (`readyImage`),
   `decorative`, the resolved `link` (`useLinkTo`) and the canvas `mark`
-  (`useBuilderPartMark`), returning `undefined` when the part is hidden or
+  (`useBuilderMark`), returning `undefined` when the part is hidden or
   neither picture is ready; `imagePartShown` and `imagePartAlt`
   (`app/utils/builderImage.ts`) pick the device's picture (`mobileImage` on a
   phone or tablet when ready, else `image`) and alt text (`''` when
@@ -242,6 +242,50 @@ sections and child blocks:
   optional translatable `placeholder` (up to 100 characters), drawn with the
   store's search field (`useSearchFieldPart`). `useSearchElement` returns
   `placeholder` and the canvas `mark`, or `undefined` when the part is hidden.
+- `badge`, `separator`, `alert`, `avatar` (`app/blocks/<type>.block.ts`,
+  `app/composables/use<Type>Element.ts`): drafted from Nuxt UI's `UBadge`
+  (`label`, `color`, `variant`, `size`, `icon`, `trailing`), `USeparator`
+  (`label`, `icon`, `color`, `size`, `type`, `orientation`, `position`),
+  `UAlert` (`title`, `description`, `icon`, `color`, `variant`) and `UAvatar`
+  (`src`, a `media` ref, `alt`, `icon`, `text`, `color`, `size`). The allowlist
+  maps a prop to a `text`, `link`, `choice`, `icon`, `media` or `boolean`
+  setting. Each composable returns the part's settings over the section's look,
+  `ownLook` (and `ownSize` where the element has a size — `alert` has none; true
+  when the merchant chose none of the look's settings, so a design may dress it
+  its own way), and the canvas `mark`, or `undefined` when the part draws
+  nothing (a badge needs a label or an icon, an alert a title or a description,
+  an avatar a ready picture, an icon, a text or a description; a separator is a
+  line even with no setting). The avatar's picture is `readyImage` of its `src`,
+  drawn through `ImgWithFallback`; its description is the part's `alt`, else the
+  asset's.
+- `element_group` (`app/blocks/element_group.block.ts`): an open slot, a static
+  part whose block takes children (the editor handles it like any node; nesting
+  stays 3 levels). It allows `badge`, `button`, `separator`, `alert`, `avatar`
+  and `image`, at most six (`limits.maxBlocks`), and has no settings.
+  `itemList: 'elements'` (`defineBlock`, `sectionProps`; storefront-only, not in
+  the catalogue) hands all its children, whatever their type, as one ordered
+  list of `{ type, part }` with each part's own `nodeId`.
+  `PageSection/ElementGroup` draws them element by element through
+  `PageSection/Element` (a wrapping row; nothing while it is empty or hidden),
+  each type dressed by `ELEMENT_GROUP_LOOKS` (`app/utils/elementTypes.ts`) where
+  the merchant chose nothing. Whether an element draws is decided once, by its
+  own `use<Type>Element` reader, through `useElementGroup` (an image draws only
+  when a picture shows on this device, `imagePartShown`). `cta_banner` (version
+  5) and `hero_showcase` (version 4) declare it as `extras`, drawn by every
+  design that draws them (in `hero_showcase` under the buttons, in `cta_banner`
+  under the copy, in the `ekfyseosfyteias` box too); a section whose only
+  content is its slot is a band.
+
+**Drawing an element.** `PageSection/Element`
+(`app/components/PageSection/Element.vue`) takes `type`, the `part` as
+`sectionProps` gives it and the section's `look`, and draws the component
+`elementRegistry` (`app/utils/componentRegistry.ts`) names for the type, under
+`PageSection/Element/`. The registry has six types (`badge`, `separator`,
+`alert`, `avatar`, `button`, `image`). Every design draws every element; a
+design dresses one through the look its section gives it. The text catalogue's
+reachability (`modules/text-catalogue/reachability.ts`) reads `elementRegistry`
+as roots of every design. Elements are not in the library or on a page until a
+section or an open slot allows them as a child.
 
 A definition holds **data only, never a component**: the server reads every
 definition and must not bundle rendering code. The renderer maps `type` to its
@@ -351,7 +395,7 @@ sectionProps(node, id, registry)` turns a parsed node into the component's props
 settings, plus each list of child blocks (a disabled one left out) under the
 prop `childList` names, and each static part under the prop of its slot, with
 the part's node id added as `nodeId` (`{ ...sectionProps(part, partId, registry),
-nodeId: partId }`) so `useBuilderPartMark` (`app/composables/useBuilderPartMark.ts`)
+nodeId: partId }`) so `useBuilderMark` (`app/composables/useBuilderMark.ts`)
 marks a part on the canvas at any depth — a section's part or a list child's
 part such as a `hero_slide`'s buttons and picture. The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
@@ -946,7 +990,11 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/button.block.ts`, `app/composables/useButtonElement.ts` | The `button` element and how a section reads it |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/image.block.ts`, `app/composables/useImageElement.ts`, `app/utils/builderImage.ts` | The `image` element, `useImageElement`, `readyImage`, `imagePartShown`, `imagePartAlt` |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/search.block.ts`, `app/composables/useSearchElement.ts` | The `search` element and how a section reads it |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPartMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/badge.block.ts`, `app/blocks/separator.block.ts`, `app/blocks/alert.block.ts`, `app/blocks/avatar.block.ts`, `app/composables/useBadgeElement.ts`, `app/composables/useSeparatorElement.ts`, `app/composables/useAlertElement.ts`, `app/composables/useAvatarElement.ts` | The `badge`, `separator`, `alert` and `avatar` elements and their readers |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/element_group.block.ts`, `app/composables/useElementGroup.ts`, `app/utils/elementTypes.ts` | Open slot (`element_group`), `useElementGroup`, `ELEMENT_GROUP_LOOKS` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/ElementGroup.vue`, `app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Badge.vue`, `app/components/PageSection/Element/Separator.vue`, `app/components/PageSection/Element/Alert.vue`, `app/components/PageSection/Element/Avatar.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue` | Open-slot and element components |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry` (six element types) and its reachability as roots of every design |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
 | `grooveshop-storefront-ui-node-nuxt/scripts/builder/draft-element.ts`, `scripts/builder/elements.ts` | Drafting an element from a Nuxt UI component, and the allowlist |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/element-drift.spec.ts` | Fails when a Nuxt UI upgrade or a theme change moves a prop an element maps |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkPointers.ts` | `linkPointers`: the link settings of a schema, as `linkRefs` |

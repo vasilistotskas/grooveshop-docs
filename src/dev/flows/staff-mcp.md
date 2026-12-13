@@ -124,6 +124,27 @@ sequenceDiagram
 
 Only the newest preview request may change the view: a preview still on its way when Undo succeeds, or when a newer result arrives, is ignored. The view calls only `preview_link`, `list_versions` and `restore_version` (`TestTheDraftViewCallsOnlyOurDraftTools`), so nothing in it publishes.
 
+## Proposed changes (propose and confirm)
+
+Actions outside the page builder are declared in Django's action registry (`grooveshop-django-api/src/agent/actions/registry.py`) and run through `POST /api/v1/agent/staff/actions/<name>` (`src/agent/actions/views.py: StaffAgentActionRunView`). A tier A action (a draft) applies at once and answers **200**. A tier B (live, customer-visible) or tier C (outward) action never runs on the AI app's word:
+
+1. **Propose.** `proposals.propose` (`src/agent/actions/proposals.py`) validates the input, checks that the staff member's AI app has fewer than `STAFF_AGENT_WAITING_PROPOSALS_LIMIT` waiting proposals in the store (409 `too_many_proposals` otherwise), and records an `AgentChange` in state `proposed` with the validated input, a SHA-256 digest of `current_state` (`expected_state`) and `expires_at` (`AGENT_PROPOSAL_TTL_MINUTES` from now; 60 by default, 10–10080). The endpoint answers **202** with `{action, tier, state, change, expiresAt, adminUrl}`.
+2. **Poll.** The AI app may read how a proposal stands through `GET /api/v1/agent/staff/proposals/<id>` (`StaffAgentProposalView`, scoped to the same `staff_id` and OAuth `agent_client_id`). No token-authenticated route can approve or decline a proposal (`403 person_required`).
+3. **Confirm or decline.** A signed-in staff member with the action's permission opens `adminUrl` (`Settings → AI Changes`, `src/agent/admin.py: AgentChangeAdmin`) and clicks **Approve** (`proposals.apply`) or **Decline** (`proposals.decline`). `apply` locks the row, re-checks expiry, store features, approver permission, proposer eligibility and app connection, re-validates the stored input and compares `current_state` against `expected_state` (409 `proposal_stale` if what it would overwrite changed since), then runs the service and clears the stored input. Unconfirmed proposals are marked expired by `expire-agent-proposals` every five minutes (and treated as expired inline once `expires_at` passes).
+
+For the full action registry, serializer constraints, state digest rules and audit retention, see [Agent actions](/django/reference/agent-actions).
+
+### Environment settings
+
+Declared in `grooveshop-django-api/src/settings/domain.py`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `STAFF_CONNECT_HOST` | `""` | Public-schema host serving the staff OAuth issuer (`connect.grooveshop.space`); empty turns the host off |
+| `STAFF_AGENT_LIST_LIMIT` | `50` | Maximum rows returned by one list endpoint under `/api/v1/agent/staff/*` |
+| `STAFF_AGENT_WAITING_PROPOSALS_LIMIT` | `50` | Maximum waiting (`proposed`, unexpired) proposals one staff member's AI app may hold in a store at once; past it, `propose` answers 409 `too_many_proposals` |
+| `STAFF_AGENT_REPORT_DEFAULT_DAYS` | `30` | Default lookback window (days) for sales and profit reports when no start date is given |
+
 ## Invariants
 
 - **A customer token never opens a staff tool.** Staff tokens are looked up in `public` only, and customer tokens live in the store's schema. Proven on real schemas in `tests_mt/test_staff_agent_schema_binding.py`, and against a real stack in `internal/realstack/staff_test.go`.
@@ -148,6 +169,9 @@ Only the newest preview request may change the view: a preview still on its way 
 | A refresh naming a store other than its grant's | 400 `invalid_target`: allauth refuses a resource outside the grant (RFC 8707 section 2.2). The refresh token is spent by then (allauth rotates it before checking the resource), so the app has to connect again |
 | Signed in, but not on that store's team | 403 page, no consent form |
 | A superuser with no authenticator yet | Asked to set one up in the admin first |
+| One staff member's AI app already has `STAFF_AGENT_WAITING_PROPOSALS_LIMIT` waiting proposals in the store | 409 `too_many_proposals`: decide waiting proposals in the admin or wait for them to expire |
+| The record a waiting proposal would overwrite changed since it was proposed, or the action now reads the stored input as another value (a deploy changed its serializer) | 409 `proposal_stale`: nothing is applied; the AI app must propose it again |
+| The stored input no longer validates against the action (a deploy tightened it) | 400 with the field errors (`_still_reads`, `src/agent/actions/proposals.py`): nothing is applied and the proposal keeps waiting until it is declined or expires |
 | Django down | Gateway 503 on verification; `unavailable` on a tool |
 
 ## The page editor's assistant
@@ -173,19 +197,20 @@ sequenceDiagram
   GW->>API: POST tenant/ai-usage (feature builder)
 ```
 
-**Route.** `POST /builder/assistant` on the store's host (the store from the real `Host` header). Only the storefront's server calls it, in the cluster; no ingress routes it. It skips the gateway's per-client rate limiter as `/internal/*` does (`exceptInCluster`, `internal/server/routes.go`), because every editor arrives from the storefront pods' addresses and would share one bucket.
+**Route.** `POST /builder/assistant` and `POST /builder/assistant/plan` on the store's host (the store from the real `Host` header). Only the storefront's server calls them, in the cluster; no ingress routes them. Both skip the gateway's per-client rate limiter as `/internal/*` does (`exceptInCluster`, `internal/server/routes.go`), because every editor arrives from the storefront pods' addresses and would share one bucket.
 
 **Before the stream**, in this order, each refusal JSON `{error, code}` with the message in the request's `locale`; the 404, and the 400 for a body that does not decode or fails its field checks, speak the store's default:
 
 | Check | Refusal |
 |---|---|
 | The store's AI profile is valid | 404 `assistant_unavailable` |
-| The body: one JSON object of known fields, `documentKey` and `document.draft` present, `nodeId` null or non-empty, `mode` `change` or `ideas` (with a node), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, `locale` a language tag, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES` | 400 `bad_request` |
+| The body: one JSON object of known fields, `documentKey` present, `locale` a language tag. On `POST /builder/assistant`: `document.draft` present, `nodeId` null or non-empty, `mode` `change` or `ideas` (with a node), optional `plan` (`change` mode only; later turns carry the plan, never the images), at most `BUILDER_ASSISTANT_MAX_HISTORY` earlier messages, at most `BUILDER_ASSISTANT_MAX_BODY_BYTES`. On `POST /builder/assistant/plan`: `mode` `plan`, `references` (`images[{mediaType,data}]`, `html`, `textsAreMine`) present, no `document`, `nodeId`, `history` or `plan`, at most `BUILDER_REFERENCE_MAX_BODY_BYTES` | 400 `bad_request` |
 | `Authorization: StaffBearer <token>` present, and Django's `GET /api/v1/builder/staff-session` accepts it | 401 `session_expired` |
 | The person still holds a role, and it is `admin`, `owner` or `superuser` | 403 `cannot_edit` |
 | Django throttled the check | 429 `rate_limited`, its `Retry-After` |
-| The document: `documentKey` a page, template or group, a draft that decodes, `nodeId` a node it holds (`adminmcp.NewEditorTurn`) | 400 `bad_request`, in `locale` |
-| The store's brand guide (`GET /api/v1/builder/brand-guide`, `django.Client.GetBrandGuide` with the editor's `StaffBearer`; Django answers 200 with `revision: 0` when none is saved yet) | Same refusal mapping as the session check (`401 session_expired`, `403 cannot_edit`, `429 rate_limited` with `Retry-After`, else `503 unavailable`); spends no quota turn |
+| On `POST /builder/assistant/plan`, the reference (`references`): caps on image count, size and dimensions, HTML size, and image format (PNG, or a baseline or extended sequential JPEG with no more scans than components; other JPEG kinds are refused, PNG recommended) | 400 `reference_rejected` (the cap in the message) |
+| The document: `documentKey` a page, template or group, a draft that decodes, `nodeId` a node it holds (`adminmcp.NewEditorTurn`), and on a `change` turn carrying `plan`, the plan passes the gateway's checks | 400 `bad_request`, in `locale` |
+| The store's brand guide (`GET /api/v1/builder/brand-guide`, `django.Client.GetBrandGuide` with the editor's `StaffBearer`; Django answers 200 with `revision: 0` when none is saved yet; skipped on `POST /builder/assistant/plan`) | Same refusal mapping as the session check (`401 session_expired`, `403 cannot_edit`, `429 rate_limited` with `Retry-After`, else `503 unavailable`); spends no quota turn |
 | The store's monthly AI budget (`ai.Budget`, shared with the chat) | 403 `budget_exhausted` with `resetsAt`, Django's renewal date |
 | The turn quota: `BUILDER_ASSISTANT_STORE_TURNS_PER_HOUR` per store per clock hour and `BUILDER_ASSISTANT_STAFF_TURNS_PER_DAY` per staff member per store per UTC day, in Redis (`ai.Quota`, `ag:{schema}:builder:quota:…`), spent only for a turn every check above lets through, so no refusal costs a turn | 429 `rate_limited`, `Retry-After` until the window resets |
 | Redis or Django failed in any check | 503 `unavailable` |
@@ -200,7 +225,8 @@ sequenceDiagram
 | `tool` | `{name, status: running\|done\|error, nodeId?}` | Before and after each tool call; `nodeId` is the node it names |
 | `proposal` | `{draft, i18n}` | The whole copy after each write that succeeded |
 | `ideas` | `{options: [{title, summary, draft, i18n}]}` | After `offer_ideas`, the whole page per option |
-| `error` | `{message, code, retryAfter?}` | `rate_limited` (the provider throttled; `retryAfter` its wait), `provider_error`, `turn_timeout`, `shutting_down`, `turn_failed` |
+| `plan` | `{textsAreMine, sections: [{type, intent, textsSeen, layoutNotes}], unmatched: [{what, why}]}` | A `plan` turn's result, after `tool` events for `propose_page_plan`; no `proposal` |
+| `error` | `{message, code, retryAfter?}` | `rate_limited` (the provider throttled; `retryAfter` its wait), `provider_error`, `reference_unreadable`, `plan_invalid`, `turn_timeout`, `shutting_down`, `turn_failed` |
 | `done` | `{}` | The turn finished |
 
 A stream that ends without `done` or `error` is a failed turn; a caller that leaves cancels the model call. After the last event the turn's tokens are reported to Django as feature `builder`, on a context the shutdown cannot end, bounded by `UPSTREAM_TIMEOUT`: the same tail as the chat's, so the shutdown window needs nothing more. The person keeps a change in the editor, which saves it with `assistant: true`.
@@ -227,6 +253,7 @@ Refunds, payment capture or cancellation, order cancellation, deletions, custome
 | The two issuers | `grooveshop-django-api/src/agent/oidc.py`, `src/settings/application.py` (`SHARED_APPS`), `src/settings/domain.py` (`STAFF_CONNECT_HOST`) |
 | Connect host routing and pages | `grooveshop-django-api/src/tenant/middleware.py`, `src/agent/urls_connect.py`, `src/agent/staff_connect.py`, `src/core/templates/agent/staff_connect/` |
 | Staff API | `grooveshop-django-api/src/agent/staff_auth.py`, `src/agent/staff_views.py`, `src/agent/staff_serializers.py`, `src/agent/urls.py` |
+| Proposed changes (propose / confirm) | `grooveshop-django-api/src/agent/actions/proposals.py`, `src/agent/actions/views.py`, `src/agent/admin.py`, `src/settings/store_settings.py` (`AGENT_PROPOSAL_TTL_MINUTES`), `src/settings/domain.py` (`STAFF_AGENT_WAITING_PROPOSALS_LIMIT`) |
 | Gateway server | `grooveshop-agent-gateway/internal/adminmcp/`, `internal/django/client_staff.go`, `internal/django/client_builder.go`, `internal/server/routes.go` |
 | The draft view (MCP Apps) | `grooveshop-agent-gateway/internal/adminmcp/draft_view.go`, `internal/adminmcp/draft_view.html`, `internal/adminmcp/draft_view_test.go`, `internal/realstack/builder_test.go` (`TestTheDraftViewUndoesExactlyTheAppsWrite`); the share page's framing, `grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts` |
 | The editor's assistant | `grooveshop-agent-gateway/internal/builderassistant/service.go`, `internal/builderassistant/prompt.go`, `internal/adminmcp/server.go`, `internal/adminmcp/editor.go`, `internal/adminmcp/pages.go`, `internal/modelloop/`, `internal/ai/quota.go`, `.claude/rules/builder-assistant-sse.md`; Django's `grooveshop-django-api/src/builder/session_api.py` (`GET builder/staff-session`), `src/builder/brand_guide.py`, `src/builder/views/brand_guide.py` |

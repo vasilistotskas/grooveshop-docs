@@ -27,7 +27,7 @@ The number next to the **Blog** menu counts comments waiting for approval, not d
 1. Make sure there is an author for whoever signs the post; see [Categories, authors & tags](/admin/content/blog/categories-authors-tags).
 2. Click **Add**.
 3. On the **Content** tab write the **Title**, **Subtitle** and **Body** in every language tab, and upload the post's **Image**.
-4. On the **Publishing** tab pick the **Category**, **Tags** and **Author**.
+4. On the **Publishing** tab pick the **Category**, **Tags** and **Author**. A post can be published (or scheduled) only when it has both an **Author** and a **Category**.
 5. Tick **Is Published** and save. If you leave **Published At** empty, it takes the current date and time.
 
 For a draft, save without ticking **Is Published**.
@@ -75,7 +75,7 @@ Untick **Is Published** and save, or select posts and choose **Unpublish selecte
 - **Text that is refused**: if you paste something the store cannot show, e.g. code from **Source code**, saving stops with a message saying what is wrong.
 - **Fonts and text size come from the store**: when you save, the font and the text size are removed from the text, so every post uses the typography of your store's theme. This also goes for text pasted from Word or from a web page (Roboto, Calibri, 14pt, ...), and Word's hidden formatting and comment marks go with it. Bold, italics, colours, alignment and spacing stay as you set them. The editor does not offer a font or a text size for the same reason; use a heading for larger text.
 - **Search**: a scheduled post stays out of the store's search until its time, as it does on the blog pages.
-- **Bulk actions**: **Publish selected posts** publishes only drafts, with today's date. A post already live keeps the date it went live on, and a scheduled post keeps its scheduled date; a warning tells you how many were left scheduled. Changes made by bulk actions reach the store on their own.
+- **Bulk actions**: **Publish selected posts** publishes only drafts that have both an **Author** and a **Category**, with today's date. Any draft missing an author or a category is left as a draft and a warning tells you how many were left. A post already live keeps the date it went live on, and a scheduled post keeps its scheduled date; a warning tells you how many were left scheduled. Changes made by bulk actions reach the store on their own.
 - **Comments**: they cannot be closed per post. The `BLOG_COMMENTS_ENABLED` setting under <span class="sidebar-path">Settings → Store Settings</span> closes them for the whole blog; see [Comments](/admin/content/blog/comments).
 - **Deleting**: deleting a post does not erase its comments. Erase them first from [Comments](/admin/content/blog/comments) if they should go.
 - **A list for Excel**: select posts and choose **Export selected to CSV** or **Export selected to XML**.
