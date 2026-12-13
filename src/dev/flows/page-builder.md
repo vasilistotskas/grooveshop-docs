@@ -64,8 +64,8 @@ A section or block is a default-exported `defineBlock({...})` in
 - `schema`: a Zod object, the settings.
 - `translatable` and `refs`: JSON pointers into the settings. A translatable
   setting may be written per language; a ref names another record
-  (`product`, `category`, `blogCategory`, `blogPost`, `page`, `contentPage` or
-  `media`) that Django checks exists. A pointer may name a whole
+  (`product`, `category`, `blogCategory`, `blogPost`, `page`, `contentPage`,
+  `topic` or `media`) that Django checks exists. A pointer may name a whole
   string-array setting (`/bullets`) or a leaf inside an object (`/prompt/title`):
   the overlay value then replaces it, and is validated against that sub-schema.
   These two have no wildcards. Every reader and writer of a settings pointer in

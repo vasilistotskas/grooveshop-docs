@@ -355,10 +355,11 @@ A line the store has no data for is left out, and the section disappears when no
 
 | Setting | What it does |
 |---|---|
+| **Newsletter** | The newsletter the form signs visitors up to. Left empty, it uses the store's default newsletter. When you choose a specific newsletter, the consent checkbox sentence names that newsletter (in the visitor's language) instead of the general store newsletter wording. |
 | **Style** | **Bold** draws the sign-up heavier: see [Give a section the bold look](#give-a-section-the-bold-look). **Default**: the look it always had. |
 | **Heading colour** | **Default** draws the heading in the colour your theme uses for headings. **Accent** draws it in your theme's accent colour, the same colour as the second line of the **Hero with picture and search**; in the **Bold** style it is a deeper shade of the accent. The accent colour comes from the theme: the theme panel's **Contrast** list has two warnings for it, **Accent on the muted ground, light** and **Accent on the muted ground, dark**, which tell you when it is too faint to read as a large heading on a muted background. |
 
-The section draws nothing when the newsletter is switched off or the store has no default newsletter topic (see [Newsletter subscriptions](/admin/customers/subscriptions#put-a-newsletter-form-on-the-store)).
+The section draws nothing when the newsletter is switched off or when the chosen newsletter cannot take sign-ups (deleted, inactive, not a newsletter topic, or — when **Newsletter** is left empty — the store has no default newsletter topic; see [Newsletter subscriptions](/admin/customers/subscriptions#put-a-newsletter-form-on-the-store)).
 
 **A page shows one newsletter form.** The footer of your store has a newsletter form too. On a page that has a **Newsletter sign-up** section, the footer's form is not shown, so the visitor sees one form and not two. Every other page keeps the footer's form. This holds in both designs.
 
