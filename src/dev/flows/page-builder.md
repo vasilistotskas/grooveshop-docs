@@ -231,7 +231,7 @@ sections and child blocks:
   (`builderField.link()`). Alt text lives on the media asset itself, per
   language. `useImageElement` resolves ready assets (`readyImage`),
   `decorative`, the resolved `link` (`useLinkTo`) and the canvas `mark`
-  (`useBuilderPartMark`), returning `undefined` when the part is hidden or
+  (`useBuilderMark`), returning `undefined` when the part is hidden or
   neither picture is ready; `imagePartShown` and `imagePartAlt`
   (`app/utils/builderImage.ts`) pick the device's picture (`mobileImage` on a
   phone or tablet when ready, else `image`) and alt text (`''` when
@@ -395,7 +395,7 @@ sectionProps(node, id, registry)` turns a parsed node into the component's props
 settings, plus each list of child blocks (a disabled one left out) under the
 prop `childList` names, and each static part under the prop of its slot, with
 the part's node id added as `nodeId` (`{ ...sectionProps(part, partId, registry),
-nodeId: partId }`) so `useBuilderPartMark` (`app/composables/useBuilderPartMark.ts`)
+nodeId: partId }`) so `useBuilderMark` (`app/composables/useBuilderMark.ts`)
 marks a part on the canvas at any depth — a section's part or a list child's
 part such as a `hero_slide`'s buttons and picture. The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
@@ -994,7 +994,7 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/element_group.block.ts`, `app/composables/useElementGroup.ts`, `app/utils/elementTypes.ts` | Open slot (`element_group`), `useElementGroup`, `ELEMENT_GROUP_LOOKS` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/ElementGroup.vue`, `app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Badge.vue`, `app/components/PageSection/Element/Separator.vue`, `app/components/PageSection/Element/Alert.vue`, `app/components/PageSection/Element/Avatar.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue` | Open-slot and element components |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry` (six element types) and its reachability as roots of every design |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPartMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
 | `grooveshop-storefront-ui-node-nuxt/scripts/builder/draft-element.ts`, `scripts/builder/elements.ts` | Drafting an element from a Nuxt UI component, and the allowlist |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/element-drift.spec.ts` | Fails when a Nuxt UI upgrade or a theme change moves a prop an element maps |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkPointers.ts` | `linkPointers`: the link settings of a schema, as `linkRefs` |

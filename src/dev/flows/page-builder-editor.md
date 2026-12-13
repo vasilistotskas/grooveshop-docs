@@ -468,7 +468,7 @@ every design draws the preview with its own components and chrome.
   passing attributes to its root; a shopper's page has none. A click on a
   section selects it (`pick`), whatever it was on. On the canvas only,
   `PageSection/Renderer.vue` calls `provideBuilderPartMark()`, and
-  `useBuilderPartMark` (`app/composables/useBuilderPartMark.ts`) marks any
+  `useBuilderMark` (`app/composables/useBuilderMark.ts`) marks any
   static part's own element from the `nodeId` that `sectionProps`
   (`shared/builder/props.ts`) attaches to its props — at any depth, so a click
   on a hero's button, picture or search field, or on a carousel slide's button
@@ -860,7 +860,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderCanvas.ts` | `useBuilderSurface`, `useBuilderCanvasPreview` |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPartMark.ts` | `useBuilderPartMark`: the mark a static part carries on the canvas |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderMark.ts` | `useBuilderMark`: the mark a part or a node carries on the canvas, from `nodeId` (the node's own id, or a part's) |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/preview.post.ts` | The preview of working copies |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderPage.ts` | One pipeline for a release and a preview |
 | `grooveshop-storefront-ui-node-nuxt/shared/schemas/builderCanvas.ts` | The messages between editor and canvas |
