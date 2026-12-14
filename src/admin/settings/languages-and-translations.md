@@ -39,7 +39,7 @@ The platform team decides which languages your storefront shows.
 
 ### Change the admin's language
 
-Click your name at the bottom of the side menu and choose a language. It changes only your own screen, not the storefront. You can also open the admin at `/el/admin/` for Greek or `/en/admin/` for English.
+Click your name at the bottom of the side menu and choose a language. It changes only your own screen, not the storefront. You can also open the admin at `/admin/` for Greek or `/en/admin/` for English.
 
 ## Things to know
 
