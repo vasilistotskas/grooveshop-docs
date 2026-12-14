@@ -11,7 +11,7 @@ Your store's texts (product names and descriptions, categories, blog posts, page
 
 ## What you see
 
-- **Language tabs on the forms.** At the top of every form with translatable texts there are three tabs: **Greek**, **English**, **German**. Each tab holds that language's texts, usually name, description and SEO texts. The other fields, such as the slug (the last part of the page's address), price and stock, are shared by all languages.
+- **Language tabs on the forms.** At the top of every form with translatable texts there are two tabs: **Greek** and **English**. Each tab holds that language's texts, usually name, description and SEO texts. The other fields, such as the slug (the last part of the page's address), price and stock, are shared by all languages.
 - **Default Locale**, on the **Branding** tab of the Store Profile. It can be **Greek** or **English**. Owners and Admins can change it.
 
 ## Tasks
@@ -39,13 +39,13 @@ The platform team decides which languages your storefront shows.
 
 ### Change the admin's language
 
-Click your name at the bottom of the side menu and choose a language. It changes only your own screen, not the storefront. You can also open the admin at `/en/admin/` for English or `/de/admin/` for German.
+Click your name at the bottom of the side menu and choose a language. It changes only your own screen, not the storefront. You can also open the admin at `/admin/` for Greek or `/en/admin/` for English.
 
 ## Things to know
 
 - If a translation is missing, the store shows the text in its default language instead: product names on cards and pages, the product description, and your text pages (these with a note for the visitor). A product is never hidden because it has no translation. Still, translate what you sell into every language the store serves, so customers read it in theirs.
 - If no language list has been set for your store, the storefront shows only the default language.
-- German is on the forms, but the storefront shows only Greek and English. Whatever you write in German stays saved.
+- The admin and the forms offer Greek and English only. Which of the two your storefront shows is set per store: it shows both only when the platform team has switched both on.
 - The storefront search also finds Greek names when a customer types them in Latin letters (greeklish).
 - The storefront's own texts (buttons, labels, notices, checkout) are not changed here but in [Storefront texts](/admin/content/storefront-texts), in every language. The admin's own texts cannot be changed by a store: if you see a wrong or untranslated word there, send [support](/admin/help/contact-support) the screen and the word.
 
