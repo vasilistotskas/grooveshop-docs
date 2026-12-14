@@ -338,9 +338,9 @@ Meta is the one channel with both legs, and they must share an `event_id` or
 Meta counts the conversion twice.
 
 **Browser-only** events live entirely in `useMetaPixel`: `ViewContent`,
-`AddToCart`, `Search`, `AddPaymentInfo`, `CompleteRegistration`, `Lead`.
-**Browser plus server** events need the same id on both: `InitiateCheckout`
-and `Purchase`. `Refund` is the one the comment in `useMetaPixel` groups with
+`AddToCart`, `Search`, `AddPaymentInfo`, `Lead`.
+**Browser plus server** events need the same id on both: `InitiateCheckout`,
+`Purchase` and `CompleteRegistration`. `Refund` is the one the comment in `useMetaPixel` groups with
 them but which has no browser leg: nothing has to match its id, which is the
 refund's own ledger row (`src/meta_capi/services.py: build_refund_event`,
 `refund-<REFUND row>`, passed by every `order_refunded` sender), so a refund is
@@ -351,9 +351,9 @@ after a commit can run more than once
 ([Copies of one dispatch](/django/celery#copies-of-one-dispatch)) and a
 fresh id per run was a second event at Meta. Without a browser-minted id,
 `Purchase` falls back to `purchase-<order id>` and `InitiateCheckout` to
-`initiate-checkout-<order id>`; `CompleteRegistration` is always
-`complete-registration-<user id>`, and the storefront's browser leg of it
-mints its own id, which is not deduplicated against the server's.
+`initiate-checkout-<order id>`. `CompleteRegistration` takes the id the
+browser minted before the signup call and sent as `X-Meta-Event-Id` (below);
+a signup without one is `complete-registration-<user id>`.
 `src/meta_capi/tasks.py: _dispatch` checks `MetaCapiEventLog` for a `SENT`
 row of the id and sends under an advisory lock on the event
 (`core.db.locks.held_across_calls`), so two copies at the same moment send
@@ -396,7 +396,12 @@ reduces `consent` to a single boolean `ads`. An empty result skips the `meta`
 key entirely rather than leaving a phantom empty bag on the order.
 
 The success page reads the ids back through the order serializer's
-`metaEventIds` field.
+`metaEventIds` field. Only the Meta pixel's `Purchase` waits on that id
+(`app/composables/useCheckoutSuccess.ts`): it exists only with ad consent,
+and without it the browser and server legs could not be paired. GA4, Google
+Ads, TikTok and OpenAI send their purchase on their own, each loaded only
+under its own consent category, so a shopper who allowed analytics and
+declined ads is still counted in GA4.
 
 **Dispatch** is signal-driven (`src/meta_capi/signals.py`):
 
@@ -408,11 +413,26 @@ The success page reads the ids back through the order serializer's
 | `user_signed_up` | `CompleteRegistration` |
 
 `CompleteRegistration` carries a consent gate of its own, separate from the
-order-based one. `src/meta_capi/signals.py: _on_user_signed_up` reads the
-`ad_storage` cookie off the signup request and sends only on an explicit
-`granted`; a signup with no request at all, such as a programmatic one,
-returns early. It fails closed because there is no order to carry a consent
-snapshot. Its `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
+order-based one. The signup reaches Django through the storefront's proxy
+(`server/api/_allauth/app/v1/auth/signup.post.ts`), which forwards no browser
+cookies. `server/utils/signupConsent.ts: signupConsentHeaders` adds the
+consent instead, and only when the visitor's `ncc_e` consent cookie lists
+`ad_storage`:
+
+| Header | Value |
+|---|---|
+| `X-Consent-Ads` | `granted` |
+| `X-Meta-Fbp`, `X-Meta-Fbc` | the `_fbp` and `_fbc` cookies, when present |
+| `X-Meta-Event-Id` | the browser leg's event id, when it is a UUID |
+
+`src/meta_capi/signals.py: _on_user_signed_up` sends only on
+`X-Consent-Ads: granted`; a signup with no request at all, such as a
+programmatic one, returns early. It fails closed because there is no order to
+carry a consent snapshot. Its `event_source_url` is the store's signup page in
+the request's language. The browser leg (`app/composables/useAllAuthAuthentication.ts`)
+fires when the account is created: a 2xx, or the 401 whose pending flow is
+`verify_email`, which is what a signup answers while email verification is
+mandatory (`app/utils/auth.ts: isAccountCreated`). Its `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
 the visitor the edge vouched for with `X-Origin-Verify`. Without that proof
 no IP is sent at all (the SDK drops a `None`), because the only other
 address is a proxy's, and Meta asks for the browser's real one.
@@ -607,6 +627,8 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Order acquisition capture, outside the consent gate |
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts` | The signup's consent and Meta headers to Django |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSuccess.ts` | The browser purchase events, each under its own consent |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
 | `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._sanitise_meta_context`, the closed key set |
 | `grooveshop-django-api/src/order/serializers/order_detail.py` | `metaEventIds` on the order payload |
