@@ -95,5 +95,5 @@ description: Γράψιμο, μετάφραση, προγραμματισμός 
 
 - [Κατηγορίες, συντάκτες & ετικέτες](/el/admin/content/blog/categories-authors-tags)
 - [Σχόλια](/el/admin/content/blog/comments)
-- [Δημιουργός σελίδων](/el/admin/content/page-builder)
+- [Page Builder](/el/admin/content/page-builder)
 - [Cache](/el/admin/settings/cache)
