@@ -272,6 +272,27 @@ test('a whats-new entry whose guide is only in one admin sidebar fails', () => {
   assert.match(elOnly.output, /grooveshop-media-stream\/whats-new\/el-only\.yaml {2}guide "\/admin\/getting-started\/el-only" is missing from admin-en\.ts \(\/admin\/getting-started\/el-only\)/)
 })
 
+test('a guide linked only inside a comment of an admin sidebar fails', () => {
+  const sidebars = {
+    en: ADMIN_SIDEBARS.en,
+    el: `export const adminSidebarEl = [
+    { text: 'Ξεκινώντας', items: [ // link: '/el/admin/getting-started/whats-new'
+      /* { text: 'Τι νέο υπάρχει', link: '/el/admin/getting-started/whats-new' }, */
+      { text: 'Greek only', link: '/el/admin/getting-started/el-only' },
+    ] },
+  ]\n`,
+  }
+  const repos = {
+    'grooveshop-media-stream': {
+      'src/app.module.ts': '',
+      'whats-new/live-entry.yaml': 'kind: new\nguide: /admin/getting-started/whats-new\n',
+    },
+  }
+  const { status, output } = runGate({ page: 'See `src/app.module.ts`.\n', repos, sidebars })
+  assert.equal(status, 1)
+  assert.match(output, /guide "\/admin\/getting-started\/whats-new" is missing from admin-el\.ts \(\/el\/admin\/getting-started\/whats-new\)/)
+})
+
 test('a whats-new entry with a guide fails closed when the admin sidebars cannot be read', () => {
   const repos = {
     'grooveshop-media-stream': {

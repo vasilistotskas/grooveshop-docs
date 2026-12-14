@@ -24,6 +24,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { REPO, WORKSPACE, repoDir } from './workspace.mjs'
 
 const SRC = join(REPO, 'src')
@@ -582,17 +583,29 @@ for (const file of walk(SRC, /\.md$/)) {
 const WHATS_NEW_NON_ENTRY_FILES = new Set(['README.md', 'entry.schema.json', 'glossary.yaml'])
 const PUBLIC_SERVICE_REPOS = REPOS.filter(r => !SCOPED_ONLY.has(r))
 
-/** Extract every `link: '...'` / `link: "..."` from a VitePress admin sidebar file. */
-function readSidebarLinks(filePath) {
+/**
+ * Every `link` of a VitePress admin sidebar, read by importing the module (Node
+ * strips its types), so a commented-out link is never counted. Null when the
+ * file is missing, does not load, or exports no sidebar array.
+ */
+async function readSidebarLinks(filePath) {
   if (!existsSync(filePath)) return null
-  const src = readFileSync(filePath, 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '')
-  const links = new Set()
-  for (const m of src.matchAll(/\blink\s*:\s*(?:'([^']*)'|"([^"]*)")/g)) {
-    const link = m[1] ?? m[2]
-    if (link) links.add(link)
+  let sidebar
+  try {
+    sidebar = Object.values(await import(pathToFileURL(filePath).href)).find(Array.isArray)
   }
+  catch {
+    return null
+  }
+  if (!sidebar) return null
+  const links = new Set()
+  const walk = (items) => {
+    for (const item of items) {
+      if (typeof item?.link === 'string' && item.link) links.add(item.link)
+      if (Array.isArray(item?.items)) walk(item.items)
+    }
+  }
+  walk(sidebar)
   return links.size ? links : null
 }
 
@@ -632,7 +645,7 @@ function readEntryGuide(yamlText) {
  * `guide` is set must resolve to a page listed in BOTH admin sidebars (en as
  * given; el prefixed with `/el`).
  */
-function checkWhatsNewGuides() {
+async function checkWhatsNewGuides() {
   const entriesWithGuide = []
   for (const repoName of PUBLIC_SERVICE_REPOS) {
     if (!present.includes(repoName)) continue
@@ -653,8 +666,8 @@ function checkWhatsNewGuides() {
   }
   if (!entriesWithGuide.length) return
 
-  const enLinks = readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-en.ts'))
-  const elLinks = readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-el.ts'))
+  const enLinks = await readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-en.ts'))
+  const elLinks = await readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-el.ts'))
   if (!enLinks || !elLinks) {
     problems.push('could not read the admin sidebars (.vitepress/sidebars/admin-en.ts and .vitepress/sidebars/admin-el.ts): update checkWhatsNewGuides() in scripts/check-claims.mjs')
     return
@@ -673,7 +686,7 @@ function checkWhatsNewGuides() {
   }
 }
 
-checkWhatsNewGuides()
+await checkWhatsNewGuides()
 
 console.log(`check-claims: ${stats.paths} path(s), ${stats.screens} sidebar path(s) and ${stats.guides} What's New guide link(s) checked`)
 if (absent.length) {
