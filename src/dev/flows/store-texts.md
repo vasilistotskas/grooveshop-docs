@@ -130,8 +130,11 @@ the one check. Every component rule also matches the same component in any
   `global` `cookies.*`;
 - the titles of the four legal pages (breadcrumb and footer keys in `global`
   and `Storefront/Legal`);
-- consent wording: `Checkout/TermsConsent`, the sign-up form's `terms.*`, the
-  contact form's `consent`, the contact panel section's `panel.consent`;
+- the order button's wording (`global` `place_order` and `pay`): EU law
+  (CRD art. 8(2)) requires words that say ordering means paying;
+- consent wording: `Checkout/TermsNotice` (the notice beside the order
+  button), the sign-up form's `terms.*`, the contact form's `consent`, the
+  contact panel section's `panel.consent`;
 - `global` `validation.*` (form messages Django's error contract names) and
   `errors.codes.*` (the text of each API error code).
 
