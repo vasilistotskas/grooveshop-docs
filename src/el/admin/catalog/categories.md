@@ -63,4 +63,4 @@ description: Το δέντρο κατηγοριών προϊόντων - προ�
 
 - [Προϊόντα](/el/admin/catalog/products)
 - [Εικόνες](/el/admin/catalog/images)
-- [Δημιουργός σελίδων](/el/admin/content/page-builder)
+- [Page Builder](/el/admin/content/page-builder)
