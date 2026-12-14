@@ -1,6 +1,6 @@
 {
   "name": "grooveshop-docs",
-  "version": "1.2.351",
+  "version": "1.2.352",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
   "description": "GrooveShop platform documentation: tenant-admin guide (el/en) and developer reference",
