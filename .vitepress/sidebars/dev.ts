@@ -69,6 +69,7 @@ export const devSidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Page builder foundation', link: '/flows/page-builder' },
       { text: 'Page builder: documents and releases', link: '/flows/page-builder-data' },
       { text: 'Page builder editor', link: '/flows/page-builder-editor' },
+      { text: "What's new", link: '/flows/whats-new' },
     ],
   },
   {
