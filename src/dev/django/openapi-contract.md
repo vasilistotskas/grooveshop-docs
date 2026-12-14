@@ -142,17 +142,6 @@ three steps:
 Until step 3, a client tells the refusal by `code` and the 409 status, never
 by `error.type`.
 
-## The schema-drift-detector agent
-
-`.claude/agents/schema-drift-detector.md` at the workspace root is a
-read-only subagent that regenerates the schema and the types into a
-scratch location and reports differences against the committed files
-without committing. Use it after editing a serializer or view, before a
-commit that spans both repositories, or when reviewing a PR that touches
-`*/serializers.py` or `*/views.py`. It is only visible from a session
-started at the workspace root; subproject sessions do not see the root
-`.claude/`.
-
 ## Invariants
 
 - `shared/openapi/*.gen.ts` are generated; never edited by hand
@@ -194,4 +183,4 @@ started at the workspace root; subproject sessions do not see the root
 | `grooveshop-storefront-ui-node-nuxt/shared/openapi/types.gen.ts`, `zod.gen.ts` | Generated output |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/ci.yml` | `schema-freshness` job |
 | `grooveshop-django-api/src/tenant/cache.py` | Shape-keyed `tenant_resolve_key` |
-| `.claude/skills/schema-sync/SKILL.md`, `.claude/agents/schema-drift-detector.md` | Workspace-root tooling |
+| `.claude/skills/schema-sync/SKILL.md` | Workspace-root tooling |
