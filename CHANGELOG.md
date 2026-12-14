@@ -1,3 +1,5 @@
+## [1.2.355](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.354...v1.2.355) (2026-12-14)
+
 ## [1.2.354](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.353...v1.2.354) (2026-12-14)
 
 ## [1.2.353](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.352...v1.2.353) (2026-12-14)
