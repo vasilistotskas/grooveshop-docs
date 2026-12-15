@@ -20,6 +20,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Παραγγελίες', link: '/el/admin/sales/orders' },
       { text: 'Επιστροφές χρημάτων και αμφισβητήσεις', link: '/el/admin/sales/refunds-and-disputes' },
+      { text: 'Υπαναχωρήσεις', link: '/el/admin/sales/withdrawals' },
       { text: 'Πηγή παραγγελίας', link: '/el/admin/sales/order-source' },
       { text: 'Αποδείξεις και πιστωτικά παραστατικά', link: '/el/admin/sales/receipts' },
       { text: 'Αποδείξεις courier και locker', link: '/el/admin/sales/movement-receipts' },
@@ -65,6 +66,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Εξαργυρώσεις', link: '/el/admin/marketing/redemptions' },
       { text: 'Δωροκάρτες', link: '/el/admin/marketing/gift-cards' },
       { text: 'Συστάσεις', link: '/el/admin/marketing/recommendations' },
+      { text: 'Αναφορά αγορών από τον διακομιστή', link: '/el/admin/marketing/server-side-purchases' },
     ],
   },
   {
