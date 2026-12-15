@@ -24,6 +24,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Orders', link: '/admin/sales/orders' },
       { text: 'Refunds and disputes', link: '/admin/sales/refunds-and-disputes' },
+      { text: 'Withdrawals', link: '/admin/sales/withdrawals' },
       { text: 'Order source', link: '/admin/sales/order-source' },
       { text: 'Receipts and credit documents', link: '/admin/sales/receipts' },
       { text: 'Courier and locker receipts', link: '/admin/sales/movement-receipts' },
@@ -69,6 +70,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Redemptions', link: '/admin/marketing/redemptions' },
       { text: 'Gift cards', link: '/admin/marketing/gift-cards' },
       { text: 'Recommendations', link: '/admin/marketing/recommendations' },
+      { text: 'Server-side purchase reporting', link: '/admin/marketing/server-side-purchases' },
     ],
   },
   {
