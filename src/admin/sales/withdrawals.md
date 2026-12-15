@@ -1,6 +1,6 @@
 ---
 title: Withdrawals
-description: Read customer withdrawal statements, accept or reject them, and record when the refund has been made.
+description: Read customer withdrawal statements, accept or reject them, and refund them.
 ---
 
 # Withdrawals
@@ -27,7 +27,7 @@ You can also see an order's statements on the **Order withdrawals** tab of the o
 
 ### Statement details
 
-Opening a statement shows **Order**, **Full name**, **Email**, **Reason** (optional — the law does not allow requiring one), **Submitted at**, **Status**, **Staff note** (visible to your team only, never shown to the customer) and **Order withdrawal lines** (each **Product** and **Quantity** the customer withdrew from).
+Opening a statement shows **Order**, **Full name**, **Email**, **Reason** (optional — the law does not allow requiring one), **Submitted at**, **Status**, **Refunded by** (**Settled refunds** or **Staff**, once the statement is **Refunded**), **Staff note** (visible to your team only, never shown to the customer) and **Order withdrawal lines** (each **Product** and **Quantity** the customer withdrew from).
 
 ### Statuses
 
@@ -36,7 +36,7 @@ Opening a statement shows **Order**, **Full name**, **Email**, **Reason** (optio
 | **Submitted** | The customer sent the statement and it is waiting for your team. |
 | **Accepted** | Your team accepted the statement; waiting for the goods and the refund. |
 | **Rejected** | Your team rejected the statement (with a note). Its units are freed back onto the order. |
-| **Refunded** | Your team recorded that the refund was made. |
+| **Refunded** | The customer was paid back: the refunds made for the statement settled for all of it, or your team marked it refunded for money paid back elsewhere. |
 
 ## Tasks
 
@@ -46,7 +46,7 @@ Opening a statement shows **Order**, **Full name**, **Email**, **Reason** (optio
 2. Check the products, quantities and dates.
 3. Click **Accept** at the top of the page and confirm.
 
-Accepting moves no money and changes no stock, and sends no email to the customer. Wait for the goods to come back, then refund them on the order (below).
+Accepting moves no money and changes no stock, and sends no email to the customer. Wait for the goods to come back, then refund them with **Refund this statement** (below).
 
 ### Reject a statement
 
@@ -59,13 +59,19 @@ Use this when a statement does not apply, for example for goods that cannot be r
 
 Rejecting sends **no email** to the customer: contact them yourself to explain why. The units in the rejected statement become available on the order again if the withdrawal period is still open.
 
-### Refund the order and close the statement
+### Refund a statement
 
-1. Once the returned goods arrive, open the order from the **Order** link on the statement.
-2. Refund the returned products (and put them back in stock if they can be sold again) with **Return and refund**. See [Refunds and disputes](/admin/sales/refunds-and-disputes#refund-products-that-came-back).
-3. Return to the statement and click **Mark as refunded**, then confirm. The statement must be **Accepted** first.
+1. Once the returned goods arrive, open the statement and click **Refund this statement**. It is offered while the statement is **Accepted**, has units left to pay back, and the order can still be refunded.
+2. Each product of the statement is filled in with the units still to pay back. Change them if only some came back.
+3. Switch on **Put the returned units back in stock** if they can be sold again, and **Refund the shipping too** if the shipping goes back as well (off by default).
+4. Choose a **Reason** and, if you like, write a **Note**.
+5. Confirm. Each unit is refunded for what it was sold for, as in **Return and refund** on the order (see [Refunds and disputes](/admin/sales/refunds-and-disputes#refund-products-that-came-back)), and the customer gets the usual refund email.
 
-**Mark as refunded** only records the status on the statement — it does not send any money. Always refund on the order first.
+The refund is kept with the statement. Once the statement's refunds have paid for all of it, the statement becomes **Refunded** by itself, with **Refunded by** showing **Settled refunds**, also when the payment provider's answer arrives later. Refunding from the order with **Return and refund** works too: when the order has a statement, the dialog asks **For withdrawal statement**. Choose the statement when those units are the ones it asked for, or **Not for a withdrawal statement**.
+
+### Money paid back elsewhere
+
+**Mark as refunded** is for money paid back outside **Refund this statement**, for example a refund made in your Viva Wallet or Stripe account. It sends no money: check that the money went back first. The statement must be **Accepted**, and **Refunded by** then shows **Staff**.
 
 ## Who can withdraw, until when, and from which units
 
@@ -78,12 +84,12 @@ Rejecting sends **no email** to the customer: contact them yourself to explain w
 
 - **To the customer — Withdrawal received:** sent automatically to the order's email address in the order's language, with the contents of the statement and the date and time it was sent. This confirmation is required by law and cannot be switched off.
 - **To your team — Withdrawal statement:** sent to the store's contact email and the owner's email (with neither set, no one is alerted). You can manage it under <span class="sidebar-path">Settings → Emails</span>.
-- **Status changes send no email.** Clicking **Accept**, **Reject** or **Mark as refunded** never emails the customer.
+- **Status changes send no email.** Clicking **Accept**, **Reject** or **Mark as refunded** never emails the customer. **Refund this statement** sends the usual refund email, as every refund of money does.
 
 ## Things to know
 
 - **Always on.** The withdrawal form has no feature switch and does not depend on your store's plan or on customer accounts being turned on.
-- **Rejected and Refunded are final.** Once a statement is **Rejected** or **Refunded**, its status cannot be changed again.
+- **Rejected and Refunded are final, with one exception.** Once a statement is **Rejected** or **Refunded**, you cannot change its status. If the payment provider reports a refund failed after it completed (Stripe can, days later), a statement that refund paid goes back to **Accepted**, so you can refund it again. A statement your team marked as refunded stays **Refunded**.
 - **Statements cannot be edited or deleted.** They are the legal record of what the customer sent and when. Every status change is noted in the order's history, and the statement's **History** records which staff member made it.
 - **Orders that never passed through Delivered.** If an order was moved straight to **Completed** without passing through **Delivered**, it has no delivery date and stays open for withdrawal until it is refunded, returned or canceled.
 - **Erased buyer data.** Once a buyer's personal data on an order has been erased, the statement's name, email and reason are anonymised, and the statement can no longer be rejected, because a rejection needs a note. It can still be accepted or marked as refunded.

@@ -53,7 +53,8 @@ You give money back from the order itself: for products that came back, a goodwi
 3. If the shipping goes back too, switch on **Refund the shipping too**.
 4. Choose a **Reason** and, if you like, write a **Note**.
 5. If the products can be sold again, switch on **Put the returned units back in stock** (see [Put returned goods back in stock](#put-returned-goods-back-in-stock)).
-6. Confirm. The message at the top says how much was refunded, and whether the money went back in full, in part, or not at all.
+6. If the order has a withdrawal statement, choose in **For withdrawal statement** the statement these units are for, or **Not for a withdrawal statement**. For a statement, **Refund this statement** on the statement does the same with its units filled in (see [Withdrawals](/admin/sales/withdrawals#refund-a-statement)).
+7. Confirm. The message at the top says how much was refunded, and whether the money went back in full, in part, or not at all.
 
 You do not type an amount. Each unit is refunded for what it was sold for: its price, less its share of the order's discounts, at the VAT rate it was sold at. The value under each product is what is left to refund of all its units; refunding them all refunds exactly that, and refunding some refunds their share of it. The dialog does not add the products up while you type: the message after you confirm gives the total.
 
@@ -103,7 +104,7 @@ This happens when the refund of a cancelled order did not go through, or when a 
 A refund changes the stock only when you ask it to, and marking the order **Returned** does not change it at all. Check the parcel first: only put back what can be sold again.
 
 - **With the refund.** Switch on **Put the returned units back in stock** in the **Return and refund** dialog. The units you refund go back in stock, each in its own product, and the stock log records them with your name. They go back only once the whole refund has been made: if any part of it was declined or got no answer, nothing goes back, and a message says so. Restock them once the refund is made.
-- **Without a refund, or later.** Press **Restock returned items** on the order, enter how many units of each product came back and a **Reason**, and confirm. Use it for goods that came back with no money to return, such as a cash-on-delivery parcel that was never paid for, or after a refund made without the switch. It is shown on a **Delivered**, **Completed** or **Returned** order while some units are not back in stock yet.
+- **Without a refund, or later.** Press **Restock returned items** on the order, enter how many units of each product came back and a **Reason** (and, if the order has a withdrawal statement, which statement they are for), and confirm. Use it for goods that came back with no money to return, such as a cash-on-delivery parcel that was never paid for, or after a refund made without the switch. It is shown on a **Delivered**, **Completed** or **Returned** order while some units are not back in stock yet.
 - **A free product** (a gift worth nothing) has nothing to refund. Enter its units in **Return and refund** with **Put the returned units back in stock** switched on: it goes back in stock and no money moves. Without the switch the dialog refuses it. Once everything paid has been refunded and no refund waits, **Return and refund** is no longer on the order: put the gift back with **Restock returned items**.
 
 A unit is never put back twice: both ways offer only the units not back in stock yet. A reason given with a restock is also kept on the order line's notes. Use them rather than raising **Stock** on the product by hand, which leaves the order's products with no record of the return.
