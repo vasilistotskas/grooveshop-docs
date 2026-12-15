@@ -43,7 +43,7 @@ flowchart TD
 
   Editor -->|"PUT draft, If-Match"| Save
   Editor -->|"POST publish"| Pub
-  Surface --> Nitro["builderPage handler + routes + edge"]
+  Surface --> Nitro["builderPageDocument, builderChrome, routes, edge"]
   Read["GET /api/v1/builder/published/page_key"] --> Rel
   SF2["Storefront render"] --> Read
 ```
@@ -117,8 +117,9 @@ repointed.
 `Tenant.cache_generation` in the release's transaction.
 `src/builder/cache_surfaces.py` registers the `builder` surface
 (`invalidated_by=("builder.BuilderRelease",)`): the storefront's
-`builderPage` handler (a handler name the storefront's cached route must
-carry), every cached route of the store, and `invalidates_tenant_config=True`,
+`builderPageDocument`, `builderDataTargets` and `builderDataMedia` functions
+and `builderChrome` handler (names the storefront's caches must carry), every
+cached route of the store, and `invalidates_tenant_config=True`,
 which moves the storefront's tenant epoch; the Cloudflare edge purge follows.
 Draft saves purge nothing.
 

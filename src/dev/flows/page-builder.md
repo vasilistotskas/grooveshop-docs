@@ -39,7 +39,7 @@ flowchart TD
 
   Endpoint -->|"JSON Schema, ETag"| Django["Django builder: validates every save"]
 
-  Django -->|"published release"| Pages["builderPage, builderChrome: parse, resolve links"]
+  Django -->|"published release"| Pages["readPublishedPage, builderChrome: parse, resolve links"]
   Virtual --> Pages
   Pages -->|"sections and props, menus"| Render["PageSectionRenderer, useNavigation"]
 
@@ -709,9 +709,12 @@ asks for nothing.
 Pages and menus come from the store's published release.
 
 - **A page.** `GET /api/builder/pages/<pageKey>`
-  (`server/api/builder/pages/[pageKey].get.ts`, the cached handler `builderPage`)
-  reads Django's `GET builder/published/<key>?locale=`, then `parseDocument`,
-  `resolveLinks` and `sectionProps`, and answers `{ page: { settings?, sections: [{ id,
+  (`server/api/builder/pages/[pageKey].get.ts`, not cached itself) takes the
+  parsed document from `readPublishedPage` (`server/utils/builderPageDocument.ts`,
+  cached as `builderPageDocument`), which reads Django's
+  `GET builder/published/<key>?locale=` and runs `parseBuilderPage`. Then
+  `renderBuilderPage` reads the store's data as it is now, runs `resolveLinks`
+  and `sectionProps`, and the route answers `{ page: { settings?, sections: [{ id,
   componentType, props }] } | null }`. `settings` is the page's SEO copy in the
   page's language. A page the store has not built is Django's `page_not_published`:
   `{ page: null }`, cached because it is data. Any other failure, a 5xx included,

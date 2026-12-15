@@ -321,7 +321,7 @@ const token = process.env.NUXT_CACHE_PURGE_TOKEN
 fetch('http://127.0.0.1:3000/api/admin/cache/purge', {
   method: 'POST',
   headers: { 'X-Cache-Purge-Token': token, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ patterns: ['*routes*', '*builderPage*'], dryRun: true }),
+  body: JSON.stringify({ patterns: ['*routes*', '*builderPageDocument*'], dryRun: true }),
 }).then(r => r.text()).then(console.log)
 JS
 ```
@@ -725,7 +725,7 @@ PageSpeed runs while Traefik's counters never moved.
 | Old HTML right after a green storefront deploy | Cloudflare, if the `backend-edge-purge` hook failed (Nitro has a namespace per build) | the hook's log; rerun `manage.py purge_edge_cache` from a backend pod |
 | Edit visible with `?cb=1` but not on the plain URL for over a minute | Cloudflare, the store's tag purge failed | Celery log for `purge_edge_cache_task`; the store's Cloudflare credentials |
 | Content edit not visible on a rendered page after ~40 s | Nitro `nitro:routes:` (the edit bypassed signals, or its model is not in the surface's `invalidated_by`) | the surface's Cache tool purge from the tenant admin (`page_config` for a content page, `builder` for a page or a menu), or the purge endpoint with `*routes*` |
-| A published page or menu not showing | Nitro handlers `builderPage` / `builderChrome` (the release's purge failed) | `clear_cache builder` |
+| A published page or menu not showing | Nitro `builderPageDocument` (a page) or `builderChrome` (the menus): the release's purge failed | `clear_cache builder` |
 | A switched-off feature still on a page | Nitro `nitro:routes:` or the pod's tenant config; after a plan-flag change, until `STOREFRONT_TENANT_CACHE_SECONDS` has passed | `clear_cache store_pages` (sends `tenantConfig: true`, so it also moves the store's epoch) |
 | One API route returns pre-edit data | Nitro `nitro:handlers:<name>` | purge endpoint with `*<handlerName>*` |
 | Replaced product image still served | media-stream `image:{schema}` | `flush-tenant` with the internal secret |
@@ -755,9 +755,11 @@ PageSpeed runs while Traefik's counters never moved.
   edge, and only a Nitro page-cache response carries it
   (`server/utils/edgeCache.ts`). Never `s-maxage` there: it disables the
   edge's stale-while-revalidate.
-- The page builder's Nitro handlers are `builderPage` (a page) and
-  `builderChrome` (the menus), both purged by the `builder` surface
-  (`src/builder/cache_surfaces.py`).
+- The page builder caches a page's published document in the Nitro function
+  `builderPageDocument` and the menus in the handler `builderChrome`. The
+  `builder` surface purges both (`src/builder/cache_surfaces.py`), with
+  `builderDataTargets` and `builderDataMedia`, what links and images resolve
+  to. The page route itself is not cached.
 - Purge tokens and internal secrets never leave the cluster; run purges
   from inside a pod.
 
