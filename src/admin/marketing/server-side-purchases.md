@@ -46,7 +46,7 @@ Under <span class="sidebar-path">Settings → Store Settings</span>, two switche
 3. Send the platform team:
    - your Google Ads customer ID (10 digits, without dashes — shown top right in Google Ads as `123-456-7890`),
    - your manager account's 10-digit customer ID if your account is accessed through a manager account, and
-   - the numeric ID of your purchase conversion action (in Google Ads: **Goals → Conversions**, the Website action that your browser tag already feeds — digits only, not the conversion label).
+   - the numeric ID of your purchase conversion action (in Google Ads: **Goals → Conversions**, the Website action that your browser tag already feeds — digits only, not the conversion label). It must be an action set up with code, through the Google tag or Google Tag Manager: Google does not combine server-side purchases with a URL-based action or an imported Google Analytics conversion.
 4. Once the platform team confirms your account and enters the IDs, you will see them read-only on the **Marketing** tab so you can confirm the connection.
 5. Open <span class="sidebar-path">Settings → Store Settings</span> and switch `GOOGLE_ADS_SERVER_PURCHASES_ENABLED` on.
 
@@ -67,7 +67,7 @@ Each row shows whether the order is **Pending**, **Sent** (Google received it; G
 - **Consent is always respected.** Nothing is sent to GA4 unless the shopper accepted analytics cookies, and nothing is sent to Google Ads unless the shopper accepted advertising cookies. For Google Ads, if the shopper had neither an ad click ID nor advertising-data consent for hashed contact details, the order is skipped.
 - **Nothing is sent, and no log row is written, while a part is missing.** Both `GA4_MEASUREMENT_PROTOCOL_ENABLED` and `GOOGLE_ADS_SERVER_PURCHASES_ENABLED` default to off. With a switch on, nothing is sent either while **Google Analytics Tracking ID** or **Google Analytics API secret** is empty (GA4), while the Google Ads IDs are not entered yet (Google Ads), or while the store is suspended. Switching them on or off does not affect your storefront's browser tags, which run independently.
 - **GA4 72-hour limit.** Google Analytics only takes events up to 72 hours old, so an order paid more than 72 hours before the send is not sent to GA4 and shows as **Skipped**. Google Ads has no such limit.
-- **Google Ads 14-day trial.** For the first 14 days after the server starts reporting to your purchase conversion action, purchases the server reports that your browser tag missed appear in reporting but are not used for bidding, and the server does not change the values the tag reported. After 14 days they become biddable automatically. Purchases the tag already reported are not affected.
+- **Google Ads 14-day trial.** For the first 14 days after the server starts reporting to your purchase conversion action, purchases the server reports that your browser tag missed appear in reporting but are not used for bidding, and the server does not change the values the tag reported. After 14 days they become biddable automatically, and for a purchase the tag already reported, the server's value permanently replaces the tag's. The two report the same figures, so the value normally stays the same.
 - **Keep the GA4 API secret filled in.** Owners and admins see the saved secret in its field. Saving the **Marketing** tab with **Google Analytics API secret** empty removes the secret, and server-side GA4 stops. Paste a new one to replace it.
 
 ## Related
