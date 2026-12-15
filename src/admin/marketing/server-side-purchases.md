@@ -16,7 +16,7 @@ On the **Marketing** tab of <span class="sidebar-path">Settings → Store Profil
 | Field | What it is for | Who edits it |
 |---|---|---|
 | **Google Analytics Tracking ID** | Your GA4 measurement ID (`G-…`). Required for both the browser tag and server-side GA4. | Owner / Admin |
-| **Google Analytics API secret** | Your GA4 Measurement Protocol API secret. Stored encrypted and never shown again after saving. | Owner / Admin |
+| **Google Analytics API secret** | Your GA4 Measurement Protocol API secret. Stored encrypted and never sent to the storefront. | Owner / Admin |
 | **Add this email as a user in Google Ads** | The platform's service account email that you add as a user in Google Ads (shown when configured on the platform). | Read-only |
 | **Google Ads Customer ID** | Your Google Ads account's 10-digit customer ID without dashes. | Platform team (read-only for store) |
 | **Google Ads Manager Customer ID** | Your manager account's 10-digit customer ID without dashes, if your account is reached through a manager account. | Platform team (read-only for store) |
@@ -59,16 +59,16 @@ Platform superusers can inspect one row per order in two read-only logs:
 - <span class="sidebar-path">System → Audit & Logs → GA4 Event Log</span>
 - <span class="sidebar-path">System → Audit & Logs → Google Ads Event Log</span>
 
-Each row shows whether the order is **Pending**, **Sent**, **Skipped** (with the reason, such as missing cookie consent) or **Failed**. Rows are kept for 90 days. Store staff do not see the **System** section; if you need a specific order checked, [contact support](/admin/help/contact-support) with the order number.
+Each row shows whether the order is **Pending**, **Sent** (Google received it; Google may still not count a purchase it cannot use), **Skipped** (with the reason, such as missing cookie consent) or **Failed**. Rows are kept for 90 days. Store staff do not see the **System** section; if you need a specific order checked, [contact support](/admin/help/contact-support) with the order number.
 
 ## Things to know
 
 - **Offline-payment orders are reported when placed.** Orders paid by cash on delivery, bank transfer or in store are reported to GA4 and Google Ads when the order is placed, not when payment arrives days later, so they match the storefront's confirmation-page tag and are counted once. Online-payment orders are reported when payment is confirmed.
 - **Consent is always respected.** Nothing is sent to GA4 unless the shopper accepted analytics cookies, and nothing is sent to Google Ads unless the shopper accepted advertising cookies. For Google Ads, if the shopper had neither an ad click ID nor advertising-data consent for hashed contact details, the order is skipped.
-- **Settings off means nothing is sent.** Both `GA4_MEASUREMENT_PROTOCOL_ENABLED` and `GOOGLE_ADS_SERVER_PURCHASES_ENABLED` default to off. Switching them on or off does not affect your storefront's browser tags, which run independently.
-- **GA4 72-hour limit.** Google Analytics rejects events older than 72 hours, so an order paid more than 72 hours before the send is skipped.
-- **Google Ads 14-day trial.** When a Google Ads account first starts receiving server-side purchases, Google runs a 14-day trial during which the conversions appear in reporting only and are not used for bidding. After 14 days they become biddable automatically.
-- **The GA4 API secret is never shown again.** Leave **Google Analytics API secret** empty when editing other fields on the **Marketing** tab to keep the saved secret, or paste a new one to replace it.
+- **Nothing is sent, and no log row is written, while a part is missing.** Both `GA4_MEASUREMENT_PROTOCOL_ENABLED` and `GOOGLE_ADS_SERVER_PURCHASES_ENABLED` default to off. With a switch on, nothing is sent either while **Google Analytics Tracking ID** or **Google Analytics API secret** is empty (GA4), while the Google Ads IDs are not entered yet (Google Ads), or while the store is suspended. Switching them on or off does not affect your storefront's browser tags, which run independently.
+- **GA4 72-hour limit.** Google Analytics only takes events up to 72 hours old, so an order paid more than 72 hours before the send is not sent to GA4 and shows as **Skipped**. Google Ads has no such limit.
+- **Google Ads 14-day trial.** For the first 14 days after the server starts reporting to your purchase conversion action, purchases the server reports that your browser tag missed appear in reporting but are not used for bidding, and the server does not change the values the tag reported. After 14 days they become biddable automatically. Purchases the tag already reported are not affected.
+- **Keep the GA4 API secret filled in.** Owners and admins see the saved secret in its field. Saving the **Marketing** tab with **Google Analytics API secret** empty removes the secret, and server-side GA4 stops. Paste a new one to replace it.
 
 ## Related
 
