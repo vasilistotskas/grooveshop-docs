@@ -131,7 +131,9 @@ the one check. Every component rule also matches the same component in any
 - the titles of the four legal pages (breadcrumb and footer keys in `global`
   and `Storefront/Legal`);
 - the order button's wording (`global` `place_order` and `pay`): EU law
-  (CRD art. 8(2)) requires words that say ordering means paying;
+  (Directive 2011/83 art. 8(2)) requires words that say ordering means paying;
+- the withdrawal function's wording (`global` `withdrawal.entry`, `confirm`,
+  `notice` and `notice_no_accounts`): the same directive's art. 11a and 6(1)(h);
 - consent wording: `Checkout/TermsNotice` (the notice beside the order
   button), the sign-up form's `terms.*`, the contact form's `consent`, the
   contact panel section's `panel.consent`;

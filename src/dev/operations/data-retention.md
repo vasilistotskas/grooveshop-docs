@@ -109,7 +109,8 @@ Page builder rewrite backups (`BuilderRewriteBackup`, under their
 draft and version held before a command such as `persist_block_upgrades`
 rewrote it, the only way back from that run. No schedule deletes them: a backup
 goes with its document or version, when its run is restored, or when an
-operator deletes the run with `builder_rewrite_backups --delete <run> --yes`. A
+operator deletes the run with `builder_rewrite_backups --tenant <store> --delete
+<run> --yes`. A
 store's latest run is kept unless `--latest-too` is given
 (`grooveshop-django-api/src/builder/management/commands/builder_rewrite_backups.py`).
 
