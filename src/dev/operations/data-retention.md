@@ -104,6 +104,15 @@ voucher requests waited for ACS, holding times, a counter and the text of the
 last failure. No personal data and a handful of rows a year, so no sweep; they
 are the record of each outage.
 
+Page builder rewrite backups (`BuilderRewriteBackup`, under their
+`BuilderRewriteRun`, `grooveshop-django-api/src/builder/models.py`): what each
+draft and version held before a command such as `persist_block_upgrades`
+rewrote it, the only way back from that run. No schedule deletes them: a backup
+goes with its document or version, when its run is restored, or when an
+operator deletes the run with `builder_rewrite_backups --delete <run> --yes`. A
+store's latest run is kept unless `--latest-too` is given
+(`grooveshop-django-api/src/builder/management/commands/builder_rewrite_backups.py`).
+
 ## What is not recorded in the first place
 
 - A request to the product search endpoint with no query text is a listing
