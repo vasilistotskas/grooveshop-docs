@@ -38,7 +38,7 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 | Bytes of contact attachments | per store | 90 days | store setting `CONTACT_ATTACHMENTS_RETENTION_DAYS` |
 | Email log (`EmailLog`), with its provider events | per store and public | 90 days | store setting `EMAIL_LOG_RETENTION_DAYS` (0 keeps); the public schema reads its own row of the same setting. The suppression list is kept until removed |
 | Admin history (`django_admin_log`) | per store and public | 730 days | store setting `ADMIN_LOG_RETENTION_DAYS` (0 keeps); the public schema reads its own row of the same setting |
-| AI app changes (`AgentChange`: the record of each action a staff member's AI app ran) | per store | 730 days | store setting `ADMIN_LOG_RETENTION_DAYS` (0 keeps), the admin history's own setting; `agent.tasks.purge_expired_agent_changes` |
+| AI app changes (`AgentChange`: the record of each action a staff member's AI app ran or proposed, approved or not) | per store | 730 days | store setting `ADMIN_LOG_RETENTION_DAYS` (0 keeps), the admin history's own setting; `agent.tasks.purge_expired_agent_changes` |
 | Search queries: personal columns blanked | per store | 90 days | none (weekly, `anonymize-old-search-queries`) |
 | Recommendation events | per store | 90 days | env `RECOMMENDATION_EVENT_RETENTION_DAYS`; startup fails when it is shorter than the learning window or an attribution window |
 | Pending payment fees (`PendingPaymentFee`) | per store | 90 days | env `PENDING_PAYMENT_FEE_RETENTION_DAYS`; a Viva commission reported before its payment was booked is deleted when the payment is recorded, so only the fee of a payment that never settled is swept; keep it well past Viva's 24 hour webhook retry window |

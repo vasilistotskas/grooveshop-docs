@@ -627,7 +627,8 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Order acquisition capture, outside the consent gate |
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
-| `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts` | The signup's consent and Meta headers to Django |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | The signup's consent and Meta headers to Django, and the proxy that sends them |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts`, `app/utils/auth.ts` | The browser leg of the signup event, and `isAccountCreated` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSuccess.ts` | The browser purchase events, each under its own consent |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
 | `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._sanitise_meta_context`, the closed key set |

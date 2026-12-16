@@ -162,7 +162,7 @@ Declared in `grooveshop-django-api/src/settings/domain.py`:
 | The store turned it off while an app is connected | Tool error `access_off` until the gateway's tenant cache catches up, then 404 |
 | No bearer on `/mcp/admin` | 401, `scope="admin:orders:read …"`, `resource_metadata` |
 | An unknown, expired or revoked token; a refresh token sent as the bearer; another store's token; not on the team; `is_staff` cleared | 401 `error="invalid_token"`: the client connects again |
-| Scope not granted at consent | Tool error `not_granted`: disconnect and connect again, approving it. Every area scope of the AI app's writes is declared at once (django `tenant/0085`), so staff connected before it reconnect once |
+| Scope not granted at consent | Tool error `not_granted`: disconnect and connect again, approving it. Every area scope of the AI app's writes is declared at once (`grooveshop-django-api/src/tenant/migrations/0085_staff_clients_action_scopes.py`), so staff connected before it reconnect once |
 | Role does not open the area | Tool error `not_allowed` (Django: 403) |
 | An authorize request naming no store, or an unknown one | 400 page on the connect host, before sign-in |
 | A token request with no `resource`, or one naming no store | 400 `invalid_target` (RFC 8707; `src/core/middleware/idp_oauth_errors.py`): the staff issuer requires the `resource` on the token request too. The exception is the `refresh_token` grant (`AgentOIDCAdapter.validate_resource_uris`, `src/agent/oidc.py`): without a `resource` it is issued for the store its grant holds, and a rotated refresh token keeps it |
