@@ -327,6 +327,7 @@ anonymiser deletes the table: a link is a credential.
 | `grooveshop-django-api/src/tenant/api_tokens.py` | Token scope enforcement |
 | `grooveshop-django-api/src/core/storefront.py` | `base_url`, `StorefrontUnavailable` shared with `texts` |
 | `grooveshop-django-api/src/builder/cache_surfaces.py` | The `builder` surface |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/builderPageDocument.ts`, `server/api/builder/navigation.get.ts`, `server/utils/builderLinks.ts`, `server/utils/builderData/loaders.ts` | The storefront caches it purges: `builderPageDocument`, `builderChrome`, `builderDataTargets`, `builderDataMedia` |
 | `grooveshop-django-api/src/tenant/signals.py` | `bump_generation_on_builder_release` |
 | `grooveshop-django-api/src/tenant/role_scopes.py` | Roles |
 | `grooveshop-django-api/src/settings/domain.py` | `BUILDER_*` settings |

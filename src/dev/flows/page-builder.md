@@ -758,10 +758,11 @@ Pages and menus come from the store's published release.
   `builderDataMedia`, `server/utils/builderData/loaders.ts`), cached
   `DATA_CACHE_SECONDS` (60) without `swr`; the links add `builderDataSlug` and
   `builderDataTargets`.
-- **Cache.** Both handlers are cached 5 minutes with a stale hour, keyed on the
-  store, the language and the epoch; Django's purge after a release names them
-  (`src/builder/cache_surfaces.py`, the `builder` surface), so renaming a handler stops a
-  release reaching visitors until the TTL runs out. A rename of a record shows
+- **Cache.** The page's document (the function `builderPageDocument`) and the
+  menus (the handler `builderChrome`) are cached 5 minutes with a stale hour,
+  keyed on the store, the language and the epoch. Django's purge after a release
+  names them (`src/builder/cache_surfaces.py`, the `builder` surface), so
+  renaming either stops a release reaching visitors until the TTL runs out. A rename of a record shows
   within that TTL, with no release.
 - **The sitemap** lists the published pages (`publishedPagesForHost`).
 
@@ -976,6 +977,7 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/upgrade.ts` | `upgradeNode`, `parseVersionedType`, `BlockUpgradeError` |
 | `grooveshop-storefront-ui-node-nuxt/shared/types/builder.ts` | Definition, document and catalogue types |
 | `grooveshop-storefront-ui-node-nuxt/shared/constants/builder.ts` | Kinds, reference kinds, document kinds, `NAVIGATION_ROUTES`, the depth cap, id and type patterns |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/builderPageDocument.ts`, `server/api/builder/pages/[pageKey].get.ts`, `server/api/builder/navigation.get.ts` | The cached page document, the page route that reads it, and the cached menus (`builderChrome`) |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/fields.ts` | `builderField`: the setting shapes the blocks share |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/documentRoots.ts` | What a page and a template carry at their root (SEO copy) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/` | The blocks: one `<type>.block.ts` per section or child block |

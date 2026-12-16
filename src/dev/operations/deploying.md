@@ -144,8 +144,11 @@ renames or tightens a table or column those models still use:
   migration is pending in the same deploy.
 
 It writes nothing. A failure stops the sync before any DDL runs, and the
-old pods keep serving. Argo CD does not retry a failed sync of the same
-commit, so the way on is a new commit. The same command runs in the Django CI
+old pods keep serving. Argo CD does not retry a failed sync of the same commit
+by itself. When the release is at fault, the way on is a new commit. When the
+check only could not run (the database was unreachable), sync the same commit
+again with
+`grooveshop-infrastructure/scripts/argocd-sync.sh`. The same command runs in the Django CI
 `Migration Check` job after migrating a database at the base commit.
 
 Because it reads the database, not the git history, it also catches a pin
