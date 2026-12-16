@@ -96,6 +96,7 @@ Every person on your team connects with their own account, so each one sees only
 - **What customers write is treated as text, not commands.** Reviews, contact messages and order notes are passed to the app marked as written by a customer. Still read the app's answer with care if a message asks it to do something.
 - **Not every app or plan supports connectors.** Whether you can add your own connector depends on the app, your plan and sometimes your country. Check your app's own help pages.
 - **`not_allowed` or `not_granted` answers.** The app may show these codes, or explain them in its own words. `not_allowed` means your role does not include that area. `not_granted` means you did not approve it when connecting: remove the connector and connect again to approve it.
+- **Connect again once when new areas arrive.** Every area an AI app can work in is offered when you connect, so after the update that adds them you connect again once, not once per area.
 - The app cannot sign you in to the admin, and the admin is not reachable through the app.
 
 ## Related

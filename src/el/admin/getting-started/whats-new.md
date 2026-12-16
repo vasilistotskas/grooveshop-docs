@@ -44,4 +44,4 @@ description: Δείτε τις πρόσφατες ενημερώσεις που 
 
 - [Ρόλοι & ομάδα](/el/admin/getting-started/roles-and-team)
 - [Πίνακας ελέγχου](/el/admin/getting-started/dashboard)
-- [Δημιουργός σελίδων](/el/admin/content/page-builder)
+- [Page Builder](/el/admin/content/page-builder)

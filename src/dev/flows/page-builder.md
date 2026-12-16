@@ -148,6 +148,20 @@ A section or block is a default-exported `defineBlock({...})` in
     variants (`app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`,
     `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue`)
     read each part through `useButtonElement` and mark it with `button.mark`.
+- **The search band's field and the contact links** are static parts too:
+  `search_bar` (version 1 to 2, `app/blocks/search_bar.block.ts`) makes a
+  `search` part (`search@1`), `faq` (2 to 3, `app/blocks/faq.block.ts`) a
+  `contactButton` part (`button@1`, `limits.maxBlocks` 30 to 31) and
+  ekfyseosfyteias' `contact_panel` (2 to 3, `app/blocks/contact_panel.block.ts`)
+  a `primaryButton` part (`button@1`). Each step is `upgradeIntoParts` with no
+  moved settings (Django: `block_upgrades.py`), so a stored node gets an empty,
+  enabled part and draws what it always drew (vectors:
+  `test/fixtures/builder/upgrade-cases.json`). `app/components/PageSection/SearchBar.vue`
+  reads `useSearchElement`; `app/components/PageSection/Faq.vue` and
+  `app/components/PageSection/variants/ekfyseosfyteias/ContactPanel.vue` read `useButtonElement` with the
+  section's own label and contact route as `given`. Hiding `contactButton` hides
+  the whole sentence; with a `subheading` set the sentence, and so the part, is
+  not drawn.
 - **The heroes' buttons, pictures and search** are static parts too:
   - `hero_showcase` (version 2 to 3, `app/blocks/hero_showcase.block.ts`):
     `/image`, `/mobileImage`, `/imageDecorative` and `/imageLink` moved into
@@ -992,6 +1006,9 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/Hero.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (default and `ekfyseosfyteias`) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Default content-band components reading their button parts through `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue` | `ekfyseosfyteias` content-band variants reading their button parts through `useButtonElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/search_bar.block.ts`, `app/blocks/faq.block.ts`, `app/blocks/contact_panel.block.ts` | The search band, the questions and the ekfyseosfyteias contact panel, with their static parts |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/SearchBar.vue`, `app/components/PageSection/Faq.vue`, `app/components/PageSection/variants/ekfyseosfyteias/ContactPanel.vue` | The components that draw those parts |
+| `grooveshop-storefront-ui-node-nuxt/test/fixtures/builder/upgrade-cases.json` | The upgrade vectors both repositories run |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/button.block.ts`, `app/composables/useButtonElement.ts` | The `button` element and how a section reads it |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/image.block.ts`, `app/composables/useImageElement.ts`, `app/utils/builderImage.ts` | The `image` element, `useImageElement`, `readyImage`, `imagePartShown`, `imagePartAlt` |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/search.block.ts`, `app/composables/useSearchElement.ts` | The `search` element and how a section reads it |

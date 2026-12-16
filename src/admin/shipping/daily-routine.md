@@ -64,7 +64,7 @@ The customer gets the "your order has shipped" email only once the order is **Sh
 The voucher keeps the address it was issued with. If you change the **Shipping Address** on the order, only the order changes: ACS or BoxNow are not told.
 
 - **ACS:** ask ACS for the change, with the voucher number.
-- **BoxNow:** while the parcel is **New** you can cancel it, but it cannot be created again from the admin. Contact BoxNow or the [platform team](/admin/help/contact-support).
+- **BoxNow:** while the parcel is **New** you can cancel it. If you need one after all, open the shipment and click **Create BoxNow parcel now**, then check that the shipment has a new parcel. See [BoxNow](/admin/shipping/boxnow).
 - **Standard delivery:** just correct the address on the order.
 
 ### The customer did not collect the parcel
