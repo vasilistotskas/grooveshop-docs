@@ -3,7 +3,7 @@
  *
  * Replaces Vite's chunk-size warning (switched off in .vitepress/shared.ts),
  * which flags every chunk over 500 kB, lazy or not. On this site the large
- * chunks are all lazy: the local search index and Mermaid's layout engines.
+ * chunk is lazy: the local search index.
  * What a reader pays on every page is the module script and the
  * `modulepreload` links in its HTML, so that is what this checks, per file,
  * against the same 500 kB Vite uses.

@@ -38,7 +38,7 @@ sequenceDiagram
   C->>SS: create_shipment_row_for_order
   SS->>A: create_shipment_row (sync)
   Note over C,SS: order commits
-  P->>SS: dispatch_create_shipment_task (once paid; cash on delivery at creation)
+  P->>SS: dispatch_create_shipment_task (once paid, or at creation for cash on delivery)
   SS->>SS: capture schema, on_commit
   SS->>A: dispatch_create_shipment_task
   A->>W: enqueue with schema header

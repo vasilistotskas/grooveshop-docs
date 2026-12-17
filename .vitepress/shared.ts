@@ -51,9 +51,8 @@ export const sharedConfig = {
   vite: {
     build: {
       // Vite's chunk warning cannot tell a lazy chunk from one every page
-      // loads, and the big chunks here are all lazy: the local search index
-      // (fetched when search opens) and Mermaid's elk/cytoscape layouts
-      // (fetched by the diagrams that use them). scripts/check-initial-load.mjs
+      // loads, and the big chunk here is lazy: the local search index
+      // (fetched when search opens). scripts/check-initial-load.mjs
       // enforces the budget that matters, on what a page loads up front.
       chunkSizeWarningLimit: Number.POSITIVE_INFINITY,
     },
