@@ -1,3 +1,9 @@
+## [1.2.365](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.364...v1.2.365) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** Mermaid 13 ([#280](https://github.com/vasilistotskas/grooveshop-docs/issues/280)) ([c6f9bda](https://github.com/vasilistotskas/grooveshop-docs/commit/c6f9bda795d08fb91d21a20306c0c586d4d341d7))
+
 ## [1.2.364](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.363...v1.2.364) (2026-12-17)
 
 ## [1.2.363](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.362...v1.2.363) (2026-12-17)
