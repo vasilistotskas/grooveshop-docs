@@ -1,3 +1,5 @@
+## [1.2.364](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.363...v1.2.364) (2026-12-17)
+
 ## [1.2.363](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.362...v1.2.363) (2026-12-17)
 
 ### Bug Fixes
