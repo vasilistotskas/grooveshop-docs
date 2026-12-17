@@ -192,8 +192,8 @@ importers:
         specifier: 12.4.1
         version: 12.4.1
       vitepress:
-        specifier: 2.0.0-alpha.20
-        version: 2.0.0-alpha.20(@types/node@26.6.12)(postcss@8.5.34)(typescript@6.0.3)
+        specifier: 2.0.0-alpha.21
+        version: 2.0.0-alpha.21(@types/node@26.6.12)(postcss@8.5.34)(typescript@6.0.3)
       vue:
         specifier: 3.5.47
         version: 3.5.47(typescript@6.0.3)
@@ -226,8 +226,8 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
       vue-tsc:
-        specifier: 3.4.1
-        version: 3.4.1(typescript@6.0.3)
+        specifier: 3.4.2
+        version: 3.4.2(typescript@6.0.3)
 
 packages:
 
@@ -714,8 +714,8 @@ packages:
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
 
-  '@types/web-bluetooth@0.0.21':
-    resolution: {integrity: sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA==}
+  '@types/web-bluetooth@0.0.22':
+    resolution: {integrity: sha512-4O7kU0Ut0irZvFyk3EvgDrzFYBQI80Puhkb65I7eV6WTZX4iOo5zoDrEfjDBRB7x5Stz31csoHO4hAjSiRTALw==}
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -773,8 +773,8 @@ packages:
   '@vue/devtools-shared@8.2.1':
     resolution: {integrity: sha512-Fkac7lUdGReh6pVOi3AYPRGe82LQqRmAfThW7RRligOAP0ZA/Z1z9XLHDM9dv34pV2HRc79DK8uKPeG2fLnA/g==}
 
-  '@vue/language-core@3.4.1':
-    resolution: {integrity: sha512-xY85jN20QD7ixRF0vKxm2LsQrD6zNHkP9uQe056lA1hm8JS92prpABJkeBI7NVm28FqlKv+xtvq6zrTMKsVcqw==}
+  '@vue/language-core@3.4.2':
+    resolution: {integrity: sha512-2ocHzQNw92bumdNmGtjSkYar1qSWMMSRWq7pY/7nxrKNUJR1Lr3w8G0LCdmHnoN9W2k5yQTzjTUFkFhyeHS9sw==}
 
   '@vue/reactivity@3.5.47':
     resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
@@ -791,18 +791,20 @@ packages:
   '@vue/shared@3.5.47':
     resolution: {integrity: sha512-MrIBiAoWPEs9NBg2ZElTghaUMDfpVL+Zbogw31saY9vmHXShBncOAUzuYkAVASRWB3AsDhgCcn8L9LDG7Lez2Q==}
 
-  '@vueuse/core@14.4.0':
-    resolution: {integrity: sha512-X4WHz1HlCzCBoYXesUkifzzWBAcZgXG8Fi5iNPQg/epdzOB3gu8Fawj3hvuwYR1nGcXGnvxwYYcUC/71++svtQ==}
+  '@vueuse/core@15.1.0':
+    resolution: {integrity: sha512-OuZ5ecLw/sikX0HFjlJM/p/PkfL0567Ntfov9G0jYlw92QqZpPVikZOoB1Mpe4unZ+7E/QQ+uFpEgAjj2FYRbw==}
+    engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5.0
 
-  '@vueuse/integrations@14.4.0':
-    resolution: {integrity: sha512-oJz9qTgczvA7L1nXQFRU7h8tQbOCoiceqvMMhT9XYMyOGTqLJ2rEa09PON+nD2t48sZUfeOmg4eaWJXV4sZb/w==}
+  '@vueuse/integrations@15.1.0':
+    resolution: {integrity: sha512-wkWMVNeK8kpLzX1piF5Oo5RUEiCsPj6eAQINrlP0OUp1vWF1mFsaTKH9qK7/qiWZDfkZfkLREDeTVutcJsR2aQ==}
+    engines: {node: '>=22'}
     peerDependencies:
       async-validator: ^4
       axios: ^1
       change-case: ^5
-      drauu: ^0.4
+      drauu: ^1 || ^0.4
       focus-trap: ^7 || ^8
       fuse.js: ^7
       idb-keyval: ^6
@@ -838,11 +840,13 @@ packages:
       universal-cookie:
         optional: true
 
-  '@vueuse/metadata@14.4.0':
-    resolution: {integrity: sha512-swx/255R6JyHZFJhx845iz5CRWDZdCfvkZOpACWc5+c5WHcG24mv8gUT1WIdFQaHt6dq79rvILd9QnCWiyVm9g==}
+  '@vueuse/metadata@15.1.0':
+    resolution: {integrity: sha512-yHKFelRTdQdp7vdjXXEw68Wh9v8OgyxWm1v1aHbGM6Z4qbqHhB6QgB8MTNB76pZYh22wPeALCdr8qjShlxPBHA==}
+    engines: {node: '>=22'}
 
-  '@vueuse/shared@14.4.0':
-    resolution: {integrity: sha512-JRgY90Sz8DDtPMsaDflvPMp9xYk69JZAmbuDvAquUVXKr2gEjqtzGNTTthLfckH0BzBqvnu31gb4a8TGLRe79g==}
+  '@vueuse/shared@15.1.0':
+    resolution: {integrity: sha512-JAbQLO+vOULt8MPR4oRbvstBuztTTMIX4LOfCGeBvp9JSgj5OppZDing3gKDrmlyUQvYYFSPIX4dxkfJgdsxWQ==}
+    engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5.0
 
@@ -2341,8 +2345,8 @@ packages:
       yaml:
         optional: true
 
-  vitepress@2.0.0-alpha.20:
-    resolution: {integrity: sha512-uQWKmP9PaBkf9zxHn0iOml/ZPPDaGKqQXVMBHz3yjwyyd9Eg+BKLGxbqmOGlfOMCt6Fj8TLiAnE59qlKZ0A3xw==}
+  vitepress@2.0.0-alpha.21:
+    resolution: {integrity: sha512-b2PFPIw2mVfxDi490FhSq4AlkFi17b9lofLCqWfH4uPKz/dF4oy2C9vBpP2r7l7hl2hc5BG7OTRPvRFfRzF7MA==}
     hasBin: true
     peerDependencies:
       markdown-it-mathjax3: ^4
@@ -2369,8 +2373,8 @@ packages:
   vscode-uri@3.2.0:
     resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
 
-  vue-tsc@3.4.1:
-    resolution: {integrity: sha512-0ACJCrew8n0/eEMGcLNlBii7rBfQ4DK8l0SnNtA7PC9M91rCkRw9daYBkakAShJwOMhJPxOa6dgKA+m6qtIzsQ==}
+  vue-tsc@3.4.2:
+    resolution: {integrity: sha512-yP4id+7jiAOdSDa8eSoVEfjIhtnrq9k9f4EgL/NnxfVHuc8cIzAw2niJjwoJ1KZJht1dJUbVN4eWDsT5EZNVnA==}
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
@@ -3000,7 +3004,7 @@ snapshots:
 
   '@types/unist@3.0.3': {}
 
-  '@types/web-bluetooth@0.0.21': {}
+  '@types/web-bluetooth@0.0.22': {}
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -3082,7 +3086,7 @@ snapshots:
 
   '@vue/devtools-shared@8.2.1': {}
 
-  '@vue/language-core@3.4.1':
+  '@vue/language-core@3.4.2':
     dependencies:
       '@volar/language-core': 2.4.33
       '@vue/compiler-dom': 3.5.47
@@ -3116,24 +3120,24 @@ snapshots:
 
   '@vue/shared@3.5.47': {}
 
-  '@vueuse/core@14.4.0(vue@3.5.47(typescript@6.0.3))':
+  '@vueuse/core@15.1.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
-      '@types/web-bluetooth': 0.0.21
-      '@vueuse/metadata': 14.4.0
-      '@vueuse/shared': 14.4.0(vue@3.5.47(typescript@6.0.3))
+      '@types/web-bluetooth': 0.0.22
+      '@vueuse/metadata': 15.1.0
+      '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@6.0.3))
       vue: 3.5.47(typescript@6.0.3)
 
-  '@vueuse/integrations@14.4.0(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))':
+  '@vueuse/integrations@15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
-      '@vueuse/core': 14.4.0(vue@3.5.47(typescript@6.0.3))
-      '@vueuse/shared': 14.4.0(vue@3.5.47(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.47(typescript@6.0.3))
+      '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@6.0.3))
       vue: 3.5.47(typescript@6.0.3)
     optionalDependencies:
       focus-trap: 8.2.6
 
-  '@vueuse/metadata@14.4.0': {}
+  '@vueuse/metadata@15.1.0': {}
 
-  '@vueuse/shared@14.4.0(vue@3.5.47(typescript@6.0.3))':
+  '@vueuse/shared@15.1.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       vue: 3.5.47(typescript@6.0.3)
 
@@ -4518,7 +4522,7 @@ snapshots:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitepress@2.0.0-alpha.20(@types/node@26.6.12)(postcss@8.5.34)(typescript@6.0.3):
+  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(postcss@8.5.34)(typescript@6.0.3):
     dependencies:
       '@docsearch/css': 4.7.1
       '@docsearch/js': 4.7.1
@@ -4529,8 +4533,8 @@ snapshots:
       '@vitejs/plugin-vue': 6.1.1(vite@8.4.2(@types/node@26.6.12))(vue@3.5.47(typescript@6.0.3))
       '@vue/devtools-api': 8.2.1
       '@vue/shared': 3.5.47
-      '@vueuse/core': 14.4.0(vue@3.5.47(typescript@6.0.3))
-      '@vueuse/integrations': 14.4.0(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.47(typescript@6.0.3))
+      '@vueuse/integrations': 15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))
       focus-trap: 8.2.6
       mark.js: 8.11.1
       minisearch: 7.2.0
@@ -4578,10 +4582,10 @@ snapshots:
 
   vscode-uri@3.2.0: {}
 
-  vue-tsc@3.4.1(typescript@6.0.3):
+  vue-tsc@3.4.2(typescript@6.0.3):
     dependencies:
       '@volar/typescript': 2.4.33(typescript@6.0.3)
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.4.2
       typescript: 6.0.3
 
   vue@3.5.47(typescript@6.0.3):
