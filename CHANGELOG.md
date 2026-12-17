@@ -1,3 +1,9 @@
+## [1.2.363](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.362...v1.2.363) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** VitePress alpha.21 and vue-tsc 3.4.2 ([#279](https://github.com/vasilistotskas/grooveshop-docs/issues/279)) ([fc2d61d](https://github.com/vasilistotskas/grooveshop-docs/commit/fc2d61d221f84d8e7149dd2a355452535c53896c))
+
 ## [1.2.362](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.361...v1.2.362) (2026-12-16)
 
 ## [1.2.361](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.360...v1.2.361) (2026-12-16)
