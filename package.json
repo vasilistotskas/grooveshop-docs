@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "mermaid": "12.4.1",
-    "vitepress": "2.0.0-alpha.20",
+    "vitepress": "2.0.0-alpha.21",
     "vue": "3.5.47"
   },
   "devDependencies": {
@@ -36,7 +36,7 @@
     "@types/node": "26.6.12",
     "semantic-release": "26.0.2",
     "typescript": "6.0.3",
-    "vue-tsc": "3.4.1"
+    "vue-tsc": "3.4.2"
   },
   "release": {
     "branches": [
