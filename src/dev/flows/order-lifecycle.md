@@ -567,17 +567,16 @@ by lines" and "The Return and refund dialog" in §7.2 of
 
 ```mermaid
 flowchart TD
-  D[Return and refund dialog] -->|lines and shipping| P[plan_pieces]
-  D -->|goodwill amount| G[pro rata allocation]
-  D -->|Retry the pending refund| R[retry_request_id]
+  D[Return and refund dialog] -->|lines and<br/>shipping| P[plan_pieces]
+  D -->|goodwill<br/>amount| G[pro rata allocation]
+  D -->|Retry the<br/>pending refund| R[retry_request_id]
   P --> C[claim under the order lock]
   G --> C
-  C -->|a rate short, a PENDING claim holds it| W[waiting refusal]
-  C -->|a rate short| F[refused, nothing sent]
-  C -->|fits| S[pieces stored per share]
+  C -->|a rate short| F["refused, nothing sent<br/>(a waiting refusal while<br/>a PENDING claim holds it)"]
+  C -->|fits| S[pieces stored<br/>per share]
   S --> K[provider call, record]
   R --> K
-  K -->|complete and restock ticked| X[restock the same units]
+  K -->|complete and<br/>restock ticked| X[restock the same units]
 ```
 
 1. **Pieces** (`src/order/refunds/refund_lines.py: plan_pieces`). A goods line is worth

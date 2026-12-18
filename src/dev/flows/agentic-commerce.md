@@ -25,6 +25,8 @@ A store's own team has a separate server on `/mcp/admin`, with its own sign-in a
 
 ## Diagram
 
+An agent's request:
+
 ```mermaid
 flowchart TD
   Agent["AI agent"] --> Host["tenant.example / mcp"]
@@ -37,7 +39,12 @@ flowchart TD
   Ident --> Tools["MCP tools"]
   Tools --> API["Django REST, X-Forwarded-Host"]
   Tools --> Sess["Redis ag:schema:cs:v7:id"]
+```
 
+Platforms and order events:
+
+```mermaid
+flowchart TD
   Platform["UCP / ACP platform"] --> Profile["/.well-known/ucp"]
   Platform --> ACP["/acp/checkout_sessions"]
   DJ["Django order-event outbox"] --> Int["POST /internal/events/order-status"]

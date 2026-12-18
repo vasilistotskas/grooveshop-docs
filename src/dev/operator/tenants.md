@@ -24,17 +24,25 @@ its hostnames are [Domains & certificates](/operator/domains).
 
 ## Diagram
 
+What a store's row configures:
+
 ```mermaid
-flowchart LR
-  T["Tenant row (public schema)"] --> S["TenantConfigSerializer"]
-  S --> R["GET /api/v1/tenant/resolve"]
-  R --> N["Nuxt server middleware"]
+flowchart TD
+  T["Tenant row<br/>(public schema)"] --> S["TenantConfig<br/>Serializer"]
+  S --> R["GET /api/v1/<br/>tenant/resolve"]
+  R --> N["Nuxt server<br/>middleware"]
   R --> G["Agent gateway"]
-  T --> DJ["Django: credentials.py, permissions.py"]
-  ES["extra_settings rows (tenant schema)"] --> PS["GET /api/v1/settings/public"]
-  PS --> N
-  T -. "plan tier" .-> GATE["Feature is live"]
-  ES -. "runtime tier" .-> GATE
+  T --> DJ["Django: credentials.py,<br/>permissions.py"]
+```
+
+Where a feature is switched on, and how the storefront reads the runtime settings:
+
+```mermaid
+flowchart TD
+  T["Tenant row<br/>(public schema)"] -. "plan tier" .-> GATE["Feature is live"]
+  ES["extra_settings rows<br/>(tenant schema)"] -. "runtime tier" .-> GATE
+  ES --> PS["GET /api/v1/<br/>settings/public"]
+  PS --> N["Nuxt server<br/>middleware"]
 ```
 
 ## Field groups

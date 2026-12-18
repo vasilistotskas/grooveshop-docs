@@ -19,6 +19,8 @@ bug.
 
 ## Diagram
 
+Applying for wholesale:
+
 ```mermaid
 flowchart TD
   Sub["PUT /api/v1/b2b/profile"] --> VIES["VIES check outside the transaction"]
@@ -29,7 +31,12 @@ flowchart TD
   Admin --> App["approve + customer group"]
   Admin --> Rej["reject with reason"]
   Admin --> Susp["suspend, no email"]
+```
 
+Pricing a cart:
+
+```mermaid
+flowchart TD
   Req["any cart request"] --> Mat["cart materialised"]
   Mat --> Bind["B2BPricingService.bind_cart"]
   Bind --> Grp{"resolve_group"}
@@ -38,8 +45,7 @@ flowchart TD
   Map --> Ctx["cart._b2b_pricing"]
   Ctx --> Line["CartItem.price / final_price"]
   Ctx --> Min["min_order_value gate"]
-  Ctx --> Promo["promotions dropped unless opted in"]
-  Ctx --> Loy["loyalty dropped unless opted in"]
+  Ctx --> Drop["promotions and loyalty dropped unless opted in"]
 ```
 
 ## How it works

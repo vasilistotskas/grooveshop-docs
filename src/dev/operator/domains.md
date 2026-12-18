@@ -18,6 +18,8 @@ they live under `grooveshop.space` and belong to no tenant.
 
 ## Diagram
 
+Routing a host to a service:
+
 ```mermaid
 flowchart TD
   DNS["DNS A record → cluster IP"] --> CF["Cloudflare"]
@@ -25,13 +27,19 @@ flowchart TD
   TR --> NX["frontend-nuxt-service"]
   TR --> BE["backend-service"]
   TR --> AG["agent-gateway-service"]
-  NX --> M0["0.tenant.ts reads real Host"]
-  M0 --> RES["GET /api/v1/tenant/resolve?domain=host"]
-  RES --> TDR["TenantDomain row, tenant__is_active=True"]
+```
+
+Resolving the store from the host, in the storefront and in Django:
+
+```mermaid
+flowchart TD
+  NX["frontend-nuxt-service"] --> M0["0.tenant.ts<br/>reads real Host"]
+  M0 --> RES["GET /api/v1/tenant/resolve<br/>?domain=host"]
+  RES --> TDR["TenantDomain row,<br/>tenant__is_active=True"]
   TDR --> CFG["TenantConfig payload"]
   NX -- "X-Forwarded-Host" --> TMM["TenantMainMiddleware"]
-  BE --> TMM
-  TMM --> TDX["exact TenantDomain match"]
+  BE["backend-service"] --> TMM
+  TMM --> TDX["exact TenantDomain<br/>match"]
   TDX --> SP["SET search_path"]
   TMM -. "no row" .-> NF["404"]
 ```
