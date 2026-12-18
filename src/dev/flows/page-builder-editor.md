@@ -860,7 +860,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-django-api/src/builder/published.py` | `resolve_document`: the root settings with the language's overlay |
 | `grooveshop-django-api/src/builder/validation.py`, `src/builder/pointers.py` | `_check_root` registers `@document` for every kind that has a root, with or without `settings`; `_check_node_overlay` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/BlogPost.vue`, `app/components/variants/webside/Storefront/BlogPost.vue`, `app/components/variants/ekfyseosfyteias/Storefront/BlogPost.vue` | The `below-content` blog-post bands, under and inside the article, which set no head tags |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/blogHeadings.ts: splitBlogArticle` | Where the inside bands go: before the top-level `h2` nearest the middle of the article's markup; no split (and no inside bands) when that heading is nested or either half has nothing visible |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/blogHeadings.ts: splitBlogArticle` | Where the inside bands go: before the `h2` nearest the middle of the article's markup, if that heading is top-level; no split (and no inside bands) when it is nested or either half has nothing visible |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/QueryField.vue` | A list setting |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/RecordList.vue` | A hand-picked list |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/OutlineTree.vue` | One document's rows, dragged to reorder |

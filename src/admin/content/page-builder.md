@@ -164,7 +164,7 @@ The **Inside a blog post** page holds sections that show in the middle of every 
 2. Add its sections, like on any page.
 3. Publish.
 
-Each post shows them just before its main section heading nearest the middle of the article: a heading of the article's own text, at the first level under the post's title. A post shows no sections inside it when its text has no such heading, when the heading nearest the middle sits inside something else, such as a quote or a list, or when that heading is at the very start or the very end of the text. The sections of the **Blog post** page still show under it.
+Each post shows them just before its main section heading nearest the middle of the article: a heading of the article's own text, at the first level under the post's title. A post shows no sections inside it when its text has no such heading, when the heading nearest the middle sits inside something else, such as a quote or a list, or when that heading is at the very start of the text. The sections of the **Blog post** page still show under it.
 
 ## Choose what a section lists
 
