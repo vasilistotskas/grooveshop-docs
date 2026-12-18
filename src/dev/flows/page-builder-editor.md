@@ -705,9 +705,10 @@ validates a draft's `settings` against the same schema:
 
 The SEO limits are the model's (`SeoTranslationModel`), so a save the editor
 accepts is one the database does. A page drawn `below-content` (the
-`template:blog-post` bands, `useBuilderPage('blog-post', { placement:
-'below-content' })` in `app/components/Storefront/BlogPost.vue` and its webside twin) emits no head
-tags at all, so its `seoTitle` and `seoDescription` never override the
+`template:blog-post` bands under the article and the `template:blog-post-middle`
+bands inside it, `useBuilderPage('blog-post', { placement: 'below-content' })` and
+`useBuilderPage('blog-post-middle', …)` in `app/components/Storefront/BlogPost.vue`
+and its webside and ekfyseosfyteias twins) emits no head tags at all, so its `seoTitle` and `seoDescription` never override the
 article's own: the panel still offers them.
 
 **The panel.** The outline's "Page settings" button (`Builder/Outline.vue`)
@@ -858,7 +859,8 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/Home.vue`, `app/components/variants/webside/Storefront/Home.vue` | The home page's h1, both designs |
 | `grooveshop-django-api/src/builder/published.py` | `resolve_document`: the root settings with the language's overlay |
 | `grooveshop-django-api/src/builder/validation.py`, `src/builder/pointers.py` | `_check_root` registers `@document` for every kind that has a root, with or without `settings`; `_check_node_overlay` |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/BlogPost.vue`, `app/components/variants/webside/Storefront/BlogPost.vue` | The `below-content` blog-post bands, which set no head tags |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/BlogPost.vue`, `app/components/variants/webside/Storefront/BlogPost.vue`, `app/components/variants/ekfyseosfyteias/Storefront/BlogPost.vue` | The `below-content` blog-post bands, under and inside the article, which set no head tags |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/blogHeadings.ts: splitBlogArticle` | Where the inside bands go: before the top-level `h2` nearest the middle of the article's markup; no split (and no inside bands) when that heading is nested or either half has nothing visible |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/QueryField.vue` | A list setting |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/RecordList.vue` | A hand-picked list |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/OutlineTree.vue` | One document's rows, dragged to reorder |

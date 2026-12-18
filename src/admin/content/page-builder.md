@@ -150,11 +150,21 @@ Every page has its own **Page settings**: how it appears in search results and, 
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
-On the **Blog post** page, which adds sections under every post, these settings do nothing: each post keeps its own title and description.
+On the **Blog post** and **Inside a blog post** pages, which add sections to every post, these settings do nothing: each post keeps its own title and description.
 
 Each field is written per language. Switch the editor to another language of your store to write that language's text. A field you leave empty there uses the Greek text, which the field shows greyed out. Greek is the language every page is written in first, whatever your store's main language.
 
 The **Main heading (h1)** is not shown on the page, in either store design: the sections at the top of the home page are what visitors see. When it is used, search engines and screen readers read it as the page's main heading; when a section supplies the heading, they read that section's instead.
+
+## Put sections inside every blog post
+
+The **Inside a blog post** page holds sections that show in the middle of every blog post, for example a **Newsletter sign-up** halfway through the article. The **Blog post** page holds the sections under every post.
+
+1. Open **Content → Edit storefront** and open the **Inside a blog post** page.
+2. Add its sections, like on any page.
+3. Publish.
+
+Each post shows them just before its main section heading nearest the middle of the article: a heading of the article's own text, at the first level under the post's title. A post shows no sections inside it when its text has no such heading, when the heading nearest the middle sits inside something else, such as a quote or a list, or when that heading is at the very start or the very end of the text. The sections of the **Blog post** page still show under it.
 
 ## Choose what a section lists
 
