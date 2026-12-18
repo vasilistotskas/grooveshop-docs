@@ -25,27 +25,35 @@ this page.
 
 ## Diagram
 
+The editor and its documents:
+
 ```mermaid
-flowchart LR
+flowchart TD
   Admin["Store admin: Edit storefront"] -->|"ticket"| Page["/_builder (ClientOnly)"]
   Page --> Shell["Builder/Shell: sign-in states"]
   Shell --> Editor["Builder/Editor"]
+  View["useBuilderEditorView:<br/>?doc= ?node= ?device="] --> Editor
+  Editor --> Outline["Builder/Outline:<br/>UTree per document"]
+  Editor --> TopBar["Builder/TopBar: page switcher,<br/>view-only notice, account"]
   Editor --> Store["builderEditor store"]
+  Store --> Autosave["builderAutosave store"]
   Store -->|"GET /api/builder/documents"| List["documents/index.get"]
   Store -->|"GET /api/builder/documents/key"| Detail["documents/[key]/index.get"]
-  Autosave["builderAutosave store"] -->|"PUT .../draft, If-Match"| Draft["documents/[key]/draft.put"]
-  Draft -->|"StaffBearer"| Django
-  Store --> Autosave
+  Autosave -->|"PUT .../draft, If-Match"| Draft["documents/[key]/draft.put"]
   List -->|"StaffBearer"| Django["Django builder staff API"]
   Detail -->|"StaffBearer"| Django
-  Editor --> Outline["Builder/Outline: UTree per document"]
-  Editor --> TopBar["Builder/TopBar: page switcher, view-only notice, account"]
-  View["useBuilderEditorView: ?doc= ?node= ?device="] --> Editor
-  Editor --> Canvas["Builder/Canvas: iframe of the store page ?builder-canvas"]
+  Draft -->|"StaffBearer"| Django
+```
+
+The canvas and its preview:
+
+```mermaid
+flowchart TD
+  Editor["Builder/Editor"] --> Canvas["Builder/Canvas: iframe of the<br/>store page ?builder-canvas"]
   Canvas <-->|"postMessage, same origin"| Bridge["canvas bridge in the framed page"]
-  Bridge -->|"POST /api/builder/preview"| Preview["preview.post: builderPageOf, builderNavigationOf"]
-  Preview -->|"POST builder/preview/resolve, StaffBearer"| Django
-  Bridge --> Seams["useBuilderPage, useNavigation: the preview in place of the release"]
+  Bridge -->|"POST /api/builder/preview"| Preview["preview.post:<br/>builderPageOf, builderNavigationOf"]
+  Bridge --> Seams["useBuilderPage, useNavigation:<br/>the preview in place of the release"]
+  Preview -->|"POST builder/preview/resolve, StaffBearer"| Django["Django builder staff API"]
 ```
 
 ## How it works

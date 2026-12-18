@@ -13,28 +13,36 @@ front door to the same Django API for machines instead of browsers.
 
 ## Service map
 
+Requests:
+
 ```mermaid
-flowchart LR
+flowchart TD
   Browser --> Nuxt["Nuxt SSR :3000"]
   Browser -- "images" --> Media["Media stream :3003"]
   Browser -- "map tiles" --> Maps["Tile server :8080"]
-  Browser -- "ws/notifications" --> Django
+  Browser -- "ws/<br/>notifications" --> Django
   Agents["AI agents"] --> Gateway["Agent gateway :8080"]
-  Nuxt -- "/api/v1 with X-Forwarded-Host" --> Django["Django API :8000"]
-  Gateway -- "/api/v1 with X-Forwarded-Host" --> Django
-  Django --> PG[(PostgreSQL)]
+  Nuxt -- "/api/v1 with<br/>X-Forwarded-Host" --> Django["Django API :8000"]
+  Gateway -- "/api/v1 with<br/>X-Forwarded-Host" --> Django
+  Media -- "upstream<br/>fetch" --> Static["Static nginx /<br/>Django media"]
+  Django -- "order events,<br/>feed invalidation" --> Gateway
+  Django -- "cache<br/>purge" --> Nuxt
+```
+
+Data stores and workers:
+
+```mermaid
+flowchart TD
+  Django["Django API :8000"] --> PG[(PostgreSQL)]
   Django --> Redis[(Redis)]
   Django --> Meili[(Meilisearch)]
   Django --> MQ[(RabbitMQ)]
   MQ --> Celery["Celery workers and beat"]
   Celery --> PG
   Celery --> Redis
-  Media -- "upstream fetch" --> Static["Static nginx / Django media"]
-  Nuxt --> Redis
-  Gateway --> GatewayRedis[("Gateway Redis, own instance")]
-  Media --> Redis
-  Django -- "order events, feed invalidation" --> Gateway
-  Django -- "cache purge" --> Nuxt
+  Nuxt["Nuxt SSR"] --> Redis
+  Media["Media stream"] --> Redis
+  Gateway["Agent gateway"] --> GatewayRedis[("Gateway Redis, own instance")]
 ```
 
 - The storefront and the gateway share the tenant's domain: Traefik
@@ -121,7 +129,7 @@ Nuxt SSR cache through `/api/admin/cache/purge` with
 ## The OpenAPI contract
 
 ```mermaid
-flowchart LR
+flowchart TD
   A["Django serializers and views"] -- "manage.py spectacular" --> B["schema.yml"]
   B -- "pnpm generate:schema" --> C["openapi/schema.json"]
   C -- "pnpm openapi-ts" --> D["shared/openapi/types.gen.ts and zod.gen.ts"]

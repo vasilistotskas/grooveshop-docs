@@ -22,6 +22,8 @@ is the end-to-end flow.
 
 ## Diagram
 
+Building the catalogue and editing a text:
+
 ```mermaid
 flowchart TD
   subgraph Build["Storefront build"]
@@ -30,7 +32,6 @@ flowchart TD
     Reach["reachability walk per schema"] --> Extract
     Extract --> Virtual["text-catalogue virtual module"]
   end
-
   subgraph Editor["Django store admin"]
     Page["Storefront Texts editor"] -->|"GET /api/texts/catalogue?schema="| Virtual
     Page --> Save["services.save_texts"]
@@ -38,19 +39,23 @@ flowchart TD
     Validate --> Virtual
     Save --> Row["TextOverride row + history"]
   end
+```
 
-  Row --> Signal["bump cache_generation"]
+Saving and rendering:
+
+```mermaid
+flowchart TD
+  Row["TextOverride row + history"] --> Signal["bump cache_generation"]
   Row --> Purge["store_texts surface purge"]
   Purge --> Nitro["textOverrides handler + route pages + edge"]
-
   subgraph Render["Storefront render"]
     Plugin["text-overrides plugin"] --> Route["/api/texts/overrides cached route"]
     Route -->|"GET /api/v1/texts/overrides?language="| Public["public_text_overrides"]
-    Public --> Row
     Plugin --> Global["global composer merge"]
     Plugin --> State["useState text-overrides"]
     State --> Local["useStoreI18n local merge"]
   end
+  Public --> Row
 ```
 
 ## How it works
