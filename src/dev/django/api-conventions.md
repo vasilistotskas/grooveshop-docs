@@ -199,8 +199,10 @@ The schema itself is served at `/api/v1/schema`, with Swagger UI at
   each server worker by `gunicorn.conf.py`): when a request's wait for a
   pooled connection runs out, no connection is free and every connection has
   been out longer than `DB_POOL_LEAK_SECONDS` (`src/settings/database.py`,
-  which refuses a bound not longer than the statement timeout, so a running
-  query is never taken for a leak), it checks the database on a connection of
+  which refuses a bound not longer than the statement timeout, or one that is
+  not a finite number, so a running query is never taken for a leak; a request
+  that holds its connection longer than the bound, across many statements or a
+  slow call to another service, is), it checks the database on a connection of
   its own (`src/core/db/backend/base.py`). If the database answers, the worker
   logs an ERROR and ends itself so gunicorn starts a fresh one; if the database
   refuses, the outage is the database's and no worker ends. See
