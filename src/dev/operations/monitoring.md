@@ -257,9 +257,11 @@ by a namespace regex.
   than the statement timeout, so no running query counts), and a check on a
   connection of its own reached the database (`src/core/db/pool_watch.py`,
   logger `core.db.pool_watch`, `src/core/db/backend/base.py`). The worker then
-  sent itself SIGTERM: it takes no new requests, gunicorn starts a replacement,
-  and the master aborts it 30 to 60 s later, ending any request still running
-  on it. `GrooveShopLoggedErrors` fires on the line. The restart is only the
+  sent itself SIGTERM: it takes no new requests and exits once the requests it
+  is running end, and gunicorn then starts a replacement. It sends the master
+  no heartbeat while it waits, so one still running 30 to 60 s after the
+  SIGTERM is aborted (SIGABRT), ending what is left. `GrooveShopLoggedErrors`
+  fires on the line. The restart is only the
   mitigation: something took connections and never gave them back. Find it
   from the pool's counts on the line (`log.pool.pool_max`,
   `log.pool.pool_available`, `log.pool.requests_waiting`), the worker's
