@@ -440,7 +440,19 @@ dashboard.
 The middle pane (`Builder/Canvas`) frames the store's real page for the open
 document, at its own address with `?builder-canvas` (`builderDocumentPath`:
 a template at its page type's route, a page the store made at its slug), so
-every design draws the preview with its own components and chrome.
+every design draws the preview with its own components and chrome. The two
+blog post templates (`template:blog-post`,
+`template:blog-post-middle`) have no address of their own
+(`builderDocumentOnBlogPosts`): the canvas previews them on the store's newest
+published post (`useBuilderPreviewPost`, `/api/blog/posts` with `pageSize: 1`
+and `ordering: '-publishedAt'`, then `blogPostPath`), and says so when the store
+has no post, or when its posts did not load, with a retry.
+
+The middle bands appear only when `splitBlogArticle` can split the post. It
+uses the first top-level `<div data-builder-slot="blog-post-middle">` marker.
+Without one, it splits before the `h2` nearest the middle of the markup only
+if that heading is top-level. Both sides need visible content. If there is
+no split, the post still loads, so neither notice appears.
 
 - **Framing.** Only that request, from a live staff session, may be framed,
   and only by the store's own pages; every answer to it is private
@@ -599,8 +611,14 @@ The address is `/_builder/preview/<token>?page=<slug>`
   `useBuilderCanvasPreview` (the seam `useBuilderPage` and `useNavigation`
   read) and mounts the body the store serves that page with
   (`builderShareBody`: a page type's own body, `brand-page` for the brand
-  pages, `custom-page` for a page the store made), so **every design draws
-  it**. The path is set with `definePageMeta` and the directory starts with an
+  pages, `custom-page` for a page the store made, and the post body on the
+  store's newest published post, given its `postId`, for both blog post
+  templates). Every design uses the same split rule as the canvas for the
+  middle bands. The same two notices apply when there is no post or the
+  posts did not load. A body that declares
+  its entity's own address (`useDocumentLocales`) does not redirect there on a
+  share link: the link's address is its own, and a 301 would leave for the
+  live page and stay in the reviewer's browser cache. The path is set with `definePageMeta` and the directory starts with an
   underscore, so it is no custom-page slug.
 - The page is a `share` surface (`builderSurfaceOf`): no analytics, no consent
   banner, `robots: false`, out of the sitemap, in no route rule so
@@ -860,12 +878,13 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-django-api/src/builder/published.py` | `resolve_document`: the root settings with the language's overlay |
 | `grooveshop-django-api/src/builder/validation.py`, `src/builder/pointers.py` | `_check_root` registers `@document` for every kind that has a root, with or without `settings`; `_check_node_overlay` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/BlogPost.vue`, `app/components/variants/webside/Storefront/BlogPost.vue`, `app/components/variants/ekfyseosfyteias/Storefront/BlogPost.vue` | The `below-content` blog-post bands, under and inside the article, which set no head tags |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/blogHeadings.ts: splitBlogArticle` | Where the inside bands go: before the `h2` nearest the middle of the article's markup, if that heading is top-level; no split (and no inside bands) when it is nested or either half has nothing visible |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/blogHeadings.ts: splitBlogArticle` | The top-level marker, heading and visible content checks for the middle bands |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/QueryField.vue` | A list setting |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/RecordList.vue` | A hand-picked list |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/OutlineTree.vue` | One document's rows, dragged to reorder |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/NodeActions.vue` | The selection's toolbar |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Canvas.vue` | The preview frame, widths, link following |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPreviewPost.ts` | The post the blog post templates are previewed on, in the canvas and a share link |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/bridge.ts` | The framed page's half of the preview |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |
@@ -927,6 +946,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-storefront-ui-node-nuxt/app/stores/builderShare.ts` | The links, made after a save |
 | `grooveshop-storefront-ui-node-nuxt/app/pages/_builder-preview/[token].vue` | The share link's page |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderShare.ts` | The body that draws each page of a link |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useDocumentLocales.ts` | An entity page's canonical redirect, skipped on a share link |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/shared/[token].get.ts` | The public read of a link |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/preview-links/index.post.ts` | Make a link |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderPreview.ts` | One preview pipeline for the editor and a link |

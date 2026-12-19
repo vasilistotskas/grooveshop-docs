@@ -884,7 +884,7 @@ placeholder) and a cancel URL on this store.
 | Places a COD order | Success toast, then `/checkout/success` with the order in `sessionStorage`; order-received email |
 | Places a Stripe order | "Order created, complete payment" toast, then Stripe's hosted page, then back to the success page |
 | Places a Viva order | "Order created, complete payment" toast, then the hosted page, then back through `viva-return` |
-| Lands on success unpaid | The page polls `GET /api/orders/uuid/{uuid}` every 2s — 15 attempts for Viva, 5 for Stripe — and stops on a settled status |
+| Lands on success unpaid | The page reads `GET /api/orders/uuid/{uuid}` every 2s, 15 times for Viva and 5 for Stripe, then every 10s until five minutes after it opened (`PAYMENT_*` in `app/composables/useCheckoutSuccess.ts`), and stops on a settled status or when the page is left |
 | Opens an unpaid online order (account page, or the order confirmation page) | **Pay now** with the amount due and the deadline; a new provider page for the same order |
 | Returns to the cart or checkout with an unpaid online order | "Order #N is waiting for your payment", in this browser only |
 | Places an order after the terms or privacy policy changed | No order; an alert that the texts changed, and the terms notice above the order button links each changed text in a new tab; the next click places the order under the texts in force. When another text has no version in the order's language at the same moment, the order is refused as unavailable first, and the first later submit that holds every text links the changed one |
@@ -892,7 +892,9 @@ placeholder) and a cancel URL on this store.
 
 The purchase pixels fire once per order from the success page, keyed on
 the Meta event id Django minted at creation, and only when the shopper
-arrived through a real checkout — see
+arrived through a real checkout: an order that needs no online payment as
+soon as it is placed, an online payment once the provider has confirmed it
+(`isPaid`), as Django's server-side purchase does. See
 [Analytics & consent](/flows/analytics-and-consent).
 
 ### 8. Idempotency

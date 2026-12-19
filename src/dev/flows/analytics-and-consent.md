@@ -18,8 +18,24 @@ The banner is asked only where the store uses something optional: a Google
 (Analytics or Ads), Meta, TikTok, OpenAI or Microsoft Clarity id on the tenant
 (`useTenantStore().hasOptionalServices`). A store with none sets no optional
 cookie and loads no third-party script, so there is nothing to ask. One rule for
-every design: the platform's banner and webside's both stay away, the footer
-shows no cookie-settings entry, and no `banner_shown` impression is counted.
+every design: the one banner stays away, the footer shows no cookie-settings
+entry, and no `banner_shown` impression is counted.
+
+The banner is one component for every design, `Chrome/CookieConsent.vue`, with
+no design variant: a compact card on a phone and a slim bar from `lg`. Its first
+layer says what the necessary cookies do and that, with consent, the store adds
+personalisation (its own browser storage, `personalization_storage`: the viewed
+products and the searches) and third-party cookies for statistics and
+advertising. **Accept** grants every optional category, and that includes
+`security_storage`, which only sets the value in Google's consent update: the
+first layer does not name it yet (storefront #721). **Reject** (necessary only)
+and **Accept** (everything) have equal weight. The providers the store uses, the transfer outside the EU, the way to withdraw and the cookie policy
+sit behind its "Providers and transfers" disclosure. "Settings" opens
+`Cookie/Preferences.vue`, the same screen the footer's cookie entry opens: a
+bottom sheet on a phone, a modal from `sm` up, one row per group
+(`app/utils/cookieGroups.ts`), the providers each group's categories load
+(`useTenantStore().servicesLoadedBy`) and **Reject all**, **Accept all** and
+**Save choices**.
 
 Order acquisition source is deliberately **not** behind the banner: it is
 first-party, per-tab `sessionStorage`, keeps no click-id values, and leaves the
@@ -80,7 +96,7 @@ every advertising pixel, and it requires **both** conditions:
 
 - `isConsentGiven` is true, so nothing fires for a visitor who never chose.
 - `cookiesEnabledIds` contains `ad_storage`, so a visitor who accepted the
-  banner but deselected ads in "Manage preferences" is honoured.
+  banner but switched advertising off in the preferences is honoured.
 
 `setupMetaPixelConsent`, `setupTikTokPixelConsent` and
 `setupOpenAIPixelConsent` each pass that computed boolean to
@@ -108,8 +124,8 @@ change it. Some addresses are keys: a password reset, an email confirmation, an
 unsubscribe link, a data export, and a guest order's uuid, which opens the order
 without a login. `isPrivateUrl` (`shared/utils/privateUrls.ts`) names them,
 by path and by query, following a `next` or `redirect` that points at one.
-`useTrackingAllowed` in `setups.ts` closes every consent gate while one is the
-address, so no tag loads on it, whatever the visitor chose. Those pages are
+`useTrackingAllowed` in `app/composables/useStorageConsent.ts` blocks tracking
+on these addresses, so no tag loads, whatever the visitor chose. Those pages are
 reached from outside in a new document, so nothing has loaded yet, and the
 trackers load once the visitor moves on. A new page with a secret in its address
 goes in that list, and `test/unit/source-rules/private-urls.spec.ts` fails for a
@@ -174,8 +190,8 @@ A consent covers the services it was given for, the ones the banner named. The
 tracker setups in `app.vue`, asks again when the store now uses one the visitor did
 not answer for. Removing a service asks nobody. A decision with no `ncc_s`
 predates it and is asked again once. Only the state is reset, so the trackers'
-gates stay closed until the visitor answers. Both designs' banners name the
-services.
+gates stay closed until the visitor answers. The banner's disclosure and the
+preferences name the services.
 
 ### Withdrawing consent
 
@@ -212,6 +228,30 @@ measuring it on webside:
   It is on the checkout layout, the account shell, the checkout success page and
   the signed-in identity in the account menus, in every design.
   `test/unit/source-rules/clarity-masks-private-surfaces.spec.ts` holds the list.
+
+Beyond loading and consent, the storefront tells Clarity two things so that a
+recording can be found by what the shopper did, through `useClarity`. Both are
+sent only for a store with a Clarity project and only while the shopper has
+allowed `analytics_storage`:
+
+- **The `purchase` event.** `clarity('event', 'purchase')` is sent from the
+  order confirmation page with the other trackers' purchase events, once per
+  order (the same guard). It carries no figures: it marks the recording, and the
+  store defines a smart event on it in the Clarity dashboard.
+- **The `checkout_step` tag.** `clarity('set', 'checkout_step', …)` holds the
+  step of the checkout the shopper is on: `details`, `delivery` or `payment`, the
+  names GA4's `checkout_error` already carries. It follows the step wherever it
+  changes (the buttons, a field error that sends the shopper back, a refused
+  delivery), and is set again if analytics are allowed after the checkout opened.
+  The store filters recordings by it in the dashboard.
+- **Clarity checks consent and the address.** `useStorageConsent('analytics_storage')`
+  checks the shopper's choice and `useTrackingAllowed`. The private payment
+  return page (`app/pages/checkout/success/[uuid].vue`) redirects to the plain
+  `/checkout/success` before the page reports a purchase. Before the shopper
+  answers, a call would wait in the script proxy's queue and be sent the
+  moment they allow analytics, so `useClarity` sends
+  nothing until then. Like `useMetaPixel`, it registers the script with
+  `trigger: 'manual'`, so it can never be what loads it.
 
 A store that turns Clarity on names it in its own cookie and privacy pages,
 which are the store's legal text and do not change with this id.
@@ -615,6 +655,10 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/composables/setups.ts` | Consent triggers, GA consent mode, banner telemetry |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/scheduling.ts` | `afterLoadWhenIdle`, the gtag load trigger; `afterNextPaint`, the deferred consent update |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCookieControl.ts` | Banner state accessor |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Chrome/CookieConsent.vue` | The one banner, every design |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCookieConsent.ts` | Which categories each choice enables |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Cookie/Preferences.vue` | The preferences: sheet on a phone, modal from `sm` |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/cookieGroups.ts` | The groups the preferences show |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/usePersonalizationConsent.ts` | The gate on what the browser keeps for personalisation |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/personalization-storage.client.ts` | Removes it without consent |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/embed-facade.client.ts` | Loads an embedded player when its button is pressed |
@@ -622,6 +666,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useTikTokPixel.ts` | TikTok events and `CompletePayment` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useGA4.ts` | GA4 recommended events |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOpenAIPixel.ts` | ChatGPT Ads conversion pixel |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useClarity.ts` | Clarity's `purchase` event and `checkout_step` tag, behind analytics consent |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/source-rules/clarity-masks-private-surfaces.spec.ts` | What a Clarity recording must not read |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | `buildMetaPayload` and its consent short-circuit |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Order acquisition capture, outside the consent gate |

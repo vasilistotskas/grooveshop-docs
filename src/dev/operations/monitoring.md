@@ -249,6 +249,39 @@ by a namespace regex.
 - **Log alerts silent during an incident.** Check ingestion first
   (`GrooveShopLogIngestionStopped`, "Logs ingested / s"): with no rows
   arriving, every log rule sees zero errors.
+- **"Ending this worker: every connection of its pool has been out longer
+  than DB_POOL_LEAK_SECONDS while the database answers."** One backend
+  worker found its pool exhausted. A request timed out waiting for a
+  connection. No connection was free and every connection had been out
+  longer than `DB_POOL_LEAK_SECONDS` (default 120 s, always longer than the
+  statement timeout). The pool was still stuck when a separate probe
+  succeeded (`src/core/db/pool_watch.py`,
+  logger `core.db.pool_watch`, `src/core/db/backend/base.py`). The worker then
+  sent itself SIGTERM: it takes no new requests and exits once the requests it
+  is running end, and gunicorn then starts a replacement. It sends the master
+  no heartbeat while it waits, so one still running 30 to 60 s after the
+  SIGTERM is aborted (SIGABRT), ending what is left. `GrooveShopLoggedErrors`
+  fires on the line. The restart only restores the pool. Check for leaks
+  and for requests that hold connections across several short queries or
+  a slow call to another service. The watch measures time since checkout.
+  Use the pool counts on the line (`log.pool.pool_max`,
+  `log.pool.pool_available`, `log.pool.requests_waiting`), the worker's
+  requests that timed out just before it, and what changed in the release
+  that started it:
+  ```
+  _time:24h kubernetes.pod_namespace:="grooveshop" log.logger:="core.db.pool_watch"
+  ```
+  If the line repeats across pods or after each restart, look for a common
+  request path. A failed probe leaves the worker in service.
+- **"The pool watch probe exceeded its N s deadline."** The watch found
+  the exhausted pool described above. Its probe did not finish within the
+  connection timeout plus the statement timeout (`src/core/db/backend/base.py`,
+  logger `core.db.backend.base`). The worker stays in service and no other
+  probe starts while this one runs. `GrooveShopLoggedErrors` fires on the
+  line. Check the PostgreSQL pod and its load. A stopped backend whose host
+  still acknowledges TCP or a slow `SELECT 1` can delay the probe. Check
+  which requests hold connections too. If the pool stays exhausted, more
+  requests can time out.
 - **The per-host panels lose a store.** A router name no longer matches
   its rebuilt key, for example because Traefik hashed two conflicting
   routers or a new entrypoint gained its own HTTP config. Check with an
@@ -278,6 +311,7 @@ by a namespace regex.
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/web-vitals.client.ts` | Reports a page's slow interaction (INP) with its attribution |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/clientEventRedaction.ts` | The allowlists browser events are cut back to before they are printed |
 | `grooveshop-django-api/src/core/middleware/correlation_id.py` | Binds and echoes the correlation id |
+| `grooveshop-django-api/src/core/db/pool_watch.py` | The leaked-pool rule and its "Ending this worker" ERROR line |
 | `grooveshop-django-api/src/core/middleware/access_log.py` | Django's per-request access line, with the error code of an error response and the request's database cost |
 | `grooveshop-django-api/src/core/db_cost.py` | `measure`: counts and times every query on every alias, as `db_queries` and `db_ms` |
 | `grooveshop-django-api/src/core/api/exception_handler.py` | Puts the `code` on every raised API error |
