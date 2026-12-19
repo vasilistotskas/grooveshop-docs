@@ -24,7 +24,9 @@ entry, and no `banner_shown` impression is counted.
 The banner is one component for every design, `Chrome/CookieConsent.vue`, with
 no design variant: a compact card on a phone and a slim bar from `lg`. Its first
 layer says what the necessary cookies do and that, with consent, third-party
-statistics and advertising cookies are added, and offers **Reject** (necessary
+cookies for statistics, advertising and personalisation are added (Accept grants
+every optional category, `personalization_storage` included, so the first layer
+names each purpose), and offers **Reject** (necessary
 only) and **Accept** (everything) at equal weight. The providers the store
 uses, the transfer outside the EU, the way to withdraw and the cookie policy
 sit behind its "Providers and transfers" disclosure. "Settings" opens
