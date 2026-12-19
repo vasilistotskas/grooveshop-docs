@@ -38,7 +38,7 @@ flowchart TD
   Gate -- "yes" --> Ident["optional bearer verify"]
   Ident --> Tools["MCP tools"]
   Tools --> API["Django REST, X-Forwarded-Host"]
-  Tools --> Sess["Redis ag:schema:cs:v7:id"]
+  Tools --> Sess["Redis ag:schema:cs:v9:id"]
 ```
 
 Platforms and order events:
@@ -300,8 +300,8 @@ A failure an agent acts on by its kind is a `ToolError`
 own `detail` when it gave one, `retryAfterSeconds` when a wait is known, and a
 `hint` saying what to do next. Django's own `code` replaces the gateway's only
 for a throttle, a conflict or a validation refusal (a refused coupon uses its
-reason); `not_found`, `unauthorized`, `not_granted` and `unavailable` are always
-the gateway's:
+reason), and in `complete_checkout`'s refusals below; `not_found`,
+`unauthorized`, `not_granted` and `unavailable` are always the gateway's:
 
 | Code | When |
 |---|---|
@@ -319,6 +319,27 @@ Nothing but what Django wrote for a client reaches the agent: never a raw body,
 a status line or a 5xx's text. A checkout write that failed after another one
 landed says so on top of its cause's hint (`withHint`). A list with nothing in
 it is `[]`, never `null`.
+
+`complete_checkout` answers each failure of the placement by its kind
+(`completeErr` in `internal/mcpsrv/ucp_checkout.go`), and anything else as the
+table above. Its hint says whether an order was placed and what to do next:
+
+| Code | When |
+|---|---|
+| `missing` | The checkout is not ready (the hint lists what is still needed), has shown no total yet, has not linked the store's terms of use and privacy policy in force, or holds a choice the store now refuses for its cart. No order was placed |
+| `unsupported` | The selected payment method is not offered for the delivery, or needs the buyer to pay on the store's own checkout |
+| `out_of_stock` | Django refused the order for stock; the hint names each product with what was requested and what is available |
+| `total_changed` | Django's 409: the store's total is no longer the one the checkout showed. No order was placed; read the checkout with `get_checkout`, confirm the total with the buyer, then complete |
+| `cart_changed` | Django's 409: the cart's lines, discounts or delivery changed, at the same total or not. No order was placed; read the checkout with `get_checkout`, confirm the changed checkout (its lines, discounts and delivery, not only its total) with the buyer, then complete |
+| `legal_document_changed` | Django's 409: a version of the terms of use or the privacy policy the checkout linked is no longer the one in force. As `total_changed`, presenting the links again ([the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)) |
+| `legal_document_unavailable` | Django's 409, or the checkout's last read: the store has no text of one of them in the checkout's language. No retry or change of the checkout corrects it: tell the buyer to contact the store |
+| `cart_has_unpaid_order` | Django's 400: an order from the checkout's cart already awaits its payment. No order was placed; do not start another checkout for the cart |
+| `conflict` | A completion of this checkout is in progress or unconfirmed, so an order may exist; or another request changed the checkout meanwhile |
+| `order_outcome_unknown` | The store has not confirmed whether the order was placed, with `retryAfterSeconds`: complete the same checkout again with a new `meta.idempotency-key`, never another checkout |
+| `order_placed` | The order was placed but the checkout could not be saved: track the order, never complete again |
+| `payment_link_failed` | The order is placed, but its payment link could not be opened |
+| `checkout_closed` | The order is placed and can no longer be paid here |
+| `unavailable` | The checkout records are down, with `retryAfterSeconds` |
 
 ### UCP
 
@@ -648,10 +669,16 @@ from `internal/acp/handler.go`; the code wins.
 | 400 | `missing_api_version`, `unsupported_api_version` | The `API-Version` header (above) |
 | 400 | `idempotency_key_required` | Any POST, a create included, with no `Idempotency-Key`; `invalid` with `param: Idempotency-Key` when it is over 255 characters |
 | 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, or a refusal the store explained (its `detail` is the message) |
-| 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data |
+| 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data, one that has shown no total yet or not linked the store's terms of use and privacy policy in force, or one holding a choice the store now refuses for its cart |
 | 400 | `not_found` | A referenced product or cart the store does not have (an unknown item id, or a cart it no longer serves) |
 | 400 | `out_of_stock` | A complete refused for stock; the message names each product with what was requested and what is available |
 | 400 | `unsupported` | Delegated card payment (any `handler_id` or instrument), a pay way the store has no agent-completable method for, or no pay way at all |
+| 400 | `total_changed` | Django's 409: the store's total is no longer the one the session showed. No order was placed; read the session, confirm the total with the buyer, then complete with a new `Idempotency-Key` |
+| 400 | `cart_changed` | Django's 409: the session's cart (its items, discounts or delivery) changed, at the same total or not. No order was placed; read the session, confirm the changed session (its items, discounts and delivery, not only its total) with the buyer, then complete with a new `Idempotency-Key` |
+| 400 | `legal_document_changed` | Django's 409: a version of the terms of use or the privacy policy the session linked is no longer the one in force. As `total_changed`, presenting `terms_of_use` and `privacy_policy` again ([the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)) |
+| 400 | `legal_document_unavailable` | Django's 409, or the session's last read: the store has no text of one of them in the session's language. Do not complete again or create another session: the buyer contacts the store |
+| 400 | `cart_has_unpaid_order` | Django's 400: an order from the session's cart already awaits its payment. No order was placed; do not create another session for the cart |
+| 400 | `order_not_payable` | The session's order is placed and can no longer be paid (`checkout.ErrPaymentWindowClosed`, `checkout.ErrPaymentAwaitsStore`). No ACP order awaits an online payment (`Flow.admit`), so a complete is not expected to get it; it says to check the order before completing again or starting another checkout |
 | 401 | `unauthorized` | No bearer, a wrong one, or a tenant with no `acpBearerToken` |
 | 404 | `not_found` | No session is stored for the id, or the id cannot be one. The message says an order may exist and to check for it before creating another session (`msgSessionGone`) |
 | 405 | `conflict` | An update or a cancel of a completed or canceled session, or a complete of a canceled one. It carries `Allow`: `GET, HEAD` for an update; empty for a complete or a cancel, which have no other method |
@@ -773,10 +800,11 @@ capabilitiesOf`); with promotions off every submitted code comes back in
 A UCP or ACP checkout is a session in the gateway's Redis
 (`internal/checkout/store.go`, `internal/checkout/session.go`).
 
-- **Keys.** `ag:{schema}:cs:v7:{id}` is the session, that plus `:lock` its
+- **Keys.** `ag:{schema}:cs:v9:{id}` is the session, that plus `:lock` its
   lock, that plus `:order` the order it placed. The version is of how sessions
-  are written, not only of their shape (v7: every order a session sends names
-  its checkout, and a complete resumes a session whose order went unanswered):
+  are written, not only of their shape (v9: a session keeps the versions of
+  the terms of use and the privacy policy it linked, and its order accepts
+  only those; see [the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)):
   it moves whenever an older pod writing
   the key its own way could undo what a newer one relies on, so the two never
   share a session and one under an older key is simply not found
@@ -1739,7 +1767,7 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-agent-gateway/internal/django/language.go` | `WithLanguage`, `Language`, `ServedLocales` |
 | `grooveshop-agent-gateway/internal/mcpsrv/helpers.go` | `linksFor` (a tool's links in the turn's language), `ToolError`, `upstreamErr`, `cartErr` |
 | `grooveshop-agent-gateway/internal/mcpsrv/cart.go`, `grooveshop-agent-gateway/internal/mcpsrv/account.go` | Cart tool failures; `unauthorized` and `not_granted` on the account tools |
-| `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go` | UCP create and update: lookups before the first cart write |
+| `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go` | UCP create and update: lookups before the first cart write; `completeErr`, the codes of `complete_checkout`'s refusals |
 | `grooveshop-agent-gateway/internal/mcpsrv/shipping.go` | `find_pickup_points` over the store's pickup carriers |
 | `grooveshop-agent-gateway/internal/mcpsrv/policies.go` | `get_store_policies` |
 | `grooveshop-storefront-ui-node-nuxt/server/routes/cart/claim.get.ts` | Claims an agent cart, lands on the cart in `?locale=` |

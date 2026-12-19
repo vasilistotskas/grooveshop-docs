@@ -1,6 +1,6 @@
 ---
 title: Checkout & payment
-description: "Cart to paid order: stock reservation, country-aware address and phone validation, shipping-rate enforcement, pay-way validation, the one checkout quote and expected total, the one order-creation path (every pay way order first), and every payment provider's flow with its webhook."
+description: "Cart to paid order: stock reservation, country-aware address and phone validation, shipping-rate enforcement, pay-way validation, the one checkout quote and expected total, the legal-text versions the buyer was shown, the one order-creation path (every pay way order first), and every payment provider's flow with its webhook."
 ---
 
 # Checkout & payment
@@ -545,6 +545,119 @@ synthetic `GIFTCARD_<uuid>` or `DISCOUNT_<uuid>` id and no provider is
 involved, whatever the pay way. A partial cover is not refused: the
 remainder is what the payment is opened for.
 
+#### The legal texts the buyer was shown
+
+Placing an order accepts the store's terms of use and its privacy policy, and
+Django records the version of each that the buyer could read. Every client
+sends what it showed as `legalDocuments: [{slug, contentHash}]`: each checkout
+legal text once, with the `contentHashes` entry of the order's language from
+the content page's response. Django refuses an old version with **409**
+`legal_document_changed` (`error.documents` names the texts) and a language
+the store has no text in with **409** `legal_document_unavailable`, and
+creates nothing either way. What a version is, how Django judges the field
+and the order it judges it in are in the Django reference,
+[§3.6 Legal acceptance](/django/reference/order/creation-records#_3-6-legal-acceptance-orderlegalacceptance-legaldocumentversion).
+
+**The storefront** (`app/composables/useCheckoutLegalTexts.ts`, called by
+`useCheckoutSubmit`):
+
+- **Where the version comes from.** The checkout reads each page's
+  `contentHashes` alone, in the browser (`server: false`) under its own
+  `checkout-legal-versions-<slug>` key, so its server render waits for
+  neither page and its payload carries no legal text. It reads them from the
+  cached route (`server/api/content-pages/[slug].get.ts`, ten minutes) the
+  pages the notice links render from, but each of those pages is cached
+  once more as a whole (an hour, `PRERENDERED_ROUTES` in
+  `shared/constants/prerender.ts`) and at the edge. What keeps all of them on
+  the same version is Django's `page_config` purge
+  (`grooveshop-django-api/src/page_config/cache_surfaces.py`), which drops
+  that route, every rendered page of the store and their edge copies about
+  ten seconds after an edit. If that purge fails, the checkout can read the
+  old version for up to the route's ten minutes and a link can show the old
+  text for up to the page's hour, while the order sends the version the
+  checkout read, and Django judges that version. The texts are
+  the generated `zCheckoutLegalDocumentEnum` (Django's
+  `CHECKOUT_CONSENT_SLUGS`). The language is the page's (`$i18n.locale`),
+  read once when the submit starts: the order is sent in it (`X-Language`,
+  which `pageLocaleHeader` in `app/utils/api.ts` leaves alone when a call
+  names it), even if the shopper switches language meanwhile.
+- **A read past the cache.** `/api/content-pages/<slug>` is a cached route
+  (ten minutes, then served stale while it revalidates). `?fresh=1` reads the
+  page from Django past it (`shouldBypassCache` in
+  `server/api/content-pages/[slug].get.ts`), for the checkout legal texts
+  only: any other slug ignores the flag. Such a read neither looks the
+  cache up nor stores into it, so the copy the legal routes serve is
+  refreshed by Django's purge of the content pages, not by this read. A
+  version read this way wins over the checkout's first read, which may
+  settle after it. Before
+  an order is sent, a text with no version held in the order's language, or
+  one Django refused, is read this way. A text the shopper was shown that
+  comes back in another version places no order: the page says the terms
+  changed and the notice links it. When the same read found another text
+  missing, the order is refused as unavailable first, and the first later
+  submit that holds every text links the one that changed. A failed read places no order either.
+- **No version, no order.** A text that still has no version in the order's
+  language after the fresh read is refused on the page with the words of
+  `legal_document_unavailable`, and logged (`checkout:legalTextUnavailable`).
+  The storefront never sends a guessed version, and never an order without
+  the field, which Django is to make required.
+- **Changed: the shopper confirms again.** On a 409
+  `legal_document_changed` (`classifyOrderError`, `app/utils/checkoutOrder.ts`)
+  the named texts are read fresh, the alert says the terms changed, and the
+  terms notice above the order button links each of them in a new tab
+  (`Checkout/TermsNotice` in the default design's payment step, and in
+  webside's sidebar, `variants/webside/Checkout/TermsNotice.vue`, both
+  drawing the one `Checkout/LegalTextsChanged` alert; a store on the default
+  checkout, ekfyseosfyteias included, gets the default's). The
+  shopper's next click is the new acceptance: a new attempt (a 4xx settles
+  one, `rejectionSettlesAttempt`) that sends the versions in force.
+- **Unavailable is never retried.** A 409 `legal_document_unavailable` is
+  answered with its alert and `shouldRetry: false`; only the store can
+  correct it. The text it names is read past the cache by the shopper's
+  next click, which refuses the order on the page while there is still no
+  text, rather than send the same version for Django to refuse again.
+- The versions stay out of the attempt's fingerprint (`orderFingerprint`),
+  like `expectedTotal`: they guard the order, they are not part of it.
+
+**The agent gateway** (`internal/checkout/legal.go`):
+
+- **The first render records what it links.** `checkout.Present` renders an
+  open UCP (`ucp.Builder.BuildCheckout`, `internal/ucp/payload.go`) or ACP
+  (`acp.Render`, `internal/acp/render.go`) checkout. While the session holds
+  no versions an order can accept (`Shown.accepted`), it reads both pages from
+  Django with its pricing, in the store's default language
+  (`django.Client.ContentPages`, the two at once, never from a cache), and
+  records each page's version with what the render showed (`Shown.Legal`,
+  `internal/checkout/session.go`). A later render keeps them without reading:
+  no read moves what the order accepts, so a read the buyer may never have
+  been shown (an agent's background read) cannot make the order accept a
+  text edited since. An ACP `HEAD` sends no body and stores nothing. That language is the one the checkout's
+  links use (UCP's, like ACP's, are in the store's default language) and the
+  one its order is placed in. A page Django does not have records no version;
+  a page served without `contentHashes` fails the render. A page with no
+  version is read again by the next render.
+- **Complete sends them.** `Flow.admit` (`internal/checkout/flow.go`) accepts
+  an order only for a session that recorded both texts (`Shown.accepted`): one
+  that recorded none is `ErrTermsNotShown`, answered as the UCP tool error
+  `missing` and ACP 400 `missing` (read the checkout, present its links, then
+  complete), and one with a text missing in the language is
+  `legal_document_unavailable` without asking Django. `Flow.place` sends the
+  recorded versions (`Shown.documents`).
+- **Django's two codes.** `legal_document_changed` is
+  `django.ErrLegalDocumentChanged` (`internal/django/errors.go`): the UCP
+  tool error `legal_document_changed` (`legalChangedErr`,
+  `internal/mcpsrv/ucp_checkout.go`) and ACP 400 with that code
+  (`Handler.completeError`, `internal/acp/handler.go`). The session goes back
+  to ready for complete and forgets the versions it recorded, so it places no
+  order until a read has linked, and stored, the texts in force. Django's
+  `legal_document_unavailable` drops them the same way, and is answered,
+  like the gateway's own finding, as the UCP tool error and ACP 400
+  `legal_document_unavailable`, which tell the agent not to complete again:
+  only the store can correct it.
+- **The session key is `cs:v9`** (`sessionKey`, `internal/checkout/store.go`):
+  a pod on the previous key would save a session without its recorded
+  versions, and it would place no order until read again.
+
 ### 6. Payment paths
 
 **Viva Wallet — primary, hosted redirect.** The order is created first,
@@ -774,6 +887,7 @@ placeholder) and a cancel URL on this store.
 | Lands on success unpaid | The page reads `GET /api/orders/uuid/{uuid}` every 2s, 15 times for Viva and 5 for Stripe, then every 10s until five minutes after it opened (`PAYMENT_*` in `app/composables/useCheckoutSuccess.ts`), and stops on a settled status or when the page is left |
 | Opens an unpaid online order (account page, or the order confirmation page) | **Pay now** with the amount due and the deadline; a new provider page for the same order |
 | Returns to the cart or checkout with an unpaid online order | "Order #N is waiting for your payment", in this browser only |
+| Places an order after the terms or privacy policy changed | No order; an alert that the texts changed, and the terms notice above the order button links each changed text in a new tab; the next click places the order under the texts in force. When another text has no version in the order's language at the same moment, the order is refused as unavailable first, and the first later submit that holds every text links the changed one |
 | Lands on success with COD | No polling at all: the kept order says it was placed, which means legitimately unpaid |
 
 The purchase pixels fire once per order from the success page, keyed on
@@ -943,6 +1057,15 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
   carrier price for the parcel (`_refuse_unpriced`). Nothing was created; the
   body's `error.quote` is what the order would have been created at, so the
   client shows it and orders again.
+- **409 `legal_document_changed` on `POST /order`.** The store edited its
+  terms or privacy policy (or a change of its setup rewrote a generated
+  block) after the client read the version it sent. Nothing was created; the
+  storefront links the changed texts for the shopper to confirm again, and
+  the gateway's session forgets its versions until it is read again.
+- **409 `legal_document_unavailable` on `POST /order`, or the storefront's
+  alert with its words.** The store has no text of the terms or the privacy
+  policy in the order's language. No client retries it; the store publishes
+  the text.
 - **400 `invalid_order_data` with "the order's rows do not add up".**
   `_require_quoted_total` fired: a charge was added to the order or to the
   quote and not the other, or a cart line changed between the quote and the
@@ -1078,10 +1201,20 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutForm.ts` | Zod step schemas, shippable countries, shipping options (quoted on `freeThresholdValue`) and their error state, pay-way loading |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutQuote.ts` | The checkout's one pricing path: asks the quote, `current()` for the order button, the refusal in the page's language |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useQuotedPayWayOptions.ts` | The pay ways with the fee the quote priced for each |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/checkoutOrder.ts` | `quoteRequestOf`, `buildOrderCreateBody` (carries `expectedTotal`), `classifyOrderError` (`total_changed`) |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/checkoutOrder.ts` | `quoteRequestOf`, `buildOrderCreateBody` (carries `expectedTotal`), `placeOrderAt` (adds `legalDocuments`), `classifyOrderError` (`total_changed`, `legal_document_changed`, `legal_document_unavailable`) |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutLegalTexts.ts` | The versions an order sends, read in the browser under `checkout-legal-versions-<slug>`; the read past the cache; the texts Django refused as changed or unavailable |
+| `grooveshop-storefront-ui-node-nuxt/server/api/content-pages/[slug].get.ts` | The cached content-page route and its `?fresh=1` bypass, for the checkout legal texts only |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/TermsNotice.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Checkout/TermsNotice.vue` | The terms notice above the order button in each design |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/LegalTextsChanged.vue` | The one alert linking the changed texts, drawn by both notices |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/api.ts` | `pageLocaleHeader`: the page's `X-Language`, unless a call names its own |
+| `grooveshop-agent-gateway/internal/checkout/legal.go` | `Present`, `readLegal`, `ShownText`, `ErrTermsNotShown`, `Shown.accepted`, `Shown.documents` |
+| `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/checkout/session.go`, `grooveshop-agent-gateway/internal/checkout/store.go` | `Flow.admit`, `Flow.place` (sends the versions, forgets them on Django's legal codes); `Shown.Legal`; `sessionKey` (`cs:v9`) |
+| `grooveshop-agent-gateway/internal/ucp/payload.go`, `grooveshop-agent-gateway/internal/acp/render.go` | The UCP and ACP renders, through `checkout.Present` |
+| `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go`, `grooveshop-agent-gateway/internal/acp/handler.go` | `legalChangedErr`, `legalUnavailableErr`; `Handler.completeError`, `Handler.renderBody` |
+| `grooveshop-agent-gateway/internal/django/errors.go`, `grooveshop-agent-gateway/internal/django/client_store.go` | `ErrLegalDocumentChanged`, `ErrLegalDocumentUnavailable`; `Client.ContentPages` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/quote.post.ts` | The quote proxy |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/phone.ts` | `normalizePhone`, `isPlausiblePhone`, `dialCodeLabel`, `detectPhoneCountry` |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | Submit orchestration, idempotency key, the online and offline flows |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | Submit orchestration, idempotency key, the online and offline flows; step 0, the legal texts' versions judged before stock is held, in the language read once and sent as the order's |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Per-tab landing capture and the override rule |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/attribution.client.ts` | Runs the capture once per page load |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
