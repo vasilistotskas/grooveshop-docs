@@ -249,6 +249,28 @@ by a namespace regex.
 - **Log alerts silent during an incident.** Check ingestion first
   (`GrooveShopLogIngestionStopped`, "Logs ingested / s"): with no rows
   arriving, every log rule sees zero errors.
+- **"Ending this worker: every connection of its pool has been out longer
+  than DB_POOL_LEAK_SECONDS while the database answers."** One backend
+  worker found its database connection pool leaked: a request's wait for a
+  connection ran out, no connection was free, every connection had been
+  handed out longer than `DB_POOL_LEAK_SECONDS` (default 120 s, always longer
+  than the statement timeout, so no running query counts), and a check on a
+  connection of its own reached the database (`src/core/db/pool_watch.py`,
+  logger `core.db.pool_watch`, `src/core/db/backend/base.py`). The worker then
+  sent itself SIGTERM: it takes no new requests, gunicorn starts a replacement,
+  and the master aborts it 30 to 60 s later, ending any request still running
+  on it. `GrooveShopLoggedErrors` fires on the line. The restart is only the
+  mitigation: something took connections and never gave them back. Find it
+  from the pool's counts on the line (`log.pool.pool_max`,
+  `log.pool.pool_available`, `log.pool.requests_waiting`), the worker's
+  requests that timed out just before it, and what changed in the release
+  that started it:
+  ```
+  _time:24h kubernetes.pod_namespace:="grooveshop" log.logger:="core.db.pool_watch"
+  ```
+  The same line repeating across pods or after each restart is a leak on a
+  common path, not a stray connection. A database that refuses ends no worker:
+  its outage shows as PostgreSQL unreachable instead.
 - **The per-host panels lose a store.** A router name no longer matches
   its rebuilt key, for example because Traefik hashed two conflicting
   routers or a new entrypoint gained its own HTTP config. Check with an
@@ -278,6 +300,7 @@ by a namespace regex.
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/web-vitals.client.ts` | Reports a page's slow interaction (INP) with its attribution |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/clientEventRedaction.ts` | The allowlists browser events are cut back to before they are printed |
 | `grooveshop-django-api/src/core/middleware/correlation_id.py` | Binds and echoes the correlation id |
+| `grooveshop-django-api/src/core/db/pool_watch.py` | The leaked-pool rule and its "Ending this worker" ERROR line |
 | `grooveshop-django-api/src/core/middleware/access_log.py` | Django's per-request access line, with the error code of an error response and the request's database cost |
 | `grooveshop-django-api/src/core/db_cost.py` | `measure`: counts and times every query on every alias, as `db_queries` and `db_ms` |
 | `grooveshop-django-api/src/core/api/exception_handler.py` | Puts the `code` on every raised API error |

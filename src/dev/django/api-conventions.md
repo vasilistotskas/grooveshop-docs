@@ -193,6 +193,18 @@ The schema itself is served at `/api/v1/schema`, with Swagger UI at
   so a slow dependency can never de-register a healthy worker.
 - The ASGI layer answers `/health/` before Django is involved
   (`src/asgi/__init__.py`).
+- Because no probe touches the database, a worker whose connection pool has
+  leaked would stay in service while every request it takes times out. The
+  worker watches for that itself (`src/core/db/pool_watch.py`, switched on in
+  each server worker by `gunicorn.conf.py`): when a request's wait for a
+  pooled connection runs out, no connection is free and every connection has
+  been out longer than `DB_POOL_LEAK_SECONDS` (`src/settings/database.py`,
+  which refuses a bound not longer than the statement timeout, so a running
+  query is never taken for a leak), it checks the database on a connection of
+  its own (`src/core/db/backend/base.py`). If the database answers, the worker
+  logs an ERROR and ends itself so gunicorn starts a fresh one; if the database
+  refuses, the outage is the database's and no worker ends. See
+  [Monitoring](/operations/monitoring#failure-modes) for the log line.
 
 ## WebSocket
 
@@ -240,5 +252,6 @@ not a second prefix.
 | `grooveshop-django-api/src/core/api/schema.py` | `ERROR_SCHEMAS`, `publish_error_schemas` |
 | `grooveshop-django-api/src/core/api/serializers.py` | `ErrorResponseSerializer`, `HealthCheckResponseSerializer` |
 | `grooveshop-django-api/src/core/api/health_api.py` | `health_check`, `health_live` |
+| `grooveshop-django-api/src/core/db/pool_watch.py`, `grooveshop-django-api/src/core/db/backend/base.py`, `grooveshop-django-api/gunicorn.conf.py` | The leaked-pool watch, the backend that records hand-outs and runs its database check, the hook that switches it on in each worker |
 | `grooveshop-django-api/src/core/api/views.py` | `BaseModelViewSet`, `unpaginated_actions` |
 | `grooveshop-django-api/src/notification/views/websocket.py`, `src/core/middleware/channels.py` | WebSocket ticket and auth |
