@@ -38,7 +38,7 @@ flowchart TD
   Gate -- "yes" --> Ident["optional bearer verify"]
   Ident --> Tools["MCP tools"]
   Tools --> API["Django REST, X-Forwarded-Host"]
-  Tools --> Sess["Redis ag:schema:cs:v7:id"]
+  Tools --> Sess["Redis ag:schema:cs:v9:id"]
 ```
 
 Platforms and order events:
@@ -773,10 +773,11 @@ capabilitiesOf`); with promotions off every submitted code comes back in
 A UCP or ACP checkout is a session in the gateway's Redis
 (`internal/checkout/store.go`, `internal/checkout/session.go`).
 
-- **Keys.** `ag:{schema}:cs:v7:{id}` is the session, that plus `:lock` its
+- **Keys.** `ag:{schema}:cs:v9:{id}` is the session, that plus `:lock` its
   lock, that plus `:order` the order it placed. The version is of how sessions
-  are written, not only of their shape (v7: every order a session sends names
-  its checkout, and a complete resumes a session whose order went unanswered):
+  are written, not only of their shape (v9: a session keeps the versions of
+  the terms of use and the privacy policy it linked, and its order accepts
+  only those; see [the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)):
   it moves whenever an older pod writing
   the key its own way could undo what a newer one relies on, so the two never
   share a session and one under an older key is simply not found
