@@ -1200,7 +1200,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-agent-gateway/internal/checkout/legal.go` | `Present`, `readLegal`, `ShownText`, `ErrTermsNotShown`, `Shown.accepted`, `Shown.documents` |
 | `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/checkout/session.go`, `grooveshop-agent-gateway/internal/checkout/store.go` | `Flow.admit`, `Flow.place` (sends the versions, forgets them on Django's legal codes); `Shown.Legal`; `sessionKey` (`cs:v9`) |
 | `grooveshop-agent-gateway/internal/ucp/payload.go`, `grooveshop-agent-gateway/internal/acp/render.go` | The UCP and ACP renders, through `checkout.Present` |
-| `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go`, `grooveshop-agent-gateway/internal/acp/handler.go` | `legalChangedErr`, `legalUnavailableErr`; `Handler.completeError` |
+| `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go`, `grooveshop-agent-gateway/internal/acp/handler.go` | `legalChangedErr`, `legalUnavailableErr`; `Handler.completeError`, `Handler.renderBody` |
 | `grooveshop-agent-gateway/internal/django/errors.go`, `grooveshop-agent-gateway/internal/django/client_store.go` | `ErrLegalDocumentChanged`, `ErrLegalDocumentUnavailable`; `Client.ContentPages` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/quote.post.ts` | The quote proxy |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/phone.ts` | `normalizePhone`, `isPlausiblePhone`, `dialCodeLabel`, `detectPhoneCountry` |
