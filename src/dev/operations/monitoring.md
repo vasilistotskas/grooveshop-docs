@@ -273,6 +273,15 @@ by a namespace regex.
   The same line repeating across pods or after each restart is a leak on a
   common path, not a stray connection. A database that refuses ends no worker:
   its outage shows as PostgreSQL unreachable instead.
+- **"The pool watch probe exceeded its N s deadline."** The check above got
+  no answer from the database within the connection
+  timeout plus the statement timeout (`src/core/db/backend/base.py`, logger
+  `core.db.backend.base`). The worker stays in service, and no other check
+  starts while that one still runs. `GrooveShopLoggedErrors` fires on the
+  line. It means a database that accepts connections but answers nothing: a
+  stopped backend whose host still acknowledges TCP, or a server too loaded
+  to run a `SELECT 1`. Look at the PostgreSQL pod and its load at that time,
+  not at the pool.
 - **The per-host panels lose a store.** A router name no longer matches
   its rebuilt key, for example because Traefik hashed two conflicting
   routers or a new entrypoint gained its own HTTP config. Check with an

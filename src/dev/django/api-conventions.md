@@ -203,9 +203,11 @@ The schema itself is served at `/api/v1/schema`, with Swagger UI at
   not a finite number, so a running query is never taken for a leak; a request
   that holds its connection longer than the bound, across many statements or a
   slow call to another service, is), it checks the database on a connection of
-  its own (`src/core/db/backend/base.py`). If the database answers, the worker
-  logs an ERROR and ends itself so gunicorn starts a fresh one; if the database
-  refuses, the outage is the database's and no worker ends. See
+  its own (`src/core/db/backend/base.py`), waiting at most the connection
+  timeout plus the statement timeout, with one such check running at a time.
+  If the database answers, the worker logs an ERROR and ends itself so
+  gunicorn starts a fresh one; if the database refuses or does not answer in
+  time, the outage is the database's and no worker ends. See
   [Monitoring](/operations/monitoring#failure-modes) for the log line.
 
 ## WebSocket
