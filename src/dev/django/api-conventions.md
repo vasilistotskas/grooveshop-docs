@@ -200,13 +200,13 @@ The schema itself is served at `/api/v1/schema`, with Swagger UI at
   worker watches for that itself (`src/core/db/pool_watch.py`, switched on in
   each server worker by `gunicorn.conf.py`): when a request's wait for a
   pooled connection runs out, no connection is free and every connection has
-  been out longer than `DB_POOL_LEAK_SECONDS` (`src/settings/database.py`,
-  which refuses a bound not longer than the statement timeout, or one that is
-  not a finite number, so a running query is never taken for a leak; a request
-  that holds its connection longer than the bound, across many statements or a
-  slow call to another service, is), it checks the database on a connection of
-  its own (`src/core/db/backend/base.py`), waiting at most the connection
-  timeout plus the statement timeout, with one such check running at a time.
+  been out longer than `DB_POOL_LEAK_SECONDS`, it checks the database on a
+  connection of its own (`src/core/db/backend/base.py`). The bound must be
+  finite and longer than the statement timeout (`src/settings/database.py`).
+  The watch measures time since checkout. A request can cross the bound
+  while running several short queries or waiting for another service.
+  Only one probe runs at a time. The watch waits at most the connection
+  timeout plus the statement timeout.
   If the probe succeeds and the pool is still stuck, the worker logs an ERROR
   and ends itself so gunicorn starts a fresh one. If the probe fails or
   exceeds its deadline, the worker stays in service. See

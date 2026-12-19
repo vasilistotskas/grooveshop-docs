@@ -251,28 +251,28 @@ by a namespace regex.
   arriving, every log rule sees zero errors.
 - **"Ending this worker: every connection of its pool has been out longer
   than DB_POOL_LEAK_SECONDS while the database answers."** One backend
-  worker found its database connection pool leaked: a request's wait for a
-  connection ran out, no connection was free, every connection had been
-  handed out longer than `DB_POOL_LEAK_SECONDS` (default 120 s, always longer
-  than the statement timeout, so no running query counts), and a check on a
-  connection of its own reached the database (`src/core/db/pool_watch.py`,
+  worker found its pool exhausted. A request timed out waiting for a
+  connection. No connection was free and every connection had been out
+  longer than `DB_POOL_LEAK_SECONDS` (default 120 s, always longer than the
+  statement timeout). The pool was still stuck when a separate probe
+  succeeded (`src/core/db/pool_watch.py`,
   logger `core.db.pool_watch`, `src/core/db/backend/base.py`). The worker then
   sent itself SIGTERM: it takes no new requests and exits once the requests it
   is running end, and gunicorn then starts a replacement. It sends the master
   no heartbeat while it waits, so one still running 30 to 60 s after the
   SIGTERM is aborted (SIGABRT), ending what is left. `GrooveShopLoggedErrors`
-  fires on the line. The restart is only the
-  mitigation: something took connections and never gave them back. Find it
-  from the pool's counts on the line (`log.pool.pool_max`,
+  fires on the line. The restart only restores the pool. Check for leaks
+  and for requests that hold connections across several short queries or
+  a slow call to another service. The watch measures time since checkout.
+  Use the pool counts on the line (`log.pool.pool_max`,
   `log.pool.pool_available`, `log.pool.requests_waiting`), the worker's
   requests that timed out just before it, and what changed in the release
   that started it:
   ```
   _time:24h kubernetes.pod_namespace:="grooveshop" log.logger:="core.db.pool_watch"
   ```
-  The same line repeating across pods or after each restart is a leak on a
-  common path, not a stray connection. A database that refuses ends no worker:
-  its outage shows as PostgreSQL unreachable instead.
+  If the line repeats across pods or after each restart, look for a common
+  request path. A failed probe leaves the worker in service.
 - **"The pool watch probe exceeded its N s deadline."** The check above got
   no answer from the database within the connection
   timeout plus the statement timeout (`src/core/db/backend/base.py`, logger
