@@ -19,8 +19,9 @@ flowchart LR
   R -->|docker.yml| I[gro0ve/* + ghcr.io image]
   I -.->|human bumps pin| P[app-grooveshop.yaml]
   P -->|app-root syncs child spec| A[app-grooveshop Application]
-  A -->|PreSync Job| H[migration_preflight, migrate_schemas, collectstatic, meili settings, slot backfill]
+  A -->|PreSync Job| H[migration_preflight, migrate_schemas, check_store_settings, collectstatic, meili settings, slot backfill, mark_migrations_may_serve]
   H --> D[Deployments roll]
+  D -->|all Healthy: PostSync Job| S[record_serving_migrations]
   D -->|new build id| C[fresh Nitro cache namespace in Redis]
 ```
 
@@ -111,15 +112,17 @@ kubectl -n grooveshop rollout status deploy/backend --timeout=600s
 ## The PreSync job
 
 `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` runs one shell script per deploy, before
-any pod rolls. Step 0, `migration_preflight`, and steps 1 and 2,
-`migrate_schemas` and `collectstatic`, run under `set -e` and abort the
-sync on failure. Steps 3
-and 4 are convergence, not gates, and the script continues past either:
+any pod rolls. Step 0, `migration_preflight`, steps 1 to 3,
+`migrate_schemas`, `check_store_settings` and `collectstatic`, and the last
+step, `mark_migrations_may_serve`, run under `set -e` and abort the sync on
+failure. Steps 4
+and 5 are convergence, not gates, and the script continues past either:
 `meilisearch_apply_settings --all-tenants` (exit 3 means no active tenants
 yet, which is normal on a fresh bring-up; any other non-zero exit is
 logged as real index drift) and `backfill_recommendation_slots`, which
 seeds the recommendation slot rows for tenants that predate the engine.
-It needs the Redis and RabbitMQ secrets to start Django, has
+Step 6 marks, in every schema, the release whose pods may now serve (see
+step 0). It needs the Redis and RabbitMQ secrets to start Django, has
 `activeDeadlineSeconds: 1800` and `backoffLimit: 2`. Do not create a
 tenant while a sync is in flight: the tenant-creation migrate races the
 hook.
@@ -129,10 +132,24 @@ hook.
 The schema lands before the new code, and the previous release keeps
 querying it until its last pod exits. `manage.py migration_preflight`
 (`grooveshop-django-api/src/core/db/migration_safety.py`) checks `public` and
-every tenant schema. For each one it compares the pending migrations with
-the migrations already applied there, which are the serving release's
-models. It blocks any pending operation whose database effect removes,
-renames or tightens a table or column those models still use:
+every tenant schema. For each one it judges the pending migrations from
+every release that may serve it, whose migrations' state is that release's
+models:
+
+- the release the schema's record names: the migrations applied there, less
+  those of the deploy's graph the record lacks. The PostSync
+  `backend-record-serving` Job writes the record (`manage.py
+  record_serving_migrations`) once every resource of the sync is Healthy,
+  so the image that runs it is the one that serves;
+- each release whose PreSync hook passed since, marked by its step 6
+  (`manage.py mark_migrations_may_serve`): its pods may serve beside the
+  old ones, or alone, until a PostSync hook records a release, which clears
+  the markers. An attempt that stopped part way marks nothing, so its retry
+  is judged from the record alone, not from what it committed.
+
+A schema without a record is judged against what it has applied. It blocks
+any pending operation whose database effect removes, renames or tightens a
+table or column one of those releases still uses:
 
 - a dropped or renamed column or table;
 - a NOT NULL column added without `db_default`;
@@ -143,8 +160,8 @@ renames or tightens a table or column those models still use:
 - a `RunSQL` drop that does not declare `contract_of`, or whose expand
   migration is pending in the same deploy.
 
-It writes nothing. A failure stops the sync before any DDL runs, and the
-old pods keep serving. Argo CD does not retry a failed sync of the same commit
+The preflight writes nothing. A failure stops the sync before any DDL runs,
+and the old pods keep serving. Argo CD does not retry a failed sync of the same commit
 by itself. When the release is at fault, the way on is a new commit. When the
 check only could not run (the database was unreachable), sync the same commit
 again with
@@ -157,6 +174,14 @@ arrive together, and the fix is to pin the intermediate release first. The
 rule and the two-release recipe are the synced
 [Migration Safety Rules](/django/reference/migrations). The runbook
 for a failed preflight is in `grooveshop-infrastructure/docs/deploying.md`.
+
+When the PostSync Job fails, or a sync fails because another resource never
+became Healthy, the record still names the release before and the new
+release's marker stays pending, so every later deploy is judged from both.
+Record again from a pod of the release that serves before any further deploy
+(the runbook is in `grooveshop-infrastructure/docs/deploying.md`). A
+rollback to a Django release older than the one that added both commands
+writes neither: deploy the current release again before any contract.
 
 Read the hook's log while it is alive:
 
@@ -315,6 +340,7 @@ Deployment.
 | `grooveshop-infrastructure/manifests/app-directory/app-grooveshop-staging.yaml` | Staging pins, manual sync |
 | `grooveshop-infrastructure/manifests/app-root.yaml` | App-of-apps root |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` | PreSync hook |
+| `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/record-serving-job.yaml` | PostSync hook that records the release that serves |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/*.yaml` | Deployments, Reloader annotations, `preStop` |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/docs.yaml` | Documentation Deployment and Service |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-docs.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/ingress-docs.yaml` | Documentation hosts and the `/dev` basic-auth split |
@@ -323,6 +349,7 @@ Deployment.
 | `grooveshop-django-api/.github/workflows/ci.yml`, `docker.yml` | Release and image publish; the `Migration Check` deploy replay |
 | `grooveshop-django-api/.github/scripts/tested_in_pr.sh`, `grooveshop-storefront-ui-node-nuxt/.github/scripts/tested_in_pr.sh` | Skip the tests on `main` when the PR run already passed the tree |
 | `grooveshop-django-api/src/core/management/commands/migration_preflight.py`, `src/core/db/migration_safety.py` | PreSync step 0 and its classifier |
+| `grooveshop-django-api/src/core/db/serving_migrations.py`, `src/core/management/commands/record_serving_migrations.py`, `src/core/management/commands/mark_migrations_may_serve.py` | The serving record, the markers and their two writers |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/docker.yml`, `grooveshop-media-stream/.github/workflows/docker.yml`, `grooveshop-docs/.github/workflows/docker.yml` | Image publish on release |
 | `grooveshop-docs/.github/workflows/sources.yml`, `scripts/source-lock.mjs`, `sources.lock.json` | The pinned reference-docs commits and the job that moves them |
 | `grooveshop-docs/package.json`, `grooveshop-docs/docker/nginx.conf` | The developer site's own build at `/dev/`, the public site without it, and the `private` caching of everything under `/dev/` |
