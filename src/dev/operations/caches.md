@@ -302,7 +302,9 @@ The purge endpoint is `POST /api/admin/cache/purge`
 `NUXT_CACHE_PURGE_TOKEN`. Body: `{ patterns: string[], builderDocuments?: string[], dryRun?: boolean,
 host?: string, tenantConfig?: boolean }`; `builderDocuments` names page-builder
 documents (`template:home`, `page:<slug>`, `group:header`, `theme`) whose pages
-the storefront maps to its own keys, and sends from `builder_documents` at most
+the storefront maps to its own keys (a template every blog post draws,
+`template:blog-post` or `template:blog-post-middle`, to every post page in
+every language), and sends from `builder_documents` at most
 64 per call; a purge that names them must carry `host`. A `host` scopes the purge to one
 tenant's keys; omit it for a platform-wide purge. `tenantConfig` (default
 `false`) says the purge follows a change to the store's tenant config:
