@@ -561,19 +561,29 @@ and the order it judges it in are in the Django reference,
 **The storefront** (`app/composables/useCheckoutLegalTexts.ts`, called by
 `useCheckoutSubmit`):
 
-- **Where the version comes from.** The checkout reads each page through
-  `useLegalPageData` (`app/composables/useLegalPage.ts`), the same
-  `legal-page-<slug>` key the terms and privacy routes render, so the version
-  held is the text the notice's links open. The texts are the generated
-  `zCheckoutLegalDocumentEnum` (Django's `CHECKOUT_CONSENT_SLUGS`), and the
-  language is the page's (`$i18n.locale`), the `X-Language` the order is sent
-  with (`pageLocaleHeader`, `app/utils/api.ts`).
+- **Where the version comes from.** The checkout reads each page's
+  `contentHashes` alone, in the browser (`server: false`) under its own
+  `checkout-legal-versions-<slug>` key, so its server render waits for
+  neither page and its payload carries no legal text. It reads them from the
+  cached route the notice's links render in their new tab, so the two hold
+  the same version; what keeps that copy current is Django's `page_config`
+  purge, about ten seconds after an edit. If that purge fails, a link can
+  show the old text for up to the route's ten-minute cache while the order
+  sends the version it read, and Django judges that version. The texts are
+  the generated `zCheckoutLegalDocumentEnum` (Django's
+  `CHECKOUT_CONSENT_SLUGS`). The language is the page's (`$i18n.locale`),
+  read once when the submit starts: the order is sent in it (`X-Language`,
+  which `pageLocaleHeader` in `app/utils/api.ts` leaves alone when a call
+  names it), even if the shopper switches language meanwhile.
 - **A read past the cache.** `/api/content-pages/<slug>` is a cached route
   (ten minutes, then served stale while it revalidates). `?fresh=1` reads the
   page from Django past it (`shouldBypassCache` in
-  `server/api/content-pages/[slug].get.ts`); such a read neither looks the
+  `server/api/content-pages/[slug].get.ts`), for the checkout legal texts
+  only: any other slug ignores the flag. Such a read neither looks the
   cache up nor stores into it, so the copy the legal routes serve is
-  refreshed by Django's purge of the content pages, not by this read. Before
+  refreshed by Django's purge of the content pages, not by this read. A
+  version read this way wins over the checkout's first read, which may
+  settle after it. Before
   an order is sent, a text with no version held in the order's language, or
   one Django refused, is read this way. A text the shopper was shown that
   comes back in another version places no order: the page says the terms
@@ -588,13 +598,16 @@ and the order it judges it in are in the Django reference,
   the named texts are read fresh, the alert says the terms changed, and the
   terms notice above the order button links each of them in a new tab
   (`Checkout/TermsNotice` in the default design's payment step, and in
-  webside's sidebar, `variants/webside/Checkout/TermsNotice.vue`; a store on
-  the default checkout, ekfyseosfyteias included, gets the default's). The
+  webside's sidebar, `variants/webside/Checkout/TermsNotice.vue`, both
+  drawing the one `Checkout/LegalTextsChanged` alert; a store on the default
+  checkout, ekfyseosfyteias included, gets the default's). The
   shopper's next click is the new acceptance: a new attempt (a 4xx settles
   one, `rejectionSettlesAttempt`) that sends the versions in force.
 - **Unavailable is never retried.** A 409 `legal_document_unavailable` is
   answered with its alert and `shouldRetry: false`; only the store can
-  correct it.
+  correct it. The text it names is read past the cache by the shopper's
+  next click, which refuses the order on the page while there is still no
+  text, rather than send the same version for Django to refuse again.
 - The versions stay out of the attempt's fingerprint (`orderFingerprint`),
   like `expectedTotal`: they guard the order, they are not part of it.
 
@@ -1174,11 +1187,11 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutQuote.ts` | The checkout's one pricing path: asks the quote, `current()` for the order button, the refusal in the page's language |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useQuotedPayWayOptions.ts` | The pay ways with the fee the quote priced for each |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/checkoutOrder.ts` | `quoteRequestOf`, `buildOrderCreateBody` (carries `expectedTotal`), `placeOrderAt` (adds `legalDocuments`), `classifyOrderError` (`total_changed`, `legal_document_changed`, `legal_document_unavailable`) |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutLegalTexts.ts` | The versions an order sends, the read past the cache, the texts Django refused as changed |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useLegalPage.ts` | `useLegalPageData`: the `legal-page-<slug>` key the legal routes and the checkout share |
-| `grooveshop-storefront-ui-node-nuxt/server/api/content-pages/[slug].get.ts` | The cached content-page route and its `?fresh=1` bypass |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/TermsNotice.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Checkout/TermsNotice.vue` | The terms notice above the order button, with the changed texts' links |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/api.ts` | `pageLocaleHeader`: the `X-Language` an order is sent with |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutLegalTexts.ts` | The versions an order sends, read in the browser under `checkout-legal-versions-<slug>`; the read past the cache; the texts Django refused as changed or unavailable |
+| `grooveshop-storefront-ui-node-nuxt/server/api/content-pages/[slug].get.ts` | The cached content-page route and its `?fresh=1` bypass, for the checkout legal texts only |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/TermsNotice.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Checkout/TermsNotice.vue` | The terms notice above the order button in each design |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/LegalTextsChanged.vue` | The one alert linking the changed texts, drawn by both notices |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/api.ts` | `pageLocaleHeader`: the page's `X-Language`, unless a call names its own |
 | `grooveshop-agent-gateway/internal/checkout/legal.go` | `Present`, `readLegal`, `ShownText`, `ErrTermsNotShown`, `Shown.accepted`, `Shown.documents` |
 | `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/checkout/session.go`, `grooveshop-agent-gateway/internal/checkout/store.go` | `Flow.admit`, `Flow.place` (sends the versions, forgets them on Django's legal codes); `Shown.Legal`; `sessionKey` (`cs:v9`) |
 | `grooveshop-agent-gateway/internal/ucp/payload.go`, `grooveshop-agent-gateway/internal/acp/render.go` | The UCP and ACP renders, through `checkout.Present` |
@@ -1186,7 +1199,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-agent-gateway/internal/django/errors.go`, `grooveshop-agent-gateway/internal/django/client_store.go` | `ErrLegalDocumentChanged`, `ErrLegalDocumentUnavailable`; `Client.ContentPage` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/quote.post.ts` | The quote proxy |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/phone.ts` | `normalizePhone`, `isPlausiblePhone`, `dialCodeLabel`, `detectPhoneCountry` |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | Submit orchestration, idempotency key, the online and offline flows |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | Submit orchestration, idempotency key, the online and offline flows; step 0, the legal texts' versions judged before stock is held, in the language read once and sent as the order's |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Per-tab landing capture and the override rule |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/attribution.client.ts` | Runs the capture once per page load |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
