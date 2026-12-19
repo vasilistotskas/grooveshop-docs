@@ -125,8 +125,8 @@ change it. Some addresses are keys: a password reset, an email confirmation, an
 unsubscribe link, a data export, and a guest order's uuid, which opens the order
 without a login. `isPrivateUrl` (`shared/utils/privateUrls.ts`) names them,
 by path and by query, following a `next` or `redirect` that points at one.
-`useTrackingAllowed` in `setups.ts` closes every consent gate while one is the
-address, so no tag loads on it, whatever the visitor chose. Those pages are
+`useTrackingAllowed` in `app/composables/useStorageConsent.ts` blocks tracking
+on these addresses, so no tag loads, whatever the visitor chose. Those pages are
 reached from outside in a new document, so nothing has loaded yet, and the
 trackers load once the visitor moves on. A new page with a secret in its address
 goes in that list, and `test/unit/source-rules/private-urls.spec.ts` fails for a
@@ -245,11 +245,12 @@ allowed `analytics_storage`:
   changes (the buttons, a field error that sends the shopper back, a refused
   delivery), and is set again if analytics are allowed after the checkout opened.
   The store filters recordings by it in the dashboard.
-- **The gate is the shopper's choice alone.** Unlike a tracker's load trigger it
-  does not read the address (`useConsentGranted`, not `useStorageConsent`): the
-  confirmation page's address holds a secret, and the purchase is still reported
-  from it. Before the shopper answers, a call would wait in the script proxy's
-  queue and be sent the moment they allow analytics, so `useClarity` sends
+- **Clarity checks consent and the address.** `useStorageConsent('analytics_storage')`
+  checks the shopper's choice and `useTrackingAllowed`. The private payment
+  return page (`app/pages/checkout/success/[uuid].vue`) redirects to the plain
+  `/checkout/success` before the page reports a purchase. Before the shopper
+  answers, a call would wait in the script proxy's queue and be sent the
+  moment they allow analytics, so `useClarity` sends
   nothing until then. Like `useMetaPixel`, it registers the script with
   `trigger: 'manual'`, so it can never be what loads it.
 
