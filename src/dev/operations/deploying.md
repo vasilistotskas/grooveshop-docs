@@ -148,7 +148,12 @@ models:
   the markers. An attempt that stopped part way marks nothing, so its retry
   is judged from the record alone, not from what it committed.
 
-A schema without a record is judged against what it has applied. It blocks
+A schema without a record (before its first PostSync hook, or a store created
+since the last) is judged against what it has applied, and so is a retry
+there: it can refuse a migration that builds on what the failed attempt
+committed. Django's `docs/migrations.md` gives the way on. The preflight reads
+the record and the markers under the advisory lock their writers hold, so a
+record written meanwhile is seen whole or not at all. It blocks
 any pending operation whose database effect removes, renames or tightens a
 table or column one of those releases still uses:
 
