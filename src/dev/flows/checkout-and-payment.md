@@ -588,8 +588,8 @@ and the order it judges it in are in the Django reference,
   one Django refused, is read this way. A text the shopper was shown that
   comes back in another version places no order: the page says the terms
   changed and the notice links it. When the same read found another text
-  missing, the order is refused as unavailable first, and the next submit
-  still links the one that changed. A failed read places no order either.
+  missing, the order is refused as unavailable first, and the first later
+  submit that holds every text links the one that changed. A failed read places no order either.
 - **No version, no order.** A text that still has no version in the order's
   language after the fresh read is refused on the page with the words of
   `legal_document_unavailable`, and logged (`checkout:legalTextUnavailable`).
