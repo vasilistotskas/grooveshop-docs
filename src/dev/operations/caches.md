@@ -112,7 +112,10 @@ can never wipe security state, and writes a `CachePurgeLog` row
 `src/core/cache/invalidation.py` connects `post_save` / `post_delete` for every
 model named in a surface's `invalidated_by`: the merchant-edited models of
 products, categories, blog, content pages, the page builder's releases,
-promotions, tags, pay-ways and recommendations. Reviews and blog comments are
+promotions, tags, pay-ways, recommendations, countries and regions, shipping
+zones and rates, loyalty tiers, store texts and the store settings
+(`extra_settings.Setting`). The sitemap and feeds surface declares the posts,
+products and categories it lists. Reviews and blog comments are
 declared, because approving or hiding one is a moderator's edit (a customer's
 new one is pending and costs one batched purge). The `blog` and `products`
 surfaces also declare `user.UserAccount`: authors, commenters and reviewers
