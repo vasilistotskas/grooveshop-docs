@@ -137,7 +137,8 @@ every release that may serve it, whose migrations' state is that release's
 models:
 
 - the release the schema's record names: the migrations applied there, less
-  those of the deploy's graph the record lacks. The PostSync
+  those the deploy has files for that the record lacks, with Django's
+  squash rules run on the rest. The PostSync
   `backend-record-serving` Job writes the record (`manage.py
   record_serving_migrations`) once every resource of the sync is Healthy,
   so the image that runs it is the one that serves;
