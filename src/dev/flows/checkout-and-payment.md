@@ -565,11 +565,17 @@ and the order it judges it in are in the Django reference,
   `contentHashes` alone, in the browser (`server: false`) under its own
   `checkout-legal-versions-<slug>` key, so its server render waits for
   neither page and its payload carries no legal text. It reads them from the
-  cached route the notice's links render in their new tab, so the two hold
-  the same version; what keeps that copy current is Django's `page_config`
-  purge, about ten seconds after an edit. If that purge fails, a link can
-  show the old text for up to the route's ten-minute cache while the order
-  sends the version it read, and Django judges that version. The texts are
+  cached route (`server/api/content-pages/[slug].get.ts`, ten minutes) the
+  pages the notice links render from, but each of those pages is cached
+  once more as a whole (an hour, `PRERENDERED_ROUTES` in
+  `shared/constants/prerender.ts`) and at the edge. What keeps all of them on
+  the same version is Django's `page_config` purge
+  (`grooveshop-django-api/src/page_config/cache_surfaces.py`), which drops
+  that route, every rendered page of the store and their edge copies about
+  ten seconds after an edit. If that purge fails, the checkout can read the
+  old version for up to the route's ten minutes and a link can show the old
+  text for up to the page's hour, while the order sends the version the
+  checkout read, and Django judges that version. The texts are
   the generated `zCheckoutLegalDocumentEnum` (Django's
   `CHECKOUT_CONSENT_SLUGS`). The language is the page's (`$i18n.locale`),
   read once when the submit starts: the order is sent in it (`X-Language`,
@@ -881,7 +887,7 @@ placeholder) and a cancel URL on this store.
 | Lands on success unpaid | The page polls `GET /api/orders/uuid/{uuid}` every 2s — 15 attempts for Viva, 5 for Stripe — and stops on a settled status |
 | Opens an unpaid online order (account page, or the order confirmation page) | **Pay now** with the amount due and the deadline; a new provider page for the same order |
 | Returns to the cart or checkout with an unpaid online order | "Order #N is waiting for your payment", in this browser only |
-| Places an order after the terms or privacy policy changed | No order; an alert that the texts changed, and the terms notice above the order button links each changed text in a new tab; the next click places the order under the texts in force |
+| Places an order after the terms or privacy policy changed | No order; an alert that the texts changed, and the terms notice above the order button links each changed text in a new tab; the next click places the order under the texts in force. When another text has no version in the order's language at the same moment, the order is refused as unavailable first, and the first later submit that holds every text links the changed one |
 | Lands on success with COD | No polling at all: the kept order says it was placed, which means legitimately unpaid |
 
 The purchase pixels fire once per order from the success page, keyed on

@@ -330,7 +330,7 @@ table above. Its hint says whether an order was placed and what to do next:
 | `unsupported` | The selected payment method is not offered for the delivery, or needs the buyer to pay on the store's own checkout |
 | `out_of_stock` | Django refused the order for stock; the hint names each product with what was requested and what is available |
 | `total_changed` | Django's 409: the store's total is no longer the one the checkout showed. No order was placed; read the checkout with `get_checkout`, confirm the total with the buyer, then complete |
-| `cart_changed` | Django's 409: the cart's lines, discounts or delivery changed, at the same total or not. As `total_changed` |
+| `cart_changed` | Django's 409: the cart's lines, discounts or delivery changed, at the same total or not. No order was placed; read the checkout with `get_checkout`, confirm the changed checkout (its lines, discounts and delivery, not only its total) with the buyer, then complete |
 | `legal_document_changed` | Django's 409: a version of the terms of use or the privacy policy the checkout linked is no longer the one in force. As `total_changed`, presenting the links again ([the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)) |
 | `legal_document_unavailable` | Django's 409, or the checkout's last read: the store has no text of one of them in the checkout's language. No retry or change of the checkout corrects it: tell the buyer to contact the store |
 | `cart_has_unpaid_order` | Django's 400: an order from the checkout's cart already awaits its payment. No order was placed; do not start another checkout for the cart |
@@ -674,7 +674,7 @@ from `internal/acp/handler.go`; the code wins.
 | 400 | `out_of_stock` | A complete refused for stock; the message names each product with what was requested and what is available |
 | 400 | `unsupported` | Delegated card payment (any `handler_id` or instrument), a pay way the store has no agent-completable method for, or no pay way at all |
 | 400 | `total_changed` | Django's 409: the store's total is no longer the one the session showed. No order was placed; read the session, confirm the total with the buyer, then complete with a new `Idempotency-Key` |
-| 400 | `cart_changed` | Django's 409: the session's cart (its items, discounts or delivery) changed, at the same total or not. As `total_changed` |
+| 400 | `cart_changed` | Django's 409: the session's cart (its items, discounts or delivery) changed, at the same total or not. No order was placed; read the session, confirm the changed session (its items, discounts and delivery, not only its total) with the buyer, then complete with a new `Idempotency-Key` |
 | 400 | `legal_document_changed` | Django's 409: a version of the terms of use or the privacy policy the session linked is no longer the one in force. As `total_changed`, presenting `terms_of_use` and `privacy_policy` again ([the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)) |
 | 400 | `legal_document_unavailable` | Django's 409, or the session's last read: the store has no text of one of them in the session's language. Do not complete again or create another session: the buyer contacts the store |
 | 400 | `cart_has_unpaid_order` | Django's 400: an order from the session's cart already awaits its payment. No order was placed; do not create another session for the cart |
