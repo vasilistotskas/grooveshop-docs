@@ -26,9 +26,10 @@ no design variant: a compact card on a phone and a slim bar from `lg`. Its first
 layer says what the necessary cookies do and that, with consent, the store adds
 personalisation (its own browser storage, `personalization_storage`: the viewed
 products and the searches) and third-party cookies for statistics and
-advertising. Accept grants every optional category, so the first layer names
-each purpose. It offers **Reject** (necessary
-only) and **Accept** (everything) at equal weight. The providers the store
+advertising. **Accept** grants every optional category, including
+`security_storage`. The first layer omits security in both languages.
+**Reject** (necessary only) and **Accept** (everything) have equal weight.
+The providers the store
 uses, the transfer outside the EU, the way to withdraw and the cookie policy
 sit behind its "Providers and transfers" disclosure. "Settings" opens
 `Cookie/Preferences.vue`, the same screen the footer's cookie entry opens: a
@@ -655,6 +656,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/utils/scheduling.ts` | `afterLoadWhenIdle`, the gtag load trigger; `afterNextPaint`, the deferred consent update |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCookieControl.ts` | Banner state accessor |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Chrome/CookieConsent.vue` | The one banner, every design |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCookieConsent.ts` | Which categories each choice enables |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Cookie/Preferences.vue` | The preferences: sheet on a phone, modal from `sm` |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/cookieGroups.ts` | The groups the preferences show |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/usePersonalizationConsent.ts` | The gate on what the browser keeps for personalisation |
