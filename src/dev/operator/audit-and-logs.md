@@ -144,7 +144,7 @@ Expired.
 | `grooveshop-django-api/src/order/inventory/reservations.py` | `StockReservations` |
 | `grooveshop-django-api/src/order/inventory/stock.py` | `StockManager` |
 | `grooveshop-django-api/src/product/admin/stock_history.py` | `StockLogDataset` (store-side stock tab) and the product's stock-history report page |
-| `grooveshop-django-api/src/shipping_boxnow/admin.py` | `BoxNowParcelEventAdmin`, `BoxNowParcelEventInline` |
+| `grooveshop-django-api/src/shipping_boxnow/admin/events.py`, `grooveshop-django-api/src/shipping_boxnow/admin/inlines.py` | `BoxNowParcelEventAdmin` (`events.py`), `BoxNowParcelEventInline` (`inlines.py`) |
 | `grooveshop-django-api/src/shipping_acs/admin/logs.py`, `grooveshop-django-api/src/shipping_acs/admin/shipment.py` | `AcsTrackingEventAdmin` (`logs.py`), `AcsTrackingEventInline` (`shipment.py`) |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `AcsTracking.poll_shipment_tracking`: the tracking poll that records ACS tracking events |
 | `grooveshop-django-api/src/meta_capi/admin.py` | `MetaCapiEventLogAdmin` |

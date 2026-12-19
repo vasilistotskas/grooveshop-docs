@@ -112,7 +112,11 @@ can never wipe security state, and writes a `CachePurgeLog` row
 `src/core/cache/invalidation.py` connects `post_save` / `post_delete` for every
 model named in a surface's `invalidated_by`: the merchant-edited models of
 products, categories, blog, content pages, the page builder's releases,
-promotions, tags, pay-ways and recommendations. Reviews and blog comments are
+promotions, tags, pay-ways, recommendations, shipping zones and rates, loyalty
+tiers, store texts and the store settings (`extra_settings.Setting`), and the
+platform's own countries and regions (public-schema reference data no store
+edits). The sitemap and feeds surface declares the posts,
+products and categories it lists. Reviews and blog comments are
 declared, because approving or hiding one is a moderator's edit (a customer's
 new one is pending and costs one batched purge). The `blog` and `products`
 surfaces also declare `user.UserAccount`: authors, commenters and reviewers
@@ -146,8 +150,8 @@ change. A store setting purges at once. A plan flag waits
 `src/tenant/signals.py`), the lifetime of each storefront pod's in-memory copy
 of the resolve payload (`server/utils/tenant.ts`).
 
-`store_pages` and `settings` are the two surfaces registered with
-`invalidates_tenant_config=True` (`src/core/cache/registry.py: CacheSurface`).
+`settings`, `store_pages`, `store_texts` and `builder` are the surfaces
+registered with `invalidates_tenant_config=True` (`src/core/cache/registry.py: CacheSurface`).
 `CacheService._purge_surface` passes it to
 `src/core/cache/nuxt.py: request_purge(..., tenant_config=)`, which adds
 `tenantConfig: true` to the purge body only for them. The storefront then
@@ -770,6 +774,7 @@ PageSpeed runs while Traefik's counters never moved.
 | `grooveshop-django-api/src/core/cache_backend.py` | `CustomCache`, resilience options, SCAN helpers |
 | `grooveshop-django-api/src/tenant/cache.py`, `src/tenant/signals.py`, `src/tenant/models/tenant.py` | `make_tenant_key`, `tenant_resolve_key`, `tenant_domains_key`, `bump_cache_generation`, `Tenant.cache_generation` |
 | `grooveshop-django-api/src/core/cache/registry.py`, `surfaces.py`, `service.py`, `invalidation.py`, `protected.py`, `nuxt.py`, `gateway.py`, `models.py` | Surface registry, purge service, signal wiring, Nuxt and gateway clients, `CachePurgeLog` |
+| `grooveshop-django-api/src/country/cache_surfaces.py`, `src/shipping/cache_surfaces.py`, `src/loyalty/cache_surfaces.py`, `src/texts/cache_surfaces.py` | The countries and regions, shipping, loyalty tiers and store texts surfaces, and the models that invalidate them |
 | `grooveshop-django-api/src/blog/cache_surfaces.py`, `src/product/cache_surfaces.py`, `src/user/serializers/account.py` (`UserPublicSerializer`) | The surfaces that show an account's public identity, and what it is |
 | `grooveshop-django-api/src/admin/admin.py`, `src/admin/system.py` | Cache tool and purge log admin |
 | `grooveshop-django-api/src/core/management/commands/clear_cache.py` | Command |

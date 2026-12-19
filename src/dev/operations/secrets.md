@@ -118,8 +118,9 @@ placeholders may be present at build time. The same applies to any
   `src/settings/env.py` reads both.
 - **The sealing key itself**: the controller's active RSA key in the
   `sealed-secrets` namespace is the one secret that decrypts every other.
-  Export it with `grooveshop-infrastructure/scripts/export-sealed-secrets-key.sh` into an encrypted
-  vault after initial setup and after every rotation; rotate by relabeling
+  `grooveshop-infrastructure/scripts/backup-sealed-secrets-keys.sh` saves
+  every key the personal Bitwarden vault does not hold yet: run it after
+  initial setup, after every key renewal (every 30 days) and after every rotation; rotate by relabeling
   the active key and restarting the controller; restore a rebuilt cluster
   by applying the backed-up key before anything else. Full procedure:
   `docs/sealed-secrets-key-management.md`.
@@ -161,7 +162,7 @@ placeholders may be present at build time. The same applies to any
 | `grooveshop-infrastructure/docs/missing-secrets-runbook.md` | Add or rotate a key |
 | `grooveshop-infrastructure/docs/sealed-secrets-key-management.md` | Controller key export, rotation, restore |
 | `grooveshop-infrastructure/docs/tenant-onboarding.md` | Tenant-row credential reference |
-| `grooveshop-infrastructure/scripts/export-sealed-secrets-key.sh` | Key export |
+| `grooveshop-infrastructure/scripts/backup-sealed-secrets-keys.sh` | Key backup to Bitwarden |
 | `grooveshop-django-api/src/settings/env.py` | `SECRET_KEY`, `SECRET_KEY_FALLBACKS`, production guards |
 | `grooveshop-django-api/src/tenant/credentials.py` | Per-tenant credential access, no fallback |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/ci.yml`, `docker.yml` | Build-time env hygiene |

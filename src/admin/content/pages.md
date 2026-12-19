@@ -81,11 +81,13 @@ When the platform changes a legal text:
 To review it:
 
 1. Open the page from the Dashboard or from <span class="sidebar-path">Content → Pages</span>.
-2. In the **Platform update to review** section, read the **Text to add**.
-3. Add it to your own text, in every language of the store, and save.
+2. In the **Platform update to review** section, read the **Platform text**. The help above it says whether the platform added a part to its document or rewrote the whole document.
+3. Update your page in every language of the store, and save:
+   - **A whole rewrite:** replace your text with the new one, or change yours to match it. Keep the boxes it marks as filled in automatically: the store's details and the lists of services appear in them when the page is shown. Copy the whole platform text into your page and change it there; a box copied or retyped on its own loses what marks it, and stays an empty note.
+   - **An added part:** add it to your text, adjusted if your store works differently.
 4. In the list, select the page and run **Mark platform legal update as reviewed**.
 
-Marking it only clears the notice; it does not add the text. The first such update adds a section on server logs to the privacy policy. The privacy policy is your responsibility, so it is worth having your legal adviser look at it.
+Marking it only clears the notice; it does not change the text. In December 2026 the platform rewrote all three documents: the terms of use, the privacy policy and the cookie policy. A privacy policy still waiting for the earlier server-log section is shown the rewrite only, which already has that section. The legal pages are your responsibility, so it is worth having your legal adviser look at them.
 
 ## Things to know
 
