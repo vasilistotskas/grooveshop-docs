@@ -213,6 +213,29 @@ measuring it on webside:
   the signed-in identity in the account menus, in every design.
   `test/unit/source-rules/clarity-masks-private-surfaces.spec.ts` holds the list.
 
+Beyond loading and consent, the storefront tells Clarity two things so that a
+recording can be found by what the shopper did, through `useClarity`. Both are
+sent only for a store with a Clarity project and only while the shopper has
+allowed `analytics_storage`:
+
+- **The `purchase` event.** `clarity('event', 'purchase')` is sent from the
+  order confirmation page with the other trackers' purchase events, once per
+  order (the same guard). It carries no figures: it marks the recording, and the
+  store defines a smart event on it in the Clarity dashboard.
+- **The `checkout_step` tag.** `clarity('set', 'checkout_step', …)` holds the
+  step of the checkout the shopper is on: `details`, `delivery` or `payment`, the
+  names GA4's `checkout_error` already carries. It follows the step wherever it
+  changes (the buttons, a field error that sends the shopper back, a refused
+  delivery), and is set again if analytics are allowed after the checkout opened.
+  The store filters recordings by it in the dashboard.
+- **The gate is the shopper's choice alone.** Unlike a tracker's load trigger it
+  does not read the address (`useConsentGranted`, not `useStorageConsent`): the
+  confirmation page's address holds a secret, and the purchase is still reported
+  from it. Before the shopper answers, a call would wait in the script proxy's
+  queue and be sent the moment they allow analytics, so `useClarity` sends
+  nothing until then. Like `useMetaPixel`, it registers the script with
+  `trigger: 'manual'`, so it can never be what loads it.
+
 A store that turns Clarity on names it in its own cookie and privacy pages,
 which are the store's legal text and do not change with this id.
 
@@ -622,6 +645,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useTikTokPixel.ts` | TikTok events and `CompletePayment` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useGA4.ts` | GA4 recommended events |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOpenAIPixel.ts` | ChatGPT Ads conversion pixel |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useClarity.ts` | Clarity's `purchase` event and `checkout_step` tag, behind analytics consent |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/source-rules/clarity-masks-private-surfaces.spec.ts` | What a Clarity recording must not read |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | `buildMetaPayload` and its consent short-circuit |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Order acquisition capture, outside the consent gate |
