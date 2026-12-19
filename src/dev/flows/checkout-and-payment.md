@@ -613,16 +613,21 @@ and the order it judges it in are in the Django reference,
 
 **The agent gateway** (`internal/checkout/legal.go`):
 
-- **Every render records what it links.** `checkout.Present` renders an open
-  UCP (`ucp.Builder.BuildCheckout`, `internal/ucp/payload.go`) or ACP
-  (`acp.Render`, `internal/acp/render.go`) checkout: with its pricing it reads
-  both pages from Django in the store's default language
-  (`django.Client.ContentPage`, never from a cache) and records each page's
-  version with what the render showed (`Shown.Legal`,
-  `internal/checkout/session.go`). That language is the one the checkout's
+- **The first render records what it links.** `checkout.Present` renders an
+  open UCP (`ucp.Builder.BuildCheckout`, `internal/ucp/payload.go`) or ACP
+  (`acp.Render`, `internal/acp/render.go`) checkout. While the session holds
+  no versions an order can accept (`Shown.accepted`), it reads both pages from
+  Django with its pricing, in the store's default language
+  (`django.Client.ContentPages`, the two at once, never from a cache), and
+  records each page's version with what the render showed (`Shown.Legal`,
+  `internal/checkout/session.go`). A later render keeps them without reading:
+  no read moves what the order accepts, so a read the buyer may never have
+  been shown (an agent's background read) cannot make the order accept a
+  text edited since. An ACP `HEAD` sends no body and stores nothing. That language is the one the checkout's
   links use (UCP's, like ACP's, are in the store's default language) and the
   one its order is placed in. A page Django does not have records no version;
-  a page served without `contentHashes` fails the render.
+  a page served without `contentHashes` fails the render. A page with no
+  version is read again by the next render.
 - **Complete sends them.** `Flow.admit` (`internal/checkout/flow.go`) accepts
   an order only for a session that recorded both texts (`Shown.accepted`): one
   that recorded none is `ErrTermsNotShown`, answered as the UCP tool error
@@ -1196,7 +1201,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/checkout/session.go`, `grooveshop-agent-gateway/internal/checkout/store.go` | `Flow.admit`, `Flow.place` (sends the versions, forgets them on Django's legal codes); `Shown.Legal`; `sessionKey` (`cs:v9`) |
 | `grooveshop-agent-gateway/internal/ucp/payload.go`, `grooveshop-agent-gateway/internal/acp/render.go` | The UCP and ACP renders, through `checkout.Present` |
 | `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go`, `grooveshop-agent-gateway/internal/acp/handler.go` | `legalChangedErr`, `legalUnavailableErr`; `Handler.completeError` |
-| `grooveshop-agent-gateway/internal/django/errors.go`, `grooveshop-agent-gateway/internal/django/client_store.go` | `ErrLegalDocumentChanged`, `ErrLegalDocumentUnavailable`; `Client.ContentPage` |
+| `grooveshop-agent-gateway/internal/django/errors.go`, `grooveshop-agent-gateway/internal/django/client_store.go` | `ErrLegalDocumentChanged`, `ErrLegalDocumentUnavailable`; `Client.ContentPages` |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/quote.post.ts` | The quote proxy |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/phone.ts` | `normalizePhone`, `isPlausiblePhone`, `dialCodeLabel`, `detectPhoneCountry` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | Submit orchestration, idempotency key, the online and offline flows; step 0, the legal texts' versions judged before stock is held, in the language read once and sent as the order's |
