@@ -21,7 +21,7 @@ Every period ends today and is compared with the same length of time just before
 
 They appear under the greeting, only when something needs fixing:
 
-- **Your legal pages need an update**: the platform added text to its legal documents. Your pages did not change by themselves, because their text is yours. Open each one to see what to add.
+- **Your legal pages need an update**: the platform added a part to its legal documents or rewrote them. Your pages did not change by themselves, because their text is yours. Open each one to see what changed and update your text.
 - **Your business's legal details are missing**: the law requires the store to show who is selling. The alert lists what is missing and has a **Fill in details** link.
 - **Details needed to issue receipts are missing**: only while myDATA is on. Without the company name, VAT ID and tax office, receipts cannot reach AADE.
 - **Set the dispatch point for courier receipts**: only while myDATA is on and ACS or BOX NOW is switched on. A receipt for a courier or locker order must name the place the parcel leaves from, so until all four settings of it (street, number, postcode, city) are filled in, those receipts are issued at shipping without the movement. **Open the dispatch point settings** leads to the settings. See [Set your dispatch point](/admin/sales/movement-receipts#set-your-dispatch-point).

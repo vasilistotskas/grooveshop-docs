@@ -83,7 +83,7 @@ To review it:
 1. Open the page from the Dashboard or from <span class="sidebar-path">Content → Pages</span>.
 2. In the **Platform update to review** section, read the **Platform text**. The help above it says whether the platform added a part to its document or rewrote the whole document.
 3. Update your page in every language of the store, and save:
-   - **A whole rewrite:** replace your text with the new one, or change yours to match it. Keep the boxes it marks as filled in automatically: the store's details and the lists of services appear in them when the page is shown.
+   - **A whole rewrite:** replace your text with the new one, or change yours to match it. Keep the boxes it marks as filled in automatically: the store's details and the lists of services appear in them when the page is shown. Copy the whole platform text into your page and change it there; a box copied or retyped on its own loses what marks it, and stays an empty note.
    - **An added part:** add it to your text, adjusted if your store works differently.
 4. In the list, select the page and run **Mark platform legal update as reviewed**.
 
