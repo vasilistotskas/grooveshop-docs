@@ -116,11 +116,11 @@ release on `main`; the published release triggers `docker.yml`, which pushes
 `sources.lock.json` holds, per source, a commit and the git tree id of its
 `docs/` at that commit; `build.yml` and `docker.yml` check the sources out
 at that commit, so the image publishes exactly what CI checked.
-`.github/workflows/sources.yml` (hourly, on a `source-docs-changed`
-repository dispatch, or by hand) runs `scripts/source-lock.mjs resolve`,
-which reads each source's `main` through the GitHub API; when a `docs/`
-tree moved, it builds the site with the new pins and commits them as
-`docs(sources): sync reference docs (…)` with `DOCS_TOKEN`. That push
+`.github/workflows/sources.yml` (hourly, or by hand) runs
+`scripts/source-lock.mjs resolve`, which reads each source's `main` through
+the GitHub API; when a `docs/` tree moved, it builds the site with the new
+pins and commits them as `docs(sources): sync reference docs (…)` with
+`DOCS_TOKEN`. That push
 releases like any `docs:` commit. Never hand-edit the lock; run the
 workflow, or `node scripts/source-lock.mjs resolve` and commit the result.
 A failed sync run (a source's docs break a gate) commits nothing and shows

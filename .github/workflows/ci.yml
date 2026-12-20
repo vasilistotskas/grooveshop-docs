@@ -7,12 +7,16 @@ on:
     branches: ['main']
   workflow_dispatch:
 
-# A new push supersedes a pull request's run, but never a run on main: that
-# run may be in the release job, and sources.yml pushes to main on its own
-# schedule. Cancelling a release halfway can leave a tag with no GitHub
-# release, and so no image.
+# A new push supersedes a pull request's run, and those runs share a group
+# named after the pull request's number (not its branch: two forks may both
+# send a branch called ``main``). Every other run (a push to main, a
+# dispatch) is a group of its own, so it is never cancelled and never waits:
+# a run on main may be in the release job, and sources.yml pushes to main on
+# its own schedule. Cancelling a release halfway can leave a tag with no
+# GitHub release, and so no image. Releases still happen one at a time
+# (``concurrency: release`` on that job).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -38,7 +42,6 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write
     steps:
       # DOCS_TOKEN is a personal access token, NOT the default GITHUB_TOKEN, and
       # that is load-bearing: a release published using GITHUB_TOKEN does not
