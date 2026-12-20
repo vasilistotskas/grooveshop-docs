@@ -30,13 +30,12 @@ copied into prose.
 ## Commands
 
 ```bash
-kubectl config use-context <cluster-context>                # the production cluster context
-kubectl apply -f manifests/app-root.yaml -n argocd          # first-time bootstrap
-kubectl port-forward svc/argocd-server -n argocd 8080:443   # Argo CD UI (ClusterIP only)
+kubectl --context grooveshop apply -f manifests/app-root.yaml -n argocd          # first-time bootstrap
+kubectl --context grooveshop port-forward svc/argocd-server -n argocd 8080:443   # Argo CD for the CLI (ClusterIP only)
 argocd app sync app-grooveshop-staging                      # staging is manual-sync
 ./scripts/staging-refresh.sh                                # clone prod into staging
 cd untracked/secrets && ./seal.sh [staging]                 # seal plaintext secrets into the overlay
-kubectl get deploy -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'   # what is RUNNING
+kubectl --context grooveshop get deploy -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'   # what is RUNNING
 ```
 
 There is no build step. Verify what is running rather than trusting the

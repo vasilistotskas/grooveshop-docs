@@ -54,6 +54,7 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 | Notifications | per store, suspended stores included | 365 days | code (`fanout_clear_expired_notifications`, `include_suspended=True`) |
 | Simple-history rows (every audited model) | per store | 365 days, plus a nightly sweep of identical consecutive rows | code (`fanout_clear_old_history`, `fanout_clear_duplicate_history`) |
 | Celery task failures | public | 30 days | `CELERY_RESULT_EXPIRES` |
+| Database dumps on the backups volume (files, not rows: every file under `backups/`, a hand-run dump in any folder included) | platform | 7 days, daily at 02:00; the off-site copy keeps 4 weekly restore points of the volume on top, about five weeks in all, which the privacy policy states | `DATABASE_DUMP_RETENTION_DAYS` in `src/settings/schedule.py`; see [Backups](/operations/backups) |
 
 `RETENTION_PURGE_BATCH_SIZE` (env, 1000) sets the rows per delete statement
 for every sweep above.

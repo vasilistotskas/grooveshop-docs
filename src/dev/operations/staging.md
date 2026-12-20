@@ -1,6 +1,6 @@
 ---
 title: Staging
-description: The staging namespace, its basic-auth gate and the asset paths exempted from it, the refresh script that clones production into it, what to re-enter afterwards, Mailpit, and what staging cannot reproduce.
+description: The staging namespace, its basic-auth gate and the asset paths exempted from it, the refresh script that clones production into it with customer identities replaced, where the sandbox credentials come from, Mailpit, and what staging cannot reproduce.
 ---
 
 # Staging
@@ -47,85 +47,185 @@ whole host is already behind the staging gate
 
 Tenant storefront and API hosts are the production names with a
 `-staging` suffix; the platform hosts are the three listed above. The
-`REWRITES` table in `grooveshop-infrastructure/scripts/staging-refresh.sh` (step 5) and the
-per-tenant Ingress overlays under `overlays/staging/tenants/` must agree;
-a tenant present in one and not the other either fails DNS or 404s at
+`REWRITES` table in `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` (run as step 7 of
+the refresh) and the per-tenant Ingress overlays under `overlays/staging/tenants/` must
+agree; a tenant present in one and not the other either fails DNS or 404s at
 `tenant/resolve`. A platform default is never a tenant's hostname.
+
+The script rewrites every production `TenantDomain` and `django_site` row,
+and the hosts embedded in content (blog and product bodies, notification
+links and messages, the store's logo and favicon URLs), to its staging twin,
+then asserts none is left. A production host it does not know aborts the
+step: add the new tenant's pair to `REWRITES`. It is idempotent, refuses to
+run unless `SYSTEM_ENV` is `staging`, and can be run on its own through
+`manage.py shell` when production content reaches staging again.
 
 ## Refreshing from production
 
 ```bash
-kubectl config use-context <production cluster>
 ./scripts/staging-refresh.sh        # prompts unless --yes
 ```
 
-The script (`grooveshop-infrastructure/scripts/staging-refresh.sh`) refuses to run against any
-other kubectl context, then:
+`grooveshop-infrastructure/scripts/staging-refresh.sh` passes `--context grooveshop` on every
+`kubectl` call, so the shell's current context does not matter. It runs on
+Linux (it needs `flock`) and takes these steps:
 
 1. `pg_dump`s production's database in custom format, excluding the
-   schemas and extensions the Zalando operator owns, and gates on the dump
-   size before anything irreversible.
-2. Drops and recreates the staging database.
-3. `pg_restore`s into it.
-4. Copies the production media across. Longhorn does not cross namespaces
-   without explicit CSI configuration, so this is a `tar` stream out of the
-   production backend pod to a local archive, then a one-shot busybox pod
-   in the staging namespace that mounts **only** the staging media PVC,
-   wipes it and extracts the archive.
-5. Rewrites every production hostname to its staging twin and re-provisions
-   the platform control-plane host, without which the backend startup
-   probe never passes.
-6. Runs `manage.py meilisearch_sync_all_indexes --all-tenants` to rebuild
+   schemas and extensions the Zalando operator owns. It then gates on the
+   dump size and on `pg_restore --list` before anything irreversible.
+2. Drops the staging database and creates an empty scratch database,
+   `groovedb_scrub`. A scratch database a killed run left behind is dropped
+   here.
+3. `pg_restore`s the dump into the scratch database.
+4. Anonymises the scratch database with `manage.py staging_anonymise` (see
+   [Customer data on staging](#customer-data-on-staging)). A failure drops
+   the scratch database and stops the refresh.
+5. Renames the scrubbed scratch database to `groovedb`, the name the staging
+   services use.
+6. Copies the production media across, leaving out customers' avatars.
+   Longhorn does not cross namespaces without explicit CSI configuration, so
+   this is a `tar` stream out of the production backend pod to a local
+   archive, checked with `gzip -t`, then a one-shot busybox pod in the
+   staging namespace that mounts **only** the staging media PVC, wipes it and
+   extracts the archive.
+7. Rewrites every production hostname to its staging twin with
+   `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` and
+   re-provisions the platform control-plane host
+   (`manage.py bootstrap_platform`), without which the backend startup probe
+   never passes.
+8. Runs `manage.py meilisearch_sync_all_indexes --all-tenants` to rebuild
    the search indexes from the restored rows.
-7. Runs `manage.py seed_demo_store --schema demo` to refresh the demo
+9. Runs `manage.py seed_demo_store --schema demo` to refresh the demo
    tenant. Its products take the store's 24% VAT row
    (`Vat.objects.get(value=STANDARD_VAT_RATE)` in `src/devtools/demo_store/catalogue.py`),
    and the seed fails without that row rather than seeding unrated products;
    every store gets it from its `vat` migrations.
-8. Pipes `grooveshop-infrastructure/scripts/staging-arm-features.py` into `manage.py shell` against
-   the first store's clone: every plan flag and `extra_settings` row on,
-   Viva forced to demo mode, Meta CAPI off, one promotion of each kind, a
-   B2B price list. The script supplies no third-party credentials, is
-   idempotent, and refuses to run against a non-staging primary domain.
-   Two things follow it, both part of the same step: `clear_cache --all`,
-   which walks every active tenant schema itself, and a rollout restart of
-   the frontend Deployment so the Nuxt pods drop any half-warm
-   tenant-resolve state from before the database was swapped underneath
-   them.
+10. Pipes `grooveshop-infrastructure/scripts/staging-arm-features.py` into `manage.py shell` against
+    the first store's clone: every plan flag and `extra_settings` row on,
+    Meta CAPI off, one promotion of each kind, a B2B price list, and the
+    sandbox credentials from staging's own secret (see
+    [Sandbox credentials](#sandbox-credentials)). The script is idempotent
+    and refuses to run against a non-staging primary domain or while any
+    `*_live_mode` switch is on.
 
-Wall time is 15 to 30 minutes. It **wipes staging**: anything created
-there since the last refresh is gone. It is for making a dry-run realistic,
-not a precondition for a sync.
+After step 10 the script runs `clear_cache --all`, which walks every active
+tenant schema itself, and rolls out `celery-beat` (so it drops the
+production-only schedule rows the restore carried) and the frontend (so the
+Nuxt pods drop any half-warm tenant-resolve state from before the database
+was swapped underneath them).
 
-### Re-enter the sandbox credentials after every refresh
+Wall time is a few tens of minutes, growing with the data volume. It
+**wipes staging**: anything created there since the last refresh is gone,
+and a failed run leaves staging with no database until the next one
+succeeds. It is for making a dry-run realistic, not a precondition for a
+sync.
 
-Per-merchant credentials live on the `Tenant` row, not in env, so the
-restore brings production's live keys across and the arming script blanks
-the dangerous ones. After every refresh, in the staging admin under the
-tenant's Payments and Shipping sections, re-enter:
+### Temporary files and a killed run
 
-| Integration | What to set |
-|---|---|
-| Viva Wallet | demo merchant id, API key, client id and secret; `viva_wallet_live_mode` off; the demo source code; the webhook registered on the demo dashboard against the staging API host |
-| Stripe | test secret and publishable keys, then `manage.py bootstrap_stripe --schema <tenant>` to re-provision the dj-stripe API key and webhook endpoint |
-| BoxNow | stage partner credentials, warehouse id, webhook secret; give BoxNow the staging webhook URL |
-| ACS | stays **off**; ACS has no test environment and the production credentials would issue real vouchers |
-| Analytics and Meta CAPI | blank; `META_CAPI_ENABLED` stays false so staging purchases never land in the production dataset |
+The raw dump and the media archive are written with mode 0600 inside a
+private 0700 `staging-refresh.*` directory in `$TMPDIR` (default `/tmp`). The
+exit trap removes it, and SIGHUP, SIGINT or SIGTERM end the run through that
+trap as an incomplete one, never as "done".
 
-Two rows also still point at production after a restore: `django_site`
-and the tenant's `TenantDomain`. Step 5 rewrites them; if a dry-run reads
-`tenant/resolve` and gets 404, check those first.
+A hard kill (SIGKILL, an out-of-memory kill) skips the trap. The next
+confirmed run in the same temporary root cleans up after it: it removes this
+user's unlocked refresh directories, deletes the media pod (labelled
+`app.kubernetes.io/name=staging-refresh-media`, with the run's directory name
+in `staging-refresh-run`) of every run whose directory is gone or unlocked,
+and drops the scratch database in step 2. A live run holds a lock on its
+directory throughout, so its pod is never touched. Run one refresh at a time,
+always with the same `$TMPDIR`: a run started with another one has its pod
+judged by a directory this run cannot see.
+
+### When a step fails
+
+Steps 1 to 5 stop the run at the failing command, and the failing command's
+own exit code is the script's. Once the swap is done, a media or hostname
+failure (steps 6 and 7) stops the run as well. Steps 8 to 10, the cache purge
+and both rollouts record their failure and carry on. Every failure after the
+swap, the ones that stop the run included, ends with exit 3 and
+`INCOMPLETE (n): <step>` naming each failed step, in place of the failing
+command's own exit code; a signal does the same for the step it interrupted.
+The swap stays in effect, so resolve every listed failure before using
+staging to validate a release.
+
+## Customer data on staging
+
+Staging keeps production's orders, products, stock and amounts, but no
+customer identity. Step 4 replaces names, e-mail addresses (all become
+`...@staging.invalid`), phones, addresses, company and VAT data, IP addresses,
+user agents, usernames and the text customers typed, in the public schema and
+every tenant schema. It makes passwords unusable and deletes sessions, API
+tokens, MFA and WebAuthn credentials, social accounts, search history,
+notifications, GDPR export rows, Conversions API logs, Celery results, admin
+log entries and the dj-stripe mirror rows. It also clears every production
+credential on every `Tenant` row and swaps the codes and UUIDs that would
+still work against production (gift-card codes, personal promotion codes,
+guest order and cart UUIDs) for staging twins.
+
+It deliberately keeps platform staff accounts (so the operator signs in to the
+staging admin as before) and, on a store with `DEMO_ACCOUNT_ENABLED`, the
+demo store's shared logins. Nobody can sign in to a customer account after a
+refresh: register a new one, or use the demo store's sign-in strip.
+
+It cannot be skipped or leave a copy behind:
+
+- **The restore never touches the live name.** The dump goes into the scratch
+  database, and the only way to `groovedb` is the rename in step 5, after the
+  anonymiser has succeeded. The exit trap drops the scratch database on any
+  failure or signal; after a hard kill it holds production data until the next
+  run drops it, so drop it by hand (`DROP DATABASE groovedb_scrub WITH
+  (FORCE)`) if you abandon the run.
+- **The command fails closed.** After the rewrite it reads the whole database
+  back for any original e-mail, phone, IP or full name and aborts if one is
+  left. Step 4 has no fallback: a refresh that cannot scrub does not publish
+  the data.
+- **It only runs on staging.** The command refuses unless `SYSTEM_ENV` is
+  `staging`.
+
+What it covers, how a new model is forced to be decided, and the test that
+proves no original value survives are in
+`grooveshop-django-api/docs/staging-anonymise.md` and
+`grooveshop-django-api/src/devtools/anonymise/`.
+
+## Sandbox credentials
+
+The refresh clears every credential on the restored `Tenant` rows (every
+encrypted field, the integrations' merchant ids and public keys, the analytics
+ids, the live-mode switches) in step 4, so nothing production-live reaches
+staging. Step 10 then writes staging's own sandbox credentials onto those rows
+from the `staging-tenant-credentials` secret, which the backend reads through
+`STAGING_TENANT_CREDENTIALS`
+(`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml`).
+Nothing is re-entered in the admin after a refresh.
+
+- The secret is one key, `credentials.json`: a JSON object
+  `{tenant schema: {Tenant field: value}}`. The arming step checks every field
+  name against the credential columns of `Tenant`, so a typo or a
+  non-credential field fails it, and values are never printed.
+- The variable is optional. Without the secret staging starts with every
+  integration off.
+- The one credential not from the secret is the demo tenant's ACP bearer token,
+  which `seed_demo_store` (step 9) mints fresh on each refresh.
+- Running step 10 on its own applies a changed secret without a refresh.
+
+Some things stay off whatever the secret holds: ACS (no sandbox exists, so the
+`acs` shipping provider is deactivated and a voucher could only be real),
+`META_CAPI_ENABLED`, `MYDATA_ENABLED` and `ACS_DYNAMIC_PRICING_ENABLED`. No
+arming run turns a live switch on. Which fields each integration needs and
+how the secret is created and sealed are in
+`grooveshop-infrastructure/docs/staging.md`.
 
 ## Mailpit
 
 Staging never sends real mail. `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/mailpit.yaml` deploys
 Mailpit, and the backend and celery-worker patches set `EMAIL_HOST` to
 `mailpit` with no credentials. It is not published on a hostname because
-the cloned customer data would sit behind basic-auth alone; port-forward
+the mail staging sends would sit behind basic-auth alone; port-forward
 to read it:
 
 ```bash
-kubectl -n grooveshop-staging port-forward svc/mailpit 8025:8025
+kubectl --context grooveshop -n grooveshop-staging port-forward svc/mailpit 8025:8025
 ```
 
 The admin's site dropdown links to it, for platform superusers, when
@@ -155,7 +255,7 @@ argocd app wait app-grooveshop-staging --health --timeout 1200
 
 or the `kubectl patch` form in [Deploying](/operations/deploying). The
 PreSync hook runs the same steps as production. Watch it with
-`kubectl -n grooveshop-staging logs -f -l app.kubernetes.io/component=backend-prepare`.
+`kubectl --context grooveshop -n grooveshop-staging logs -f -l app.kubernetes.io/component=backend-prepare`.
 
 ## Failure modes
 
@@ -164,10 +264,18 @@ PreSync hook runs the same steps as production. Watch it with
 - **`tenant/resolve` 404 after a refresh**: hostname rewrite did not run
   or the tenant overlay is missing; compare `REWRITES` with
   `overlays/staging/tenants/`.
-- **A staging checkout charged a real card**: `viva_wallet_live_mode` was
-  left on; the arming script forces it off, re-run it.
-- **Refresh aborted after step 3**: `pg_restore` exited non-zero on
-  operator-owned objects; the exclude flags in step 1 exist for this.
+- **A staging checkout charged a real card**: a `*_live_mode` switch was
+  on. The anonymiser forces every one off and the arming script refuses to run
+  while one is on, which means the database did not go through a refresh.
+- **Refresh failed in step 1 to 5**: the script exits with the failing
+  command's own code. `pg_restore` exiting non-zero on operator-owned objects
+  is the known cause for step 3; the exclude flags in step 1 exist for it. An
+  anonymiser failure (step 4) leaves staging with no database: fix the cause
+  and run the script again.
+- **Refresh exited 3 with `INCOMPLETE (n): <step>`**: the swap happened and the
+  named steps failed. Re-run each named step on its own (the script prints the
+  command for the failed Meilisearch, demo seed and arming steps) before
+  trusting staging.
 
 ## Source
 
@@ -182,7 +290,10 @@ PreSync hook runs the same steps as production. Watch it with
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/mailpit.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml` | Mailpit |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/tenants/` | Per-tenant Ingress overlays |
 | `grooveshop-infrastructure/scripts/staging-refresh.sh` | Refresh script |
-| `grooveshop-infrastructure/scripts/staging-arm-features.py` | Feature arming, step 8 |
-| `grooveshop-django-api/src/devtools/demo_store/` | The demo seed, step 7, and its standard VAT row (`catalogue.py`) |
+| `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` | Hostname rewrite and its `REWRITES` table, step 7 |
+| `grooveshop-infrastructure/scripts/staging-arm-features.py` | Feature arming and sandbox credentials, step 10 |
+| `grooveshop-django-api/src/devtools/anonymise/` | The anonymiser, step 4 |
+| `grooveshop-django-api/docs/staging-anonymise.md` | What the anonymiser covers and how it fails closed |
+| `grooveshop-django-api/src/devtools/demo_store/` | The demo seed, step 9, and its standard VAT row (`catalogue.py`) |
 | `grooveshop-django-api/src/vat/migrations/0007_seed_default_vat_rates.py` | Seeds every store's VAT rows, the 24% one included |
 | `grooveshop-infrastructure/docs/staging.md` | The runbook this page distils |

@@ -135,7 +135,7 @@ Two entry points, one implementation. Both end in
 **CLI** (`src/tenant/management/commands/tenant_create.py`):
 
 ```bash
-kubectl exec -n grooveshop deploy/backend -- \
+kubectl --context grooveshop exec -n grooveshop deploy/backend -- \
   .venv/bin/python manage.py tenant_create \
     --name "Example Store" \
     --slug example \
@@ -422,8 +422,8 @@ Staging has its own generator,
 Confirm the Application appeared and the certificates went `Ready`:
 
 ```bash
-kubectl -n argocd get app | grep "tenant-<store-slug>"
-kubectl -n grooveshop get certificate | grep "<store-slug>"
+kubectl --context grooveshop -n argocd get app | grep "tenant-<store-slug>"
+kubectl --context grooveshop -n grooveshop get certificate | grep "<store-slug>"
 ```
 
 ## 8. Third-party registration
