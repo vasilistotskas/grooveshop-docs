@@ -26,7 +26,7 @@ flowchart LR
    gitignored; keep an offline backup of it, it is the only copy of the
    plaintext.
 2. Run `untracked/secrets/seal.sh production` or `seal.sh staging` with the
-   kubectl context on the cluster (the sealing key is cluster-scoped). Do
+   `grooveshop` kubectl context (the sealing key is cluster-scoped). Do
    not hand-run `kubeseal`; the script carries the controller flags,
    namespaces and output paths.
 3. The script writes straight into
@@ -142,10 +142,10 @@ placeholders may be present at build time. The same applies to any
 - **Pod CrashLoops after a reseal**: a key name changed or vanished;
   diff names against `HEAD`.
 - **SealedSecret shows `Synced=False`**: sealed for the wrong namespace or
-  with a stale key; reseal with the context on the cluster.
+  with a stale key; reseal with the `grooveshop` context.
 - **Everything undecryptable after a cluster rebuild**: restore the
   controller key from the vault, restart the controller, check
-  `kubectl get sealedsecrets -A`.
+  `kubectl --context grooveshop get sealedsecrets -A`.
 - **A tenant integration silently off**: the credential is a blank Tenant
   field, not a missing env var; check the admin's Payments or Shipping
   section.

@@ -314,7 +314,7 @@ Deployment.
 ## Verify what is served, not what is deployed
 
 1. Pods actually run the new tag:
-   `kubectl get pods -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[0].image}{"\n"}{end}'`
+   `kubectl --context grooveshop get pods -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[0].image}{"\n"}{end}'`
 2. The PreSync migration applied: the hook log shows `Applying ...` lines
    and no error.
 3. The rendered text changed: `curl -s https://<storefront host>/<route> | grep -c "<new string>"`.

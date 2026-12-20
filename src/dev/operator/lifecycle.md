@@ -367,8 +367,9 @@ option — it is a storage-limitation breach in its own right, art.
 
 Everything in the "Erased" table. There is no soft delete, no tombstone
 with the data behind it, and no undo. The only route back is a restore of
-the PostgreSQL backup, which is nightly and — see
-[Backups](/operations/backups) — currently in-cluster only. Anything
+the nightly PostgreSQL backup, which is copied off-site to Cloudflare R2
+(daily at 01:30 UTC, retaining 7, and weekly on Sundays at 02:30 UTC,
+retaining 4 — see [Backups](/operations/backups)). Anything
 the store wrote since the last dump is gone, and the media files are not
 in the database dump at all.
 

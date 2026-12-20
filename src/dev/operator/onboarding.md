@@ -451,7 +451,7 @@ than Connect.
 Run after the sync completes and the certificates are `Ready=True`.
 
 1. **Certificates.** Three per store, all `Ready=True`:
-   `kubectl -n grooveshop get certificate | grep "<store-slug>"`. After
+   `kubectl --context grooveshop -n grooveshop get certificate | grep "<store-slug>"`. After
    any ingress change, also confirm every TLS secret still has a
    `Certificate` — compare the two lists, do not assume.
 2. **Resolve.** `curl -s "https://api.example.com/api/v1/tenant/resolve?domain=example.com" | jq .`

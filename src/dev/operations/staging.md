@@ -125,7 +125,7 @@ sync.
 The raw dump and the media archive are written with mode 0600 inside a
 private 0700 `staging-refresh.*` directory in `$TMPDIR` (default `/tmp`). The
 exit trap removes it, and SIGHUP, SIGINT or SIGTERM end the run through that
-trap as an incomplete one, never as "done".
+trap, never as "done".
 
 A hard kill (SIGKILL, an out-of-memory kill) skips the trap. The next
 confirmed run in the same temporary root cleans up after it: it removes this
@@ -140,14 +140,19 @@ judged by a directory this run cannot see.
 ### When a step fails
 
 Steps 1 to 5 stop the run at the failing command, and the failing command's
-own exit code is the script's. Once the swap is done, a media or hostname
-failure (steps 6 and 7) stops the run as well. Steps 8 to 10, the cache purge
-and both rollouts record their failure and carry on. Every failure after the
-swap, the ones that stop the run included, ends with exit 3 and
-`INCOMPLETE (n): <step>` naming each failed step, in place of the failing
-command's own exit code; a signal does the same for the step it interrupted.
-The swap stays in effect, so resolve every listed failure before using
-staging to validate a release.
+own exit code (or 129, 130 or 143 on SIGHUP, SIGINT or SIGTERM) is the
+script's, with no `INCOMPLETE` line. Once the swap is done, a media or
+hostname failure (steps 6 and 7) stops the run as well, and a signal during
+steps 6 or 7 records the interrupted step too; both end with exit 3 and
+`INCOMPLETE (n): <step>` in place of the failing command's own exit code.
+Steps 8 to 10, the cache purge and both rollouts record their failure and
+carry on, ending with exit 3 and `INCOMPLETE (n): <step>` naming each failed
+step. A signal during steps 8 to 10, the cache purge or the rollouts does not
+record the interrupted step: if no earlier step (or cleanup) already failed,
+the script prints no `INCOMPLETE` line (and no "done" line) and exits with
+the signal's code (129, 130 or 143), not 3. The swap stays in effect, so
+resolve every listed or interrupted step before using staging to validate a
+release.
 
 ## Customer data on staging
 
@@ -273,9 +278,10 @@ PreSync hook runs the same steps as production. Watch it with
   anonymiser failure (step 4) leaves staging with no database: fix the cause
   and run the script again.
 - **Refresh exited 3 with `INCOMPLETE (n): <step>`**: the swap happened and the
-  named steps failed. Re-run each named step on its own (the script prints the
-  command for the failed Meilisearch, demo seed and arming steps) before
-  trusting staging.
+  named steps failed. Re-run each named step on its own before trusting staging:
+  the script prints the re-run command for the demo seed and feature arming
+  steps, while the Meilisearch step prints only that staging search is empty
+  until re-run.
 
 ## Source
 

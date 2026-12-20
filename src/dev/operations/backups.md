@@ -141,9 +141,11 @@ restored into a scratch database first, and the gateway's Redis has its own
 procedure with Argo CD paused. The document records the restores that were
 tested by hand. The procedure a database restore follows, and the one exercised
 routinely, is the staging refresh (`grooveshop-infrastructure/scripts/staging-refresh.sh`,
-steps 2 and 3), which drops and recreates a database and `pg_restore`s a
-custom-format dump into it, excluding the operator-owned schemas and
-extensions. A production restore would follow the same shape:
+steps 2, 3 and 5 — see [Staging](/operations/staging#refreshing-from-production)),
+which drops `groovedb`, creates the scratch database `groovedb_scrub`,
+`pg_restore`s the custom-format dump into it (excluding the operator-owned
+schemas and extensions in step 1), and renames `groovedb_scrub` to `groovedb`
+after step 4 anonymises it. A production restore would follow the same shape:
 
 1. Scale the backend, celery-worker and celery-beat Deployments to zero so
    nothing writes.
