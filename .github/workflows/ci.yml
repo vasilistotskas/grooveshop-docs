@@ -9,12 +9,16 @@ on:
 
 # A new push supersedes a pull request's run, and those runs share a group
 # named after the pull request's number (not its branch: two forks may both
-# send a branch called ``main``). Every other run (a push to main, a
-# dispatch) is a group of its own, so it is never cancelled and never waits:
-# a run on main may be in the release job, and sources.yml pushes to main on
-# its own schedule. Cancelling a release halfway can leave a tag with no
-# GitHub release, and so no image. Releases still happen one at a time
-# (``concurrency: release`` on that job).
+# send a branch called ``main``). Every other run (a push to main, a dispatch)
+# is a group of its own, so it is never cancelled and never waits: a run on
+# main may be in the release job, and sources.yml pushes to main on its own
+# schedule. Cancelling a release halfway can leave a tag with no GitHub
+# release, and so no image. Releases still happen one at a time, and none is
+# dropped: the release job's group queues every waiting job (``queue: max``).
+# With the default queue of one, a newly waiting job replaces the one waiting
+# before it, and runs reach the release job in the order their builds finish,
+# not the order of their pushes: an older run could replace a newer one's
+# release and then publish nothing, its checkout being behind main.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -37,7 +41,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency: release
+    concurrency:
+      group: release
+      queue: max
     permissions:
       contents: write
       issues: write
