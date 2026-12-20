@@ -35,8 +35,9 @@ ENV DOCS_SITE_URL=${DOCS_SITE_URL}
 RUN pnpm run build
 
 # Same base image as the platform's static asset server
-# (grooveshop-infrastructure base/static.yaml).
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS production
+# (grooveshop-infrastructure base/static.yaml), published as
+# nginx/nginx-unprivileged from 1.30.6 on.
+FROM nginx/nginx-unprivileged:1.30.9-alpine3.24 AS production
 
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html
