@@ -322,7 +322,7 @@ token, passing the current tenant's primary domain as `host`, and
 From a pod, after a storefront deploy or when Django is not the writer:
 
 ```bash
-kubectl exec -i -n grooveshop deploy/frontend-nuxt -- node <<'JS'
+kubectl --context grooveshop exec -i -n grooveshop deploy/frontend-nuxt -- node <<'JS'
 const token = process.env.NUXT_CACHE_PURGE_TOKEN
 fetch('http://127.0.0.1:3000/api/admin/cache/purge', {
   method: 'POST',
@@ -550,7 +550,7 @@ and `MEDIA_STREAM_INTERNAL_SECRET`; suspending a tenant
 queue it. Do it by hand from a backend pod:
 
 ```bash
-kubectl -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
+kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
   "from tenant.media_flush import flush_tenant_media; print(flush_tenant_media('<schema>'))"
 ```
 
@@ -638,7 +638,7 @@ retries with the task. From a backend pod, for a tenant that still
 exists:
 
 ```bash
-kubectl -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
+kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
   "from core.cache import edge; from tenant.models import Tenant; t = Tenant.objects.get(schema_name='<schema>'); edge.purge_media(t.schema_name, edge.tenant_media_purges(t))"
 ```
 

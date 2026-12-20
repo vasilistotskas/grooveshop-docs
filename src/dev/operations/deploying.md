@@ -29,11 +29,16 @@ flowchart LR
 
 | Repository | Version cut by | Image published by | Registries |
 |---|---|---|---|
-| `grooveshop-django-api` | python-semantic-release in `ci.yml` on `main` | `docker.yml` on `release: published` | `gro0ve/grooveshop-django-api`, `ghcr.io/<repo>` |
-| `grooveshop-storefront-ui-node-nuxt` | semantic-release (`package.json`) on `main` | `docker.yml` on `release: published`, plus `workflow_dispatch` with an explicit tag for branch builds | `gro0ve/grooveshop-storefront-ui-node-nuxt`, `ghcr.io/<repo>` |
+| `grooveshop-django-api` | python-semantic-release in `ci.yml` on `main` | `docker.yml` on `release: published`, plus `workflow_dispatch` with a pre-release tag for branch builds | `gro0ve/grooveshop-django-api`, `ghcr.io/<repo>` |
+| `grooveshop-storefront-ui-node-nuxt` | semantic-release (`package.json`) on `main` | `docker.yml` on `release: published`, plus `workflow_dispatch` with a pre-release tag for branch builds | `gro0ve/grooveshop-storefront-ui-node-nuxt`, `ghcr.io/<repo>` |
 | `grooveshop-media-stream` | semantic-release on `main` | `docker.yml` as above | `gro0ve/grooveshop-media-stream`, `ghcr.io/<repo>` |
 | `grooveshop-docs` | semantic-release on `main` | `docker.yml` as above | `gro0ve/grooveshop-docs`, `ghcr.io/<repo>` |
 | `grooveshop-agent-gateway` | **manual tag**: `release.yml` runs on `push: tags: ['v*.*.*']` and creates the GitHub release itself | the same workflow | `gro0ve/grooveshop-agent-gateway`, `ghcr.io/<repo>` |
+
+A dispatched branch build pushes the `image_tag` it is given, so the first step
+of each `docker.yml` refuses anything but a pre-release tag (`vX.Y.Z-<suffix>`,
+such as `v1.2.3-mt.1`) before any login or push: a plain `vX.Y.Z` belongs to a
+release, and a dispatch must never overwrite the image production pins.
 
 In `grooveshop-django-api` and `grooveshop-storefront-ui-node-nuxt` a
 merge whose branch was up to date with `main` skips the tests on `main`
@@ -90,9 +95,9 @@ when `app-root` syncs it. Until then the child reports **Synced against the
 old pins**. Force the root, then confirm the child's spec:
 
 ```bash
-kubectl -n argocd patch app app-root --type merge \
+kubectl --context grooveshop -n argocd patch app app-root --type merge \
   -p '{"metadata":{"annotations":{"argocd.argoproj.io/refresh":"hard"}}}'
-kubectl get app app-grooveshop -n argocd \
+kubectl --context grooveshop get app app-grooveshop -n argocd \
   -o jsonpath='{.spec.sources[0].kustomize.images}{"\n"}{.spec.sources[1].helm.valuesObject.image.tag}{"\n"}'
 ```
 
@@ -103,10 +108,10 @@ Hard-refresh the child too, then judge the deploy by the Deployment and its
 rollout, never by Argo's status alone:
 
 ```bash
-kubectl -n argocd patch app app-grooveshop --type merge \
+kubectl --context grooveshop -n argocd patch app app-grooveshop --type merge \
   -p '{"metadata":{"annotations":{"argocd.argoproj.io/refresh":"hard"}}}'
-kubectl -n grooveshop get deploy -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'
-kubectl -n grooveshop rollout status deploy/backend --timeout=600s
+kubectl --context grooveshop -n grooveshop get deploy -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'
+kubectl --context grooveshop -n grooveshop rollout status deploy/backend --timeout=600s
 ```
 
 ## The PreSync job
@@ -192,7 +197,7 @@ writes neither: deploy the current release again before any contract.
 Read the hook's log while it is alive:
 
 ```bash
-kubectl -n grooveshop logs -l app.kubernetes.io/component=backend-prepare -f
+kubectl --context grooveshop -n grooveshop logs -l app.kubernetes.io/component=backend-prepare -f
 ```
 
 ## The documentation site
@@ -256,7 +261,7 @@ commit and sync by hand:
 ```bash
 argocd app sync app-grooveshop-staging
 # or, without the CLI
-kubectl -n argocd patch app app-grooveshop-staging --type merge \
+kubectl --context grooveshop -n argocd patch app app-grooveshop-staging --type merge \
   -p '{"operation":{"sync":{"syncStrategy":{"hook":{}}}}}'
 ```
 
@@ -309,7 +314,7 @@ Deployment.
 ## Verify what is served, not what is deployed
 
 1. Pods actually run the new tag:
-   `kubectl get pods -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[0].image}{"\n"}{end}'`
+   `kubectl --context grooveshop get pods -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[0].image}{"\n"}{end}'`
 2. The PreSync migration applied: the hook log shows `Applying ...` lines
    and no error.
 3. The rendered text changed: `curl -s https://<storefront host>/<route> | grep -c "<new string>"`.

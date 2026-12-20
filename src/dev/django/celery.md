@@ -182,8 +182,8 @@ non-suspended store), or every store including suspended ones
 | Beat entry | Task | Runs in | Cadence | Notes |
 |---|---|---|---|---|
 | `monitor-system-health` | `core.tasks.monitor_system_health` (a task name only; the handler is in `src/tenant/tasks.py`) | `public` | every 30 min † | Emails `ADMINS` and raises on any failed check, including Redis persistence status |
-| `scheduled-database-backup` | `core.tasks.scheduled_database_backup` (a task name only; the handler is in `src/tenant/tasks.py`) | `public` | daily 03:00 † | `pg_dump` into `backups/scheduled` on the backups PVC; see [Backups](/operations/backups). Dropped when `DATABASE_BACKUPS_ENABLED` is off (staging) |
-| `cleanup-old-backups` | `core.tasks.cleanup_old_backups` | `public` | Sun 05:00 † | 30-day retention on `backups/` (`kwargs`). Dropped with the entry above |
+| `scheduled-database-backup` | `core.tasks.scheduled_database_backup` (a task name only; the handler is in `src/tenant/tasks.py`) | `public` | daily 03:00 † | `pg_dump` into `backups/scheduled` on the backups PVC, with `tenant.tasks.alert_failed_database_backup` as its errback (mails `ADMINS` when the dump fails for good); see [Backups](/operations/backups). Dropped when `DATABASE_BACKUPS_ENABLED` is off (staging) |
+| `cleanup-old-backups` | `core.tasks.cleanup_old_backups` | `public` | daily 02:00 † | Deletes every file under `DATABASE_DUMP_DIR` (`backups/`), in any folder, older than `DATABASE_DUMP_RETENTION_DAYS` (7), before the 01:30 UTC off-site copy in both seasons. Dropped with the entry above |
 | `clear-duplicate-history` | `tenant.tasks.fanout_clear_duplicate_history` | every store | daily 05:00 † | `core.tasks.clear_duplicate_history_task`: simple-history pruning |
 | `clear-old-history` | `tenant.tasks.fanout_clear_old_history` | every store | Sun 03:00 † | `core.tasks.clear_old_history_task`, 365 days |
 | `clear-expired-sessions` | `core.tasks.clear_expired_sessions_task` | `public` | Mon 04:00 † | Platform-staff sessions |
@@ -263,7 +263,7 @@ The retention periods behind the `purge-*` entries are listed in
 | Module | What lives there |
 |---|---|
 | `src/core/tasks.py` | the backup dump and cleanup (`backup_database_task`, `cleanup_old_backups`); cache clearing and invalidation (`clear_all_cache_task`, `invalidate_cache_surfaces_task`, `purge_store_pages_task`, `purge_store_locales_task`, `purge_edge_cache_task`); `release_due_publications_task`; session, history, admin-log, cache-purge-log and notification cleanup (`clear_expired_sessions_task`, `clear_duplicate_history_task`, `clear_old_history_task`, `purge_expired_admin_log_entries`, `purge_expired_cache_purge_logs`, `clear_expired_notifications_task`); `clear_development_log_files_task` |
-| `src/tenant/tasks.py` (besides the `fanout_*` wrappers) | the health monitor and the scheduled backup, which alert the operators (named `core.tasks.*`) |
+| `src/tenant/tasks.py` (besides the `fanout_*` wrappers) | the health monitor and the scheduled backup, which alert the operators (named `core.tasks.*`), and the backup's errback `alert_failed_database_backup` |
 | `src/core/monitored_task.py` | `MonitoredTask`, the base class of the tasks |
 | `src/cart/tasks.py` | abandoned-cart and guest-cart cleanups (named `core.tasks.*`) |
 | `src/user/tasks.py` | the inactive-user mail (named `core.tasks.send_inactive_user_notifications`) |

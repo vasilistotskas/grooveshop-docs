@@ -19,11 +19,12 @@ else.
 
 ```mermaid
 flowchart LR
-  B[Celery Beat 03:00] --> T[core.tasks.scheduled_database_backup]
+  B[Celery Beat 03:00 Athens] --> T[core.tasks.scheduled_database_backup]
   T --> D[backup_database_task → manage.py backup_database]
   D -->|pg_dump -Fc gzip| P[(backups PVC /home/app/backups/scheduled)]
-  T --> C[cleanup_old_backups days=7]
-  W[Beat Sun 05:00] --> C2[cleanup_old_backups days=30 on backups/]
+  D -.->|failed for good| A[alert_failed_database_backup → platform.backup_failed mail]
+  W[Beat 02:00 Athens daily] --> C[cleanup_old_backups: every file under backups/ older than 7 days]
+  C --> P
   P -->|Longhorn backup 01:30 UTC daily, 02:30 UTC Sundays| X[(R2 bucket grooveshop-backups, EU)]
 ```
 
@@ -31,18 +32,18 @@ flowchart LR
 
 `src/settings/schedule.py` schedules `scheduled-database-backup` at 03:00 Athens
 (`SCHEDULE_PRESETS["daily_3am"]`). The task (`src/tenant/tasks.py:
-scheduled_database_backup`, registered as `core.tasks.scheduled_database_backup`) dispatches a Celery chain:
+scheduled_database_backup`, registered as `core.tasks.scheduled_database_backup`) queues the dump with an errback:
 
 ```python
-chain(
-    backup_database_task.s(
-        output_dir="backups/scheduled",
-        filename=filename,          # scheduled_backup_<YYYYmmdd_HHMMSS>
-        compress=True,
-        format_type="custom",
-    ),
-    cleanup_old_backups.si(days=7, backup_dir="backups/scheduled"),
-).apply_async()
+backup_database_task.apply_async(
+    kwargs={
+        "output_dir": f"{settings.DATABASE_DUMP_DIR}/scheduled",
+        "filename": filename,       # scheduled_backup_<YYYYmmdd_HHMMSS>
+        "compress": True,
+        "format_type": "custom",
+    },
+    link_error=alert_failed_database_backup.s(),
+)
 ```
 
 `backup_database_task` calls the `backup_database` management command
@@ -58,21 +59,36 @@ server major so `pg_dump` and the engine agree.
 Where it lands: `BASE_DIR/backups/scheduled/` in the container, which is
 the `grooveshop-backend-backups-enc-pvc` (20Gi, `longhorn-rwx-encrypted`) mounted at
 `/home/app/backups` on both the backend and celery-worker Deployments
-(`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`). Retention: seven days for the scheduled directory
-(the chained cleanup), thirty days for anything under `backups/` by the
-weekly `cleanup-old-backups` entry.
+(`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`). `DATABASE_DUMP_DIR` (`src/settings/schedule.py`) is that
+folder, relative to `BASE_DIR`.
+
+Retention is one rule for the whole volume: the `cleanup-old-backups` entry
+runs `cleanup_old_backups` (`src/core/tasks.py`) every day at 02:00 Athens time
+(`SCHEDULE_PRESETS["daily_2am"]`) and deletes every file under `backups/`, in
+any folder, whose modification time is more than `DATABASE_DUMP_RETENTION_DAYS`
+(7) days before that run. It runs on its own, never chained to the dump, so a
+week of failed dumps does not keep the older ones. 02:00 Athens is before the
+01:30 UTC off-site copy in winter and in summer (03:30 and 04:30 Athens), so
+anything already older than seven days at 02:00 is removed first; a file
+written after 02:00 Athens — including the nightly 03:00 dump — is still under
+seven days old at the 02:00 cleanup seven days later, stays on the volume for
+that morning's off-site copy (by then slightly over seven days old), and is
+removed at the next 02:00 cleanup. The privacy policy rests on this number
+(`src/page_config/legal_texts.py: PRIVACY_BACKUPS_RETENTION`): seven days on the
+volume plus the four weekly restore points below is its "about five weeks", so a
+longer value changes that text first.
 
 Proof the backup works is the file listing: consecutive daily dumps with
 growing sizes. A zero-byte file is the old failure signature.
 
 ```bash
-kubectl -n grooveshop exec deploy/backend -- ls -la /home/app/backups/scheduled/
+kubectl --context grooveshop -n grooveshop exec deploy/backend -- ls -la /home/app/backups/scheduled/
 ```
 
 Run one on demand:
 
 ```bash
-kubectl -n grooveshop exec deploy/backend -- .venv/bin/python manage.py backup_database \
+kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py backup_database \
   --output-dir backups/manual --compress --format custom
 ```
 
@@ -129,9 +145,11 @@ restored into a scratch database first, and the gateway's Redis has its own
 procedure with Argo CD paused. The document records the restores that were
 tested by hand. The procedure a database restore follows, and the one exercised
 routinely, is the staging refresh (`grooveshop-infrastructure/scripts/staging-refresh.sh`,
-steps 2 and 3), which drops and recreates a database and `pg_restore`s a
-custom-format dump into it, excluding the operator-owned schemas and
-extensions. A production restore would follow the same shape:
+steps 2, 3 and 5 — see [Staging](/operations/staging#refreshing-from-production)),
+which drops `groovedb`, creates the scratch database `groovedb_scrub`,
+`pg_restore`s the custom-format dump into it (excluding the operator-owned
+schemas and extensions in step 1), and renames `groovedb_scrub` to `groovedb`
+after step 4 anonymises it. A production restore would follow the same shape:
 
 1. Scale the backend, celery-worker and celery-beat Deployments to zero so
    nothing writes.
@@ -187,9 +205,12 @@ What exists:
   the failure. The interval is the throttle: a sustained outage costs two
   mails an hour.
 - `core.tasks.scheduled_database_backup` mails `ADMINS` the
-  `platform.backup_failed` email when it cannot dispatch the backup chain,
-  then re-raises. It says nothing about a dump that fails later, inside
-  `backup_database_task`.
+  `platform.backup_failed` email when it cannot queue the dump, then
+  re-raises. A dump that fails for good, after its last retry, runs its
+  errback `tenant.tasks.alert_failed_database_backup`, which sends the same
+  email with the error read from the result backend. Celery calls an errback
+  only on FAILURE, never on a retry. A dump run by hand links no errback and
+  alerts no one.
 - VictoriaLogs (`app-victoria-logs`) for log search; Argo CD notifications
   for sync events (`grooveshop-infrastructure/manifests/app-constructs/argocd/argocd-notifications-cm-patch.yaml`).
 - Flower for task state, behind basic-auth.
@@ -198,8 +219,8 @@ What alerts on the backups: `GrooveShopBackupFailed`, `GrooveShopBackupStale`,
 `GrooveShopBackupsMissing` and `GrooveShopBackupSizeNearFreeTier` in
 `grooveshop-infrastructure/manifests/app-constructs/victoria-metrics/rules/vmrule-grooveshop.yaml` (see
 [Monitoring and alerting](/operations/monitoring)). They watch the Longhorn
-backups to R2, not the dump itself: a nightly dump that did not happen is seen
-through the task mail above and the file listing.
+backups to R2, not the dump itself: a nightly dump that failed is seen through
+the task mails above, and one that never ran through the file listing.
 
 What does not exist:
 - **No error tracker.** Sentry is not wired into any service; errors are
@@ -225,8 +246,9 @@ What does not exist:
 
 - **Zero-byte or missing nightly dumps**: `pg_dump` version mismatch or a
   full PVC; the task now fails loudly, check Flower and the worker log.
-- **Backups PVC full**: retention is 7 days scheduled and 30 days overall;
-  a manual dump directory outside `backups/` is never cleaned.
+- **Backups PVC full**: every file under `backups/`, a hand-run dump in any
+  folder included, is deleted after 7 days; a volume that fills inside that
+  window needs a bigger claim, not a shorter retention.
 - **Node disk loss on the database node**: the primary and the on-cluster dumps
   go together. The R2 copy of the backups volume (up to about a day behind) is
   what restores them.
@@ -238,8 +260,9 @@ What does not exist:
 
 | File | Role |
 |---|---|
-| `grooveshop-django-api/src/settings/schedule.py` | `scheduled-database-backup`, `cleanup-old-backups`, `monitor-system-health` beat entries |
-| `grooveshop-django-api/src/tenant/tasks.py`, `src/tenant/emails.py` | `scheduled_database_backup`, `monitor_system_health` and the platform alert emails they send |
+| `grooveshop-django-api/src/settings/schedule.py` | `scheduled-database-backup`, `cleanup-old-backups`, `monitor-system-health` beat entries; `DATABASE_DUMP_DIR`, `DATABASE_DUMP_RETENTION_DAYS` |
+| `grooveshop-django-api/src/tenant/tasks.py`, `src/tenant/emails.py` | `scheduled_database_backup`, its errback `alert_failed_database_backup`, `monitor_system_health` and the platform alert emails they send |
+| `grooveshop-django-api/src/page_config/legal_texts.py` | `PRIVACY_BACKUPS_RETENTION`, the privacy policy's backup paragraph that rests on the retention |
 | `grooveshop-django-api/src/core/tasks.py` | `backup_database_task`, `cleanup_old_backups` |
 | `grooveshop-django-api/src/core/management/commands/backup_database.py` | `pg_dump` invocation |
 | `grooveshop-django-api/src/core/cache_backend.py` | `failing_persistence_statuses()` |

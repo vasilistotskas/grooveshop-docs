@@ -89,20 +89,21 @@ order-event push the other way.
 | Argo CD | `app-grooveshop-staging`, **manual sync only**; `appset-grooveshop-staging-tenants` generates one Application per `overlays/staging/tenants/*` |
 | Access | Traefik basic auth (`middleware-basic-auth.yaml`, secret `staging-basic-auth`) on HTML and API hosts; the asset origins and the payment/carrier webhook paths are exempt (`ingress-webhooks.yaml`) |
 | Platform hosts | `platform-staging.grooveshop.space`, `assets-staging.grooveshop.space`, `static-staging.grooveshop.space`, `docs-staging.grooveshop.space` |
-| Email | The backend and Celery worker patches set `EMAIL_HOST=mailpit` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml`); the inbox is reached with `kubectl port-forward svc/mailpit 8025:8025`, never through an ingress, because the database is a clone of production |
+| Email | The backend and Celery worker patches set `EMAIL_HOST=mailpit` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml`); the inbox is reached with `kubectl --context grooveshop -n grooveshop-staging port-forward svc/mailpit 8025:8025`, never through an ingress (mail would sit behind basic-auth alone) |
 | Gateway | `ENV=staging`: production network rules, sandbox payment-handler label |
 
-`grooveshop-infrastructure/scripts/staging-refresh.sh` in the infrastructure repo dumps and restores
-production's database and media into staging, rewrites production
-hostnames to their staging twins, rebuilds the search indexes, re-seeds
-the demo tenant and arms every feature on the clone
-(`grooveshop-infrastructure/scripts/staging-arm-features.py`). Two consequences to remember every
+`grooveshop-infrastructure/scripts/staging-refresh.sh` in the infrastructure repo dumps
+production's database into a scratch database, anonymises every customer
+identity and clears every production credential, swaps it into place, copies
+production media (without customers' avatars), rewrites production hostnames to
+their staging twins, rebuilds the search indexes, re-seeds the demo tenant and
+arms every feature on the clone (`grooveshop-infrastructure/scripts/staging-arm-features.py`). Two consequences to remember every
 time:
 
-- The refresh **re-clones production's credentials** over the tenant
-  rows. Re-enter the sandbox Viva, Stripe and BoxNow sets afterwards; ACS
-  stays off because it has no test environment, and analytics and Meta
-  CAPI stay blank so staging never reports into production datasets.
+- Production credentials are cleared before the swap, and step 10 writes
+  staging's own sandbox credentials from the `staging-tenant-credentials` secret
+  (`STAGING_TENANT_CREDENTIALS`), with no manual re-entry in the admin (see
+  [Staging](/operations/staging#sandbox-credentials)).
 - Deploying a new image tag to staging is a manual `argocd app sync` after
   the pins in `grooveshop-infrastructure/manifests/app-directory/app-grooveshop-staging.yaml` change.
 
