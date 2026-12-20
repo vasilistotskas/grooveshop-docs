@@ -234,11 +234,11 @@ document is what stops it: the gates are closed, so no tag is injected. Because
 the plugin derives `cookiesEnabledIds` from the consent cookies, a withdrawal in
 one tab drops the category in the store's other open tabs too and reloads them
 as well. It waits for `afterNextPaint()`, by when the decision is in its
-cookies. In a hidden tab, `afterNextPaint()` resolves in the next task instead
-of waiting for an animation frame (which browsers pause in background tabs), and
-it does the same when the page hides before the frame, so a hidden tab reloads
-at once. A visitor answering the banner for the first time,
-or adding a category, is not reloaded.
+cookies. `afterNextPaint()` resolves in the next task instead of waiting for an
+animation frame (which browsers pause in background tabs) when the tab is
+already hidden, and also when it hides before the frame, so a hidden tab
+reloads at once. A visitor answering the banner for the first time, or adding a
+category, is not reloaded.
 
 ### Microsoft Clarity
 
@@ -374,8 +374,9 @@ to `granted` or `denied`: at once for the decision the visitor arrived with,
 and, for a decision made on the page or arriving from another tab, after the
 next paint (`afterNextPaint()` in `app/utils/scheduling.ts`, which resolves in
 the next task on a page that is hidden, or hides before the frame, because
-browsers pause `requestAnimationFrame` in background tabs). Once gtag has loaded, a consent update runs its
-listeners and sends the hits it held back synchronously. Inside the banner's
+browsers pause `requestAnimationFrame` in background tabs). Once gtag has
+loaded, a consent update runs its listeners and sends the hits it held back
+synchronously. Inside the banner's
 Accept that was ~260 ms of a 360–550 ms tap at a 6x-slowed CPU, and the
 commonest slow interaction in webside's INP reports; deferred, the tap
 measures 72–80 ms (2026-11-01).
