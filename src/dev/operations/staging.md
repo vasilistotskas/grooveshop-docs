@@ -150,9 +150,11 @@ carry on, ending with exit 3 and `INCOMPLETE (n): <step>` naming each failed
 step. A signal during steps 8 to 10, the cache purge or the rollouts does not
 record the interrupted step: if no earlier step (or cleanup) already failed,
 the script prints no `INCOMPLETE` line (and no "done" line) and exits with
-the signal's code (129, 130 or 143), not 3. The swap stays in effect, so
-resolve every listed or interrupted step before using staging to validate a
-release.
+the signal's code (129, 130 or 143), not 3. The swap stays in effect, and any
+failure in steps 6 or 7 — or any signal after step 5 — stops the script before
+the remaining steps run, without listing those skipped steps in `INCOMPLETE`.
+Before using staging to validate a release, run the failed or interrupted step
+and every remaining step in order, or re-run the refresh.
 
 ## Customer data on staging
 
@@ -177,10 +179,13 @@ It cannot be skipped or leave a copy behind:
 
 - **The restore never touches the live name.** The dump goes into the scratch
   database, and the only way to `groovedb` is the rename in step 5, after the
-  anonymiser has succeeded. The exit trap drops the scratch database on any
-  failure or signal; after a hard kill it holds production data until the next
-  run drops it, so drop it by hand (`DROP DATABASE groovedb_scrub WITH
-  (FORCE)`) if you abandon the run.
+  anonymiser has succeeded. The exit trap drops the scratch database and
+  removes the temporary directory on any failure or signal; after a hard kill
+  `groovedb_scrub` and that run's unlocked `staging-refresh.*` directory in
+  `$TMPDIR` (default `/tmp`, holding the raw dump and, from step 6 on, the
+  media archive) stay behind until the next confirmed run cleans them up, so
+  drop the scratch database (`DROP DATABASE groovedb_scrub WITH (FORCE)`) and
+  remove that unlocked directory by hand if you abandon the run.
 - **The command fails closed.** After the rewrite it reads the whole database
   back for any original e-mail, phone, IP or full name and aborts if one is
   left. Step 4 has no fallback: a refresh that cannot scrub does not publish
@@ -277,11 +282,17 @@ PreSync hook runs the same steps as production. Watch it with
   is the known cause for step 3; the exclude flags in step 1 exist for it. An
   anonymiser failure (step 4) leaves staging with no database: fix the cause
   and run the script again.
-- **Refresh exited 3 with `INCOMPLETE (n): <step>`**: the swap happened and the
-  named steps failed. Re-run each named step on its own before trusting staging:
-  the script prints the re-run command for the demo seed and feature arming
-  steps, while the Meilisearch step prints only that staging search is empty
-  until re-run.
+- **Refresh exited 3 with `INCOMPLETE (n): <step>` (or was signalled after step 5)**:
+  the swap happened, so staging now holds the new database. Re-running only the
+  named steps is enough only when the script ran to the end and only steps 8 to
+  10, the cache purge or the rollouts failed (the script prints the re-run
+  command for the demo seed and feature arming steps, while the Meilisearch
+  step prints only that staging search is empty until re-run). A failure in step
+  6 or 7 — or any signal after step 5 — stops the script immediately, so the
+  later steps (hostname rewrite and platform bootstrap, Meilisearch indexing,
+  demo seed, feature arming, cache purge and both rollouts) never ran and are
+  not listed; finish the failed or interrupted step and every remaining step in
+  order, or re-run the refresh, before trusting staging.
 
 ## Source
 

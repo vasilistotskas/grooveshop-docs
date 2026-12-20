@@ -266,10 +266,10 @@ views (`src/settings/api.py: DEFAULT_THROTTLE_RATES`).
 
 - **Never in an image.** The storefront build once baked production
   values into the published image. The image build now writes no `.env` at
-  all, and `.dockerignore` keeps every `.env` file out of its context
-  (`.github/workflows/docker.yml`, `.dockerignore`); only CI's own build job
-  (`.github/workflows/ci.yml`, never published) writes one, of non-sensitive
-  GitHub variables and placeholder secrets. Every real value arrives at
+  all, and `.dockerignore` excludes root-level `.env` and `.env.*` files from
+  its context (`.github/workflows/docker.yml`, `.dockerignore`); only CI's own
+  build job (`.github/workflows/ci.yml`, never published) writes one, of
+  non-sensitive GitHub variables and placeholder secrets. Every real value arrives at
   runtime from a sealed secret. The affected keys were rotated.
 - **Sealed Secrets in git, plaintext outside it.** Plaintext lives in the
   gitignored `untracked/secrets/unsealed/`, `seal.sh` writes

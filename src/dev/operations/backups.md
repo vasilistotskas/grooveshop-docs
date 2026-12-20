@@ -63,13 +63,17 @@ the `grooveshop-backend-backups-enc-pvc` (20Gi, `longhorn-rwx-encrypted`) mounte
 folder, relative to `BASE_DIR`.
 
 Retention is one rule for the whole volume: the `cleanup-old-backups` entry
-runs `cleanup_old_backups` every day at 02:00 Athens time
+runs `cleanup_old_backups` (`src/core/tasks.py`) every day at 02:00 Athens time
 (`SCHEDULE_PRESETS["daily_2am"]`) and deletes every file under `backups/`, in
-any folder, older than `DATABASE_DUMP_RETENTION_DAYS` (7). It runs on its own,
-never chained to the dump, so a week of failed dumps does not keep the older
-ones. 02:00 Athens is before the 01:30 UTC off-site copy in winter and in summer
-(03:30 and 04:30 Athens), so that copy never takes a dump past its retention.
-The privacy policy rests on this number
+any folder, whose modification time is more than `DATABASE_DUMP_RETENTION_DAYS`
+(7) days before that run. It runs on its own, never chained to the dump, so a
+week of failed dumps does not keep the older ones. 02:00 Athens is before the
+01:30 UTC off-site copy in winter and in summer (03:30 and 04:30 Athens), so
+anything already older than seven days at 02:00 is removed first; a file
+written after 02:00 Athens — including the nightly 03:00 dump — is still under
+seven days old at the 02:00 cleanup seven days later, stays on the volume for
+that morning's off-site copy (by then slightly over seven days old), and is
+removed at the next 02:00 cleanup. The privacy policy rests on this number
 (`src/page_config/legal_texts.py: PRIVACY_BACKUPS_RETENTION`): seven days on the
 volume plus the four weekly restore points below is its "about five weeks", so a
 longer value changes that text first.
