@@ -27,7 +27,7 @@ layer says what the necessary cookies do and that, with consent, the store adds
 personalisation (its own browser storage, `personalization_storage`: the viewed
 products and the searches) and third-party cookies for statistics and
 advertising. **Accept** grants every optional category, and the first layer
-names each of them. **Reject** (necessary only)
+names what each of them is for. **Reject** (necessary only)
 and **Accept** (everything) have equal weight. The providers the store uses, the transfer outside the EU, the way to withdraw and the cookie policy
 sit behind its "Providers and transfers" disclosure. "Settings" opens
 `Cookie/Preferences.vue`, the same screen the footer's cookie entry opens: a
@@ -481,7 +481,10 @@ cleared it yet:
 programmatic one, returns early. It fails closed because there is no order to
 carry a consent snapshot. Its `event_source_url` is the store's signup page in
 the request's language. The browser leg (`app/composables/useAllAuthAuthentication.ts`)
-fires when the account is created: a 2xx, or the 401 whose pending flow is
+sends its event id to Django only under the same rule, `useConsentGranted('ad_storage')`
+(a current decision that allows advertising), so the browser and the signup
+proxy never read the decision differently. The browser leg fires when the
+account is created: a 2xx, or the 401 whose pending flow is
 `verify_email`, which is what a signup answers while email verification is
 mandatory (`app/utils/auth.ts: isAccountCreated`). Its `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
 the visitor the edge vouched for with `X-Origin-Verify`. Without that proof
