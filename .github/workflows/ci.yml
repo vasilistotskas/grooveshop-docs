@@ -13,9 +13,11 @@ on:
 # is a group of its own, so it is never cancelled and never waits: a run on
 # main may be in the release job, and sources.yml pushes to main on its own
 # schedule. Cancelling a release halfway can leave a tag with no GitHub
-# release, and so no image. Releases still happen one at a time, and none is
-# dropped: the release job's group queues every waiting job (``queue: max``).
-# With the default queue of one, a newly waiting job replaces the one waiting
+# release, and so no image. Releases still happen one at a time: the release
+# job's group queues every waiting job (``queue: max``). A release job
+# publishes only when its checkout is main's tip, so a superseded run exits
+# without publishing and the newest run releases every commit since the last
+# tag. With the default queue of one, a newly waiting job replaces the one waiting
 # before it, and runs reach the release job in the order their builds finish,
 # not the order of their pushes: an older run could replace a newer one's
 # release and then publish nothing, its checkout being behind main.

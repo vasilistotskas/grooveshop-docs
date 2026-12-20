@@ -94,8 +94,8 @@ sources.lock.json   the source-repository commits a release publishes
 - A published release triggers `docker.yml`, which pushes the image to Docker
   Hub (`gro0ve/grooveshop-docs`) and GHCR, tagged `vX.Y.Z` and `latest`.
 - The synced reference docs are pinned in `sources.lock.json`.
-  `sources.yml` moves the pins when a source repository's `docs/` changes (on
-  a repository dispatch, hourly, or by hand), builds with the new pins through
+  `sources.yml` moves the pins when a source repository's `docs/` changes (hourly,
+  or by hand), builds with the new pins through
   the same `build.yml`, and commits them as a `docs:` commit, which releases. Never hand-edit the lock.
 - The image is deployed through grooveshop-infrastructure (private, Argo CD),
   like every other service.
