@@ -26,9 +26,8 @@ no design variant: a compact card on a phone and a slim bar from `lg`. Its first
 layer says what the necessary cookies do and that, with consent, the store adds
 personalisation (its own browser storage, `personalization_storage`: the viewed
 products and the searches) and third-party cookies for statistics and
-advertising. **Accept** grants every optional category, and that includes
-`security_storage`, which only sets the value in Google's consent update: the
-first layer does not name it yet (storefront #721). **Reject** (necessary only)
+advertising. **Accept** grants every optional category, and the first layer
+names each of them. **Reject** (necessary only)
 and **Accept** (everything) have equal weight. The providers the store uses, the transfer outside the EU, the way to withdraw and the cookie policy
 sit behind its "Providers and transfers" disclosure. "Settings" opens
 `Cookie/Preferences.vue`, the same screen the footer's cookie entry opens: a
@@ -76,11 +75,18 @@ flowchart TD
 
 `nuxt.config.ts` configures `cookieControl` with two necessary categories —
 one whose id is the single letter **`n`** (it lists the real cookie ids
-`i18n_redirected`, `ncc_c`, `ncc_e`) and `functionality_storage` — and six
+`i18n_redirected`, `ncc_c`, `ncc_e`) and `functionality_storage` — and five
 optional ones that mirror
 Google Consent Mode v2: `ad_storage`, `ad_user_data`,
-`ad_personalization`, `analytics_storage`, `personalization_storage`,
-`security_storage`.
+`ad_personalization`, `analytics_storage`, `personalization_storage`.
+Consent Mode's `security_storage` is not offered (storefront #721): the Google
+tag's default keeps it `denied` and no update changes it, because Google's tags
+act only on `ad_storage`, `analytics_storage`, `ad_user_data` and
+`ad_personalization`. The `ncc_c` cookie holds the category list a decision was
+made on, and `runtime/cookies/plugin.ts` counts the decision only while that
+list is the configured one, so any change to the list asks every visitor again
+once. The removal of `security_storage` did, which also replaced every Accept
+that had granted it without the banner naming it.
 
 `app/composables/useCookieControl.ts` is a thin accessor over the module's
 state. What matters downstream is two reactive values: `isConsentGiven`
@@ -331,7 +337,7 @@ who refuse, so Analytics and Ads count fewer of them. Once loaded,
 `setupGoogleAnalyticsConsent` registers `useScriptGoogleAnalytics` with
 `wait_for_update: 500` and every storage denied by default **except `functionality_storage`, which starts
 `granted`** — it is a necessary category, so there is nothing to ask for. The
-composable calls `consent.update(...)`, mapping each of the seven categories
+composable calls `consent.update(...)`, mapping each of the six categories
 to `granted` or `denied`: at once for the decision the visitor arrived with,
 and, for a decision made on the page, after the next paint (`afterNextPaint()`
 in `app/utils/scheduling.ts`). Once gtag has loaded, a consent update runs its
