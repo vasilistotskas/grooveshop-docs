@@ -26,9 +26,11 @@ no design variant: a compact card on a phone and a slim bar from `lg`. Its first
 layer says what the necessary cookies do and that, with consent, the store adds
 personalisation (its own browser storage, `personalization_storage`: the viewed
 products and the searches) and third-party cookies for statistics and
-advertising. **Accept** grants every optional category, and that includes
-`security_storage`, which only sets the value in Google's consent update: the
-first layer does not name it yet (storefront #721). **Reject** (necessary only)
+advertising. **Accept** grants every optional category, and the first layer
+names each group they fall into: personalisation, statistics and advertising.
+The advertising group is one switch in Settings too, and carries Google's three
+ad signals (`ad_storage`, `ad_user_data`, `ad_personalization`;
+`app/utils/cookieGroups.ts`). **Reject** (necessary only)
 and **Accept** (everything) have equal weight. The providers the store uses, the transfer outside the EU, the way to withdraw and the cookie policy
 sit behind its "Providers and transfers" disclosure. "Settings" opens
 `Cookie/Preferences.vue`, the same screen the footer's cookie entry opens: a
@@ -76,11 +78,19 @@ flowchart TD
 
 `nuxt.config.ts` configures `cookieControl` with two necessary categories —
 one whose id is the single letter **`n`** (it lists the real cookie ids
-`i18n_redirected`, `ncc_c`, `ncc_e`) and `functionality_storage` — and six
+`i18n_redirected`, `ncc_c`, `ncc_e`) and `functionality_storage` — and five
 optional ones that mirror
 Google Consent Mode v2: `ad_storage`, `ad_user_data`,
-`ad_personalization`, `analytics_storage`, `personalization_storage`,
-`security_storage`.
+`ad_personalization`, `analytics_storage`, `personalization_storage`.
+Consent Mode's `security_storage` is not offered (storefront #721): the Google
+tag's default keeps it `denied` and no update changes it, because Google's tags
+act only on `ad_storage`, `analytics_storage`, `ad_user_data` and
+`ad_personalization`. The `ncc_c` cookie holds the category list a decision was
+made on, and a decision counts only while that list is the configured one
+(`runtime/cookies/methods.ts: isConsentCurrent`, the one rule the app's plugin
+and the server's signup proxy both apply), so any change to the list asks every
+visitor again once. The removal of `security_storage` did, which also replaced
+every Accept that had granted it without the banner naming it.
 
 `app/composables/useCookieControl.ts` is a thin accessor over the module's
 state. What matters downstream is two reactive values: `isConsentGiven`
@@ -331,7 +341,7 @@ who refuse, so Analytics and Ads count fewer of them. Once loaded,
 `setupGoogleAnalyticsConsent` registers `useScriptGoogleAnalytics` with
 `wait_for_update: 500` and every storage denied by default **except `functionality_storage`, which starts
 `granted`** — it is a necessary category, so there is nothing to ask for. The
-composable calls `consent.update(...)`, mapping each of the seven categories
+composable calls `consent.update(...)`, mapping each of the six categories
 to `granted` or `denied`: at once for the decision the visitor arrived with,
 and, for a decision made on the page, after the next paint (`afterNextPaint()`
 in `app/utils/scheduling.ts`). Once gtag has loaded, a consent update runs its
@@ -456,8 +466,12 @@ declined ads is still counted in GA4.
 order-based one. The signup reaches Django through the storefront's proxy
 (`server/api/_allauth/app/v1/auth/signup.post.ts`), which forwards no browser
 cookies. `server/utils/signupConsent.ts: signupConsentHeaders` adds the
-consent instead, and only when the visitor's `ncc_e` consent cookie lists
-`ad_storage`:
+consent instead, and only when the visitor's decision is current
+(`isConsentCurrent`, against the build's own categories, which
+`modules/cookies.ts` hands the server as the `#cookie-control-options` virtual
+module) and its `ncc_e` consent cookie lists `ad_storage`. A grant saved while
+the banner named other categories sends nothing, whether or not the browser has
+cleared it yet:
 
 | Header | Value |
 |---|---|
@@ -470,7 +484,13 @@ consent instead, and only when the visitor's `ncc_e` consent cookie lists
 programmatic one, returns early. It fails closed because there is no order to
 carry a consent snapshot. Its `event_source_url` is the store's signup page in
 the request's language. The browser leg (`app/composables/useAllAuthAuthentication.ts`)
-fires when the account is created: a 2xx, or the 401 whose pending flow is
+sends its event id to Django only under `useConsentGranted('ad_storage')`. That
+reads the tab's own copy of the decision, which `runtime/cookies/plugin.ts` takes
+from the consent cookies once, when the page loads; the signup proxy reads the
+cookies again on the request. So a tab that loaded before a rejection made in
+another tab still sends its id, and the proxy drops it with every other header:
+the proxy's reading is the one Django gets. The browser leg fires when the
+account is created: a 2xx, or the 401 whose pending flow is
 `verify_email`, which is what a signup answers while email verification is
 mandatory (`app/utils/auth.ts: isAccountCreated`). Its `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
 the visitor the edge vouched for with `X-Origin-Verify`. Without that proof
@@ -673,6 +693,8 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | The signup's consent and Meta headers to Django, and the proxy that sends them |
+| `grooveshop-storefront-ui-node-nuxt/runtime/cookies/methods.ts`, `modules/cookies.ts` | `isConsentCurrent`, the rule a saved decision is read with, and the banner's options handed to the server |
+| `grooveshop-storefront-ui-node-nuxt/runtime/cookies/plugin.ts` | The tab's copy of the decision, read from the consent cookies once when the page loads |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts`, `app/utils/auth.ts` | The browser leg of the signup event, and `isAccountCreated` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSuccess.ts` | The browser purchase events, each under its own consent |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
