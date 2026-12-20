@@ -234,9 +234,10 @@ document is what stops it: the gates are closed, so no tag is injected. Because
 the plugin derives `cookiesEnabledIds` from the consent cookies, a withdrawal in
 one tab drops the category in the store's other open tabs too and reloads them
 as well. It waits for `afterNextPaint()`, by when the decision is in its
-cookies; in a hidden tab, `afterNextPaint()` resolves in the next task instead
-of waiting for an animation frame (which browsers pause in background tabs), so
-a hidden tab reloads at once. A visitor answering the banner for the first time,
+cookies. In a hidden tab, `afterNextPaint()` resolves in the next task instead
+of waiting for an animation frame (which browsers pause in background tabs), and
+it does the same when the page hides before the frame, so a hidden tab reloads
+at once. A visitor answering the banner for the first time,
 or adding a category, is not reloaded.
 
 ### Microsoft Clarity
@@ -372,8 +373,8 @@ composable calls `consent.update(...)`, mapping each of the six categories
 to `granted` or `denied`: at once for the decision the visitor arrived with,
 and, for a decision made on the page or arriving from another tab, after the
 next paint (`afterNextPaint()` in `app/utils/scheduling.ts`, which resolves in
-the next task on a hidden page because browsers pause `requestAnimationFrame` in
-background tabs). Once gtag has loaded, a consent update runs its
+the next task on a page that is hidden, or hides before the frame, because
+browsers pause `requestAnimationFrame` in background tabs). Once gtag has loaded, a consent update runs its
 listeners and sends the hits it held back synchronously. Inside the banner's
 Accept that was ~260 ms of a 360–550 ms tap at a 6x-slowed CPU, and the
 commonest slow interaction in webside's INP reports; deferred, the tap
@@ -569,15 +570,23 @@ keyed by (token, version), never the SDK's process-global default.
 
 ### Consent telemetry
 
-`setupCookieConsentTracking` emits two server-side wide events:
-`banner_shown` once per browser session while the banner is on screen
-(deduped through `sessionStorage`, forming the accept-rate denominator; a store
-with no optional service draws no banner, so it counts none), and
-`consent_decision` the first time the banner is resolved, carrying
-`accept_all`, `accept_partial` or `decline_all` derived from how many optional
-categories ended up enabled. Later preference changes through the floating
-control button are deliberately not re-emitted — the metric is banner
-resolution, not running churn.
+Two server-side wide events measure the banner, both sent through
+`postCookieConsentEvent` (`app/utils/cookieConsentEvents.ts`):
+
+- `banner_shown`, from `setupCookieConsentTracking`, once per browser session
+  while no decision counts. It is deduped through `sessionStorage` and forms
+  the accept-rate denominator. A store with no optional service draws no
+  banner, so it counts none.
+- `consent_decision`, from `useCookieConsent().save()` in the tab where the
+  visitor decided, when no decision counted before that save. It carries
+  `accept_all`, `accept_partial` or `decline_all`, derived from the optional
+  categories that save enabled.
+
+The decision event is never sent from a watcher on the consent state. Every
+open tab follows that state, so a watcher would count one click once per tab,
+and again on a back/forward-cache restore. Later preference changes through
+the floating control button are deliberately not re-emitted: the metric is
+banner resolution, not running churn.
 
 `server/api/analytics/cookie-consent.post.ts` rate-limits per (tenant host,
 client IP) at 30 per minute, writes the fields onto the request's wide log
@@ -702,7 +711,7 @@ The script refuses to run unless the tenant's primary domain carries the
 |---|---|
 | `grooveshop-storefront-ui-node-nuxt/nuxt.config.ts` | Consent categories, scripts registry, evlog sampling and keep list |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/setups.ts` | Consent triggers, GA consent mode, banner telemetry |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/scheduling.ts` | `afterLoadWhenIdle`, the gtag load trigger; `afterNextPaint`, deferred consent updates and withdrawal reloads (next task on a hidden page) |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/scheduling.ts` | `afterLoadWhenIdle`, the gtag load trigger; `afterNextPaint`, deferred consent updates and withdrawal reloads (next task on a page that is hidden or hides before the frame) |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCookieControl.ts` | Banner state accessor |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Chrome/CookieConsent.vue` | The one banner, every design |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCookieConsent.ts` | `useCookieConsent().save()`, the one writer of the consent cookies (`ncc_e`, `ncc_s`, `ncc_c`), and `useCookieConsentSync` |
@@ -720,6 +729,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSubmit.ts` | `buildMetaPayload` and its consent short-circuit |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOrderAttribution.ts` | Order acquisition capture, outside the consent gate |
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/cookieConsentEvents.ts` | `postCookieConsentEvent`, which sends both banner telemetry events |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | The signup's consent and Meta headers to Django, and the proxy that sends them |
 | `grooveshop-storefront-ui-node-nuxt/runtime/cookies/methods.ts`, `modules/cookies.ts` | `isDecisionEffective` and `isConsentCurrent`, the rule a saved decision is read with, and the banner's options handed to the server |
