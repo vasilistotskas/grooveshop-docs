@@ -83,10 +83,11 @@ Consent Mode's `security_storage` is not offered (storefront #721): the Google
 tag's default keeps it `denied` and no update changes it, because Google's tags
 act only on `ad_storage`, `analytics_storage`, `ad_user_data` and
 `ad_personalization`. The `ncc_c` cookie holds the category list a decision was
-made on, and `runtime/cookies/plugin.ts` counts the decision only while that
-list is the configured one, so any change to the list asks every visitor again
-once. The removal of `security_storage` did, which also replaced every Accept
-that had granted it without the banner naming it.
+made on, and a decision counts only while that list is the configured one
+(`runtime/cookies/methods.ts: isConsentCurrent`, the one rule the app's plugin
+and the server's signup proxy both apply), so any change to the list asks every
+visitor again once. The removal of `security_storage` did, which also replaced
+every Accept that had granted it without the banner naming it.
 
 `app/composables/useCookieControl.ts` is a thin accessor over the module's
 state. What matters downstream is two reactive values: `isConsentGiven`
@@ -462,8 +463,12 @@ declined ads is still counted in GA4.
 order-based one. The signup reaches Django through the storefront's proxy
 (`server/api/_allauth/app/v1/auth/signup.post.ts`), which forwards no browser
 cookies. `server/utils/signupConsent.ts: signupConsentHeaders` adds the
-consent instead, and only when the visitor's `ncc_e` consent cookie lists
-`ad_storage`:
+consent instead, and only when the visitor's decision is current
+(`isConsentCurrent`, against the build's own categories, which
+`modules/cookies.ts` hands the server as the `#cookie-control-options` virtual
+module) and its `ncc_e` consent cookie lists `ad_storage`. A grant saved while
+the banner named other categories sends nothing, whether or not the browser has
+cleared it yet:
 
 | Header | Value |
 |---|---|
@@ -679,6 +684,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | The signup's consent and Meta headers to Django, and the proxy that sends them |
+| `grooveshop-storefront-ui-node-nuxt/runtime/cookies/methods.ts`, `modules/cookies.ts` | `isConsentCurrent`, the rule a saved decision is read with, and the banner's options handed to the server |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts`, `app/utils/auth.ts` | The browser leg of the signup event, and `isAccountCreated` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSuccess.ts` | The browser purchase events, each under its own consent |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
