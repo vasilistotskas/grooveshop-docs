@@ -11,13 +11,9 @@ name: Sync source docs
 # image (docker.yml, from the same pins), and the image tag is deployed by
 # moving the infra pin, as for every docs release.
 #
-# Triggers: a source repository announces a `docs/` change on main
-# (repository_dispatch `source-docs-changed`), an hourly sweep that catches
-# a missed or not yet configured announcement, and a manual run. A run whose
-# trees match the lock makes two API reads per source and stops.
+# Triggers: an hourly sweep and a manual run. A run whose trees match the
+# lock makes two API reads per source and stops.
 on:
-  repository_dispatch:
-    types: [source-docs-changed]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:

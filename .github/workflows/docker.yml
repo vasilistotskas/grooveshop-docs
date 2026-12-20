@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Explicit image tag for branch builds (e.g. v1.2.3-preview.1)"
+        description: "Explicit pre-release image tag for branch builds (e.g. v1.2.3-preview.1); a release tag is refused"
         required: true
         type: string
 
@@ -20,6 +20,19 @@ jobs:
       contents: read
       security-events: write
     steps:
+      # First, before anything is checked out, logged in to or pushed: a
+      # hand-run build may only publish a pre-release tag, so it can never
+      # overwrite the image of a release (vX.Y.Z).
+      - name: Validate the image tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if ! [[ "$IMAGE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9.]+$ ]]; then
+            echo "::error::image_tag must be a pre-release tag such as v1.2.3-preview.1 (matching ^v[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9.]+\$); got: ${IMAGE_TAG}"
+            exit 1
+          fi
+
       # Same side-by-side layout as ci.yml: the reference docs are synced
       # into the build context before the image is built, because the
       # sibling repositories are not reachable from inside `docker build`.
@@ -98,7 +111,7 @@ jobs:
             gro0ve/grooveshop-docs
             ghcr.io/${{ github.repository }}
           tags: |
-            type=ref,event=tag
+            type=ref,event=tag,enable=${{ github.event_name == 'release' }}
             type=raw,value=latest,enable=${{ github.event_name == 'release' }}
             type=raw,value=${{ inputs.image_tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
 

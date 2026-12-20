@@ -205,10 +205,9 @@ its tag is one of the five kustomize pins in both Argo files.
 The Django and media-stream reference pages under `/dev/*/reference` are
 copied from those repositories' `docs/`, as the docs repository's source list declares, at the
 commit `sources.lock.json` pins. `.github/workflows/sources.yml` keeps the
-pin current: hourly, on a `source-docs-changed` repository dispatch, or by
-hand, it reads each source's `main` (`scripts/source-lock.mjs resolve`),
-and when a `docs/` tree changed it builds the site with the new pins
-through the same gates as any push (`build.yml`) and commits them as a
+pin current: hourly or by hand, it reads each source's `main`
+(`scripts/source-lock.mjs resolve`), and when a `docs/` tree changed it builds
+the site with the new pins through the same gates as any push (`build.yml`) and commits them as a
 `docs(sources):` commit. That commit cuts a patch release, so a source
 docs change reaches a new image tag without a docs-repo edit; moving the
 image pin in the infra repository stays the deploy step, as for every
