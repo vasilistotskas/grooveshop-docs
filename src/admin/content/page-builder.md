@@ -164,7 +164,9 @@ The **Inside a blog post** page holds sections that show in the middle of every 
 2. Add its sections, like on any page.
 3. Publish.
 
-Each post shows them just before its main section heading nearest the middle of the article: a heading of the article's own text, at the first level under the post's title. A post shows no sections inside it when its text has no such heading, when the heading nearest the middle sits inside something else, such as a quote or a list, or when that heading is at the very start of the text. The sections of the **Blog post** page still show under it.
+Unless you choose the place in a post yourself (below), each post shows them just before its main section heading nearest the middle of the article: a heading of the article's own text, at the first level under the post's title. A post shows no sections inside it when its text has no such heading, when the heading nearest the middle sits inside something else, such as a quote or a list, or when that heading is at the very start of the text. The sections of the **Blog post** page still show under it.
+
+To choose the place in one post, open the post, put the cursor in its **Body** in the paragraph the sections should follow, and press **Place of the inside-the-article section**, the last button of the editor's toolbar (under **…** when the toolbar does not fit the window). A box with that label marks the place, and the post shows the sections there, wherever its headings are. A post has one such place: pressing the button in another paragraph moves it, and deleting the box takes the post back to the rule above. The box holds nothing of its own, so a save with text inside it is refused.
 
 ## Choose what a section lists
 
