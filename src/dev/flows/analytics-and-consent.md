@@ -27,7 +27,10 @@ layer says what the necessary cookies do and that, with consent, the store adds
 personalisation (its own browser storage, `personalization_storage`: the viewed
 products and the searches) and third-party cookies for statistics and
 advertising. **Accept** grants every optional category, and the first layer
-names what each of them is for. **Reject** (necessary only)
+names each group they fall into: personalisation, statistics and advertising.
+The advertising group is one switch in Settings too, and carries Google's three
+ad signals (`ad_storage`, `ad_user_data`, `ad_personalization`;
+`app/utils/cookieGroups.ts`). **Reject** (necessary only)
 and **Accept** (everything) have equal weight. The providers the store uses, the transfer outside the EU, the way to withdraw and the cookie policy
 sit behind its "Providers and transfers" disclosure. "Settings" opens
 `Cookie/Preferences.vue`, the same screen the footer's cookie entry opens: a
@@ -481,9 +484,12 @@ cleared it yet:
 programmatic one, returns early. It fails closed because there is no order to
 carry a consent snapshot. Its `event_source_url` is the store's signup page in
 the request's language. The browser leg (`app/composables/useAllAuthAuthentication.ts`)
-sends its event id to Django only under the same rule, `useConsentGranted('ad_storage')`
-(a current decision that allows advertising), so the browser and the signup
-proxy never read the decision differently. The browser leg fires when the
+sends its event id to Django only under `useConsentGranted('ad_storage')`. That
+reads the tab's own copy of the decision, which `runtime/cookies/plugin.ts` takes
+from the consent cookies once, when the page loads; the signup proxy reads the
+cookies again on the request. So a tab that loaded before a rejection made in
+another tab still sends its id, and the proxy drops it with every other header:
+the proxy's reading is the one Django gets. The browser leg fires when the
 account is created: a 2xx, or the 401 whose pending flow is
 `verify_email`, which is what a signup answers while email verification is
 mandatory (`app/utils/auth.ts: isAccountCreated`). Its `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
@@ -688,6 +694,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | The signup's consent and Meta headers to Django, and the proxy that sends them |
 | `grooveshop-storefront-ui-node-nuxt/runtime/cookies/methods.ts`, `modules/cookies.ts` | `isConsentCurrent`, the rule a saved decision is read with, and the banner's options handed to the server |
+| `grooveshop-storefront-ui-node-nuxt/runtime/cookies/plugin.ts` | The tab's copy of the decision, read from the consent cookies once when the page loads |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts`, `app/utils/auth.ts` | The browser leg of the signup event, and `isAccountCreated` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSuccess.ts` | The browser purchase events, each under its own consent |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
