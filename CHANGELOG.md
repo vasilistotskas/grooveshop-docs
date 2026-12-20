@@ -1,3 +1,9 @@
+## [1.2.374](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.373...v1.2.374) (2026-12-20)
+
+### Bug Fixes
+
+* **deps:** nginx 1.30.9 for the image, from the nginx/ registry names… ([#290](https://github.com/vasilistotskas/grooveshop-docs/issues/290)) ([543f47e](https://github.com/vasilistotskas/grooveshop-docs/commit/543f47eeb3bb510eee951c5bad56f26cddc6f1f0)), references [vasilistotskas/grooveshop-infrastructure#370](https://github.com/vasilistotskas/grooveshop-infrastructure/issues/370)
+
 ## [1.2.373](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.372...v1.2.373) (2026-12-19)
 
 ## [1.2.372](https://github.com/vasilistotskas/grooveshop-docs/compare/v1.2.371...v1.2.372) (2026-12-19)
