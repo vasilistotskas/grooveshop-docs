@@ -72,8 +72,8 @@ leaves out is the volume's own `lost+found` at its root, which the filesystem
 creates, owned by root and closed to the app's user, and which no dump is
 written to. After filesystem damage, `fsck` can put a recovered file there, a
 dump among them; the cleanup does not reach it, so whoever repairs the volume
-looks in `lost+found` and deletes what it holds. It runs on its own, never chained to the dump, so a
-week of failed dumps does not keep the older ones. 02:00 Athens is before the
+looks in `lost+found` and deletes what it holds. It runs on its own, never
+chained to the dump, so a week of failed dumps does not keep the older ones. 02:00 Athens is before the
 01:30 UTC off-site copy in winter and in summer (03:30 and 04:30 Athens), so
 anything already older than seven days at 02:00 is removed first; a file
 written after 02:00 Athens — including the nightly 03:00 dump — is still under
