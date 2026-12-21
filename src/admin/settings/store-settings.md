@@ -122,7 +122,7 @@ From then on, every link in your texts that leads to another site opens in a new
 1. Open the setting `DISPATCH_CUTOFF`.
 2. Enter the time as HH:MM, for example `14:00`. The default is `15:00`.
 
-An order placed before this time on a working day ships the same day. After it, or on a weekend or public holiday, it ships the next working day. The estimated delivery date and the "order before…" line on the store come from this. Empty means every order on a working day ships that day.
+An order placed before this time on a working day ships the same day. After it, or on a weekend or public holiday, it ships the next working day. The estimated delivery date (on the product page and on each new order) and the "order before…" line on the store come from this. The date needs **Delivery Days (max)** on the shipping rate: a rate without it gives the order no date. Empty means every order on a working day ships that day.
 
 ### Run the store without customer accounts
 
@@ -156,8 +156,9 @@ Defaults are the values a new store starts with. Amounts are in euros.
 | `PRODUCT_REVIEWS_PURCHASE_REQUIRED` | Only someone who bought the product can review it. Off: any signed-in customer can. A buyer's review always carries the verified-purchase badge. Switch it off if you want more reviews early on. | on |
 | `ACCOUNT_REVIEWS_ENABLED` | The "My reviews" page in the customer's account. Does not affect reviews on product pages. | on |
 | `BLOG_COMMENTS_ENABLED` | Comments and likes under blog posts. | on |
+| `BLOG_FAQ_FIRST_OPEN_ENABLED` | In a blog article, the first answer of the first FAQ block is open when the page loads. The other answers stay closed. | off |
 | `FAVOURITES_ENABLED` | Favourites: the hearts, the favourites page, and the notifications in the customer's account when a favourite drops in price or is back in stock (no emails: those are [Product alerts](/admin/customers/product-alerts)). | on |
-| `NEWSLETTER_ENABLED` | Newsletter subscriptions: the customer's account page, the footer form and the box on the sign-up form. Off hides all of them. A page with a newsletter sign-up section of the page builder does not show the footer form as well. Unsubscribe links in emails already sent always work. | on |
+| `NEWSLETTER_ENABLED` | Newsletter subscriptions: the customer's account page, the footer form, the box on the sign-up form and the box at checkout. Off hides all of them. A page with a newsletter sign-up section of the page builder does not show the footer form as well. Unsubscribe links in emails already sent always work. | on |
 | `FEEDBACK_ENABLED` | The store's feedback page. | on |
 | `PRODUCT_ALERTS_ENABLED` | The "notify me" alerts for back in stock or price drop, and their emails. | on |
 | `PRICE_HISTORY_ENABLED` | The **Price history** button beside the rating on product pages. It opens how the price has changed over time, with the change and the lowest and highest price. It shows only prices the store already published. | on |

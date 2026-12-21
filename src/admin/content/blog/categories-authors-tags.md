@@ -28,6 +28,13 @@ Blog categories are separate from product categories, and blog tags are separate
 4. Pick an **Icon** if the category should show one. The list holds the icons the page builder offers, each by its name. Where a category has an icon, the store shows it instead of the image in the blog's category rail, on the blog's category list pages, in the **Blog categories** tiles of a page and, in store designs whose header menu shows category pictures, in that menu. Every design draws it in its own colours. A category without an icon shows its image. If the storefront can't be reached for a moment, the **Icon** list is greyed out; the rest of the category still saves.
 5. Save. To change the order, drag the rows in the list.
 
+### Write a category's intro, footer and search-engine texts
+1. Open the category. Under **Content**, write the **Intro text** (shown above the category's posts) and the **Footer text** (shown below them, for example tips or frequently asked questions), in every language. Both are formatted text. The short **Description** stays as it is: the places that list the category still show it.
+2. Open **SEO** (it starts collapsed) and fill **Seo Title** (up to 70 characters), **Seo Description** (plain text, up to 300 characters) and **Seo Keywords** (up to 255 characters), in every language.
+3. Save.
+
+The category's own page in the store uses the title and the description for search engines and shows the intro above the posts and the footer below them. The category lists, and the category shown on a post, carry only the name and the description.
+
 ### Add an author
 1. The author needs a user account. If they have none, create it first; see [Customers & addresses](/admin/customers/users-and-addresses).
 2. Open <span class="sidebar-path">Content → Blog → Blog Authors</span> and click **Add**.

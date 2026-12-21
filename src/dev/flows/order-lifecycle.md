@@ -1133,6 +1133,42 @@ flight. See [Checkout & payment](/flows/checkout-and-payment).
   and `_load_order` drops guest orders silently; the email goes to
   `order.email` regardless.
 
+## A guest's orders join the account that verifies the address
+
+A guest order has `Order.user` empty and the email it was placed with. When an
+account proves it owns that address, `order.guest_claim.claim_guest_orders`
+attaches the guest orders placed with it to the account, through
+`user.services.mailbox_proof` (allauth's `email_confirmed`, and for a provider
+signup `SocialAccountAdapter.save_user`), as guest newsletter subscriptions are
+(`claim_guest_subscriptions`).
+
+- **Only a verified address**, only orders with no account (an owned order never
+  moves), the store's own table, soft-deleted rows too, the address compared
+  ASCII case aside. Staff marking an address verified in the admin attaches
+  nothing.
+- **An address added to an account that already has a verified one** brings its
+  guest orders only when that account's own signed-in session added it and now
+  verifies it. Until then it opens no account (`mailbox_proof.opens_account`: no
+  reset link, no sign-in code, no provider sign-in). The first verified address
+  of an account always brings them; unless the session that verifies it also
+  created the account, the account then belongs to the mailbox owner (every earlier
+  way in ends).
+- **A link, nothing else**: one `UPDATE` of `user` and `updated_at`, no `save()`,
+  so no email, notification, loyalty points or redemption.
+- **From then on it is an account holder's order**: `Order.served_as_guest` is
+  false on a store with customer accounts, so the uuid link in its emails
+  (`/checkout/success/{uuid}`), `POST /order/lookup` by number and email and the
+  withdrawal by number and email stop opening it and ask for a sign-in; later
+  events (status, refund, completion) treat it as the account's.
+- **Orders placed as a guest later stay guest orders** when the address is
+  already verified on an account.
+- The order admin shows `user` read-only, so a form opened before a claim cannot
+  write the empty owner back.
+
+The storefront's thank-you page offers a signed-out buyer an account with the
+order's email prefilled, and checkout an unticked newsletter box (double opt-in,
+shown while the store's newsletter feature is on).
+
 ## Failure modes
 
 - **Order stuck at PROCESSING with a voucher.** The carrier reported a
@@ -1298,6 +1334,7 @@ flight. See [Checkout & payment](/flows/checkout-and-payment).
 | `grooveshop-django-api/src/order/webhooks/stripe/payments.py`, `grooveshop-django-api/src/order/webhooks/stripe/checkout.py`, `grooveshop-django-api/src/order/webhooks/stripe/disputes.py` | The other Stripe receivers, beside `refunds.py` |
 | `grooveshop-django-api/src/order/webhooks/stripe/lookup.py` | `_locked_order_for_stripe_intent` |
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
+| `grooveshop-django-api/src/order/guest_claim.py`, `grooveshop-django-api/src/user/services/mailbox_proof.py` | `claim_guest_orders`; what a proven address hands over, `opens_account` |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones (in `fiscal.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
 | `grooveshop-django-api/src/order/tasks/fiscal.py` | `generate_order_invoice` and `set_receipt_deferred` |

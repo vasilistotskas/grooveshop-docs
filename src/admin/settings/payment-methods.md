@@ -28,7 +28,7 @@ Filters: **Active**, **Payment Type**, cost and threshold ranges, dates. The sea
 
 ### The payment method page
 
-- **General**: **Active**, the order, **Key** (which method this is; the name customers see comes with it, in every language), **Icon**, **Description** and **Payment Instructions**.
+- **General**: **Active**, the order, **Key** (which method this is; the name customers see comes with it, in every language), **Icon**, **Description**, **Payment Instructions** and **Confirmation Note**.
 - **Payment**: **Provider Code**, **Settlement** (how the money is collected), **Cost**, **Free Threshold** and **Effective Cost**.
 - **Payment-method exclusions**: rows that hide this method for one courier, shipping kind and, if you choose, one country.
 
@@ -49,6 +49,13 @@ The storefront shows the change straight away, either way.
 1. Open the bank-transfer method, tab **General**.
 2. In **Payment Instructions**, write the IBAN, the beneficiary and what the customer should write as the payment reference, in each language.
 3. The customer gets these instructions in the "order received" email.
+
+### Add a note to the order confirmation
+1. Open the method, tab **General**.
+2. In **Confirmation Note** write the text, in each language, for example "The receipt comes with the parcel".
+3. Save.
+
+The note is printed in the order confirmation email, whether the customer gets the "order received" or the "payment confirmed" one, right after the block with the order number, date and status, and it is shown on the thank-you page after checkout. It is shown for every payment method and every payment state. A method with an empty note prints nothing. It is separate from the **Payment Instructions**, which are emailed only when the customer still has to pay.
 
 When the transfer arrives, mark the order paid with **Confirm payment received** on its page; see [Orders](/admin/sales/orders#a-bank-transfer-has-arrived).
 
@@ -72,6 +79,7 @@ The same rows can be edited from the courier's page under [Shipping providers](/
 
 - **Viva Wallet is the main card provider and Stripe the second one.** Both use your own store's accounts.
 - **Payment instructions are emailed only when the customer still has to act**: for a bank transfer (with a line asking for the order number as the payment reference) and for BoxNow's pay-on-the-go. A card payment or cash to the courier needs none.
+- **The product page shows the marks of your active payment methods** under a "secure payment" line. Switching a method off with **Active** removes it from there as well as from checkout.
 - **Cash on delivery and BoxNow pay-on-the-go are different methods**, even though both are paid on delivery: one is cash to a courier, the other a payment link from the locker company. Keep both.
 - **Each method is offered only with couriers that can collect that way.** For example, cash on delivery is never offered for a BoxNow locker.
 - **Card disputes** are handled on the order. See [Refunds and disputes](/admin/sales/refunds-and-disputes#card-disputes).

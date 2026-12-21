@@ -47,7 +47,7 @@ Example: the zone "Greece" (whole country) delivers home for €3.50, and the zo
 2. On the courier's line, change **Price**, **Free Shipping Threshold** or **Max Weight (grams)**.
 3. Save. Checkout uses the new values straight away.
 
-Example: **Price** €3.50 and **Free Shipping Threshold** €50. A cart with €42 of products pays €3.50 shipping. If the customer adds another product and reaches €55, shipping becomes free. The threshold is measured on the products after discounts, without shipping.
+Example: **Price** €3.50 and **Free Shipping Threshold** €50. A cart with €42 of products pays €3.50 shipping. If the customer adds another product and reaches €55, shipping becomes free. The threshold is measured on the products after discounts, without shipping. While the cart is short of it, the cart's free-shipping notice shows a progress bar toward the threshold.
 
 ### Set a delivery time
 
@@ -55,6 +55,8 @@ Example: **Price** €3.50 and **Free Shipping Threshold** €50. A cart with �
 2. Save. Checkout shows the customer the delivery time, and every new order gets an estimated delivery date.
 
 The date counts from the day the parcel leaves, working days only (no weekends or Greek public holidays). The latest time an order still leaves the same day is the `DISPATCH_CUTOFF` setting under <span class="sidebar-path">Settings → Store Settings</span>.
+
+**The date on the product page.** Under the price, the product page shows an "estimated delivery by" line with the date of the cheapest delivery that can carry the product, counted for an order placed now. It appears only when that courier line has **Delivery Days (max)** filled in: a line with no days shows no date, and the store never makes one up. The date is the day the parcel leaves plus those working days. It is an estimate, not a promise, and it changes when the day the parcel would leave ends: at the `DISPATCH_CUTOFF` time of that day or, when the setting is empty, at its midnight. If the stored `DISPATCH_CUTOFF` is not a valid HH:MM time, no date is shown.
 
 ### Charge more for some regions (the islands)
 
