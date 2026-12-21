@@ -500,10 +500,14 @@ is sent:
 | `collected_on_delivery` | the pay-way is collected on delivery (`COURIER_CASH`, `CARRIER_TERMINAL`) | the opening without "waiting for payment" |
 | `payment_instructions` | not paid, and the settlement is `OFFLINE_TRANSFER` or `CARRIER_TERMINAL` | "How to complete your payment" with `PayWay.instructions` |
 | `payment_reference_needed` | not paid, and the settlement is `OFFLINE_TRANSFER` | the "include your order number in the payment reference" line |
+| `confirmation_note` | the pay-way's `PayWay.confirmation_note` is not empty, whatever the settlement and the payment state (both `order_received` and `order_payment_confirmed` carry it, though a shopper gets one of them) | a card right after the order block (number, date, status), before "How to complete your payment"; the text email prints it before the shipping address; the thank-you page shows it too |
 | `expects_payment_confirmation` | not paid, and the pay-way is not collected on delivery | the promise of a second email; COD stays Pending until the carrier pays out, so it gets none |
 
 Cash or card to the courier needs nothing from the shopper and gets no
-instructions. Every order-received email ends with the line saying the
+instructions. `confirmation_note` is not "how to pay", so it is built apart
+(`order.emails._pay_way_rich_text(pay_way, "confirmation_note")`, HTML with its
+relative links resolved on the store, text with tags stripped) and an emptied
+note prints no card. Every order-received email ends with the line saying the
 store will email as the order progresses. The subject is
 `Order Received - #{order_id}` («Λάβαμε την Παραγγελία σας! — #…» in
 Greek). `tests/integration/order/test_received_email_wording.py` pins each

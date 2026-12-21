@@ -397,6 +397,25 @@ ships nowhere or no delivery it offers can take the product; a missing or
 inactive product is a 404. It is not a field of the product, which would
 tie the product cache to every rate and promotion.
 
+**The delivery date.** The estimate also carries `estimatedDelivery`, the
+latest day the cheapest delivery is expected for a parcel sent now, and
+`estimatedDeliveryValidUntil`, the moment that stops holding; both are `null`
+together. `ShippingService.product_shipping_from` takes them from
+`shipping.delivery.store_estimated_delivery(cheapest.rate, timezone.now())`:
+the dispatch day is the placement day when the order lands before
+`DISPATCH_CUTOFF` (store local time) on a business day, else the next business
+day (Monday to Friday without Greek public holidays: `greek_holidays`, Orthodox
+Easter included), and the date is that day plus the rate's `delivery_days_max`
+business days. A rate with no `delivery_days_max` gives `null`: no default is
+invented. An unreadable stored `DISPATCH_CUTOFF` also gives `null` and is logged
+(`store_estimated_delivery`), so the shipping price is still served. An empty
+cutoff means no cutoff. The date moves with the clock, so `ProductShippingView`
+states a `max-age` cut to `estimatedDeliveryValidUntil`
+(`product_shipping_max_age`: the dispatch day's cutoff, or its midnight with none),
+and a `DISPATCH_CUTOFF` edit purges `shipping` through the `settings` surface.
+On the storefront it is the line "Εκτιμώμενη παράδοση έως …" under the price,
+beside the marks of the store's active pay ways under "Ασφαλής πληρωμή".
+
 The Django view (`ProductShippingView`) is cached by `@cache_methods`, and
 the storefront's route by Nitro under the name `shipping.product`, per store
 and product. Three surfaces purge both, since three kinds of edit move the
@@ -1526,6 +1545,8 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping/interfaces.py` | `ShippingCarrierInterface` (including `can_cancel_shipment` and `checkout_fields`), `_REGISTRY`, `register_provider`, `providers_by_field_rank` |
 | `grooveshop-django-api/src/shipping/urls.py`, `grooveshop-django-api/src/shipping/webhook_urls.py`, `grooveshop-django-api/src/shipping_boxnow/webhook_urls.py` | Every registered carrier's `api_urlconf` and `webhook_urlconf`, mounted by `src/urls/__init__.py` |
 | `grooveshop-django-api/src/shipping/demo.py` | `ShipmentRow` and `event_times`, what each carrier's `demo.py` writes a demo shipment from |
+| `grooveshop-django-api/src/shipping/delivery.py` | `DeliveryEstimate`, `greek_holidays`, `dispatch_date`, `dispatch_day_ends`, `estimated_delivery`, `store_estimated_delivery`, `configured_cutoff` |
+| `grooveshop-django-api/src/shipping/views.py` | `ProductShippingView`, `product_shipping_max_age` |
 | `grooveshop-django-api/src/shipping/services.py` | `ShippingService` dispatcher, `active_rate`, `quote`, `assert_available`, `shippable_country_codes`, `resolve_home_delivery_provider`, `available_options`, `free_shipping_info`, `free_threshold_rates`, `initial_country_code`, `sanitize_delivery_notes`, `cancel_shipment`, `can_cancel_shipment` |
 | `grooveshop-django-api/src/shipping/exceptions.py` | `ShippingUnavailableError`, `ShippingRegionUnavailableError`, `ShippingWeightExceededError`, `CarrierError`, `CarrierUnavailableError`, `CarrierBusyError` |
 | `grooveshop-django-api/src/shipping/api_errors.py` | `CarrierUnavailable` (503 `carrier_unavailable`), `CarrierBusy` (409 `carrier_request_in_progress`), `unanswered` |

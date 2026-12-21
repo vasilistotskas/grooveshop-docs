@@ -259,8 +259,15 @@ flowchart TD
   echoes `countryCode`. A promotion route holds in every country.
 - **Shape.** `free`, `source` (`threshold` or `promotion`), exactly one of
   `remainingAmount` and `remainingQuantity` while not free, `threshold` (what
-  a meter fills to; `null` for a units route or a waiving promotion), and
-  `null` for the whole field when the cart has no route at all.
+  a meter fills to; `null` for a units route or a waiving promotion),
+  `progress` (how far along the chosen route the cart is, `0` to `1`, four
+  decimal places half-up, `1` once `free`, from the same numbers as
+  `remainingAmount` or `remainingQuantity`: threshold minus remaining over
+  threshold for an amount, `min_quantity` minus remaining over `min_quantity`
+  for a promotion's units; `src/order/checkout/shipping_quote.py: _progress_ratio`),
+  and `null` for the whole field when the cart has no route at all. The
+  storefront's notice draws a progress bar from it for a threshold, a
+  promotion's minimum subtotal and its minimum quantity alike.
 - **The storefront** renders it in both designs: `Shipping/FreeShippingNotice`
   (the default's cart page, drawer and product page) and webside's
   `Shipping/FreeShippingNotice` on its cart page. `/shipping/free-shipping-info`

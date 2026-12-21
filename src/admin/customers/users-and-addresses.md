@@ -91,7 +91,7 @@ If a customer loses their phone and has no recovery codes, you cannot help them 
 - **The Permissions tab** has switches that grant access to the admin. They are locked for store roles. Add your staff on [Roles & team](/admin/getting-started/roles-and-team).
 - **Loyalty points** show on the **Loyalty & Engagement** tab but cannot be changed here. Ask the platform team to add or remove points by hand. See [Loyalty](/admin/customers/loyalty).
 - **Customer emails** go out in the language the customer chose on the store. That choice is not shown on this screen.
-- **Guest orders** have no customer account. You find them only under [Orders](/admin/sales/orders).
+- **Guest orders** have no customer account. You find them only under [Orders](/admin/sales/orders). Once a customer proves the email address of a guest order, the order moves to their account and shows under that customer; see [Orders](/admin/sales/orders). An address you only mark as verified yourself in the admin moves nothing.
 - **Deleting an account:** the customer deletes their own account from the store. See [Data export (GDPR)](/admin/customers/data-exports).
 
 ## Related
