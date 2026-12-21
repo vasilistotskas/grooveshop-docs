@@ -66,8 +66,14 @@ Retention is one rule for the whole volume: the `cleanup-old-backups` entry
 runs `cleanup_old_backups` (`src/core/tasks.py`) every day at 02:00 Athens time
 (`SCHEDULE_PRESETS["daily_2am"]`) and deletes every file under `backups/`, in
 any folder, whose modification time is more than `DATABASE_DUMP_RETENTION_DAYS`
-(7) days before that run. It runs on its own, never chained to the dump, so a
-week of failed dumps does not keep the older ones. 02:00 Athens is before the
+(7) days before that run. A folder it cannot list fails the run, so an
+unreadable folder of dumps is never reported as cleaned; the one folder it
+leaves out is the volume's own `lost+found` at its root, which the filesystem
+creates, owned by root and closed to the app's user, and which no dump is
+written to. After filesystem damage, `fsck` can put a recovered file there, a
+dump among them; the cleanup does not reach it, so whoever repairs the volume
+looks in `lost+found` and deletes what it holds. It runs on its own, never
+chained to the dump, so a week of failed dumps does not keep the older ones. 02:00 Athens is before the
 01:30 UTC off-site copy in winter and in summer (03:30 and 04:30 Athens), so
 anything already older than seven days at 02:00 is removed first; a file
 written after 02:00 Athens — including the nightly 03:00 dump — is still under
