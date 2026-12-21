@@ -122,7 +122,7 @@ From then on, every link in your texts that leads to another site opens in a new
 1. Open the setting `DISPATCH_CUTOFF`.
 2. Enter the time as HH:MM, for example `14:00`. The default is `15:00`.
 
-An order placed before this time on a working day ships the same day. After it, or on a weekend or public holiday, it ships the next working day. The estimated delivery date (on the product page and on each new order) and the "order before…" line on the store come from this. Empty means every order on a working day ships that day.
+An order placed before this time on a working day ships the same day. After it, or on a weekend or public holiday, it ships the next working day. The estimated delivery date (on the product page and on each new order) and the "order before…" line on the store come from this. The date needs **Delivery Days (max)** on the shipping rate: a rate without it gives the order no date. Empty means every order on a working day ships that day.
 
 ### Run the store without customer accounts
 
