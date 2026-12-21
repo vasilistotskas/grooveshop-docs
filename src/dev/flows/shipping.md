@@ -426,10 +426,12 @@ weight or size) and `promotions`. The names are
 The storefront's entry lives five minutes and is never served stale
 (`swr: false`, `server/api/shipping/product/[product_id].get.ts`), because
 the answer's `estimatedDelivery` holds only until
-`estimatedDeliveryValidUntil`; what a cached copy or a cached product page
-still holds past that moment, `useProductAssurances` hides by the visitor's
-clock after mount (server render and hydration agree) and asks Django once
-for a fresh answer.
+`estimatedDeliveryValidUntil`: an answer whose date stops holding within
+those five minutes is answered `no-store`, which Nitro does not keep, so no
+entry outlives its date. A product page rendered or cached before that
+moment still shows the date; `useProductAssurances` hides it at that moment
+by the visitor's clock (a timer set after mount, so server render and
+hydration agree) and asks Django once for the next one.
 
 On the storefront, `useProductAssurances(productId)` puts the line on the
 delivery row: "Μεταφορικά από 1,99 € · δωρεάν άνω των 39,90 €", the price
