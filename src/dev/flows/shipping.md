@@ -423,6 +423,13 @@ answer: `shipping` (a rate or a provider), `products` (the product's price,
 weight or size) and `promotions`. The names are
 `PRODUCT_SHIPPING_VIEW` and `PRODUCT_SHIPPING_HANDLER` in
 `src/shipping/cache_surfaces.py`. A live ACS price can move within the TTL.
+The storefront's entry lives five minutes and is never served stale
+(`swr: false`, `server/api/shipping/product/[product_id].get.ts`), because
+the answer's `estimatedDelivery` holds only until
+`estimatedDeliveryValidUntil`; what a cached copy or a cached product page
+still holds past that moment, `useProductAssurances` hides by the visitor's
+clock after mount (server render and hydration agree) and asks Django once
+for a fresh answer.
 
 On the storefront, `useProductAssurances(productId)` puts the line on the
 delivery row: "Μεταφορικά από 1,99 € · δωρεάν άνω των 39,90 €", the price
