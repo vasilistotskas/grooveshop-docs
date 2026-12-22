@@ -52,7 +52,7 @@ A **Unit Price** written as "€10.00 → €12.40" is the price before VAT, the
 1. In the filters choose **Cart Type → Abandoned Carts**.
 2. The **Total** column shows what each cart is worth.
 
-The platform emails signed-in customers about an abandoned checkout on its own (see below). There is no "send a reminder" button here.
+The store can email shoppers about a checkout they left, on its own (see [Cart reminders](#cart-reminders) below). There is no "send a reminder" button here.
 
 ### Find shoppers stuck at the card payment
 1. In the filters choose **Checkout → Checkout started, awaiting payment**.
@@ -62,13 +62,45 @@ The platform emails signed-in customers about an abandoned checkout on its own (
 1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `CART_ABANDONED_HOURS`.
 2. Enter the number of hours without activity, and save. The **Activity** column and the **Abandoned Carts** filter follow it.
 
+## Cart reminders
+
+A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
+
+### Turn them on
+
+1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `CHECKOUT_ABANDONMENT_REMINDER_HOURS`.
+2. Enter the hours after the checkout visit at which to write, as a list: `[1, 24]` sends one email after an hour and one after a day. Up to five whole numbers from 1 to 168, each larger than the one before.
+3. Save. To stop the reminders, enter `[]`.
+
+Until then nothing is recorded about checkout visits, so shoppers who left before you turned them on get nothing.
+
+### Who gets them
+
+| Shopper | Gets reminders when |
+|---|---|
+| Signed in | They have bought from your store before (paid or received, not cancelled or returned), or they are subscribed to your newsletter. |
+| Not signed in | They ticked the reminder box at checkout. |
+
+Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not.
+
+### What the shopper sees
+
+With reminders on, a shopper who is not signed in sees an optional box under the email field at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. The email explains why it came and lets them unsubscribe. Its link brings them back to the cart; a signed-in customer is asked to sign in first.
+
+### Good to know
+
+- **Ordering ends the reminders.** So does ordering from another device.
+- **Only what can still be bought is shown.** A product you withdrew or that is short of stock is left out. If nothing is left, no email goes out.
+- **One series per guest address in 30 days**, unless they ordered in between, because somebody can type another person's address.
+- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. Changing the list never sends an earlier reminder late.
+- **A store that does not want them** can also switch the email off under <span class="sidebar-path">Settings → Emails</span>.
+
 ## Things to know
 
 - **Prices in a cart are live.** The unit price is the product's price right now, so a price change shows here at once.
 - **Wholesale carts show retail prices here.** Customer-group prices are applied when the store loads the cart for an approved business customer, not on this screen. See [Customer groups & price lists](/admin/customers/groups-and-price-lists).
 - **Avoid editing a customer's cart.** The customer is not told about your change. Removing a product you no longer sell is the only edit worth making.
 - **Guest carts are deleted automatically.** Empty guest carts are deleted after `ABANDONED_CART_CLEANUP_DAYS` days without activity (7), and every guest cart after `OLD_GUEST_CART_CLEANUP_DAYS` days (30). Customer carts are never deleted.
-- **Abandoned-checkout emails** go once a day to signed-in customers who reached checkout but never ordered, `CHECKOUT_ABANDONMENT_HOURS` hours later (2). Each customer gets one per abandoned checkout. Guests never get it, and neither does a customer who unsubscribed from these emails or from all marketing emails (see [Newsletter subscriptions](/admin/customers/subscriptions)).
 - **A cart does not hold stock.** Stock is held only once checkout starts, for a limited time (see [Orders](/admin/sales/orders#what-happens-automatically)).
 - **A cart survives the card payment page.** If a shopper goes to Viva Wallet or Stripe and comes back without paying, the cart is still there. It empties only once the payment succeeds, or straight away for cash on delivery.
 - **Hiding the cart.** A store that is not selling yet can hide the cart from its storefront with `CART_ENABLED`. This screen keeps working.

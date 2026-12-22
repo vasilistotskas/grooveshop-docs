@@ -59,6 +59,7 @@ One file (JSON format) with only the customer's own data:
 - loyalty points and their history
 - searches they made while signed in
 - their current cart
+- checkout reminders still waiting for them, and the record of their consent to them
 
 Other people's data is never included.
 
