@@ -231,6 +231,7 @@ Shipping costs, free-shipping thresholds and countries are not here. They are th
 | Setting | What it does | Default |
 |---|---|---|
 | `ACS_DYNAMIC_PRICING_ENABLED` | ACS works out the shipping cost at checkout. If ACS does not answer, the normal rate is charged. | off |
+| `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` | When your staff download one ACS voucher, it is marked printed. Off: only the bulk label printing marks vouchers. A customer's own download never does. See [ACS Courier](/admin/shipping/acs#print-the-labels). | on |
 
 ### Orders & Checkout
 
@@ -245,7 +246,7 @@ Shipping costs, free-shipping thresholds and countries are not here. They are th
 | `ORDER_ONLINE_PAYMENT_MAX_HOLD_MINUTES` | The longest an online-payment order may hold its stock in total, from when it was placed. A new payment link (a retry) can move the expiry later, never past this; after it the customer orders again from their cart. At least the hold above, and at least 31. | 60 |
 | `ORDER_UNPAID_ONLINE_ALERT_THRESHOLD` | When this many online-payment orders wait for their payment at once, the platform team gets a warning: that many unpaid orders hold stock other shoppers cannot buy. 0 turns it off. | 25 |
 | `ORDER_FOLLOW_UP_DAYS` | After how many days without delivery an order goes into **Orders to follow up**. 0 turns it off. | 7 |
-| `CHECKOUT_ABANDONMENT_REMINDER_HOURS` | The hours after a checkout visit at which a reminder email goes out, as a list such as `[1, 24]`. `[]` keeps reminders off. See [Cart reminders](/admin/sales/carts#cart-reminders). | `[]` |
+| `CHECKOUT_ABANDONMENT_REMINDER_HOURS` | The hours after a checkout visit at which a reminder email goes out, as a list such as `[1, 24]`. `[]` keeps reminders off. Do not switch them on yet: see [Cart reminders](/admin/sales/carts#cart-reminders). | `[]` |
 | `REVIEW_REQUEST_DELAY_DAYS` | After how many days from delivery a customer gets one email asking them to review the products they have not reviewed yet. 0 turns it off. See [Reviews](/admin/catalog/reviews). | 0 |
 | `CART_ABANDONED_HOURS` | After how many hours without activity a cart counts as abandoned in the **Carts** list. | 24 |
 | `ABANDONED_CART_CLEANUP_DAYS` | After how many days empty guest carts are deleted. | 7 |
@@ -297,6 +298,19 @@ See [Messages & feedback](/admin/customers/messages-and-feedback).
 | Setting | What it does | Default |
 |---|---|---|
 | `ADMIN_LOG_RETENTION_DAYS` | After how many days an entry of the admin history (who added, changed or deleted what) is deleted. 0 keeps the whole history forever. | 730 |
+
+### Uploaded files
+
+| Setting | What it does | Default |
+|---|---|---|
+| `UNREFERENCED_FILES_DELETE_ENABLED` | A weekly check deletes uploaded files that nothing in the store has used for 60 days, for example a picture you replaced. Off, nothing is deleted. | off |
+
+What counts as use, and what to expect when you switch it on:
+
+- A file counts as used while anything in the store still names it: the image library, a text, a page or an older version of one, a record in the history. So a file you replaced can stay much longer than 60 days.
+- The 60 days are counted while the setting is off too. The first check after you switch it on can delete files right away.
+- A picture in an email sent long ago can show as broken once its file is deleted.
+- Invoices, receipts, files customers attached to messages and data exports are never touched.
 
 ### Other
 

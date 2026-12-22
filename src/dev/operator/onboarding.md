@@ -375,16 +375,16 @@ The template renders **five** Ingress objects
 
 | Ingress | Hosts / paths | Middleware chain | TLS secret |
 |---|---|---|---|
-| `<slug>-ingress-storefront` | apex + `www.`, `web` and `websecure` | redirect-https, security-headers, compress-responses | `<slug>-tls`, `<slug>-www-tls` |
-| `<slug>-ingress-api` | `api.`, `web` and `websecure` | redirect-https, rate-limit-api, security-headers, compress-responses | `<slug>-api-tls` |
+| `<slug>-ingress-storefront` | apex + `www.`, `web` and `websecure` | redirect-https, security-headers-storefront, compress-responses | `<slug>-tls`, `<slug>-www-tls` |
+| `<slug>-ingress-api` | `api.`, `web` and `websecure` | redirect-https, rate-limit-api, security-headers-backend, compress-responses, limit-api-body | `<slug>-api-tls` |
 | `<slug>-ingress-agent` | `/mcp`, `/.well-known/ucp`, `/.well-known/ard.json`, `/.well-known/ai-catalog.json`, `/feeds`, `/acp` on the apex, `websecure` | security-headers, rate-limit-agent, compress-responses | reuses `<slug>-tls` via SNI |
 | `<slug>-ingress-agent-chat` | `/chat` on the apex | security-headers, rate-limit-chat, compress-responses | reuses `<slug>-tls` |
 | `<slug>-ingress-contact-attachment` | `/api/contact/attachment` on the apex and `/api/v1/contact/attachment` on `api.` | security-headers, rate-limit-api, limit-attachment-body | reuses the certs above |
 
 `/chat` and the attachment upload are isolated into their own Ingress
 objects because a middleware chain applies to every router an Ingress
-generates — a tighter rate limit or a request-body ceiling has to be
-scoped to exactly one path.
+generates — a tighter rate limit or a tighter request-body ceiling has to
+be scoped to exactly one path.
 
 Three certificates per store: `<slug>-tls`, `<slug>-www-tls`,
 `<slug>-api-tls`.

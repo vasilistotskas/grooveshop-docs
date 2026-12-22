@@ -123,7 +123,7 @@ unwound.
 | Order confirmed | `order_confirmed`, once per order (`Order.confirmed_at`, never for a CANCELED order) → confirmation email, merchant new-order email, one toast (`notify_payment_confirmed_live` for an order paid online, `notify_order_created_live` otherwise), recommendation attach (`src/order/signals/handlers.py: handle_order_confirmed`, `src/recommendation/signals.py`) |
 | Payment failed | `payment_status=FAILED` and a history row. No email, no toast, no stock movement |
 | → PROCESSING | `order_paid` when already paid → cart clear, Meta CAPI Purchase. No customer email, no toast |
-| → SHIPPED | `order_shipped`, history row, `send_shipping_notification_email` (self-gates), SHIPPED toast, and the retail receipt: `generate_order_invoice` once for a RECEIPT order while `MYDATA_ENABLED` and `MYDATA_AUTO_SUBMIT` are on (`src/order/accounting/invoicing.py: receipt_issuable`; ΕΛΠ art. 13(a): issued at the start of the shipment), registered with myDATA (11.1) and only then emailed. That is the path of an order no carrier takes. A courier or locker order's receipt carries the movement of goods and was issued earlier, when its voucher or parcel was recorded (`order_shipment_dispatched` → `issue_receipt_for_pickup`, only once the store has set its dispatch point, `MYDATA_LOADING_*`; `src/order/accounting/movement.py`), so SHIPPED issues nothing new for it and instead emails the receipt it holds. Until the store sets the dispatch point, every receipt is issued here |
+| → SHIPPED | `order_shipped`, history row, `send_shipping_notification_email` (self-gates), SHIPPED toast, and the retail receipt: `generate_order_invoice` once for a RECEIPT order while `MYDATA_ENABLED` and `MYDATA_AUTO_SUBMIT` are on (`src/order/accounting/receipt_rules.py: receipt_issuable`; ΕΛΠ art. 13(a): issued at the start of the shipment), registered with myDATA (11.1) and only then emailed. That is the path of an order no carrier takes. A courier or locker order's receipt carries the movement of goods and was issued earlier, when its voucher or parcel was recorded (`order_shipment_dispatched` → `issue_receipt_for_pickup`, only once the store has set its dispatch point, `MYDATA_LOADING_*`; `src/order/accounting/movement.py`), so SHIPPED issues nothing new for it and instead emails the receipt it holds. Until the store sets the dispatch point, every receipt is issued here |
 | Tracking first set | `order_shipment_dispatched` → the same shipping email, which sends whichever condition completes second |
 | → DELIVERED | `order_delivered`, status email, DELIVERED toast, then the COMPLETED auto-advance for paid orders |
 | → COMPLETED | `order_completed` → loyalty points earned, status email, COMPLETED toast. Nothing is issued for an `INVOICE` order: invoices are issued by hand in timologio |
@@ -407,7 +407,7 @@ could not reconstruct.
 | `POST /api/v1/order-items/{id}/restock` (`src/order/views/item.py: restock`) and the **Restock returned items** detail action (`src/order/admin/order_status_actions.py: OrderStatusActionsMixin.restock_returned`, `RestockReturnedForm`) | Staff only, on a DELIVERED, COMPLETED or RETURNED order (`RETURN_HANDLING_STATUSES`). Puts returned units back in stock and records them on the line (`refunded_quantity`, `is_refunded`), both through `OrderItem.refund` (`src/order/models/item.py`), which the return dialog's restock switch calls too; when a reason is given, it is appended to `OrderItem.notes` (`Restock reason: <reason>`) under the line's row lock on every path. A refused restock answers 400 (logged at INFO) and an unexpected failure is a logged 500. It **moves no money**: a line's snapshot price is not what the customer paid for it (tax, shared discounts, shipping), so money is decided at order level |
 | Stripe `refund.created` / `refund.updated` (`src/order/webhooks/stripe/refunds.py: handle_stripe_refund_made`) | One REFUND per Stripe refund id (`re_...`), the key the in-app refund, the reconciliation lookup and `refund.failed` all use, so a refund is one row however it arrives. Whether it counts is read from Stripe's current state (`StripePaymentProvider.retrieve_refund`), never from the event: `succeeded` and `pending` book (`_ACCEPTED_REFUND_STATUSES`), anything else books nothing. A refund carrying our attempt key in `metadata.refund_attempt` settles exactly that attempt (`RefundAttempt.objects.with_provider_key`); one without it (a dashboard refund) settles the PENDING attempt of the same charge and amount, whatever its age, or is booked as a refund nobody claimed. A refund of a payment the ledger does not hold yet raises, so Stripe redelivers it. A Stripe error on the read propagates for the same reason |
 | Stripe `charge.refunded` (`handle_stripe_charge_refunded`) | Books no order refund: its cumulative `amount_refunded` names no refund. It only voids a purchased gift card once the refunds reach the purchase amount |
-| Stripe `refund.failed` and its siblings (`handle_stripe_refund_failed`) | Acts only on a refund Stripe NOW reports `failed` or `canceled` (`retrieve_refund`). One REFUND_REVERSAL keyed on the refund id, capped at what the ledger holds as refunded on that charge; `payment_status` derived again; a staff NOTE and the `ops.refund_failed` operational email (the store's switch). The refund's allocation is scaled down by everything reversed (`credit_allocation.free_reversed`): a credit not issued yet is issued for what stands, one already issued stays and is listed by the store dashboard until an accountant cancels it, and a refund the receipt was netted by leaves the receipt understated (see [Credit allocation](#credit-allocation)). The customer email, the gift-card credit and the points released stand |
+| Stripe `refund.failed` and its siblings (`handle_stripe_refund_failed`) | Acts only on a refund Stripe NOW reports `failed` or `canceled` (`retrieve_refund`). One REFUND_REVERSAL keyed on the refund id, capped at what the ledger holds as refunded on that charge; `payment_status` derived again; a staff NOTE and the `ops.refund_failed` operational email (the store's switch). The refund's allocation is scaled down by everything reversed (`credit_allocation.reversals.free_reversed`): a credit not issued yet is issued for what stands, one already issued stays and is listed by the store dashboard until an accountant cancels it, and a refund the receipt was netted by leaves the receipt understated (see [Credit allocation](#credit-allocation)). The customer email, the gift-card credit and the points released stand |
 | Viva event 1797 (`src/order/webhooks/viva/reversals.py: _handle_reversal_created`) | A refund made anywhere, the Viva dashboard included; see below |
 
 **`refund_order(order, amount=None, reason="", *, repayment_reference="", lines=(), include_shipping=False, reason_code="", retry_request_id=None)`**
@@ -434,7 +434,7 @@ books.
    `STORED_VALUE` (`src/order/models/refund_attempt.py`). A `PENDING` attempt,
    whatever its age, holds its amount back (`RefundAttempt.objects.live()`),
    so a second refund cannot take the same money; only a settled or declined
-   attempt lets go. Before any attempt is written, `credit_allocation.allocate_order`
+   attempt lets go. Before any attempt is written, `credit_allocation.allocation.allocate_order`
    decides the order's older unallocated sources, and the claim is refused
    while one stays undecided. The new attempts are then allocated over the
    receipt's VAT rates (`RefundService._allocate_claim`): for a bare amount,
@@ -587,7 +587,7 @@ flowchart TD
    remainder), so a line refunded in steps adds up to exactly its value.
    Shipping is split per rate the way `src/order/accounting/taxation.py: order_vat_lines`
    splits it, one piece per rate, and is refundable once. The payment fee is
-   not a line option. Each piece is a `credit_allocation.Piece` (kind, rate,
+   not a line option. Each piece is a `credit_allocation.pieces.Piece` (kind, rate,
    gross, line, units).
 2. **What a line has had back is value, not units**
    (`refund_lines.held_values`): the sum of its allocation rows of every
@@ -598,23 +598,23 @@ flowchart TD
    frees its units at once. `OrderItem.refunded_quantity` is a different
    count: units put back on the shelf. A goodwill refund holds no line.
 3. **Points** (`CreditAllocation.points`). A stored-value share keeps only
-   its gift-card part as room (`credit_allocation.scale_pieces`, with
+   its gift-card part as room (`credit_allocation.pieces.scale_pieces`, with
    `StoredValues.split_stored_value`) and the points part in `points`: never
    room, never credit, never read by `headroom`, `counting()` or the credit
    documents, but counted by `holding()`, so a line refunded in full partly
    in points is never offered again. Settling the share scales the points to
-   what came back (`credit_allocation.scale_points`).
+   what came back (`credit_allocation.records.scale_points`).
 4. **The claim** (`RefundService._claim_refund` → `_allocate_lines_claim`).
    Under the order lock the lines are locked in pk order and the pieces are
    laid over the refund's shares in order, the provider's charges first, then
-   gift cards and points (`credit_allocation.split_over_shares`), and stored
-   with each share (`credit_allocation.store`) before any provider is called.
+   gift cards and points (`credit_allocation.pieces.split_over_shares`), and stored
+   with each share (`credit_allocation.records.store`) before any provider is called.
    Every share of the request carries the same `RefundAttempt.request_id`.
 5. **Per-rate room.** Every rate of the pieces must fit its own headroom
-   (`credit_allocation.by_rate`, `first_short_rate`). A short rate is refused
+   (`credit_allocation.pieces.by_rate`, `first_short_rate`). A short rate is refused
    with "The receipt of this order holds only … at …% VAT" (a goodwill
    amount can still be made). When only a claim still PENDING keeps the rate
-   short (`credit_allocation.room_blockers`: it would fit with that claim
+   short (`credit_allocation.blockers.room_blockers`: it would fit with that claim
    released), the refusal is the waiting one instead
    (`RefundService._waiting_error`, "Another refund of this order is waiting
    for … to be settled"), naming only the claims that block; a goodwill
@@ -726,7 +726,7 @@ lock, and the credit is issued from it alone
 in which credits are issued can no longer change one. The full rule set, with
 every edge case, is the "VAT split" part of the credit documents section in
 [the VAT split page](/django/reference/order/fiscal-credit-vat-split); the invariants are
-replayed by `tests/integration/order/test_credit_invariants.py`.
+replayed by `tests/integration/order/credit_allocation/test_invariants.py`.
 
 - **The rows.** `CreditAllocation` (`src/order/models/credit_allocation.py`,
   migration `0102_credit_allocation`): one row per VAT rate per source, gross.
@@ -746,7 +746,7 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   nothing yet and is never credited. A row of amount zero says it owes
   nothing (a duplicate payment given back, a share reversed in full, nothing
   taxable, no room left).
-- **Headroom is a plain sum** (`credit_allocation.headroom`): the receipt's
+- **Headroom is a plain sum** (`credit_allocation.room.headroom`): the receipt's
   gross per rate (the order's VAT lines before a receipt exists), less the
   allocations of every source not declined whose money moves at or after the
   receipt row (an in-flight claim counts), less the credits issued, each
@@ -754,15 +754,15 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
 - **The duplicate-payment excess goes first and owes no credit**
   (`Overcharge.refundable_excess`, `excess_held`): what the ledger holds
   above what the order is still for (`calculate_order_total_amount()` less
-  `credit_allocation.goods_returned`), capped at what the provider still holds
+  `Overcharge.goods_returned`), capped at what the provider still holds
   (captures less refunds less every dispute). It is read at the source's own
   moment: a claimed refund when it was made, a refund nobody claimed at its
   ledger row.
 - **A PENDING claim holds.** When releasing every `PENDING` claim would give
   a source more room or more excess than it gets now, the source stays
-  undecided (`allocate_source` returns `False`). `credit_allocation.allocate_order`
+  undecided (`allocate_source` returns `False`). `credit_allocation.allocation.allocate_order`
   decides oldest first and stops at the first undecided source. While one
-  remains, the receipt is deferred (`src/order/accounting/invoicing.py: ReceiptDeferred`,
+  remains, the receipt is deferred (`src/order/accounting/receipt_rules.py: ReceiptDeferred`,
   `metadata["receipt_deferred"]`, the dashboard's "Receipts waiting for a
   refund"), the settlement credit of a closed order waits, and a new claim
   is refused naming the claims that block (`blocking_claims`,
@@ -780,9 +780,9 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   `StoredValues.split_stored_value`); value returned onto a gift card does.
 - **Money past the receipt** is kept as `uncovered`, noted on the order and
   listed on the store dashboard ("Refunded money beyond the receipt",
-  `credit_allocation.beyond_receipt_orders`), and the order list's
+  `credit_allocation.blockers.beyond_receipt_orders`), and the order list's
   **Refund books** filter (`BooksFilter`, `books=beyond_receipt`) finds it.
-- **Reversals.** `credit_allocation.free_reversed` scales the refund's
+- **Reversals.** `credit_allocation.reversals.free_reversed` scales the refund's
   allocation by everything reversed (the duplicate part first, then the
   uncovered part, then room), so a credit not issued yet is for what stands.
   A credit already issued stands and is listed ("A refunded credit document
@@ -791,7 +791,7 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   receipt short (`understated`, "Receipts short of goods the customer
   kept", `understated_orders`).
 - **Acknowledging.** The order action **Acknowledge receipt differences**
-  (`OrderPaymentActionsMixin.acknowledge_uncovered` → `credit_allocation.acknowledge_uncovered`)
+  (`OrderPaymentActionsMixin.acknowledge_uncovered` → `credit_allocation.blockers.acknowledge_uncovered`)
   stamps `uncovered_acknowledged_at` and `understated_acknowledged_at`, each
   on its own, and writes who to the order's history.
 - **The backfill.** Beat entry `allocate-credit-sources`, every five minutes
@@ -922,7 +922,7 @@ chargeback brings the sums back. The refund that gives the extra back is
 judged against a related but different figure, `excess_held`, which owes no
 credit document (see [Credit allocation](#credit-allocation)). On
 the change from clear to set it logs ERROR, writes a note on the order and
-sends the `ops.overcharged` operational email once (`src/order/emails.py`); a
+sends the `ops.overcharged` operational email once (`src/order/emails/ops.py`); a
 redelivered provider row is not new and never reaches it. Both CHARGE rows
 stay, the order keeps its first `payment_id` (`settle_paid`, for
 Viva and both Stripe events, stops after booking the second
@@ -1071,11 +1071,11 @@ flight. See [Checkout & payment](/flows/checkout-and-payment).
   asked twice for one attempt. An overdue attempt is never asked again.
 - **A PENDING attempt holds its money and its allocation until it is
   settled or declined**; time frees nothing, and nothing is decided on a
-  guess (`RefundAttempt.objects.live()`, `credit_allocation.allocate_source`).
+  guess (`RefundAttempt.objects.live()`, `credit_allocation.allocation.allocate_source`).
 - **A credit's VAT split is fixed when its money is claimed, booked or
   decided**, and the credit is issued from that allocation only; the
   duplicate-payment excess owes no credit, a lost dispute never moves it,
-  and credits are net of provider reversals (`src/order/accounting/credit_allocation.py`).
+  and credits are net of provider reversals (`src/order/accounting/credit_allocation/__init__.py`).
 - **A refund is in the value of what came back, the provider first.**
   Gift cards and points get only the excess, in proportion to what each
   has not got back, read from their own ledgers under their row locks.
@@ -1306,7 +1306,13 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/refunds/refund_reconciliation.py` | `reconcile`, `reconcile_overdue`, `record_outcome`: resolving an attempt whose outcome is unknown |
 | `grooveshop-django-api/src/order/models/credit_allocation.py` | `CreditAllocation`: per-rate allocation of a credit source, `item`, `kind`, `quantity` and `points` of a refund by lines, `goods_claimed`, `uncovered`, `understated` and their acknowledgements; `counting()`, `holding()` |
 | `grooveshop-django-api/src/order/migrations/0102_credit_allocation.py` | The `CreditAllocation` table, created empty |
-| `grooveshop-django-api/src/order/accounting/credit_allocation.py` | `Piece`, `split_over_shares`, `scale_pieces`, `scale_points`, `by_rate`, `first_short_rate`, `room_blockers`, `headroom`, `allocate_source`, `allocate_order`, `undecided`, `owing_sources`, `goods_returned`, `blocking_claims`, `excess_holders`, `describe_blockers`, `free_reversed`, `reversed_credits`, `uncovered_orders`, `beyond_receipt_orders`, `understated_orders`, `acknowledge_uncovered`, `link_attempt` |
+| `grooveshop-django-api/src/order/accounting/credit_allocation/room.py` | What is left on the receipt per rate: `headroom`, `allocate_pro_rata`, `first_short_rate` |
+| `grooveshop-django-api/src/order/accounting/credit_allocation/pieces.py` | `Piece`, `split_over_shares`, `scale_pieces`, `by_rate` |
+| `grooveshop-django-api/src/order/accounting/credit_allocation/records.py` | The rows of one source: `store`, `scale`, `scale_points`, `link_attempt` |
+| `grooveshop-django-api/src/order/accounting/credit_allocation/allocation.py` | `allocate_source`, `allocate_order`, `owing_sources`, `undecided` |
+| `grooveshop-django-api/src/order/accounting/credit_allocation/blockers.py` | `room_blockers`, `blocking_claims`, `excess_holders`, `describe_blockers`, `uncovered_orders`, `beyond_receipt_orders`, `understated_orders`, `acknowledge_uncovered` |
+| `grooveshop-django-api/src/order/accounting/credit_allocation/reversals.py` | `free_reversed`, `reversed_credits` |
+| `grooveshop-django-api/src/order/payments/overcharge.py` | `Overcharge`: the duplicate-payment excess, `excess_held`, `refundable_excess`, `goods_returned` |
 | `grooveshop-django-api/src/order/accounting/credit_allocation_backfill.py` | `backfill_credit_allocations`, behind the five-minute `allocate_credit_sources` task |
 | `grooveshop-django-api/src/tenant/tasks.py` | `fanout_reconcile_pending_refunds`, `fanout_allocate_credit_sources` (both `include_suspended=True`) |
 | `grooveshop-django-api/src/order/models/payment_transaction.py` | `PaymentTransaction`, its unique and check constraints |
@@ -1336,8 +1342,10 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
 | `grooveshop-django-api/src/order/guest_claim.py`, `grooveshop-django-api/src/user/services/mailbox_proof.py` | `claim_guest_orders`; what a proven address hands over, `opens_account` |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
-| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones (in `fiscal.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
-| `grooveshop-django-api/src/order/tasks/fiscal.py` | `generate_order_invoice` and `set_receipt_deferred` |
+| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the receipt and credit ones (in `receipts.py` and `credit_receipts.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
+| `grooveshop-django-api/src/order/tasks/receipts.py` | `generate_order_invoice`, `set_receipt_deferred`, `issue_receipt_for_pickup`, `send_invoice_email` |
+| `grooveshop-django-api/src/order/tasks/credit_receipts.py` | `settle_canceled_receipt`, `issue_pending_credits`, `send_credit_email` |
+| `grooveshop-django-api/src/order/tasks/mydata.py` | `send_invoice_to_mydata`, `send_credit_to_mydata`, `cancel_mydata_invoice`, `cancel_mydata_credit`, `retry_receipts_with_mydata` |
 | `grooveshop-django-api/src/order/views/order/viewset.py`, `grooveshop-django-api/src/order/views/order/fulfilment.py` | `cancel` and its 400/503 refusals (`viewset.py`), `update_status`, `add_tracking` (`fulfilment.py`), permission map (`viewset.py`) |
 | `grooveshop-django-api/src/order/serializers/order.py`, `grooveshop-django-api/src/order/serializers/order_detail.py` | `can_be_canceled` sourced from `can_be_canceled_by_customer` (`order.py`); `OrderDetailSerializer.payment_awaits_review` and `payment_decided_by` (`order_detail.py`) |
 | `grooveshop-django-api/src/order/views/item.py`, `src/order/urls.py` | `OrderItemViewSet`: read-only list and detail, and `restock` |
@@ -1352,7 +1360,9 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/accounting/taxation.py` | `order_vat_lines`, `split_gross`, `_rate_weights` |
 | `grooveshop-django-api/src/order/checkout/discounts.py` | `allocate_capped`, `discounted_line_gross`, `spread_by_remaining_value` |
 | `grooveshop-django-api/src/order/discount_snapshot.py` | `heal_discount_allocation` |
-| `grooveshop-django-api/src/order/accounting/invoicing.py` | Receipt totals from the VAT lines net of `refunded_before_receipt` at each source's allocation (`_net_of`), `ReceiptDeferred`, `_persist_invoice_row` keeping an existing row's figures, `_refuse_if_fully_refunded`, `receipt_issuable`, `render_credit_pdf` |
+| `grooveshop-django-api/src/order/accounting/invoicing.py` | `generate_invoice`: receipt totals from the VAT lines net of what came back at each source's allocation (`_net_of`), `_persist_invoice_row` keeping an existing row's figures |
+| `grooveshop-django-api/src/order/accounting/receipt_rules.py` | Whether a receipt may be issued and why not: `receipt_issuable`, `ReceiptDeferred`, `refunded_before_receipt`, `refuse_if_fully_refunded` |
+| `grooveshop-django-api/src/order/accounting/receipt_render.py` | The receipt's template context and PDF render, and `render_credit_pdf` |
 | `grooveshop-django-api/src/order/accounting/credit_documents.py` | `create_pending_credits` (REFUND rows and settled `STORED_VALUE` attempts after the receipt row, each from its allocation and net of reversals; goods-returned chargebacks), `credit_breakdown` (exactly the allocation's rates, cumulative net, never past the receipt), settlement credit |
 | `grooveshop-django-api/src/order/models/retail_credit.py` | `RetailCredit`, `CreditCounter` |
 | `grooveshop-django-api/src/order/accounting/mydata/builder.py` | myDATA lines and summary from the same VAT lines |

@@ -180,7 +180,7 @@ country shippable. `src/order/serializers/order_create.py` returns a field-scope
 region in another country; a carrier with no active rate and a cart over
 the rate's weight cap are refused by the checkout quote
 (`src/order/checkout/shipping_quote.py`, a `ShippingRefusedError` from
-`ShippingService.assert_available` in `src/shipping/services.py`).
+`ShippingRates.assert_available` in `src/shipping/rates.py`).
 
 Two deliberate asymmetries: the storefront requires a street number that
 Django allows blank (the courier voucher needs one), and the Greek VAT
@@ -214,7 +214,7 @@ own copies under `app/components/variants/webside/Checkout/`).
 - **Pickup point.** Only the picker is shown, and no address is sent. For
   `shipping_kind=pickup_point` the buyer's street, number, city and postcode
   are not required or kept: order creation stores the point's address from the
-  carrier's catalogue (`ShippingService.pickup_point_address`,
+  carrier's catalogue (`src/shipping/pickup_points.py: pickup_point_address`,
   `ShippingCarrierInterface.address_of_pickup_point`: the BOX NOW locker, or
   the exact ACS station and branch) as the order's delivery address, with
   no region, floor, location type or address line 2
@@ -239,8 +239,8 @@ own copies under `app/components/variants/webside/Checkout/`).
 
 ### 4. Shipping method decides which pay-ways exist
 
-`GET /api/v1/shipping/options` (`src/shipping/services.py:
-ShippingService.available_options`) requires the delivery country and
+`GET /api/v1/shipping/options` (`src/shipping/rates.py:
+ShippingRates.available_options`) requires the delivery country and
 returns one row per active `ShippingRate` for it, and each row carries
 the pay-ways that combination can settle, plus `max_weight_grams` and
 `exceeds_max_weight`. The checkout's country list comes from
@@ -271,8 +271,8 @@ order creation.
 **Shipping is priced from the rate, never from a setting.** Every
 caller — the quote and order creation —
 goes through `ShippingQuote.shipping_cost`
-(`src/order/checkout/shipping_quote.py`), which calls `ShippingService.quote`. A free-shipping promotion zeroes the price but
-still calls `ShippingService.assert_available`, so it cannot ship to a
+(`src/order/checkout/shipping_quote.py`), which calls `ShippingRates.quote`. A free-shipping promotion zeroes the price but
+still calls `ShippingRates.assert_available`, so it cannot ship to a
 country the store does not serve. The storefront reads no shipping
 setting either: `shippingPrice` is the live option price or `null`
 (shown as "—"), and a failed options fetch is an error state with a
@@ -283,7 +283,7 @@ retry that blocks the step, not a fallback number.
 `threshold_value(cart_total, discount_total)` (`src/order/checkout/quote_types.py`) is the products
 after promotion and coupon discounts, never below zero, excluding shipping
 and the pay-way fee; loyalty points and gift cards are payment, not
-discounts, and do not move it. `ShippingService.quote` makes a rate free
+discounts, and do not move it. `ShippingRates.quote` makes a rate free
 when that value reaches `ShippingRate.free_shipping_threshold` (a `NULL`
 threshold is never free), and `PayWayQuote.calculate_payment_method_fee`
 waives the fee when it reaches a non-zero `PayWay.free_threshold`.
@@ -1002,7 +1002,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
   [Multi-tenancy](/platform/multi-tenancy).
 - **Shipping never falls back to settings.** No active `ShippingRate`
   means no option, no quote and a 400 at order creation, on both sides
-  (`src/shipping/services.py`, `src/order/checkout/service.py`,
+  (`src/shipping/rates.py`, `src/order/checkout/service.py`,
   `app/composables/useCheckoutForm.ts`).
 - **One order per provider payment.** `Order.payment_id` is unique when
   non-empty (`order_payment_id_unique`).
@@ -1170,7 +1170,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService.settle_paid`, `SettleResult`: the one rule a paid event from any provider goes through |
 | `grooveshop-django-api/src/product/services.py` | `ProductService.set_discount` and `clear_discount`: the bulk discount, saved in pk order under row locks |
 | `grooveshop-django-api/src/country/address.py` | `address_errors`, `ADDRESS_FIELDS`, the region-in-country check |
-| `grooveshop-django-api/src/shipping/services.py` | `quote`, `assert_available`, `available_options` |
+| `grooveshop-django-api/src/shipping/rates.py` | `quote`, `assert_available`, `available_options` |
 | `grooveshop-django-api/src/country/serializers.py` | `phone_metadata` and `has_regions` fields |
 | `grooveshop-django-api/src/country/migrations/0012_seed_iso_countries.py` | The full ISO 3166-1 country seed |
 | `grooveshop-django-api/src/country/phone.py` | Phone metadata from `phonenumbers` |

@@ -208,8 +208,9 @@ every 30 seconds.
 ### The email system
 
 Every email is an **email type** (`src/emails/types.py: EmailType`), declared
-in its domain app's `emails.py` (`src/order/emails.py`, `src/product/emails.py`,
-`src/user/emails.py`, `src/tenant/emails.py`, ...) through `emails.declare`. A type
+in its domain app's `emails` module (the `src/order/emails/` package for orders,
+`src/product/emails.py`, `src/user/emails.py`, `src/tenant/emails.py`, ...) through
+`emails.declare`. A type
 names its template pair (`src/core/templates/emails/<directory>/<name>.html` and
 `.txt`), its subject (a gettext msgid with named fields), the builder that
 reads the domain for its context, a `sample` the preview renders, its
@@ -225,7 +226,7 @@ marketing mail the recipient opted out of, renders through
 hands the message to `emails.transport`, the only module that builds one
 (`tests/unit/emails/test_only_transport_sends.py` fails for any other). The
 admin preview (`src/emails/preview.py`, on an email's page under Settings → Emails) calls the same
-`render`: for a real order through `order.emails.preview_object`, which finds
+`render`: for a real order through `order.emails.previews.preview_object`, which finds
 the refund, receipt, dispute or shipment the email is about, else from the
 type's `sample`. The preview is therefore the mail that is sent, subject and
 context included. The builders read the order's lines inside
@@ -505,7 +506,7 @@ is sent:
 
 Cash or card to the courier needs nothing from the shopper and gets no
 instructions. `confirmation_note` is not "how to pay", so it is built apart
-(`order.emails._pay_way_rich_text(pay_way, "confirmation_note")`, HTML with its
+(`order.emails.customer._pay_way_rich_text(pay_way, "confirmation_note")`, HTML with its
 relative links resolved on the store, text with tags stripped) and an emptied
 note prints no card. Every order-received email ends with the line saying the
 store will email as the order progresses. The subject is
@@ -627,16 +628,58 @@ retention are the Django repo's `docs/order/emails-and-notifications.md` §6.8,
 and `src/cart/checkout_reminder.py` holds them. The shape:
 
 - **A visit** (`cart.CheckoutVisit`, one per cart) is stamped by
-  `POST /cart/quote` for a signed-in shopper. Stock reservations are no signal.
-- **Who is written to.** A signed-in shopper with a completed purchase or an
-  active newsletter subscription (Law 3471/2006 art. 11(3)). An `EmailOptOut`
-  wins. Django also has the guest endpoints of §6.8, which the storefront does
-  not call, so it reminds no guest.
+  `POST /cart/quote` for a signed-in shopper. A guest has one only after
+  ticking the box. Stock reservations are no signal.
+- **Who is written to.** A signed-in shopper with a completed purchase at the
+  store (Law 3471/2006 art. 11(3)), or a guest who ticked. A newsletter
+  subscription is no ground: its consent is to news and offers. An
+  `EmailOptOut` wins.
+- **The guest's box** is `app/components/Checkout/ReminderOptIn.vue`, in every
+  design, drawn only while the tenant preference `checkoutReminders` is true
+  (the store sends reminders), under the email and phone fields. It posts the
+  address once ticked and valid, and deletes it when unticked. It is drawn from
+  the cart's `checkoutReminderRequested` (the tick alone, never whether an
+  email will go out), so it stays ticked after a reload. A changed address
+  unticks the box and withdraws the consent: only a new tick gives one for the
+  new address (`app/stores/checkoutReminder.ts`). The consent sentence is added by
+  the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
+  same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
+- **The privacy policy** describes the reminders through the marker
+  `<div id="checkout-reminders">` (`src/page_config/legal_disclosures.py:
+  GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long
+  while the store sends reminders, nothing otherwise. The platform's seeded
+  legal texts do not carry the marker, so a store adds it to its own page.
 - **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
   row lock before the send, so two workers never send it twice. Of several due
   steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.
-- **The link** is `/cart/recover/{uuid}`: sign in, then that shopper's cart.
-- **What ends it:** order creation, an opt-out, the last step, and the
+- **A guest's address gets one sequence in 30 days** per store unless it ordered
+  since, because anyone can type someone else's.
+- **When no reminder may follow** (the store sends none, an opt-out, the
+  address had its sequence, an order of the cart waits for payment or was placed
+  elsewhere, after the last step or one that could not go out) the address and
+  everything kept with it go, and the tick stays
+  (`src/cart/models/checkout_visit.py: forget_address`) until the hourly purge
+  deletes the whole visit (`src/cart/checkout_reminder.py: ended_visits`).
+- **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
+  shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
+  posts to Django's `POST /cart/claim` (`server/routes/cart/restore/`,
+  `server/utils/cartLink.ts`, `server/utils/cartClaim.ts`). A shopper whose
+  cart holds products keeps it, and an account always keeps its own: the link's
+  lines are added by the sign-in merge's rules, quantities up to the stock, and
+  the link's cart is gone with its reminders. A guest with no lines goes on with
+  the link's cart. A link whose cart is gone adds nothing (the shopper's own
+  cart while it holds lines; else Django's claim answers 404
+  `cart_not_found`, which the route catches: the shopper lands on the cart
+  page with the session unchanged). The answer's
+  `merged` is true only when this claim added products to a cart that already
+  held some, and the cart page then says so. The assistant's checkout link
+  (`/cart/claim`) goes the same way.
+- **A merged cart's coupon** (`src/promotion/coupons.py: CouponService.merge`,
+  at sign-in too): it keeps its own code unless an order would be refused for
+  it. Then, or with none, it takes the other cart's if an order would not be
+  refused for that one.
+- **What ends it:** order creation, an opt-out, a guest's sign-in (the merge
+  deletes the guest cart, and its visit with it), the last step, and the
   hourly purge ([Data retention](/operations/data-retention)).
 
 ### Celery delivery and retries
@@ -872,8 +915,10 @@ so a staging refresh cannot email real customers. See
 | `grooveshop-django-api/src/emails/recipients.py` | `store_operators`, `store_operator_addresses` (the store's own inbox list) |
 | `grooveshop-django-api/src/emails/headers.py` | `build_list_unsubscribe_headers`, `build_transactional_list_headers` |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones, their reservation helpers, `_claim_refund_email`, `alert_payment_without_order_task` |
-| `grooveshop-django-api/src/order/tasks/fiscal.py` | The invoice and credit email tasks (`send_invoice_email`, `send_credit_email`) |
-| `grooveshop-django-api/src/order/emails.py` | The order email types and builders (subject, context), `ORDER_EMAIL_KEYS` |
+| `grooveshop-django-api/src/order/tasks/receipts.py`, `grooveshop-django-api/src/order/tasks/credit_receipts.py` | The receipt and credit email tasks (`send_invoice_email` in `receipts.py`, `send_credit_email` in `credit_receipts.py`) |
+| `grooveshop-django-api/src/order/emails/customer.py` | The types and builders (subject, context) of the emails about one order, `shipment_email` for a carrier's own |
+| `grooveshop-django-api/src/order/emails/ops.py` | The staff alerts about a payment or a refund that needs a person |
+| `grooveshop-django-api/src/order/emails/previews.py` | The preview's samples, `preview_object`, `ORDER_EMAIL_KEYS` |
 | `grooveshop-django-api/src/contact/tasks.py` | The store's contact-form and feedback notifications |
 | `grooveshop-django-api/src/emails/views.py` | The unsubscribe endpoints (one-click, "all", and the GET redirect to the confirm page) |
 | `grooveshop-django-api/src/user/views/email_preferences.py` | The customer's marketing email choices, the one place an opt-out is lifted |

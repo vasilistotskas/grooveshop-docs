@@ -232,7 +232,7 @@ flowchart TD
   Eval["PromotionEngine.evaluate"] --> Waived{"result.free_shipping?"}
   Waived -- "yes" --> Free["free: true, source: promotion"]
   Waived -- "no" --> Routes["collect routes"]
-  Rates["ShippingService.free_threshold_rates(country, weight, items)"] --> Routes
+  Rates["ShippingPolicy.free_threshold_rates(country, weight, items)"] --> Routes
   Near["FREE_SHIPPING near-miss teasers, already checked by _teaser_holds"] --> Routes
   Routes --> Met{"a rate's threshold reached?"}
   Met -- "yes" --> FreeT["free: true, source: threshold"]
@@ -248,13 +248,13 @@ flowchart TD
   engine judges a minimum; a units teaser costs what `teaser_cost`
   (`src/promotion/engine/teasers.py`) adds, the engine's own `items_after_teaser` simulation, so "2 more items"
   can be weighed against euros.
-- **Threshold routes** are `ShippingService.free_threshold_rates`: the
+- **Threshold routes** are `ShippingPolicy.free_threshold_rates`: the
   `active_rate` gate (active provider, registered adapter, the provider
   supports the kind, `is_kind_enabled`, an active rate), a threshold set, and
   the weight cap and parcel size of `assert_available` for this cart. Their
   distance is the threshold minus `threshold_value`, the products after
   discounts.
-- **No address yet.** Rates are judged for `ShippingService.initial_country_code()`,
+- **No address yet.** Rates are judged for `ShippingPolicy.initial_country_code()`,
   the store's first shipping country, the one checkout preselects; the payload
   echoes `countryCode`. A promotion route holds in every country.
 - **Shape.** `free`, `source` (`threshold` or `promotion`), exactly one of
@@ -912,7 +912,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/order/checkout/service.py` | Where order creation runs the locked evaluation, `record_redemptions` and `clear_after_order` |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.quote` |
 | `grooveshop-django-api/src/order/checkout/quote_types.py`, `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `threshold_value`, `FreeShippingProgress` (`quote_types.py`), `ShippingQuote.free_shipping_progress` (`shipping_quote.py`) |
-| `grooveshop-django-api/src/shipping/services.py` | `free_threshold_rates`, `initial_country_code` |
+| `grooveshop-django-api/src/shipping/policy.py` | `free_threshold_rates`, `initial_country_code` |
 | `grooveshop-django-api/src/cart/serializers/cart.py` | `free_shipping_progress`, `promotion_near_miss` (with `freeShipping`) |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Shipping/FreeShippingNotice.vue` | The default free-shipping line and meter |
 | `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Shipping/FreeShippingNotice.vue` | Webside's free-shipping line |

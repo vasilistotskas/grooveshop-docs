@@ -274,7 +274,7 @@ requires 1.1 and 5.1 documents, from 2.11.2026, to come from a licensed
 provider or the free timologio app, and an invoice sent over the ERP channel
 counts as not issued. `src/order/accounting/mydata/builder.py` therefore builds 11.1 and 11.4
 only, and a `document_type = INVOICE` order never gets an `Invoice` row, a
-PDF, an email or a myDATA submission (`src/order/accounting/invoicing.py: receipt_issuable`
+PDF, an email or a myDATA submission (`src/order/accounting/receipt_rules.py: receipt_issuable`
 refuses it). The order confirmation says an invoice was *requested*.
 
 Staff issue the invoice by hand in timologio. The order admin's

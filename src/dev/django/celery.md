@@ -210,6 +210,7 @@ non-suspended store), or every store including suspended ones
 | `purge-expired-email-logs` | `emails.tasks.purge_expired_email_logs` | `public` | daily 04:00 † | The platform email types' `EmailLog` |
 | `purge-expired-email-logs-tenants` | `tenant.tasks.fanout_purge_expired_email_logs` | every store, suspended too | daily 04:00 † | The same task, for each store's `EmailLog` |
 | `purge-expired-admin-log-entries-tenants` | `tenant.tasks.fanout_purge_expired_admin_log_entries` | every store, suspended too | daily 04:00 † | The same task, for each store's admin log |
+| `purge-unreferenced-files` | `tenant.tasks.fanout_purge_unreferenced_files` | every store, suspended too | Sun 05:00 † | `core.tasks.purge_unreferenced_files`: the store's uploaded files no row has named for `UNREFERENCED_FILE_GRACE_DAYS`; reports only, until the store sets `UNREFERENCED_FILES_DELETE_ENABLED` |
 | `purge-expired-cache-purge-logs` | `core.tasks.purge_expired_cache_purge_logs` | `public` | daily 04:00 † | `CachePurgeLog` exists only in `public` |
 | `redispatch-deferred-tasks` | `tenant.tasks.redispatch_deferred_tasks` | `public` | every minute | Publishes again the tasks whose publish failed after their change committed (`tenant.celery.dispatch_on_commit`) |
 | `run-due-builder-publishes` | `tenant.tasks.fanout_run_due_builder_publishes` | every store | every minute | `builder.tasks.run_due_publishes`: a scheduled page-builder publish goes live within its minute |
@@ -243,7 +244,7 @@ non-suspended store), or every store including suspended ones
 | `send-review-request-emails` | `tenant.tasks.fanout_send_review_request_emails` | every store | daily 12:00 † | `order.tasks.send_review_request_emails`: one reminder per order `REVIEW_REQUEST_DELAY_DAYS` days after delivery (`src/order/communications/review_request.py`) |
 | `submit-indexnow-urls` | `tenant.tasks.fanout_submit_indexnow_urls` | every store | every 30 min | `indexnow.tasks.submit_pending_urls`: one IndexNow POST per store with the product and blog pages that changed (`src/indexnow/`, `docs/indexnow.md` in the Django repository) |
 | `send-checkout-abandonment-emails` | `tenant.tasks.fanout_send_checkout_abandonment_emails` | every store | hourly | `order.tasks.send_checkout_abandonment_emails`: the [checkout reminders](/flows/notifications-and-email#checkout-reminders) due now |
-| `purge-ended-checkout-visits` | `tenant.tasks.fanout_purge_ended_checkout_visits` | every store, suspended too | hourly | `cart.tasks.purge_ended_checkout_visits`: checkout visits no reminder can follow |
+| `purge-ended-checkout-visits` | `tenant.tasks.fanout_purge_ended_checkout_visits` | every store, suspended too | hourly | `cart.tasks.purge_ended_checkout_visits`: checkout visits no reminder can follow, and consent proofs whose time is over |
 | `sync-boxnow-lockers` | `tenant.tasks.fanout_sync_boxnow_lockers` | every store | daily 02:00 † | `shipping_boxnow.tasks.sync_boxnow_lockers` |
 | `poll-boxnow-tracking` | `tenant.tasks.fanout_poll_boxnow_tracking_batch` | every store | every 15 min | `shipping_boxnow.tasks.poll_boxnow_tracking_batch`: defence against a missed webhook; `expires: 300` |
 | `settle-uncertain-boxnow-creations` | `tenant.tasks.fanout_settle_uncertain_boxnow_creations` | every store, suspended too | every 15 min | `shipping_boxnow.tasks.settle_uncertain_boxnow_creations`: settles BoxNow creations whose outcome stayed uncertain past `BOXNOW_CREATION_SETTLE_SECONDS`; `expires: 300`; see [Shipping](/flows/shipping#creations-whose-answer-was-lost) |
@@ -263,7 +264,7 @@ The retention periods behind the `purge-*` entries are listed in
 
 | Module | What lives there |
 |---|---|
-| `src/core/tasks.py` | the backup dump and cleanup (`backup_database_task`, `cleanup_old_backups`); cache clearing and invalidation (`clear_all_cache_task`, `invalidate_cache_surfaces_task`, `purge_store_pages_task`, `purge_store_locales_task`, `purge_edge_cache_task`); `release_due_publications_task`; session, history, admin-log, cache-purge-log and notification cleanup (`clear_expired_sessions_task`, `clear_duplicate_history_task`, `clear_old_history_task`, `purge_expired_admin_log_entries`, `purge_expired_cache_purge_logs`, `clear_expired_notifications_task`); `clear_development_log_files_task` |
+| `src/core/tasks.py` | the backup dump and cleanup (`backup_database_task`, `cleanup_old_backups`); cache clearing and invalidation (`clear_all_cache_task`, `invalidate_cache_surfaces_task`, `purge_store_pages_task`, `purge_store_locales_task`, `purge_edge_cache_task`); `release_due_publications_task`; session, history, admin-log, cache-purge-log and notification cleanup (`clear_expired_sessions_task`, `clear_duplicate_history_task`, `clear_old_history_task`, `purge_expired_admin_log_entries`, `purge_expired_cache_purge_logs`, `clear_expired_notifications_task`); the unused uploaded files (`purge_unreferenced_files`); `clear_development_log_files_task` |
 | `src/tenant/tasks.py` (besides the `fanout_*` wrappers) | the health monitor and the scheduled backup, which alert the operators (named `core.tasks.*`), and the backup's errback `alert_failed_database_backup` |
 | `src/core/monitored_task.py` | `MonitoredTask`, the base class of the tasks |
 | `src/cart/tasks.py` | abandoned-cart and guest-cart cleanups (named `core.tasks.*`) |
@@ -271,7 +272,9 @@ The retention periods behind the `purge-*` entries are listed in
 | `src/meili/tasks.py` | the daily index sync (named `core.tasks.sync_meilisearch_indexes`) |
 | `src/tenant/tasks.py` | every `fanout_*` wrapper, `process_tenant_billing`, `flush_tenant_media_task`, `purge_expired_tenant_archives` |
 | `src/order/tasks/email.py` | confirmation, staff new-order, status, shipping and refund emails (each guarded so a duplicate signal cannot send twice: a flag on the order's metadata, plus a short Redis lock for the confirmation email, and for the refund email a `RefundNotification` row per refund), and `alert_payment_without_order_task`, which no order's flag can guard: it sends nothing once an order carries the payment |
-| `src/order/tasks/fiscal.py` | invoice PDF, invoice and credit emails, myDATA submit and cancel, receipts for pickup, credits |
+| `src/order/tasks/receipts.py` | the retail receipt: issuing it (for pickup too) and emailing its PDF |
+| `src/order/tasks/credit_receipts.py` | what a refund or a cancel does to the documents: settling a canceled order's receipt, issuing and emailing credit documents |
+| `src/order/tasks/mydata.py` | sending documents to myDATA and canceling them, and the sweep for what AADE did not answer |
 | `src/order/tasks/periodic.py` | the beat sweeps: `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels`, delivered-order completion, stock-reservation cleanup, checkout abandonment and review-request emails, pending-fee purge |
 | `src/agent/tasks.py` | the agent gateway's order events: `deliver_agent_order_event` (an event's first attempt), `deliver_due_agent_order_events` (the sweep), `purge_expired_agent_order_events` |
 | `src/order/communications/notifications.py` | the `notify_*_live` tasks that push order-placed, status-changed, payment-confirmed and refunded events over the WebSocket |

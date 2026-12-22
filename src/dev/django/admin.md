@@ -242,7 +242,7 @@ action, or a method a class lists in an action slot (a dropdown's
 `items` too), must pass a literal, non-empty `permissions=[...]`. It fails
 on a stale `READ_ONLY` entry, and it also walks the admin registry, which
 sees an action a class only inherits.
-`tests/integration/admin/test_action_permissions.py` requests every URL
+`tests/integration/admin/action_permissions/test_every_action.py` requests every URL
 action, GET and POST, as an identity holding only `view` on its model
 (nothing, for an action that asks for `view`) and expects 403. It checks
 that no bulk action is offered to that identity, and calls each detail
@@ -574,7 +574,7 @@ holds lazy strings evaluated after the request has reset the language.
 | `grooveshop-django-api/src/promotion/admin.py` | `PromotionAdmin.has_duplicate_permission`, a copy's own permission method |
 | `grooveshop-django-api/src/shipping_acs/admin/vouchers.py` | `AcsUnrecognisedVoucherAdmin.has_delete_at_acs_permission`, a deletion's own permission method |
 | `grooveshop-django-api/tests/unit/admin/test_actions_declare_permissions.py` | Every action declares its permission; `READ_ONLY`, `THIRD_PARTY_ADMINS`, `THIRD_PARTY_URLS` |
-| `grooveshop-django-api/tests/integration/admin/test_action_permissions.py` | Every action refused without its permission; detail-action permission methods read no object |
+| `grooveshop-django-api/tests/integration/admin/action_permissions/test_every_action.py` | Every action refused without its permission; detail-action permission methods read no object |
 | `grooveshop-django-api/src/admin/displays.py`, `src/admin/filters.py`, `src/admin/datasets.py` | Shared displays, filters, datasets |
 | `grooveshop-django-api/src/admin/dashboard/` | Dashboard widgets and the cached queries |
 | `grooveshop-django-api/src/admin/navigation.py` | Per-request store sidebar, `changelist_link`, site menu, storefront link |

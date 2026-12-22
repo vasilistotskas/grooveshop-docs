@@ -40,7 +40,9 @@ it. The code wins over this page; the per-app map is
   `src/order/admin/` is a package, one module per model admin
   (`order.py` holds `OrderAdmin`).
   `order.tasks` is a package: `src/order/tasks/email.py` (order emails),
-  `src/order/tasks/fiscal.py` (receipts, invoices, credits, myDATA) and
+  `src/order/tasks/receipts.py` (the retail receipt),
+  `src/order/tasks/credit_receipts.py` (credit documents, and the receipt of
+  a canceled order), `src/order/tasks/mydata.py` (myDATA) and
   `src/order/tasks/periodic.py` (the beat sweeps). Registered task names
   (`order.tasks.<fn>`) are unchanged.
 - **Carriers share one HTTP policy.** `src/shipping/carrier_http.py` builds
@@ -89,7 +91,9 @@ pull request.
 | `grooveshop-django-api/src/order/payments/payment_poll.py` | `PaymentPollService`: provider payment polling |
 | `grooveshop-django-api/src/order/lifecycle/tracking.py` | `add_tracking_info`: attaching courier tracking and advancing to SHIPPED |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks |
-| `grooveshop-django-api/src/order/tasks/fiscal.py` | Receipts, invoices, credits and myDATA |
+| `grooveshop-django-api/src/order/tasks/receipts.py` | The retail receipt and its email |
+| `grooveshop-django-api/src/order/tasks/credit_receipts.py` | Credit documents, and the receipt of a canceled order |
+| `grooveshop-django-api/src/order/tasks/mydata.py` | Sending documents to myDATA and canceling them |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | The order beat sweeps |
 | `grooveshop-django-api/src/shipping/carrier_http.py` | `carrier_session`, the carriers' retry policy |
 | `grooveshop-django-api/src/order/views/order/fulfilment.py` | `shipment_label`, `shipment_cancel` |
