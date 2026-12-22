@@ -20,7 +20,7 @@ The screen appears only while ACS is active under [Shipping providers](/admin/se
 | **State** | Where the parcel is (table below). |
 | **Delivery kind** | Home delivery or a Smartpoint. |
 | **Pickup list** | The day's list that holds the voucher. Often empty, and that is normal. |
-| **Label printed at** | When the label was first printed from here. Empty means not printed. |
+| **Label printed at** | When the label was first marked printed: by the bulk print, or by your staff's download of one voucher (see [Print the labels](#print-the-labels)). Empty means not marked. |
 | **Last polled at** | When ACS was last asked about the parcel. |
 
 Filters: **Shipment state**, **Delivery kind**, **Label** (**Printed** / **Not printed**), **Needs attention** and **Created At**. Search finds a voucher number, an order number or a customer email.
@@ -74,6 +74,15 @@ The buttons:
 3. Print the PDF on the thermal printer and stick each label on its parcel.
 
 For a single parcel, click **Download shipping voucher (PDF)** on the order, in <span class="sidebar-path">Sales → Orders</span>. If a label cannot be downloaded, the screen names its order, and the others print as normal.
+
+In <span class="sidebar-path">Settings → Store Settings</span>, `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` decides what downloading one voucher records. It is on by default.
+
+| Setting | What a download of one voucher does |
+|---|---|
+| On | When your staff click **Download shipping voucher (PDF)**, the voucher is marked printed. |
+| Off | The download gives you the file and marks nothing. Only **Print labels for selected shipments** marks vouchers printed. |
+
+A customer downloading their own label never marks it, whatever the setting.
 
 ACS collects a parcel once its label is printed. A label you miss is a parcel that does not leave.
 

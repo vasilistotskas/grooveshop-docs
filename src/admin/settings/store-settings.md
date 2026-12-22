@@ -231,6 +231,7 @@ Shipping costs, free-shipping thresholds and countries are not here. They are th
 | Setting | What it does | Default |
 |---|---|---|
 | `ACS_DYNAMIC_PRICING_ENABLED` | ACS works out the shipping cost at checkout. If ACS does not answer, the normal rate is charged. | off |
+| `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` | When your staff download one ACS voucher, it is marked printed. Off: only the bulk label printing marks vouchers. A customer's own download never does. See [ACS Courier](/admin/shipping/acs#print-the-labels). | on |
 
 ### Orders & Checkout
 

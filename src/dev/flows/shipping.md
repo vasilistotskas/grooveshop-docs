@@ -1018,33 +1018,38 @@ print_type`), overridable per tenant through
 `ShippingProvider.metadata["print_type"]`. Value 2 is the laser layout,
 four vouchers per A4. ACS accepts nothing else.
 
-**`_mark_label_printed` is the one choke point.** Every label download —
-the order API, the carrier adapter, both admin paths — goes through
-`AcsDocuments.fetch_label_bytes`, which stamps `label_printed_at` on the
-cache-hit path as well as the miss, and is idempotent (first print
-wins). That is why "printed" means the same thing to the 16:30
-manifest whichever button the merchant used.
+**What counts as printed.** A single download goes through
+`AcsDocuments.fetch_label_bytes(shipment, by_store_staff=…)` (the order
+API, the order admin's button, the ACS shipment endpoint). It stamps
+`label_printed_at` only when the caller is the store's staff and the
+store setting `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` is on (the default), so
+a customer's own download never stamps. The bulk print stamps every label
+that is in the merged file, whatever the setting. Both go through
+`_mark_label_printed`, which is idempotent (first print wins) and stamps on
+a cached PDF too. The setting decides only the local column: an uncached
+download still asks ACS to print the voucher.
 
 **Bulk print is ours, not ACS's.** `ACS_Print_Voucher` takes a single
 `Voucher_No` and no alias in the manual prints more than one, so
-`AcsDocuments.fetch_labels_pdf` makes N calls — each already cached for an
-hour by `fetch_label_bytes` — and concatenates the pages with `pypdf`
-into one document. One file is one job on the thermal roll, which is the
-point: printing is what lets ACS collect a parcel, the operation that
-unblocks a manifest is "print everything outstanding", and doing it one
-change page at a time is how a voucher gets missed. WeasyPrint was
-already a dependency but renders HTML to PDF and cannot concatenate
-existing documents, hence the new pin.
+`AcsDocuments.fetch_labels_pdf` makes N calls (each PDF cached for an hour
+by `_label_pdf`) and concatenates the pages with `pypdf` into one
+document. One file is one job on the thermal roll, which is the point:
+printing is what lets ACS collect a parcel, the operation that unblocks a
+manifest is "print everything outstanding", and doing it one change page at
+a time is how a voucher gets missed. WeasyPrint was already a dependency but
+renders HTML to PDF and cannot concatenate existing documents, hence the
+new pin.
 
 Two failure shapes are deliberate, and pinned by
 `tests/unit/shipping_acs/test_admin_bulk_print_labels.py`:
 
 - **A voucher that fails is collected and named, never raised.** It
-  returns `(pdf_bytes, failures)`, each failure carrying
-  `shipment_id`/`order_id`/`voucher_no`/`error`; a row with no voucher
-  yet is reported without an API call. Letting one bad row abort the
-  batch would reproduce the all-or-nothing failure this path exists to
-  cure.
+  returns `(pdf_bytes, failures, unmarked)`, each failure carrying
+  `shipment_id`/`order_id`/`voucher_no`/`error`; `unmarked` holds the
+  vouchers that are in the file but whose save failed, which the admin
+  warns about. A row with no voucher yet is reported without an API call.
+  Letting one bad row abort the batch would reproduce the all-or-nothing
+  failure this path exists to cure.
 - **An empty merge returns `b""`, not a valid PDF of nothing.**
   `src/shipping_acs/admin/shipment.py: bulk_print_labels` then returns `None` so the
   browser gets no download and the per-failure `message_user` errors
