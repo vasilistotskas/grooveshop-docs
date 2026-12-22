@@ -78,7 +78,9 @@ flowchart TD
 
 `nuxt.config.ts` configures `cookieControl` with two necessary categories —
 one whose id is the single letter **`n`** (it lists the real cookie ids
-`i18n_redirected`, `ncc_c`, `ncc_e`, `ncc_s`) and `functionality_storage` — and five
+`i18n_redirected`, `ncc_c`, `ncc_e`, `ncc_s`, the invitation cookie and
+`marketing-opt-out`, the visitor's own refusal of marketing email while they
+sign up through a provider) and `functionality_storage` — and five
 optional ones that mirror
 Google Consent Mode v2: `ad_storage`, `ad_user_data`,
 `ad_personalization`, `analytics_storage`, `personalization_storage`.

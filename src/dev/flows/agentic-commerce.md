@@ -516,7 +516,7 @@ and body, with nothing created, refused or sent. The lookup runs before the
 body is validated, again under the cart lock, and again after a refusal
 (body validation and the pay-way checks included), so a racing commit is
 answered `201` with its order; the rules are the Django
-repo's `docs/order/creation.md` §3.2. The response carries `agentCheckout`,
+repo's `docs/order/creation-repeats.md` §3.2. The response carries `agentCheckout`,
 and the order-event body carries it as `agentCheckoutId` (see Order events).
 
 An open checkout renders from one Django quote (`checkout.ComputePricing`,
@@ -980,8 +980,13 @@ matter are listed at the top of `internal/feeds/rss.go`:
   the brand of whoever made the product and for none on a product that has none,
   and a store's name in its place would state a brand the product does not carry.
   A store that makes its own goods gives them a brand named after the store.
-  `g:identifier_exists` is never written (`newGoogleWriter` and
-  `newMetaTikTokWriter` in `internal/feeds/rss.go`).
+- **`g:identifier_exists` is `no` only when the store declares it**
+  (`Product.has_no_identifiers`, served as `hasNoIdentifiers` on
+  `/product/feed`; Django refuses it beside a GTIN or MPN). Google's document
+  then writes it, with the product's brand beside it when it has one
+  (`grooveshop-agent-gateway/internal/feeds/rss.go: rssWriter.statesNoIdentifiers`);
+  the Meta and TikTok document never does, since Meta counts the brand it
+  always sends as an identifier.
 - Every attribute that is not a variant option goes out as a
   `g:product_detail`, so a specification is entered once.
 - The store's highlights go out as `g:product_highlight`, from `/product/feed`'s

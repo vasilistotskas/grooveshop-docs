@@ -79,6 +79,18 @@ to judge, so "Added" never shows before it answers. The cart payload carries
 no suggestions: the cart page and drawer ask for them
 ([Recommendations](/flows/recommendations#the-storefront-strip)).
 
+Whatever writes a shopper's cart lines takes the cart's row before any line
+(`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
+settlement and the sign-in merge do, so a change comes wholly before or after
+a merge. A request whose cart a merge deleted goes on with the account's cart
+when it names the account, else writes nothing and answers 404
+`cart_not_found`. An add that names no quantity adds one unit. A merge also
+records, on each order still awaiting payment whose own cart no longer holds
+all it ordered, the units that cart brought (`cart_snapshot.units_brought`),
+so a settlement never takes the same product out of the other cart's lines
+(`src/order/payments/cart_clear.py`; the rules are in the Django repo's
+`docs/order/creation-repeats.md`, §3.2).
+
 Loyalty redemption and gift cards are priced under row locks in the same
 transaction so the amount quoted and the amount recorded on the order
 cannot drift; the detail lives in
@@ -102,7 +114,10 @@ idempotent, and a line that changed or left the cart is freed in the same
 step. Holds of other carts still count, so two carts exclude each other for
 the last unit. Because the cart row lock serialises this call with a
 checkout of the same cart and with the login merge that rehomes its holds,
-a checkout never reads a hold set half replaced. If any line is short the
+a checkout never reads a hold set half replaced. Units that the cart's own
+unpaid orders took count as available to the cart here and in the cart check,
+so the last units pass to the order that replaces them
+(`src/order/payments/unpaid_orders.py: ReplaceableOrders`). If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
@@ -186,6 +201,15 @@ Two deliberate asymmetries: the storefront requires a street number that
 Django allows blank (the courier voucher needs one), and the Greek VAT
 number on an invoice order is checksum-validated on both sides so the
 buyer never gets a late rejection.
+
+A browser holds a street and its house number as one line, and HTML has no
+autofill token for the number, so every form that asks for the number apart
+uses `grooveshop-storefront-ui-node-nuxt/app/components/Form/StreetInput.vue`:
+it moves a number at the end of the line (`app/utils/streetNumber.ts:
+splitStreetNumber`) when a whole value arrives (autofill, paste, a picked
+suggestion) or when the field is left, never while the shopper types, and
+never over a number they typed. The invoice fields carry `autocomplete`
+tokens so a browser can fill them too.
 
 #### The delivery address: home delivery or pickup point
 
@@ -913,15 +937,49 @@ soon as it is placed, an online payment once the provider has confirmed it
   thing again gets the cart's unpaid online order back, `201`, instead of a
   second order holding the same stock: `SameCheckout._resume_same_checkout`,
   under the cart lock and before the cart is validated, compares the
-  checkout's fingerprint (`src/order/checkout/resume.py`) with the order's. A
-  changed checkout places a new order.
+  checkout's fingerprint (`src/order/checkout/resume.py`) with the order's.
+- **A changed checkout replaces the cart's unpaid online orders**
+  (`src/order/checkout/supersede.py`), whatever its own pay way, so a cart has
+  at most one order its shopper can still pay (an agent's order aside). The new
+  order is priced as if the replaced ones did not exist
+  (`src/order/payments/unpaid_orders.py: ReplaceableOrders`), on the quote,
+  the cart and at creation: their coupon uses, first-order standing, gift card
+  money, points and stock are the new order's to use. The earlier order is
+  canceled in the transaction that creates the new one, silently, with a staff
+  history note naming it, and only once nobody can pay it. A provider is never
+  called while a row is locked, so a creation that finds an open payment runs
+  in three steps: the locked half runs every refusal and rolls back; with
+  nothing locked every earlier payment is read and, only when nobody is paying
+  any of them, ended and read back (`end_payments`: Viva cancels the order
+  codes, Stripe expires the session), all within one time limit; the locked
+  half runs again and cancels only if the order still records that payment,
+  `MAX_ROUNDS` times at most. An earlier order that was paid, is being paid,
+  or whose provider cannot be read or does not confirm, refuses the new one
+  with **409** `payment_in_progress` and `Retry-After` (`error.type` is
+  `invalid_order_data`), creating nothing. The storefront shows its own alert
+  with a **Try again** button that opens once `Retry-After` has passed (held
+  between 5 seconds and 2 minutes, `app/utils/retryAfter.ts`) and links the
+  earlier order when this browser placed it (`app/components/Checkout/SubmitError.vue`).
+  `POST /api/giftcard/check` names the visitor's cart, so a card held by that
+  cart's unpaid order reads its real balance.
+- **An earlier order left alone** (`unpaid_orders.left_alone`): a charge of
+  another amount waiting for review, a submitted slow payment (a bank debit),
+  or an answer that is overdue (`payment_hold.answer_overdue`: past the hold
+  limit, the grace and the sweep that follows, or without the sweep past the
+  limit and grace). It is never canceled and keeps what it used; the new order
+  is placed beside it, with a staff note on both. A store that no longer holds
+  the provider's credentials cannot ask: its orders are replaced once their
+  hold and grace have ended. A payment the bank was still deciding can land
+  after the cancel: it is booked on the canceled order and staff are told to
+  refund it (`PaymentReviewService.record_payment_after_cancel`). The full
+  rules are in the Django repo's `docs/order/creation-repeats.md`.
 - **Agent checkout.** One order per agent checkout: the gateway names its
   checkout session as `agentCheckout` on order creation, and a repeat is
   answered with the order that checkout placed (`Order.agent_checkout`, the
   partial unique index `order_agent_checkout_unique`), looked up before the
   body is validated and again under the cart lock. Believed only beside the
   gateway's `X-Internal-Gateway` secret. Full rules in the Django repo's
-  `docs/order/creation.md` §3.2; see
+  `docs/order/creation-repeats.md` §3.2; see
   [Agentic commerce](/flows/agentic-commerce#order-events).
 - **Stripe webhooks.** `metadata["webhook_processed_<event_id>"]`,
   written under `select_for_update` before processing, except the
@@ -1140,6 +1198,8 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/order/checkout/validation.py` | `CheckoutValidation._refuse_unpriced`, `validate_shipping_address` |
 | `grooveshop-django-api/src/order/checkout/stock_consumption.py` | `CheckoutStockConsumption._lock_order_products`, `_consume_stock_for_order` |
 | `grooveshop-django-api/src/order/checkout/agent_checkout.py`, `grooveshop-django-api/src/order/checkout/same_checkout.py` | `AgentCheckout._enforce_unpaid_order_limit`; `SameCheckout._resume_same_checkout` |
+| `grooveshop-django-api/src/order/checkout/supersede.py` | The replaced order: `orders_to_replace`, `end_payments`, `replace`, `note_earlier_orders` |
+| `grooveshop-django-api/src/order/payments/unpaid_orders.py` | `unpaid_orders_of_cart`, `left_alone`, `ReplaceableOrders` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment`, `confirm_offline_payment` |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService.flag_payment_mismatch` |
 | `grooveshop-django-api/src/order/checkout/attribution_service.py` | `OrderAttributionService`: `input_from_request`, `classify_for_store`, `record` |

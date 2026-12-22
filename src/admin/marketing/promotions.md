@@ -18,7 +18,7 @@ A promotion is a discount rule for the cart, such as "10% off orders over €50"
 | **Benefit** | For example `-10%`, `-€5.00`, or the kind of benefit (free shipping, gift and so on). |
 | **Status** | **Draft** (inactive), **Scheduled** (starts later), **Live** (running now), **Ended**. |
 | **Starts At** / **Ends At** | When it runs. Empty means no limit. |
-| **Redemptions** | How many orders used it. |
+| **Redemptions** | How many orders used it, not counting those canceled before they were paid. |
 
 Below each row a **Redemptions** table opens with the orders that got the discount. Search finds a promotion by its name or by any of its codes.
 
@@ -80,7 +80,7 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 - **Free shipping** does not open a new destination: the shipping option must already be available for the order's country and weight.
 - **An automatic free-shipping promotion with a minimum** appears in the cart's free-shipping line, not as a separate "add X more" message. When its minimum is closer than your couriers' **Free Shipping Threshold**, the line counts down to the promotion's minimum instead, so the customer never sees two different amounts. The line shows a progress bar for a promotion's minimum amount and for its minimum quantity of products, as it does for a courier's **Free Shipping Threshold**. See [Shipping providers](/admin/settings/shipping-providers).
 - **Gift out of stock.** If the gift product is not available, the order goes through without the gift.
-- **Limits count orders.** **Total Usage Limit** and **Per-customer Usage Limit** count orders that got the discount. A canceled order still counts.
+- **Limits count orders.** **Total Usage Limit** and **Per-customer Usage Limit** count orders that got the discount. An order canceled before it was paid does not count, so its use comes back; one that was paid and then canceled still counts.
 - **First order and per-customer limits** are checked by account and by checkout email, so a guest who later opens an account does not get the discount twice.
 - **Business customers.** Carts with wholesale prices get no promotions unless you turn on `B2B_ALLOW_PROMOTIONS`. See [Customer groups & price lists](/admin/customers/groups-and-price-lists).
 - **What shoppers see.** The offers page and the offers panel on a product page show automatic promotions and those with a public code. Personal and single-use codes never appear there.

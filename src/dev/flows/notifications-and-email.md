@@ -402,10 +402,41 @@ designs): `GET`/`PATCH /api/v1/user/email-preferences`
 `server/api/user/email-preferences.{get,patch}.ts`) lists the marketing types
 the store sends (`src/emails/preferences.py: offered_types`) and applies the
 choices through `src/user/services/subscription.py: set_marketing_preferences`.
-Turning a type on splits a `*` row into one row per other type, so the other
-choices stand. The split writes a row for EVERY marketing type, offered or
-not, so a type the store does not send today keeps its opt-out and
-`marketing_opted_out_at` (cleared only when no row is left) stays set.
+Turning a type on under a row for several types keeps the row and adds the
+type to its `except_types`, so the other choices stand and a type added later
+is still covered. `marketing_opted_out_at` is cleared only when no marketing
+type is declined any more, so a type the store does not send today keeps it
+set.
+
+#### Mail sent without consent
+
+Every marketing type states its `basis`
+(`grooveshop-django-api/src/emails/types.py: MarketingBasis`): `consent`
+(the recipient asked for that mail) or `existing_customer` (Law 3471/2006
+art. 11(3)). An `existing_customer` type (the review request, the
+re-engagement email, an account's checkout reminder) goes only to an address
+or account with a completed purchase, asked on every send by
+`src/emails/customers.py: recipients_of`; a recipient marked `consented`
+(a guest who ticked the reminder box) is not checked.
+
+A buyer can refuse that mail where the address is collected. One unticked box
+(`grooveshop-storefront-ui-node-nuxt/app/components/MarketingOptOut.vue`) sits
+beside the email field at checkout and on every sign-up form:
+
+- the order takes `marketingOptOut` (`CheckoutService._refuse_marketing`);
+- a sign-up takes `marketing_opt_out` (`user.signup_form.StoreSignupForm`);
+- a sign-up through a provider, which may have no form, keeps the tick in the
+  `marketing-opt-out` cookie (30 minutes, strictly necessary, value
+  `refused`) and the storefront server sends it as the header
+  `X-Marketing-Opt-Out: 1` with any request that can create an account
+  (`server/utils/marketingOptOut.ts`); `SocialAccountAdapter.save_user`
+  records it when the sign-up needs no form. A sign-in drops the cookie.
+
+Each writes an `EmailOptOut` of type `*without_consent` in the order's or
+account's transaction (`user.services.subscription.refuse_marketing_without_consent`).
+It covers types added later, never lifts an earlier refusal, and no answer says
+whether an address had refused. Django's rules are in its
+`docs/emails/sending.md`.
 
 ### Language selection
 
@@ -877,7 +908,8 @@ so a staging refresh cannot email real customers. See
 
 | File | Role |
 |---|---|
-| `grooveshop-django-api/src/order/lifecycle/service.py` | `OrderLifecycleService.confirm`: the once-per-order claim of `Order.confirmed_at`, never for a canceled order; `_cancel_order_locked` silences the cancel of an unconfirmed order |
+| `grooveshop-django-api/src/order/lifecycle/service.py` | `OrderLifecycleService.confirm`: the once-per-order claim of `Order.confirmed_at`, never for a canceled order |
+| `grooveshop-django-api/src/order/lifecycle/cancel.py` | `OrderCancellation._cancel_order_locked` silences the cancel of an unconfirmed order |
 | `grooveshop-django-api/src/order/lifecycle/confirmation.py` | `due_for_confirmation`, `paid_online`, `backfill_confirmed_at` |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_created`, `handle_order_confirmed` (the emails and the one toast) |
 | `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._seed_language_code`: `Order.language_code` at creation |

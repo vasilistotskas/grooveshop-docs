@@ -467,8 +467,8 @@ refreshes.
 Django's `sitemap_seo` surface (`src/core/cache/surfaces.py:
 SITEMAP_SEO_SURFACE`, label "Sitemap & SEO") is what purges them: its Nuxt
 patterns are `nuxt_functions("sitemap", "rss")` (so
-`cache:nitro:functions:rss*`), the `/sitemap.xml` route and the
-`nuxt-ai-ready` handlers, and its `invalidated_by` names the blog post,
+`cache:nitro:functions:rss*`), the `/sitemap.xml` and `/news-sitemap.xml` routes and
+the `nuxt-ai-ready` handlers, and its `invalidated_by` names the blog post,
 blog category, product, product category and content page models and their
 translations, with `ignored_update_fields` `stock` and `updated_at` so an
 order's stock decrement does not purge it. It is the surface itself that
@@ -494,6 +494,22 @@ SITEMAP_RETRY_AFTER_SECONDS`, so the route rule keeps the last good sitemap
 it holds, the edge and the browser keep nothing, and a crawler retries
 rather than reading the store's pages as gone. `test/e2e/sitemapOutage.ts`
 holds it on a real server.
+
+**The news sitemap.** `/news-sitemap.xml`
+(`grooveshop-storefront-ui-node-nuxt/server/routes/news-sitemap.xml.ts`, built by
+`server/utils/newsSitemap.ts`) is answered only while the store's
+`newsSitemap` preference is on (the `NEWS_SITEMAP_ENABLED` setting, always
+false without the blog: `grooveshop-django-api/src/tenant/features.py`), else
+404 without asking Django. It lists the posts published in the last two days,
+one entry per language the store serves and the post has a title and a body in,
+at most 1,000, with the store's name as the publication; none leaves an empty
+`<urlset>`, which Google accepts. The route rule keeps the document five
+minutes (`NEWS_SITEMAP_CACHE_SECONDS`, `swr: false`, in
+`shared/constants/feeds.ts`), Cloudflare keeps no copy
+(`server/utils/edgeCache.ts: isNewsSitemapResponse`), and `sitemap_seo` purges
+it. A failed read answers 503 with `Retry-After` and is kept nowhere, as
+`/sitemap.xml` does. `robots.txt` names it only while it is on
+(`server/plugins/tenant-robots.ts`) and carries the store's `Cache-Tag`.
 
 **Publish dates.** A post (any `core.models.PublishableModel`: blog posts,
 content pages, reviews) saved with `is_published=True` and a future
