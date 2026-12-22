@@ -218,6 +218,7 @@ Set the myDATA settings together with your accountant. See [Receipts](/admin/sal
 | `LOYALTY_REDEMPTION_RATIO_EUR` | How many points make one euro of discount. | 100 |
 | `LOYALTY_REDEMPTION_RATIO_USD` | Does not apply, since the store sells in euros. | 100 |
 | `LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points expire; 0 never. | 0 |
+| `LOYALTY_REFERRAL_REFERRER_POINTS`, `LOYALTY_REFERRAL_FRIEND_POINTS`, `LOYALTY_REFERRAL_MAX_FRIENDS` | Points when a customer brings a friend: what each earns and for how many friends. See [Loyalty](/admin/customers/loyalty#invite-a-friend). | 0, 0, 20 |
 | `LOYALTY_TIER_MULTIPLIER_ENABLED` | Tiers multiply the points earned. | off |
 | `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED`, `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Welcome points for a new customer, and how many. | off, 100 |
 | `LOYALTY_XP_PER_LEVEL` | Experience points (XP) per level. | 1000 |
