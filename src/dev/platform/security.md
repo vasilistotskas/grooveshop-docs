@@ -248,7 +248,8 @@ Traefik middlewares in `grooveshop-infrastructure/.../base/`:
 | `redirect-https`, `security-headers` (HSTS, nosniff, frame deny, referrer and permissions policies; `geolocation=(self)` so the locker map can find the shopper, camera and microphone off) | Every host; the storefront's routers take `security-headers-storefront` and the Django admin's `security-headers-backend`, the same headers without frame deny, since the app owns framing there |
 | `rate-limit-api` | API hosts, asset hosts, the control plane, the docs |
 | `rate-limit-agent`, `rate-limit-chat` | The gateway paths on storefront hosts; chat is the strictest because it pays per token |
-| `limit-attachment-body` | The contact-attachment upload path |
+| `limit-api-body` | Every route to the backend: a 64 MiB ceiling on the request body, because Django on ASGI spools the whole body to disk before any application code runs (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/middleware-body-limit.yaml`). A rendered route to `backend-service` without a ceiling fails the manifest gate (`grooveshop-infrastructure/scripts/check-traefik-references.py`) |
+| `limit-attachment-body` | The contact-attachment upload paths, with a much tighter ceiling in place of the platform one |
 | `platform-basic-auth`, `docs-basic-auth` | The control plane, in front of Django auth, so schema-dropping actions never sit on a tenant's cookie or CSP surface; and `/dev` on the docs host |
 | `basic-auth` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/middleware-basic-auth.yaml`, secret `staging-basic-auth`) | Every staging HTML and API host, with the build-asset prefixes and webhook receivers exempt |
 
