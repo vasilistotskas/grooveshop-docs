@@ -123,7 +123,7 @@ unwound.
 | Order confirmed | `order_confirmed`, once per order (`Order.confirmed_at`, never for a CANCELED order) → confirmation email, merchant new-order email, one toast (`notify_payment_confirmed_live` for an order paid online, `notify_order_created_live` otherwise), recommendation attach (`src/order/signals/handlers.py: handle_order_confirmed`, `src/recommendation/signals.py`) |
 | Payment failed | `payment_status=FAILED` and a history row. No email, no toast, no stock movement |
 | → PROCESSING | `order_paid` when already paid → cart clear, Meta CAPI Purchase. No customer email, no toast |
-| → SHIPPED | `order_shipped`, history row, `send_shipping_notification_email` (self-gates), SHIPPED toast, and the retail receipt: `generate_order_invoice` once for a RECEIPT order while `MYDATA_ENABLED` and `MYDATA_AUTO_SUBMIT` are on (`src/order/accounting/invoicing.py: receipt_issuable`; ΕΛΠ art. 13(a): issued at the start of the shipment), registered with myDATA (11.1) and only then emailed. That is the path of an order no carrier takes. A courier or locker order's receipt carries the movement of goods and was issued earlier, when its voucher or parcel was recorded (`order_shipment_dispatched` → `issue_receipt_for_pickup`, only once the store has set its dispatch point, `MYDATA_LOADING_*`; `src/order/accounting/movement.py`), so SHIPPED issues nothing new for it and instead emails the receipt it holds. Until the store sets the dispatch point, every receipt is issued here |
+| → SHIPPED | `order_shipped`, history row, `send_shipping_notification_email` (self-gates), SHIPPED toast, and the retail receipt: `generate_order_invoice` once for a RECEIPT order while `MYDATA_ENABLED` and `MYDATA_AUTO_SUBMIT` are on (`src/order/accounting/receipt_rules.py: receipt_issuable`; ΕΛΠ art. 13(a): issued at the start of the shipment), registered with myDATA (11.1) and only then emailed. That is the path of an order no carrier takes. A courier or locker order's receipt carries the movement of goods and was issued earlier, when its voucher or parcel was recorded (`order_shipment_dispatched` → `issue_receipt_for_pickup`, only once the store has set its dispatch point, `MYDATA_LOADING_*`; `src/order/accounting/movement.py`), so SHIPPED issues nothing new for it and instead emails the receipt it holds. Until the store sets the dispatch point, every receipt is issued here |
 | Tracking first set | `order_shipment_dispatched` → the same shipping email, which sends whichever condition completes second |
 | → DELIVERED | `order_delivered`, status email, DELIVERED toast, then the COMPLETED auto-advance for paid orders |
 | → COMPLETED | `order_completed` → loyalty points earned, status email, COMPLETED toast. Nothing is issued for an `INVOICE` order: invoices are issued by hand in timologio |
@@ -762,7 +762,7 @@ replayed by `tests/integration/order/test_credit_invariants.py`.
   a source more room or more excess than it gets now, the source stays
   undecided (`allocate_source` returns `False`). `credit_allocation.allocate_order`
   decides oldest first and stops at the first undecided source. While one
-  remains, the receipt is deferred (`src/order/accounting/invoicing.py: ReceiptDeferred`,
+  remains, the receipt is deferred (`src/order/accounting/receipt_rules.py: ReceiptDeferred`,
   `metadata["receipt_deferred"]`, the dashboard's "Receipts waiting for a
   refund"), the settlement credit of a closed order waits, and a new claim
   is refused naming the claims that block (`blocking_claims`,
@@ -1336,8 +1336,10 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/signals/__init__.py` | The twelve order signals and the `order_refunded` contract |
 | `grooveshop-django-api/src/order/guest_claim.py`, `grooveshop-django-api/src/user/services/mailbox_proof.py` | `claim_guest_orders`; what a proven address hands over, `opens_account` |
 | `grooveshop-django-api/src/order/tasks/periodic.py` | `auto_cancel_stuck_pending_orders`, `reconcile_pending_refunds`, `allocate_credit_sources`, `finish_pending_shipment_cancels` |
-| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones (in `fiscal.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
-| `grooveshop-django-api/src/order/tasks/fiscal.py` | `generate_order_invoice` and `set_receipt_deferred` |
+| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the receipt and credit ones (in `receipts.py` and `credit_receipts.py`), `send_refund_confirmation_email` and `_claim_refund_email` |
+| `grooveshop-django-api/src/order/tasks/receipts.py` | `generate_order_invoice`, `set_receipt_deferred`, `issue_receipt_for_pickup`, `send_invoice_email` |
+| `grooveshop-django-api/src/order/tasks/credit_receipts.py` | `settle_canceled_receipt`, `issue_pending_credits`, `send_credit_email` |
+| `grooveshop-django-api/src/order/tasks/mydata.py` | `send_invoice_to_mydata`, `send_credit_to_mydata`, `cancel_mydata_invoice`, `cancel_mydata_credit`, `retry_receipts_with_mydata` |
 | `grooveshop-django-api/src/order/views/order/viewset.py`, `grooveshop-django-api/src/order/views/order/fulfilment.py` | `cancel` and its 400/503 refusals (`viewset.py`), `update_status`, `add_tracking` (`fulfilment.py`), permission map (`viewset.py`) |
 | `grooveshop-django-api/src/order/serializers/order.py`, `grooveshop-django-api/src/order/serializers/order_detail.py` | `can_be_canceled` sourced from `can_be_canceled_by_customer` (`order.py`); `OrderDetailSerializer.payment_awaits_review` and `payment_decided_by` (`order_detail.py`) |
 | `grooveshop-django-api/src/order/views/item.py`, `src/order/urls.py` | `OrderItemViewSet`: read-only list and detail, and `restock` |
@@ -1352,7 +1354,9 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/accounting/taxation.py` | `order_vat_lines`, `split_gross`, `_rate_weights` |
 | `grooveshop-django-api/src/order/checkout/discounts.py` | `allocate_capped`, `discounted_line_gross`, `spread_by_remaining_value` |
 | `grooveshop-django-api/src/order/discount_snapshot.py` | `heal_discount_allocation` |
-| `grooveshop-django-api/src/order/accounting/invoicing.py` | Receipt totals from the VAT lines net of `refunded_before_receipt` at each source's allocation (`_net_of`), `ReceiptDeferred`, `_persist_invoice_row` keeping an existing row's figures, `_refuse_if_fully_refunded`, `receipt_issuable`, `render_credit_pdf` |
+| `grooveshop-django-api/src/order/accounting/invoicing.py` | `generate_invoice`: receipt totals from the VAT lines net of what came back at each source's allocation (`_net_of`), `_persist_invoice_row` keeping an existing row's figures |
+| `grooveshop-django-api/src/order/accounting/receipt_rules.py` | Whether a receipt may be issued and why not: `receipt_issuable`, `ReceiptDeferred`, `refunded_before_receipt`, `refuse_if_fully_refunded` |
+| `grooveshop-django-api/src/order/accounting/receipt_render.py` | The receipt's template context and PDF render, and `render_credit_pdf` |
 | `grooveshop-django-api/src/order/accounting/credit_documents.py` | `create_pending_credits` (REFUND rows and settled `STORED_VALUE` attempts after the receipt row, each from its allocation and net of reversals; goods-returned chargebacks), `credit_breakdown` (exactly the allocation's rates, cumulative net, never past the receipt), settlement credit |
 | `grooveshop-django-api/src/order/models/retail_credit.py` | `RetailCredit`, `CreditCounter` |
 | `grooveshop-django-api/src/order/accounting/mydata/builder.py` | myDATA lines and summary from the same VAT lines |
