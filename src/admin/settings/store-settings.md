@@ -156,6 +156,7 @@ Defaults are the values a new store starts with. Amounts are in euros.
 | `PRODUCT_REVIEWS_PURCHASE_REQUIRED` | Only someone who bought the product can review it. Off: any signed-in customer can. A buyer's review always carries the verified-purchase badge. Switch it off if you want more reviews early on. | on |
 | `ACCOUNT_REVIEWS_ENABLED` | The "My reviews" page in the customer's account. Does not affect reviews on product pages. | on |
 | `BLOG_COMMENTS_ENABLED` | Comments and likes under blog posts. | on |
+| `BLOG_COVER_CROP_POSITION` | Which part of a blog post's image stays when it is cut to fit: `attention` (the part that draws the eye), `center` (the middle) or `entropy` (the part with the most detail). Applies to every post. It can take a few minutes to show; clear **Storefront pages** on the [Cache](/admin/settings/cache) page to see it at once. | `attention` |
 | `BLOG_FAQ_FIRST_OPEN_ENABLED` | In a blog article, the first answer of the first FAQ block is open when the page loads. The other answers stay closed. | off |
 | `FAVOURITES_ENABLED` | Favourites: the hearts, the favourites page, and the notifications in the customer's account when a favourite drops in price or is back in stock (no emails: those are [Product alerts](/admin/customers/product-alerts)). | on |
 | `NEWSLETTER_ENABLED` | Newsletter subscriptions: the customer's account page, the footer form, the box on the sign-up form and the box at checkout. Off hides all of them. A page with a newsletter sign-up section of the page builder does not show the footer form as well. Unsubscribe links in emails already sent always work. | on |
@@ -217,6 +218,7 @@ Set the myDATA settings together with your accountant. See [Receipts](/admin/sal
 | `LOYALTY_REDEMPTION_RATIO_EUR` | How many points make one euro of discount. | 100 |
 | `LOYALTY_REDEMPTION_RATIO_USD` | Does not apply, since the store sells in euros. | 100 |
 | `LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points expire; 0 never. | 0 |
+| `LOYALTY_REFERRAL_REFERRER_POINTS`, `LOYALTY_REFERRAL_FRIEND_POINTS`, `LOYALTY_REFERRAL_MAX_FRIENDS` | Points when a customer brings a friend: what each earns and for how many friends. Off while the friend's points are 0. See [Loyalty](/admin/customers/loyalty#invite-a-friend). | 0, 0, 20 |
 | `LOYALTY_TIER_MULTIPLIER_ENABLED` | Tiers multiply the points earned. | off |
 | `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED`, `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Welcome points for a new customer, and how many. | off, 100 |
 | `LOYALTY_XP_PER_LEVEL` | Experience points (XP) per level. | 1000 |
@@ -243,7 +245,7 @@ Shipping costs, free-shipping thresholds and countries are not here. They are th
 | `ORDER_ONLINE_PAYMENT_MAX_HOLD_MINUTES` | The longest an online-payment order may hold its stock in total, from when it was placed. A new payment link (a retry) can move the expiry later, never past this; after it the customer orders again from their cart. At least the hold above, and at least 31. | 60 |
 | `ORDER_UNPAID_ONLINE_ALERT_THRESHOLD` | When this many online-payment orders wait for their payment at once, the platform team gets a warning: that many unpaid orders hold stock other shoppers cannot buy. 0 turns it off. | 25 |
 | `ORDER_FOLLOW_UP_DAYS` | After how many days without delivery an order goes into **Orders to follow up**. 0 turns it off. | 7 |
-| `CHECKOUT_ABANDONMENT_HOURS` | After how many hours an unfinished checkout gets a reminder email. | 2 |
+| `CHECKOUT_ABANDONMENT_REMINDER_HOURS` | The hours after a checkout visit at which a reminder email goes out, as a list such as `[1, 24]`. `[]` keeps reminders off. See [Cart reminders](/admin/sales/carts#cart-reminders). | `[]` |
 | `REVIEW_REQUEST_DELAY_DAYS` | After how many days from delivery a customer gets one email asking them to review the products they have not reviewed yet. 0 turns it off. See [Reviews](/admin/catalog/reviews). | 0 |
 | `CART_ABANDONED_HOURS` | After how many hours without activity a cart counts as abandoned in the **Carts** list. | 24 |
 | `ABANDONED_CART_CLEANUP_DAYS` | After how many days empty guest carts are deleted. | 7 |
@@ -281,7 +283,7 @@ See [Messages & feedback](/admin/customers/messages-and-feedback).
 
 | Setting | What it does | Default |
 |---|---|---|
-| `META_CAPI_ENABLED` | The store also sends purchases to Meta directly. Switch it on after you enter the Meta details on the [Store profile](/admin/settings/store-profile). | off |
+| `META_CAPI_ENABLED` | The store also sends events to Meta directly: product views, adds to cart, checkouts, purchases, refunds and new accounts, only for shoppers who accepted advertising cookies ([what is sent](/admin/marketing/server-side-purchases)). Switch it on after you enter the Meta details on the [Store profile](/admin/settings/store-profile). | off |
 
 ### Search
 

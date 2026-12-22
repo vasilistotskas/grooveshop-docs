@@ -40,7 +40,7 @@ The parcel states:
 | **Out for delivery** | The parcel is on the courier's van. The customer gets one email. | **Shipped** |
 | **Delivery attempted** | ACS could not deliver and gave a reason. The parcel may wait at the ACS shop. Call the customer. | **Shipped** |
 | **Delivered** | The customer received it. | **Delivered**, then **Completed** once paid |
-| **Returned** | The parcel came back to you. | **Returned** |
+| **Returned** | The parcel is on its way back to you, or has arrived. | **Returned** |
 | **Canceled** | The voucher was cancelled. | **Canceled** |
 
 The last three are final: the parcel's state no longer changes. A parcel that is only waiting for the customer at a Smartpoint keeps its previous state, usually **In transit**.

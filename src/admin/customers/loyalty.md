@@ -78,6 +78,59 @@ If the customer already spent the points of an order that was later canceled, th
 
 Leave it on unless you want to be more lenient with your customers.
 
+## Invite a friend
+
+A customer invites a friend with a link. When the friend's first order is **Completed**, both earn points. It is **off** until you give the friend an amount above 0, and it needs the Loyalty programme on.
+
+### Turn it on
+
+1. Turn Loyalty on (see above).
+2. Under <span class="sidebar-path">Settings → Store Settings</span> set `LOYALTY_REFERRAL_REFERRER_POINTS` (what the customer who invites earns) and `LOYALTY_REFERRAL_FRIEND_POINTS` (what the friend earns). Invitations run only while the friend's amount is above 0; the amount for the customer who invites can stay 0.
+3. Set `LOYALTY_REFERRAL_MAX_FRIENDS` if 20 is not right for you.
+4. Write the rules into your programme terms (see below).
+
+### What customers see
+
+- On their loyalty page, **Invite a friend**: what each side gets, their code and link with copy and share buttons, how many friends earned them points and how many points. They never see who the friends are.
+- A friend who opens the link and goes to sign up sees a line saying they were invited. The store remembers the invitation in that browser for 30 days, until anyone signs in there. The first link wins, and a signed-in customer's click counts for nothing.
+- The friend must **sign up** through the invitation and confirm their email address before ordering. They should confirm in the **same browser**: confirming in another one, for example in the mail app on their phone, loses the invitation, unless they opened the link there too.
+
+### See what happened
+
+Open <span class="sidebar-path">Customers → Loyalty → Friend referrals</span>. It is read-only. Each row shows the **Referrer**, the **Friend**, the **Outcome** (**Waiting for the friend's first order**, **Paid**, **Not paid** or **Taken back after a refund**), **Why it was not paid**, the points on each side and the order. A decision is made once and is final. To pay someone anyway, ask the platform team to add points by hand.
+
+### Why a reward is refused
+
+| Why it was not paid | Because |
+|---|---|
+| The friend had already ordered from the store | They had an earlier order, also as a guest or under another account with the same email, or their first order was not placed with this account. |
+| The friend has no verified email address | Nothing shows who they are. |
+| The friend and the referrer use the same email address | One person, not two. |
+| The order went to an address the referrer uses | The same country, postcode, street and number as an address the referrer saved or had an order delivered to. |
+| The order went to the address of another friend already rewarded | So one household does not become a row of new friends. Neither side is paid. |
+| The order was refunded or charged back | In full or in part, before the points were given. |
+| The order was wholesale and earns no points | While wholesale orders earn no points. |
+| The referrer deleted their account | Nobody left to pay. |
+| The referrer had already been rewarded for as many friends as the store allows | The friend is still paid; the referrer is not. |
+
+**Addresses are not always compared.** An order collected from a locker or pickup point is never compared, because neighbours share one locker. So two friends collecting from the same locker both count. An address without a house number is not compared either, because it names a street or a village, not a home. The floor and flat do not matter, and Greek and Latin spellings of a street count as the same. Where nothing is compared, the friends limit only caps the customer who invites: every invited friend who completes an order still gets the friend's points. Weigh that when you set how much a friend earns.
+
+### After a refund
+
+When the order that paid the reward has all its money returned (refunds or a lost payment dispute), both rewards are taken back. With `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` off, only what each account still has. A partial refund after the points were given leaves them.
+
+### Write your programme terms
+
+Tell customers on your terms or programme page:
+
+- how many points each side gets, and that they are given when the friend's first order is completed (for cash on delivery, when the courier pays the money over), at the amounts set at that moment;
+- that it is for new customers who sign up through the link and confirm their email;
+- how many friends one customer is rewarded for;
+- that no reward is given for an order sent to an address the referrer or a rewarded friend already uses (pickup points, lockers and addresses without a house number are not compared), or for an order with a refund before the points are given;
+- that points from invitations are taken back if the order is refunded in full.
+
+Referral points add no XP and do not expire.
+
 ## Settings
 
 All under <span class="sidebar-path">Settings → Store Settings</span>.
@@ -92,6 +145,9 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_TIER_MULTIPLIER_ENABLED` | Higher tiers earn more points, by their **Points Multiplier**. | Off |
 | `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED` / `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Bonus points on the first order that earns points. Adds no XP. | Off / 100 |
 | `LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points expire. 0 = never. | 0 |
+| `LOYALTY_REFERRAL_REFERRER_POINTS` | Points a customer earns when a friend they invited completes a first order. | 0 |
+| `LOYALTY_REFERRAL_FRIEND_POINTS` | Points the invited friend earns. At 0, invitations are off. | 0 |
+| `LOYALTY_REFERRAL_MAX_FRIENDS` | How many friends one customer is rewarded for. | 20 |
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 

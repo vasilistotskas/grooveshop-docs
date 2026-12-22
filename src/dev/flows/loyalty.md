@@ -248,6 +248,49 @@ The cutoff is `FeaturePauseModel.active_cutoff(now, days)`: the moment from
 which `LOYALTY_POINTS_EXPIRATION_DAYS` of time **with the programme on** has
 passed, so an `EARN` older than it has been live for longer than the window.
 
+### Referral rewards
+
+A customer invites a friend; when the friend's first order completes, both earn
+points. The rule, its settings, the refusals and what each side sees are the
+Django repo's `docs/loyalty-referrals.md`; `src/loyalty/referrals.py` holds them.
+
+- **Off** in Django unless the loyalty programme is on, one of
+  `LOYALTY_REFERRAL_REFERRER_POINTS` and `LOYALTY_REFERRAL_FRIEND_POINTS` is
+  above 0 and neither is negative; when off, `GET /api/v1/loyalty/referral`
+  answers 404 and nothing is recorded or paid. The storefront keeps an invitation only while the friend's
+  points are above 0 (`shared/utils/referral.ts: referralTerms`), so with them
+  at 0 it records no new referral.
+- **The link** is the signup page with `?ref=<code>`. The storefront's
+  `server/middleware/7.referral.ts` moves the code from the address into a
+  strictly necessary cookie with a redirect, so no page or tracker sees it. While
+  the store does not pay the friend, or when its public settings cannot be read,
+  there is no redirect and the page is served with `ref` in its address. It is
+  kept for the first link only, and never for a signed-in visitor.
+- **The signup** sends it as `X-Referral-Code` with every request that can make
+  the account or prove its address (`server/utils/referral.ts`,
+  `shared/constants/referral.ts`). Django records one `Referral` per friend
+  (`loyalty.signals.record_referral_at_signup`).
+- **The reward** is decided in `process_order_points` by `referrals.settle`:
+  one `ReferralReward` row per referral, unique, on the earliest completed
+  order, with the terms in force then. Both sides are `BONUS` rows: no XP, no
+  expiry, no order named. The referrer is capped by
+  `LOYALTY_REFERRAL_MAX_FRIENDS`, the friend is not.
+- **Refused** for a friend who had ordered before, no verified email, the
+  referrer's own email or address, an already rewarded friend's address, an order
+  refunded before the decision, a wholesale order without
+  `B2B_LOYALTY_ENABLED`, or a referrer gone or at the limit. An address means
+  country, postcode, street and number; a pickup point and an address without a
+  house number are never compared.
+- **Returned in full**, the order's rewards are taken back by
+  `referrals.take_back` after the order's own reversal, under
+  `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE`.
+- **Staff** read every referral, with its outcome and reason, in the read-only
+  `ReferralAdmin` (`src/loyalty/admin.py`).
+
+The storefront card is `app/components/Loyalty/Referral.vue` (webside has its
+own), the signup line `app/components/Account/Signup/ReferralNote.vue`, and both
+read the terms from the public settings (`shared/utils/referral.ts`).
+
 ### Scheduling
 
 The expiry sweep is a per-tenant fanout, because beat runs in the public
@@ -420,6 +463,8 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/core/models.py` | `FeaturePauseModel`: `open_at`, `close_at`, `active_cutoff` |
 | `grooveshop-django-api/src/tenant/switches.py`, `grooveshop-django-api/src/loyalty/signals.py` | `on_switch_change` (`switches.py`), the hook that queues `loyalty.tasks.sync_loyalty_pause` (registered in `signals.py`) |
 | `grooveshop-django-api/src/loyalty/enum.py` | `TransactionType`, `PriceBasis` |
+| `grooveshop-django-api/src/loyalty/referrals.py`, `src/loyalty/models/referral.py` | Referral codes, the signup record, `settle`, `take_back`, the three tables |
+| `grooveshop-storefront-ui-node-nuxt/server/middleware/7.referral.ts`, `server/utils/referral.ts`, `app/composables/useReferral.ts` | Keeping the invitation and the loyalty page card |
 | `grooveshop-django-api/src/loyalty/services.py` | `is_enabled`, award, `reverse_order_points`, `restore_spent_points`, redeem, tiers, expiry, bonus |
 | `grooveshop-django-api/src/loyalty/signals.py` | Order hooks (reversal on cancel, on REFUNDED through `order_refunded` or `order_stored_value_returned`, on a chargeback that completes the return, and on the REFUNDED status), tier-change detection, tier-up notification |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |

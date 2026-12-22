@@ -1196,6 +1196,38 @@ never handed over carries only print checkpoints and stays `new`.
 `acs_send_arrival_notification` emails and notifies the shopper when the
 parcel goes out for delivery.
 
+### A returned parcel and its myDATA return receipt
+
+From `MYDATA_RETURN_RECEIPTS_FROM` (2027-01-01 by default) a receipt that carried
+the movement of goods, whose parcel came back undelivered, owes a return receipt
+(10.2) and the close of its movement. The reference is the Django repo's
+`docs/order/fiscal-return-receipts.md`; the rule is `return_receipt_refusal` in
+`src/order/accounting/return_documents.py`. In short:
+
+- The carrier answers how the parcel ended
+  (`ShippingCarrierInterface.parcel_outcome`). ACS `returned` with
+  `returned_flag` alone moves the order to RETURNED but the parcel is still on
+  its way: the receipt waits for `delivery_flag` too
+  (`AcsShipment.is_back_in_store`), and the poll goes on for it. That ACS sends
+  both flags (status 7) is documented in its manual but has not been seen yet.
+- Carriers send `order_parcel_returned`; a manual RETURNED arrives through
+  `order_status_changed`. With `MYDATA_AUTO_SUBMIT` off, an order note asks staff
+  to press **Record returned parcel (myDATA)**.
+- One live return receipt per receipt, decided under the order's row lock
+  (`create_return_receipt`, constraint `returnrcpt_one_live_per_receipt`).
+- The movement is closed with `ConfirmDeliveryReturn`
+  (`order.tasks.close_returned_movement`). AADE answers 827 or 828 until the
+  courier declares the failed delivery, and the sweep asks again every
+  `MYDATA_RETURN_CLOSE_RETRY_HOURS`. 826 means it was closed already.
+- The receipt cannot be canceled in myDATA under a return receipt that AADE
+  holds or may hold (`ReturnReceiptQuerySet.held_by_aade`). One AADE refused does
+  not block it: it is withdrawn once the receipt is canceled.
+- `orders_owing_return_receipt` also counts a parcel on its way back that its
+  carrier has not reported back `RETURNING_PARCEL_OVERDUE_DAYS` (10) after its
+  last event; a lost or missing one is left out. A parcel back before the start
+  date gets no return receipt by itself.
+- No call of this flow has been made to AADE: its sandbox needs credentials.
+
 ### COD payout reconciliation
 
 `reconcile_acs_cod_payouts` runs daily at 02:30 Athens and upserts
@@ -1598,6 +1630,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-storefront-ui-node-nuxt/server/api/shipping/cart.get.ts`, `grooveshop-storefront-ui-node-nuxt/app/composables/useCartShippingFrom.ts` | The cart's shipping price route (never cached) and the reader the cart summary and drawer share |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Cart/Summary.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/Cart/Drawer.vue`, `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Storefront/Cart.vue` | Where the cart's shipping price is shown: the default summary's delivery row, the drawer's line under its subtotal, webside's "Μεταφορικά" row |
 | `grooveshop-django-api/src/shipping_acs/services/minting.py` | `AcsVoucherMinting.create_voucher_for_order`: the three-phase voucher mint |
+| `grooveshop-django-api/src/order/accounting/return_documents.py`, `src/order/tasks/returns.py`, `src/order/models/return_receipt.py` | The return receipt of a parcel that came back, and its movement |
 | `grooveshop-django-api/src/shipping_acs/services/mint_claims.py` | `AcsMintClaims`: the mint claim, the unknown-outcome state, `request_voucher_again`, `close_voucher_request`, `acs_answers_a_read`, `_record_expired_claims` |
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs`: `cancel_voucher`, `can_cancel_voucher`, `adopt_voucher`, `reset_shipment_for_remint` |
 | `grooveshop-django-api/src/shipping_acs/services/pickup_lists.py` | `AcsPickupLists.issue_daily_pickup_list` |

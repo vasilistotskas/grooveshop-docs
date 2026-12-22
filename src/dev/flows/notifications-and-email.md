@@ -608,7 +608,7 @@ nobody paid is never announced, and its cancel is silent to the customer.
 | Retail receipt registered with myDATA | `send_invoice_email`, chained from `send_invoice_to_mydata` once the MARK is on the PDF (never for an unregistered receipt) | — |
 | Retail credit document registered with myDATA | `send_credit_email` (`credit_email_sent_<id>` flag) | — |
 | Stripe or Viva dispute opened; dispute lost (chargeback) | `send_dispute_notification_email` to the store contact address (`lost=True` for a loss) | — |
-| Reservation expired without an order | `send_checkout_abandonment_emails` | — |
+| Checkout left without an order (hourly sweep) | `send_checkout_abandonment_emails`, see [Checkout reminders](#checkout-reminders) | — |
 | ACS parcel out for delivery | `acs_out_for_delivery` | `ACS_OUT_FOR_DELIVERY` |
 | BoxNow parcel at locker | `boxnow_parcel_at_locker` | `BOXNOW_PARCEL_AT_LOCKER` |
 | ACS shipment stale | `stale_shipments_alert` to operators | — |
@@ -617,6 +617,27 @@ nobody paid is never announced, and its cancel is silent to the customer.
 There is no standalone "tracking available" toast. It used to fire at
 voucher mint — the same premature moment as the old shipped email — and
 was removed with it as redundant against the SHIPPED toast.
+
+### Checkout reminders
+
+The reminder of a checkout left without an order is off until a store saves its
+hours in `CHECKOUT_ABANDONMENT_REMINDER_HOURS` (a JSON list, up to five rising
+whole numbers from 1 to 168, `[]` by default). The rules, the consent and the
+retention are the Django repo's `docs/order/emails-and-notifications.md` §6.8,
+and `src/cart/checkout_reminder.py` holds them. The shape:
+
+- **A visit** (`cart.CheckoutVisit`, one per cart) is stamped by
+  `POST /cart/quote` for a signed-in shopper. Stock reservations are no signal.
+- **Who is written to.** A signed-in shopper with a completed purchase or an
+  active newsletter subscription (Law 3471/2006 art. 11(3)). An `EmailOptOut`
+  wins. Django also has the guest endpoints of §6.8, which the storefront does
+  not call, so it reminds no guest.
+- **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
+  row lock before the send, so two workers never send it twice. Of several due
+  steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.
+- **The link** is `/cart/recover/{uuid}`: sign in, then that shopper's cart.
+- **What ends it:** order creation, an opt-out, the last step, and the
+  hourly purge ([Data retention](/operations/data-retention)).
 
 ### Celery delivery and retries
 

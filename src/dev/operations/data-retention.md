@@ -42,6 +42,7 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 | Search queries: personal columns blanked | per store | 90 days | none (weekly, `anonymize-old-search-queries`) |
 | Recommendation events | per store | 90 days | env `RECOMMENDATION_EVENT_RETENTION_DAYS`; startup fails when it is shorter than the learning window or an attribution window |
 | Pending payment fees (`PendingPaymentFee`) | per store | 90 days | env `PENDING_PAYMENT_FEE_RETENTION_DAYS`; a Viva commission reported before its payment was booked is deleted when the payment is recorded, so only the fee of a payment that never settled is swept; keep it well past Viva's 24 hour webhook retry window |
+| Checkout visits (`CheckoutVisit`: a cart's checkout visit, which reminders count from) | per store, suspended stores included | until no reminder can follow, hourly | store setting `CHECKOUT_ABANDONMENT_REMINDER_HOURS` sets the steps; see [Checkout reminders](/flows/notifications-and-email#checkout-reminders) |
 | Meta Conversions API delivery log | per store | 90 days | env `META_CAPI_EVENT_LOG_RETENTION_DAYS` |
 | Cache purge log (`CachePurgeLog`) | public, every store's purges | 90 days | env `CACHE_PURGE_LOG_RETENTION_DAYS` |
 | ACS API calls, successful tracking reads | per store | 14 days | env `ACS_API_CALL_POLL_RETENTION_DAYS` |

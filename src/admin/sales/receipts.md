@@ -99,6 +99,8 @@ Both buttons first show a confirmation: it cancels the document at AADE, it cann
 
 A credit document that AADE has not registered yet (it has no MARK), or one already cancelled in myDATA, is refused with a message, and nothing is sent.
 
+A receipt whose parcel came back and has a return receipt cannot be cancelled until the return receipt is cancelled first (see [When a parcel comes back undelivered](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered)).
+
 AADE allows it only for a document that never reached the customer. The platform emails each document as soon as AADE registers it, except a receipt for a courier or locker order, which waits until the parcel leaves. Before that, such a receipt has not reached the customer yet. In practice the right tool is almost always a credit document.
 
 ### A receipt is waiting for a refund

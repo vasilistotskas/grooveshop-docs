@@ -56,9 +56,10 @@ One file (JSON format) with only the customer's own data:
 - newsletter subscriptions
 - product alerts (back in stock, price drop)
 - messages they sent through the contact form from their confirmed email
-- loyalty points and their history
+- loyalty points and their history, their invitation code and what inviting friends earned them
 - searches they made while signed in
 - their current cart
+- checkout reminders still waiting for them
 
 Other people's data is never included.
 
