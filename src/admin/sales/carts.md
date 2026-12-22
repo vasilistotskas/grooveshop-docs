@@ -64,7 +64,7 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 
 ## Cart reminders
 
-A signed-in customer who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
+A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
 
 ### Turn them on
 
@@ -76,18 +76,22 @@ Until then nothing is recorded about checkout visits, so shoppers who left befor
 
 ### Who gets them
 
-A customer gets them when they have bought from your store before (paid or received, not cancelled or returned), or are subscribed to your newsletter. Visitors who are not signed in get none.
+| Shopper | Gets reminders when |
+|---|---|
+| Signed in | They have bought from your store before (paid or received, not cancelled or returned), or they are subscribed to your newsletter. |
+| Not signed in | They ticked the reminder box at checkout. |
 
-Someone who unsubscribed from these emails, or from all your marketing emails, gets none.
+Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not.
 
 ### What the shopper sees
 
-The email lets them unsubscribe. Its link brings them back to the cart, after they sign in.
+With reminders on, a shopper who is not signed in sees an optional box under the email field at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. The email explains why it came and lets them unsubscribe. Its link brings them back to the cart. If they have started another cart in the meantime, the two are put together. A signed-in customer is asked to sign in first.
 
 ### Good to know
 
 - **Ordering ends the reminders.** So does ordering from another device.
 - **Only what can still be bought is shown.** A product you withdrew or that is short of stock is left out. If nothing is left, no email goes out.
+- **One series per guest address in 30 days**, unless they ordered in between, because somebody can type another person's address.
 - **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. When you change the list, a time that is before the last reminder a shopper got is skipped. A time you add after it, and that has already passed, can still go out at the next run, within the same day.
 - **A store that does not want them** can also switch the email off under <span class="sidebar-path">Settings → Emails</span>.
 
