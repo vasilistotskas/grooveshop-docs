@@ -79,7 +79,7 @@ Work that is waiting. Each row opens its list already filtered to those records.
 | **Running low on stock** | Active products that are **Low stock**: in stock, but at or below their own **Low Stock Threshold**. A product with a threshold of 0 is never counted. |
 | **Receipts rejected by myDATA** | Receipts to correct and send again. |
 | **Returned parcels to check in myDATA** | Return receipts myDATA refused, or still open. See [When a parcel comes back undelivered](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered). |
-| **Returned parcels not recorded in myDATA** | Parcels that came back with no return receipt; record each from its order. |
+| **Returned parcels not recorded in myDATA** | Parcels that came back with no return receipt, and parcels sent back that the courier has not reported as arrived after 10 days; check you have each and record it from its order. |
 | **Reviews to approve** | Reviews customers cannot see yet. |
 | **Blog comments to approve** | Comments readers cannot see yet. |
 | **New messages** | Contact-form messages from the last 7 days. |

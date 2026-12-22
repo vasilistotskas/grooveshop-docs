@@ -94,7 +94,7 @@ Sometimes myDATA does not find the receipt at all with the store's current myDAT
 
 From 1 January 2027 the law asks the store to declare that the goods came back, when a parcel whose receipt carried a movement returns without having been delivered. The platform sends myDATA a **return receipt** (document type 10.2) that lists the goods of the original receipt, and then closes the movement. It moves no money: the refund and its credit document are separate, and neither waits for the other. The return receipt is for your books; the customer does not get it.
 
-It needs a receipt with movement of goods that myDATA has registered. Before 1 January 2027, the button below only tells you the date.
+It needs a receipt with movement of goods that myDATA has registered. Before 1 January 2027, the button below only tells you the date. A parcel that came back before that day gets no return receipt by itself, though you can still issue one.
 
 ### What happens by itself
 
@@ -125,7 +125,7 @@ Use this when you issue by hand (`MYDATA_AUTO_SUBMIT` off), when the courier did
 
 ### Find what is left to do
 
-- The Dashboard counts **Returned parcels not recorded in myDATA** (record each from its order) and **Returned parcels to check in myDATA** (refused by myDATA, or still unregistered or with the movement open a day later).
+- The Dashboard counts **Returned parcels not recorded in myDATA** (record each from its order). It includes a parcel sent back that the courier has not reported as arrived 10 days after its last update: see whether you have it, and record it. It also counts **Returned parcels to check in myDATA** (refused by myDATA, or still unregistered or with the movement open a day later).
 - In the order list, filter **Return receipt** by **Owed to myDATA**.
 - In <span class="sidebar-path">Sales → Return Receipts</span>, filter **Movement in myDATA** by **To check**.
 

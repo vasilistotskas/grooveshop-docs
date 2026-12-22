@@ -1209,7 +1209,7 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   `returned_flag` alone moves the order to RETURNED but the parcel is still on
   its way: the receipt waits for `delivery_flag` too
   (`AcsShipment.is_back_in_store`), and the poll goes on for it. That ACS sends
-  the second flag is our reading, not its documentation.
+  both flags (status 7) is documented in its manual but has not been seen yet.
 - Carriers send `order_parcel_returned`; a manual RETURNED arrives through
   `order_status_changed`. With `MYDATA_AUTO_SUBMIT` off, an order note asks staff
   to press **Record returned parcel (myDATA)**.
@@ -1220,6 +1220,10 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   courier declares the failed delivery, and the sweep asks again every
   `MYDATA_RETURN_CLOSE_RETRY_HOURS`. 826 means it was closed already.
 - The receipt cannot be canceled in myDATA under a live return receipt.
+- `orders_owing_return_receipt` also counts a parcel on its way back that its
+  carrier has not reported back `RETURNING_PARCEL_OVERDUE_DAYS` (10) after its
+  last event; a lost or missing one is left out. A parcel back before the start
+  date gets no return receipt by itself.
 - No call of this flow has been made to AADE: its sandbox needs credentials.
 
 ### COD payout reconciliation
