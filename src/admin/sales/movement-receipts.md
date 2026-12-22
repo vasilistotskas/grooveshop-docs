@@ -1,6 +1,6 @@
 ---
 title: Receipts for courier and locker orders
-description: How the platform issues a receipt that declares the movement of the goods for ACS and BOX NOW orders, what it shows, when the customer gets it, what happens when myDATA does not answer or refuses it, and what a cancellation does to it.
+description: How the platform issues a receipt that declares the movement of the goods for ACS and BOX NOW orders, what it shows, when the customer gets it, what happens when myDATA does not answer or refuses it, what a cancellation does to it, and what happens when a parcel comes back undelivered.
 ---
 
 # Receipts for courier and locker orders
@@ -90,11 +90,54 @@ Sometimes myDATA does not find the receipt at all with the store's current myDAT
 - It stays on the platform staff's Dashboard as **Receipts of canceled orders not canceled in myDATA**. Store owners find it from the order's notes.
 - Check with your accountant whether it was registered or cancelled under other credentials. Then on the order press **Cancel receipt in myDATA (issued in error)** once myDATA sees it, or **Issue credit documents (myDATA)** to release it to the normal credit path: the receipt stands, reaches the customer, and its credit document is issued.
 
+## When a parcel comes back undelivered
+
+From 1 January 2027 the law asks the store to declare that the goods came back, when a parcel whose receipt carried a movement returns without having been delivered. The platform sends myDATA a **return receipt** (document type 10.2) that lists the goods of the original receipt, and then closes the movement. It moves no money: the refund and its credit document are separate, and neither waits for the other. The return receipt is for your books; the customer does not get it.
+
+It needs a receipt with movement of goods that myDATA has registered. Before 1 January 2027, the button below only tells you the date.
+
+### What happens by itself
+
+With `MYDATA_AUTO_SUBMIT` on, the return receipt is sent when the parcel is recorded as back:
+
+- **BOX NOW** says the parcel was returned.
+- **ACS** says the returned parcel was delivered back to you. ACS first says "returned" when the parcel turns around, and the order becomes **Returned** then; the return receipt waits for the delivery back. ACS may never send that second confirmation: if a parcel is in your hands and no return receipt exists, record it yourself.
+- **You mark the order as returned**, for another carrier.
+
+A parcel that was delivered, and returned later, needs none: the refund's credit document is enough. Nor does a BOX NOW parcel cancelled before it was collected.
+
+Then the platform asks myDATA to close the movement. myDATA accepts this only after the courier has declared the failed delivery; until then it is asked again every 6 hours, and you do nothing.
+
+### What the order's notes ask you to do
+
+Some parcels need your decision. The order gets a note, and you record the parcel once you have it in the store:
+
+- an ACS parcel that is still on its way back, or an ACS or BOX NOW parcel that is lost, not collected in time or not yet back;
+- an ACS voucher that was cancelled, which can happen before the pickup or on the road: decide whether the parcel ever left.
+
+### Record the returned parcel yourself
+
+Use this when you issue by hand (`MYDATA_AUTO_SUBMIT` off), when the courier did not report the parcel back, after a return receipt was cancelled, or after myDATA refused one and you fixed the reason.
+
+1. Open the order, once the parcel is in your store.
+2. Press **Record returned parcel (myDATA)** and confirm.
+3. See it under <span class="sidebar-path">Sales → Return Receipts</span>: the myDATA status and whether the **Movement** is **Open** or **Closed**. Pressing the button again sends or asks again.
+
+### Find what is left to do
+
+- The Dashboard counts **Returned parcels not recorded in myDATA** (record each from its order) and **Returned parcels to check in myDATA** (refused by myDATA, or still unregistered or with the movement open a day later).
+- In the order list, filter **Return receipt** by **Owed to myDATA**.
+- In <span class="sidebar-path">Sales → Return Receipts</span>, filter **Movement in myDATA** by **To check**.
+
+### Cancel one issued in error
+
+Open the return receipt and press **Cancel in myDATA (issued in error)**. After that nothing issues another by itself; you record the parcel again from the order. While a return receipt stands, the original receipt cannot be cancelled in myDATA: cancel the return receipt first.
+
 ## Things to know
 
 - **Turnover** still counts the sale when the parcel leaves, not on the receipt's date. A voucher made in the last days of a month whose parcel leaves in the next one puts the receipt in myDATA's earlier month and the sale in the Turnover report's later one.
 - An order no carrier takes keeps the plain receipt, issued when the order ships.
-- An order cancelled after its parcel left, or whose goods come back, goes through the refund and credit documents as usual.
+- An order cancelled after its parcel left, or whose goods come back, goes through the refund and credit documents as usual. From 2027 a parcel that comes back undelivered also gets a return receipt (above).
 
 ## Related
 
