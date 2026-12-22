@@ -210,6 +210,7 @@ non-suspended store), or every store including suspended ones
 | `purge-expired-email-logs` | `emails.tasks.purge_expired_email_logs` | `public` | daily 04:00 † | The platform email types' `EmailLog` |
 | `purge-expired-email-logs-tenants` | `tenant.tasks.fanout_purge_expired_email_logs` | every store, suspended too | daily 04:00 † | The same task, for each store's `EmailLog` |
 | `purge-expired-admin-log-entries-tenants` | `tenant.tasks.fanout_purge_expired_admin_log_entries` | every store, suspended too | daily 04:00 † | The same task, for each store's admin log |
+| `purge-unreferenced-files` | `tenant.tasks.fanout_purge_unreferenced_files` | every store, suspended too | Sun 05:00 † | `core.tasks.purge_unreferenced_files`: the store's uploaded files no row has named for `UNREFERENCED_FILE_GRACE_DAYS`; reports only, until the store sets `UNREFERENCED_FILES_DELETE_ENABLED` |
 | `purge-expired-cache-purge-logs` | `core.tasks.purge_expired_cache_purge_logs` | `public` | daily 04:00 † | `CachePurgeLog` exists only in `public` |
 | `redispatch-deferred-tasks` | `tenant.tasks.redispatch_deferred_tasks` | `public` | every minute | Publishes again the tasks whose publish failed after their change committed (`tenant.celery.dispatch_on_commit`) |
 | `run-due-builder-publishes` | `tenant.tasks.fanout_run_due_builder_publishes` | every store | every minute | `builder.tasks.run_due_publishes`: a scheduled page-builder publish goes live within its minute |
@@ -263,7 +264,7 @@ The retention periods behind the `purge-*` entries are listed in
 
 | Module | What lives there |
 |---|---|
-| `src/core/tasks.py` | the backup dump and cleanup (`backup_database_task`, `cleanup_old_backups`); cache clearing and invalidation (`clear_all_cache_task`, `invalidate_cache_surfaces_task`, `purge_store_pages_task`, `purge_store_locales_task`, `purge_edge_cache_task`); `release_due_publications_task`; session, history, admin-log, cache-purge-log and notification cleanup (`clear_expired_sessions_task`, `clear_duplicate_history_task`, `clear_old_history_task`, `purge_expired_admin_log_entries`, `purge_expired_cache_purge_logs`, `clear_expired_notifications_task`); `clear_development_log_files_task` |
+| `src/core/tasks.py` | the backup dump and cleanup (`backup_database_task`, `cleanup_old_backups`); cache clearing and invalidation (`clear_all_cache_task`, `invalidate_cache_surfaces_task`, `purge_store_pages_task`, `purge_store_locales_task`, `purge_edge_cache_task`); `release_due_publications_task`; session, history, admin-log, cache-purge-log and notification cleanup (`clear_expired_sessions_task`, `clear_duplicate_history_task`, `clear_old_history_task`, `purge_expired_admin_log_entries`, `purge_expired_cache_purge_logs`, `clear_expired_notifications_task`); the unused uploaded files (`purge_unreferenced_files`); `clear_development_log_files_task` |
 | `src/tenant/tasks.py` (besides the `fanout_*` wrappers) | the health monitor and the scheduled backup, which alert the operators (named `core.tasks.*`), and the backup's errback `alert_failed_database_backup` |
 | `src/core/monitored_task.py` | `MonitoredTask`, the base class of the tasks |
 | `src/cart/tasks.py` | abandoned-cart and guest-cart cleanups (named `core.tasks.*`) |

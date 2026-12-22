@@ -299,6 +299,19 @@ See [Messages & feedback](/admin/customers/messages-and-feedback).
 |---|---|---|
 | `ADMIN_LOG_RETENTION_DAYS` | After how many days an entry of the admin history (who added, changed or deleted what) is deleted. 0 keeps the whole history forever. | 730 |
 
+### Uploaded files
+
+| Setting | What it does | Default |
+|---|---|---|
+| `UNREFERENCED_FILES_DELETE_ENABLED` | A weekly check deletes uploaded files that nothing in the store has used for 60 days, for example a picture you replaced. Off, nothing is deleted. | off |
+
+What counts as use, and what to expect when you switch it on:
+
+- A file counts as used while anything in the store still names it: the image library, a text, a page or an older version of one, a record in the history. So a file you replaced can stay much longer than 60 days.
+- The 60 days are counted while the setting is off too. The first check after you switch it on can delete files right away.
+- A picture in an email sent long ago can show as broken once its file is deleted.
+- Invoices, receipts, files customers attached to messages and data exports are never touched.
+
 ### Other
 
 | Setting | What it does | Default |
