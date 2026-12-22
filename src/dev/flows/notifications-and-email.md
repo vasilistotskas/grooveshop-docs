@@ -627,26 +627,15 @@ retention are the Django repo's `docs/order/emails-and-notifications.md` §6.8,
 and `src/cart/checkout_reminder.py` holds them. The shape:
 
 - **A visit** (`cart.CheckoutVisit`, one per cart) is stamped by
-  `POST /cart/quote` for a signed-in shopper. A guest has one only after
-  ticking the box. Stock reservations are no signal.
+  `POST /cart/quote` for a signed-in shopper. Stock reservations are no signal.
 - **Who is written to.** A signed-in shopper with a completed purchase or an
-  active newsletter subscription (Law 3471/2006 art. 11(3)), or a guest who
-  ticked. An `EmailOptOut` wins.
-- **The guest's box** is `app/components/Checkout/ReminderOptIn.vue`, in every
-  design, drawn only while the tenant preference `checkoutReminders` is true
-  (the store sends reminders). It posts the address once ticked and valid, and deletes it when
-  unticked (`app/stores/checkoutReminder.ts`). The consent sentence is added by
-  the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
-  same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
+  active newsletter subscription (Law 3471/2006 art. 11(3)). An `EmailOptOut`
+  wins. Django also has the guest endpoints of §6.8, which the storefront does
+  not call, so it reminds no guest.
 - **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
   row lock before the send, so two workers never send it twice. Of several due
   steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.
-- **A guest's address gets one sequence in 30 days** per store unless it ordered
-  since, because anyone can type someone else's.
-- **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
-  shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
-  opens the reminded cart, merged into the cart the guest already has
-  (`server/routes/cart/restore/`, `server/utils/cartLink.ts`).
+- **The link** is `/cart/recover/{uuid}`: sign in, then that shopper's cart.
 - **What ends it:** order creation, an opt-out, sign-in, the last step, and the
   hourly purge ([Data retention](/operations/data-retention)).
 
