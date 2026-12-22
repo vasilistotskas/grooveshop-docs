@@ -105,12 +105,12 @@ When the two carts are put together, the reminded one is gone, and a box ticked 
 
 The privacy policy does not describe cart reminders on its own. Add the platform's section to it once, and it shows while reminders are on and disappears while they are off:
 
-1. Open &lt;span class="sidebar-path"&gt;Content → Pages&lt;/span&gt; and the `privacy` page.
+1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
 2. In the **Body**, open **View → Source code**.
 3. Paste this where the section belongs. If your text already has its own part about cart reminders, put it in place of that part.
 
    ```html
-   &lt;div id="checkout-reminders"&gt;&lt;p&gt;Filled in automatically: cart reminders.&lt;/p&gt;&lt;/div&gt;
+   <div id="checkout-reminders"><p>Filled in automatically: cart reminders.</p></div>
    ```
 
 4. Click **Save** in the code window.

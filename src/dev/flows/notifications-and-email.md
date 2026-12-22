@@ -645,7 +645,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
   same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
 - **The privacy policy** describes the reminders through the marker
-  `&lt;div id="checkout-reminders"&gt;` (`src/page_config/legal_disclosures.py:
+  `<div id="checkout-reminders">` (`src/page_config/legal_disclosures.py:
   GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long
   while the store sends reminders, nothing otherwise. The platform's seeded
   legal texts do not carry the marker, so a store adds it to its own page.
@@ -658,7 +658,8 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   address had its sequence, an order of the cart waits for payment or was placed
   elsewhere, after the last step or one that could not go out) the address and
   everything kept with it go, and the tick stays
-  (`src/cart/models/checkout_visit.py: forget_address`).
+  (`src/cart/models/checkout_visit.py: forget_address`) until the hourly purge
+  deletes the whole visit (`src/cart/checkout_reminder.py: ended_visits`).
 - **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
   shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
   posts to Django's `POST /cart/claim` (`server/routes/cart/restore/`,
@@ -667,7 +668,9 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   lines are added by the sign-in merge's rules, quantities up to the stock, and
   the link's cart is gone with its reminders. A guest with no lines goes on with
   the link's cart. A link whose cart is gone adds nothing (the shopper's own
-  cart while it holds lines, else 404 `cart_not_found`). The answer's
+  cart while it holds lines; else Django's claim answers 404
+  `cart_not_found`, which the route catches: the shopper lands on the cart
+  page with the session unchanged). The answer's
   `merged` is true only when this claim added products to a cart that already
   held some, and the cart page then says so. The assistant's checkout link
   (`/cart/claim`) goes the same way.
