@@ -628,16 +628,48 @@ retention are the Django repo's `docs/order/emails-and-notifications.md` §6.8,
 and `src/cart/checkout_reminder.py` holds them. The shape:
 
 - **A visit** (`cart.CheckoutVisit`, one per cart) is stamped by
-  `POST /cart/quote` for a signed-in shopper. Stock reservations are no signal.
+  `POST /cart/quote` for a signed-in shopper. A guest has one only after
+  ticking the box. Stock reservations are no signal.
 - **Who is written to.** A signed-in shopper with a completed purchase or an
-  active newsletter subscription (Law 3471/2006 art. 11(3)). An `EmailOptOut`
-  wins. Django also has the guest endpoints of §6.8, which the storefront does
-  not call, so it reminds no guest.
+  active newsletter subscription (Law 3471/2006 art. 11(3)), or a guest who
+  ticked. An `EmailOptOut` wins.
+- **The guest's box** is `app/components/Checkout/ReminderOptIn.vue`, in every
+  design, drawn only while the tenant preference `checkoutReminders` is true
+  (the store sends reminders), under the email and phone fields. It posts the
+  address once ticked and valid, and deletes it when unticked. It is drawn from
+  the cart's `checkoutReminderRequested` (the tick alone, never whether an
+  email will go out), so it stays ticked after a reload, and a changed address
+  is sent only while the tick still stands (`app/stores/checkoutReminder.ts`). The consent sentence is added by
+  the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
+  same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
 - **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
   row lock before the send, so two workers never send it twice. Of several due
   steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.
-- **The link** is `/cart/recover/{uuid}`: sign in, then that shopper's cart.
-- **What ends it:** order creation, an opt-out, the last step, and the
+- **A guest's address gets one sequence in 30 days** per store unless it ordered
+  since, because anyone can type someone else's.
+- **When no reminder may follow** (the store sends none, an opt-out, the
+  address had its sequence, an order of the cart waits for payment or was placed
+  elsewhere, after the last step or one that could not go out) the address and
+  everything kept with it go, and the tick stays
+  (`src/cart/models/checkout_visit.py: forget_address`).
+- **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
+  shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
+  posts to Django's `POST /cart/claim` (`server/routes/cart/restore/`,
+  `server/utils/cartLink.ts`, `server/utils/cartClaim.ts`). A shopper whose
+  cart holds products keeps it, and an account always keeps its own: the link's
+  lines are added by the sign-in merge's rules, quantities up to the stock, and
+  the link's cart is gone with its reminders. A guest with no lines goes on with
+  the link's cart. A link whose cart is gone adds nothing (the shopper's own
+  cart while it holds lines, else 404 `cart_not_found`). The answer's
+  `merged` is true only when this claim added products to a cart that already
+  held some, and the cart page then says so. The assistant's checkout link
+  (`/cart/claim`) goes the same way.
+- **A merged cart's coupon** (`src/promotion/coupons.py: CouponService.merge`,
+  at sign-in too): it keeps its own code unless an order would be refused for
+  it. Then, or with none, it takes the other cart's if an order would not be
+  refused for that one.
+- **What ends it:** order creation, an opt-out, a guest's sign-in (the merge
+  deletes the guest cart, and its visit with it), the last step, and the
   hourly purge ([Data retention](/operations/data-retention)).
 
 ### Celery delivery and retries
