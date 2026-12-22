@@ -1,6 +1,6 @@
 ---
 title: Server-side purchase reporting
-description: Report purchases to Google Analytics 4 and Google Ads from the server so ad blockers and closed tabs do not lose conversions.
+description: Report purchases to Google Analytics 4 and Google Ads, and views, carts and purchases to Meta, from the server so ad blockers and closed tabs do not lose them.
 ---
 
 # Server-side purchase reporting
@@ -60,6 +60,26 @@ Platform superusers can inspect one row per order in two read-only logs:
 - <span class="sidebar-path">System → Audit & Logs → Google Ads Event Log</span>
 
 Each row shows whether the order is **Pending**, **Sent** (Google received it; Google may still not count a purchase it cannot use), **Skipped** (with the reason, such as missing cookie consent) or **Failed**. Rows are kept for 90 days. Store staff do not see the **System** section; if you need a specific order checked, [contact support](/admin/help/contact-support) with the order number.
+
+## Meta: what the server sends
+
+With `META_CAPI_ENABLED` on, your store also reports events to Meta from the server, beside the Meta Pixel in the shopper's browser. A shopper whose browser blocks the Pixel is still counted, and Meta counts one event where both arrive. Three things are needed on the **Marketing** tab of <span class="sidebar-path">Settings → Store Profile</span> and in <span class="sidebar-path">Settings → Store Settings</span>: the **Meta Pixel ID**, the **Meta CAPI Access Token** and `META_CAPI_ENABLED`.
+
+Nothing goes to Meta for a shopper who has not accepted advertising cookies.
+
+| What the shopper does | Event sent from the server |
+|---|---|
+| Views a product page | A product view (ViewContent) |
+| Adds a product to the cart, or raises its quantity | An add to cart (AddToCart), for the units added |
+| Places an order | A checkout start (InitiateCheckout) and, for cash on delivery and other offline payments, the purchase |
+| Pays an online order | The purchase (Purchase) |
+| Gets a refund | A refund event |
+| Creates an account | A registration (CompleteRegistration) |
+
+- **Views and carts carry the price the product page shows.** A wholesale buyer's own price is not sent.
+- **Views and carts are sent without personal details.** Meta gets the product, its price, the shopper's browser and network address and Meta's own cookie ids, never a name, email or account.
+- **Ordering again** from an old order does not send an add to cart from the server. The Pixel in the browser still does.
+- **Nothing for you to do** once the three settings are in place. Page views are reported by the Pixel only.
 
 ## Things to know
 

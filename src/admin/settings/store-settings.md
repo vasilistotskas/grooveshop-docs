@@ -282,7 +282,7 @@ See [Messages & feedback](/admin/customers/messages-and-feedback).
 
 | Setting | What it does | Default |
 |---|---|---|
-| `META_CAPI_ENABLED` | The store also sends purchases to Meta directly. Switch it on after you enter the Meta details on the [Store profile](/admin/settings/store-profile). | off |
+| `META_CAPI_ENABLED` | The store also sends events to Meta directly: product views, adds to cart, checkouts, purchases, refunds and new accounts, only for shoppers who accepted advertising cookies ([what is sent](/admin/marketing/server-side-purchases)). Switch it on after you enter the Meta details on the [Store profile](/admin/settings/store-profile). | off |
 
 ### Search
 

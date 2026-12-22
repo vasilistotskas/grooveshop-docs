@@ -418,10 +418,12 @@ needed — every TikTok event is browser-only.
 Meta is the one channel with both legs, and they must share an `event_id` or
 Meta counts the conversion twice.
 
-**Browser-only** events live entirely in `useMetaPixel`: `ViewContent`,
-`AddToCart`, `Search`, `AddPaymentInfo`, `Lead`.
-**Browser plus server** events need the same id on both: `InitiateCheckout`,
-`Purchase` and `CompleteRegistration`. `Refund` is the one the comment in `useMetaPixel` groups with
+**Browser-only** events live entirely in `useMetaPixel`: `Search`,
+`AddPaymentInfo`, `Lead` and the custom `BlogRead`; `PageView` is not sent
+from the server either.
+**Browser plus server** events need the same id on both: `ViewContent`,
+`AddToCart` (both in [Views and carts from the server](#views-and-carts-from-the-server)),
+`InitiateCheckout`, `Purchase` and `CompleteRegistration`. `Refund` is the one the comment in `useMetaPixel` groups with
 them but which has no browser leg: nothing has to match its id, which is the
 refund's own ledger row (`src/meta_capi/services.py: build_refund_event`,
 `refund-<REFUND row>`, passed by every `order_refunded` sender), so a refund is
@@ -496,7 +498,7 @@ declined ads is still counted in GA4.
 `CompleteRegistration` carries a consent gate of its own, separate from the
 order-based one. The signup reaches Django through the storefront's proxy
 (`server/api/_allauth/app/v1/auth/signup.post.ts`), which forwards no browser
-cookies. `server/utils/signupConsent.ts: signupConsentHeaders` adds the
+cookies. `server/utils/metaCapi.ts: adConsentHeaders` adds the
 consent instead, and only when the visitor's decision counts for the store as it
 is now (`isDecisionEffective`, against the build's own categories, which
 `modules/cookies.ts` hands the server as the `#cookie-control-options` virtual
@@ -568,6 +570,30 @@ The client is a facade (`src/meta_capi/client.py`) over the Facebook SDK,
 centralising init and splitting exceptions into transient and permanent so the
 task's `autoretry_for` works. Its API instances are **standalone per tenant**,
 keyed by (token, version), never the SDK's process-global default.
+
+### Views and carts from the server
+
+`ViewContent` and `AddToCart` have a server leg too, so a browser that blocks
+the pixel is still counted. The Django repo's `docs/meta-capi-browse-events.md`
+is the reference for who is reported, the headers, what is sent, the cost and
+the failure handling; this is the storefront's half.
+
+- **The id.** The browser mints the pixel's `eventID` and sends the same one as
+  `X-Meta-Event-Id`: the cart store on an add or a quantity raise
+  (`app/stores/cart.ts`, `serverEventId`), `trackViewContent` through
+  `POST /api/meta-capi/view-content` (`app/composables/useMetaPixel.ts`,
+  `server/api/meta-capi/view-content.post.ts`). A removal or a reorder sends
+  none, so it has no server leg.
+- **Consent and identity of the caller.** `server/utils/metaCapi.ts:
+  browseEventHeaders` adds the headers only when the store has a pixel, the
+  visitor's decision counts and grants `ad_storage`, the event id is a UUID and
+  the server holds the shared secret, sent as `X-Internal-Token`. The signup's
+  headers come from `adConsentHeaders` in the same file.
+- **Django** queues nothing without the storefront's token, `X-Consent-Ads:
+  granted`, the event id and a store that can send
+  (`src/meta_capi/browse.py: report_browse_event`). The request itself succeeds
+  either way. Price and currency come from the database, and `user_data` holds
+  only the address, user agent, `fbp` and `fbc`.
 
 ### Consent telemetry
 
@@ -732,7 +758,9 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Server-side enrichment of the meta context |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/cookieConsentEvents.ts` | `postCookieConsentEvent`, which sends both banner telemetry events |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/cookie-consent.post.ts` | Banner telemetry endpoint |
-| `grooveshop-storefront-ui-node-nuxt/server/utils/signupConsent.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | The signup's consent and Meta headers to Django, and the proxy that sends them |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/metaCapi.ts`, `server/api/_allauth/app/v1/auth/signup.post.ts` | Consent and Meta headers to Django for a signup, a view and a cart change |
+| `grooveshop-storefront-ui-node-nuxt/server/api/meta-capi/view-content.post.ts`, `app/stores/cart.ts` | The view and cart legs of the server events |
+| `grooveshop-django-api/src/meta_capi/browse.py`, `src/meta_capi/views.py`, `src/cart/views/item.py` | Who is reported, and the two ways in |
 | `grooveshop-storefront-ui-node-nuxt/runtime/cookies/methods.ts`, `modules/cookies.ts` | `isDecisionEffective` and `isConsentCurrent`, the rule a saved decision is read with, and the banner's options handed to the server |
 | `grooveshop-storefront-ui-node-nuxt/runtime/cookies/plugin.ts` | Derives `isConsentGiven`, `cookiesEnabledIds` and `cookiesEnabled` from the consent cookies across tabs, re-reading on `pageshow` for back/forward-cache restores |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/optionalServices.ts` | `optionalServiceNames`, the store's consent-gated services |
