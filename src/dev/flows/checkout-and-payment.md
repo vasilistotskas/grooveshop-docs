@@ -102,7 +102,10 @@ idempotent, and a line that changed or left the cart is freed in the same
 step. Holds of other carts still count, so two carts exclude each other for
 the last unit. Because the cart row lock serialises this call with a
 checkout of the same cart and with the login merge that rehomes its holds,
-a checkout never reads a hold set half replaced. If any line is short the
+a checkout never reads a hold set half replaced. Units that the cart's own
+unpaid orders took count as available to the cart here and in the cart check,
+so the last units pass to the order that replaces them
+(`StockReservations.units_of_unpaid_orders`). If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
@@ -913,8 +916,25 @@ soon as it is placed, an online payment once the provider has confirmed it
   thing again gets the cart's unpaid online order back, `201`, instead of a
   second order holding the same stock: `SameCheckout._resume_same_checkout`,
   under the cart lock and before the cart is validated, compares the
-  checkout's fingerprint (`src/order/checkout/resume.py`) with the order's. A
-  changed checkout places a new order.
+  checkout's fingerprint (`src/order/checkout/resume.py`) with the order's.
+- **A changed checkout replaces the cart's unpaid online orders**
+  (`src/order/checkout/supersede.py`), whatever its own pay way, so a cart has
+  at most one (an agent's order aside). The earlier order is canceled in the
+  transaction that creates the new one, silently, with a staff history note
+  naming the new order, and only once nobody can pay it. A provider is never
+  called while a row is locked, so a creation that finds an open payment runs
+  in three steps: the locked half runs every refusal and rolls back; with
+  nothing locked `PaymentProvider.end_payment` ends the payment and reads it
+  back (Viva cancels the order codes, Stripe expires the session); the locked
+  half runs again and cancels only if the order still records that payment,
+  `MAX_ROUNDS` times at most. An earlier order that was paid, is being paid,
+  or whose provider cannot be read or does not confirm, is left as it is and
+  the new order answers **409** `payment_in_progress` with `Retry-After`
+  (`error.type` is `invalid_order_data`), creating nothing. A store that no
+  longer holds the provider's credentials cannot ask: its orders are replaced
+  once their hold and grace have ended. A payment the bank was still deciding
+  can land after the cancel: it is booked on the canceled order and staff are
+  told to refund it (`PaymentReviewService.record_payment_after_cancel`).
 - **Agent checkout.** One order per agent checkout: the gateway names its
   checkout session as `agentCheckout` on order creation, and a repeat is
   answered with the order that checkout placed (`Order.agent_checkout`, the
@@ -1140,6 +1160,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/order/checkout/validation.py` | `CheckoutValidation._refuse_unpriced`, `validate_shipping_address` |
 | `grooveshop-django-api/src/order/checkout/stock_consumption.py` | `CheckoutStockConsumption._lock_order_products`, `_consume_stock_for_order` |
 | `grooveshop-django-api/src/order/checkout/agent_checkout.py`, `grooveshop-django-api/src/order/checkout/same_checkout.py` | `AgentCheckout._enforce_unpaid_order_limit`; `SameCheckout._resume_same_checkout` |
+| `grooveshop-django-api/src/order/checkout/supersede.py` | The replaced order: `orders_to_replace`, `end_payment`, `replace`, `note_replacement` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService.settle_cod_payment`, `confirm_offline_payment` |
 | `grooveshop-django-api/src/order/payments/payment_review.py` | `PaymentReviewService.flag_payment_mismatch` |
 | `grooveshop-django-api/src/order/checkout/attribution_service.py` | `OrderAttributionService`: `input_from_request`, `classify_for_store`, `record` |
