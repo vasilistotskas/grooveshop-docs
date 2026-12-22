@@ -633,8 +633,8 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   active newsletter subscription (Law 3471/2006 art. 11(3)), or a guest who
   ticked. An `EmailOptOut` wins.
 - **The guest's box** is `app/components/Checkout/ReminderOptIn.vue`, in every
-  design, drawn only while `GET /api/cart/checkout-reminder` says the store sends
-  reminders. It posts the address once ticked and valid, and deletes it when
+  design, drawn only while the tenant preference `checkoutReminders` is true
+  (the store sends reminders). It posts the address once ticked and valid, and deletes it when
   unticked (`app/stores/checkoutReminder.ts`). The consent sentence is added by
   the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
   same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
@@ -645,7 +645,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   since, because anyone can type someone else's.
 - **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
   shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
-  adopts the guest cart into the session and shows it
+  opens the reminded cart, merged into the cart the guest already has
   (`server/routes/cart/restore/`, `server/utils/cartLink.ts`).
 - **What ends it:** order creation, an opt-out, sign-in, the last step, and the
   hourly purge ([Data retention](/operations/data-retention)).

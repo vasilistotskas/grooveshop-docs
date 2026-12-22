@@ -80,12 +80,12 @@ Leave it on unless you want to be more lenient with your customers.
 
 ## Invite a friend
 
-A customer invites a friend with a link. When the friend's first order is **Completed**, both earn points. It is **off** until you give at least one of the two amounts, and it needs the Loyalty programme on.
+A customer invites a friend with a link. When the friend's first order is **Completed**, both earn points. It is **off** until you give the friend an amount above 0, and it needs the Loyalty programme on.
 
 ### Turn it on
 
 1. Turn Loyalty on (see above).
-2. Under <span class="sidebar-path">Settings → Store Settings</span> set `LOYALTY_REFERRAL_REFERRER_POINTS` (what the customer who invites earns) and `LOYALTY_REFERRAL_FRIEND_POINTS` (what the friend earns). Either can stay 0.
+2. Under <span class="sidebar-path">Settings → Store Settings</span> set `LOYALTY_REFERRAL_REFERRER_POINTS` (what the customer who invites earns) and `LOYALTY_REFERRAL_FRIEND_POINTS` (what the friend earns). Invitations run only while the friend's amount is above 0; the amount for the customer who invites can stay 0.
 3. Set `LOYALTY_REFERRAL_MAX_FRIENDS` if 20 is not right for you.
 4. Write the rules into your programme terms (see below).
 
@@ -146,7 +146,7 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED` / `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Bonus points on the first order that earns points. Adds no XP. | Off / 100 |
 | `LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points expire. 0 = never. | 0 |
 | `LOYALTY_REFERRAL_REFERRER_POINTS` | Points a customer earns when a friend they invited completes a first order. | 0 |
-| `LOYALTY_REFERRAL_FRIEND_POINTS` | Points the invited friend earns. With both at 0, invitations are off. | 0 |
+| `LOYALTY_REFERRAL_FRIEND_POINTS` | Points the invited friend earns. At 0, invitations are off. | 0 |
 | `LOYALTY_REFERRAL_MAX_FRIENDS` | How many friends one customer is rewarded for. | 20 |
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
