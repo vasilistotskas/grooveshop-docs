@@ -630,9 +630,10 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
 - **A visit** (`cart.CheckoutVisit`, one per cart) is stamped by
   `POST /cart/quote` for a signed-in shopper. A guest has one only after
   ticking the box. Stock reservations are no signal.
-- **Who is written to.** A signed-in shopper with a completed purchase or an
-  active newsletter subscription (Law 3471/2006 art. 11(3)), or a guest who
-  ticked. An `EmailOptOut` wins.
+- **Who is written to.** A signed-in shopper with a completed purchase at the
+  store (Law 3471/2006 art. 11(3)), or a guest who ticked. A newsletter
+  subscription is no ground: its consent is to news and offers. An
+  `EmailOptOut` wins.
 - **The guest's box** is `app/components/Checkout/ReminderOptIn.vue`, in every
   design, drawn only while the tenant preference `checkoutReminders` is true
   (the store sends reminders), under the email and phone fields. It posts the
