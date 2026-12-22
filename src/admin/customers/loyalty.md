@@ -113,7 +113,7 @@ Open <span class="sidebar-path">Customers → Loyalty → Friend referrals</span
 | The referrer deleted their account | Nobody left to pay. |
 | The referrer had already been rewarded for as many friends as the store allows | The friend is still paid; the referrer is not. |
 
-**Addresses are not always compared.** An order collected from a locker or pickup point is never compared, because neighbours share one locker. So two friends collecting from the same locker both count. An address without a house number is not compared either, because it names a street or a village, not a home. The floor and flat do not matter, and Greek and Latin spellings of a street count as the same.
+**Addresses are not always compared.** An order collected from a locker or pickup point is never compared, because neighbours share one locker. So two friends collecting from the same locker both count. An address without a house number is not compared either, because it names a street or a village, not a home. The floor and flat do not matter, and Greek and Latin spellings of a street count as the same. Where nothing is compared, the friends limit only caps the customer who invites: every invited friend who completes an order still gets the friend's points. Weigh that when you set how much a friend earns.
 
 ### After a refund
 
