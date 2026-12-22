@@ -11,8 +11,12 @@ at app start; the row (`src/shipping/models/provider.py: ShippingProvider`)
 is the runtime switch and capability declaration. Nothing above the
 shipping layer imports a provider app — the order flow, the serializers,
 the pay-way filter and the pricing calculator all go through
-`src/shipping/services.py: ShippingService`, which resolves the row and then
-the adapter. Price, availability and weight cap live in a third piece,
+the shipping app's services: `src/shipping/services.py: ShippingService`
+(shipments: it resolves the row and then the adapter),
+`src/shipping/rates.py: ShippingRates` (what is offered and at what price),
+`src/shipping/policy.py: ShippingPolicy` (what the store says before checkout:
+free-shipping routes, estimates, shipping countries) and
+`src/shipping/pickup_points.py: pickup_point_address`. Price, availability and weight cap live in a third piece,
 the per-tenant `src/shipping/models/rate.py: ShippingRate` table, one row per
 (provider, zone, kind), where a zone (`src/shipping/models/zone.py:
 ShippingZone`) is a whole country or some of its regions. Adding a courier is
@@ -261,7 +265,7 @@ a GR `flat_rate` home-delivery rate.
 ### The single gate: `active_rate`
 
 Every availability decision goes through
-`ShippingService.active_rate(provider_code, kind, country_code, region_id)`:
+`ShippingRates.active_rate(provider_code, kind, country_code, region_id)`:
 an active rate in the destination's zone, on an active provider, with a registered adapter, for a kind
 the provider supports and the adapter's `is_kind_enabled` allows. The
 rest is built on it:
@@ -324,7 +328,7 @@ shipment alone. BoxNow and ACS use the same function.
 
 ### Method offering at checkout
 
-`ShippingService.available_options` iterates the active rates of the
+`ShippingRates.available_options` iterates the active rates of the
 requested destination (`destination_rates`) and emits one row per rate that passes
 `active_rate`. Each row carries the quoted price, `country_code`,
 `max_weight_grams` and `exceeds_max_weight`, the kind-aware logo URL,
@@ -339,7 +343,7 @@ sort by `(priority, provider_code)`.
 Order pricing goes through the same service. `ShippingQuote.shipping_cost`
 (`src/order/checkout/shipping_quote.py`) is the single entry point for every caller
 (`POST /cart/quote` in `src/cart/views/cart.py`, and order creation) and
-calls `ShippingService.quote`; `OrderQuoteService.quote` hands it the
+calls `ShippingRates.quote`; `OrderQuoteService.quote` hands it the
 threshold value, so the quote and the order agree for the same pricing inputs. The inputs can change
 between two requests (a price, a promotion, a rate), and then the later total
 differs: every order is created with the quote's `expectedTotal`, which is
@@ -352,7 +356,7 @@ a code of its own (`shipping_unavailable`, `shipping_parcel_too_large`,
 `shipping_weight_exceeded`, `src/shipping/enum/refusal.py`), order creation
 with `invalid_order_data` and `fieldErrors`. A
 live carrier price is resolved before the order-create transaction and read
-from the adapter's cache inside it (`ShippingService.resolve_live_price`). A bare `home_delivery` request (no carrier named) is resolved
+from the adapter's cache inside it (`ShippingRates.resolve_live_price`). A bare `home_delivery` request (no carrier named) is resolved
 once, by `ShippingQuote._carrier` through `resolve_home_delivery_provider`, and
 the result is kept in `CheckoutQuote.shipping_choice`. The price is charged
 for that carrier, and `CheckoutOrderFields._assign_shipping_provider` sets the
@@ -367,7 +371,7 @@ early; it does not set the order's carrier.
 `GET /api/v1/shipping/product/<product_id>` answers what shipping one
 product costs bought on its own, for the product page's assurances box
 (the store preference `productAssurances`, every design).
-`ShippingService.product_shipping_from(product)` prices a cart holding one
+`ShippingPolicy.product_shipping_from(product)` prices a cart holding one
 unit of it and nothing else, as checkout would, for a shopper not known
 yet:
 
@@ -400,7 +404,7 @@ tie the product cache to every rate and promotion.
 **The delivery date.** The estimate also carries `estimatedDelivery`, the
 latest day the cheapest delivery is expected for a parcel sent now, and
 `estimatedDeliveryValidUntil`, the moment that stops holding; both are `null`
-together. `ShippingService.product_shipping_from` takes them from
+together. `ShippingPolicy.product_shipping_from` takes them from
 `shipping.delivery.store_estimated_delivery(cheapest.rate, timezone.now())`:
 the dispatch day is the placement day when the order lands before
 `DISPATCH_CUTOFF` (store local time) on a business day, else the next business
@@ -449,7 +453,7 @@ free-shipping notice shows the cart's own distance instead.
 `GET /api/v1/shipping/cart` answers what delivering the cart the request
 names costs as it is, for the cart page's summary and the cart drawer in
 every design ("Μεταφορικά από X"), shown while the cart does not ship free.
-`ShippingService.cart_shipping_from(cart, user=...)` prices it through the
+`ShippingPolicy.cart_shipping_from(cart, user=...)` prices it through the
 same `cheapest_delivery` as the product page:
 
 - to `initial_country_code()`;
@@ -1453,7 +1457,7 @@ move `Order.status`, which the carrier events drive separately.
 - **`ShippingRate` is the only source of shipping price, availability and
   weight cap.** No settings fallback, no carrier-side pricing; a carrier
   may only refine a rate through `live_quote`.
-- **Every availability check goes through `ShippingService.active_rate`**:
+- **Every availability check goes through `ShippingRates.active_rate`**:
   options, quotes, promo free shipping, the shippable-country filter and
   order validation cannot disagree about what a store ships.
 - **The carrier is resolved once per quote.** `ShippingQuote._carrier` resolves a
@@ -1595,7 +1599,10 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping/demo.py` | `ShipmentRow` and `event_times`, what each carrier's `demo.py` writes a demo shipment from |
 | `grooveshop-django-api/src/shipping/delivery.py` | `DeliveryEstimate`, `greek_holidays`, `dispatch_date`, `dispatch_day_ends`, `estimated_delivery`, `store_estimated_delivery`, `configured_cutoff` |
 | `grooveshop-django-api/src/shipping/views.py` | `ProductShippingView`, `product_shipping_max_age` |
-| `grooveshop-django-api/src/shipping/services.py` | `ShippingService` dispatcher, `active_rate`, `quote`, `assert_available`, `shippable_country_codes`, `resolve_home_delivery_provider`, `available_options`, `free_shipping_info`, `free_threshold_rates`, `initial_country_code`, `sanitize_delivery_notes`, `cancel_shipment`, `can_cancel_shipment` |
+| `grooveshop-django-api/src/shipping/services.py` | `ShippingService` dispatcher, `sanitize_delivery_notes`, `cancel_shipment`, `can_cancel_shipment` |
+| `grooveshop-django-api/src/shipping/rates.py` | `ShippingRates`: `active_rate`, `quote`, `assert_available`, `resolve_home_delivery_provider`, `available_options`, `resolve_live_price` |
+| `grooveshop-django-api/src/shipping/policy.py` | `ShippingPolicy`: `product_shipping_from`, `cart_shipping_from`, `free_shipping_info`, `free_threshold_rates`, `initial_country_code`, `shippable_country_codes` |
+| `grooveshop-django-api/src/shipping/pickup_points.py` | `pickup_point_address`: a point's address, with one resync of the catalogue on a miss |
 | `grooveshop-django-api/src/shipping/exceptions.py` | `ShippingUnavailableError`, `ShippingRegionUnavailableError`, `ShippingWeightExceededError`, `CarrierError`, `CarrierUnavailableError`, `CarrierBusyError` |
 | `grooveshop-django-api/src/shipping/api_errors.py` | `CarrierUnavailable` (503 `carrier_unavailable`), `CarrierBusy` (409 `carrier_request_in_progress`), `unanswered` |
 | `grooveshop-django-api/src/shipping_acs/exceptions.py` | ACS errors on the carrier hierarchy, including `AcsOutcomeUnknownError`, `AcsVoucherRequestUnknownError`, `AcsVoucherResolutionError`, `AcsUndocumentedHttpError`, `AcsVoucherRequestNotSentError` and `AcsVoucherRequestHeldError` |
