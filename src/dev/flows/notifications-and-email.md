@@ -639,10 +639,16 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   (the store sends reminders), under the email and phone fields. It posts the
   address once ticked and valid, and deletes it when unticked. It is drawn from
   the cart's `checkoutReminderRequested` (the tick alone, never whether an
-  email will go out), so it stays ticked after a reload, and a changed address
-  is sent only while the tick still stands (`app/stores/checkoutReminder.ts`). The consent sentence is added by
+  email will go out), so it stays ticked after a reload. A changed address
+  unticks the box and withdraws the consent: only a new tick gives one for the
+  new address (`app/stores/checkoutReminder.ts`). The consent sentence is added by
   the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
   same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
+- **The privacy policy** describes the reminders through the marker
+  `&lt;div id="checkout-reminders"&gt;` (`src/page_config/legal_disclosures.py:
+  GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long
+  while the store sends reminders, nothing otherwise. The platform's seeded
+  legal texts do not carry the marker, so a store adds it to its own page.
 - **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
   row lock before the send, so two workers never send it twice. Of several due
   steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.

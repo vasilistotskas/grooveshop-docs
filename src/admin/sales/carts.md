@@ -66,6 +66,10 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 
 A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
 
+::: warning Do not switch cart reminders on yet
+Two legal steps that they need are still being built. Until both are ready, leave `CHECKOUT_ABANDONMENT_REMINDER_HOURS` at `[]`.
+:::
+
 ### Turn them on
 
 1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `CHECKOUT_ABANDONMENT_REMINDER_HOURS`.
@@ -85,7 +89,7 @@ Someone who unsubscribed from these emails, or from all your marketing emails, g
 
 ### What the shopper sees
 
-With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it (which withdraws it), orders, or the time for the last reminder has passed.
+With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it (which withdraws it), orders, or the time for the last reminder has passed. Changing the email address also unticks it: the new address needs a tick of its own.
 
 The email explains why it came and lets them unsubscribe. A customer with an account is asked to sign in by its link, and then sees their own cart. The link in a guest's email opens the cart it was about:
 
@@ -96,6 +100,23 @@ The email explains why it came and lets them unsubscribe. A customer with an acc
 | Is signed in | Their own cart, with the reminded cart's products added to it, up to the stock. |
 
 When the two carts are put together, the reminded one is gone, and a box ticked on it no longer counts. The cart page tells the shopper when products from it were added to the one they had. A link whose cart no longer exists adds nothing.
+
+### Your privacy policy
+
+The privacy policy does not describe cart reminders on its own. Add the platform's section to it once, and it shows while reminders are on and disappears while they are off:
+
+1. Open &lt;span class="sidebar-path"&gt;Content → Pages&lt;/span&gt; and the `privacy` page.
+2. In the **Body**, open **View → Source code**.
+3. Paste this where the section belongs. If your text already has its own part about cart reminders, put it in place of that part.
+
+   ```html
+   &lt;div id="checkout-reminders"&gt;&lt;p&gt;Filled in automatically: cart reminders.&lt;/p&gt;&lt;/div&gt;
+   ```
+
+4. Click **Save** in the code window.
+5. Do the same in every language tab, then save the page.
+
+The editor shows only the short note inside. Shoppers never see the note: they see the section on who gets reminders, what is kept and for how long, filled in from your settings. See [Pages](/admin/content/pages).
 
 ### Good to know
 
