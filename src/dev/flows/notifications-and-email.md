@@ -208,8 +208,9 @@ every 30 seconds.
 ### The email system
 
 Every email is an **email type** (`src/emails/types.py: EmailType`), declared
-in its domain app's `emails.py` (`src/order/emails.py`, `src/product/emails.py`,
-`src/user/emails.py`, `src/tenant/emails.py`, ...) through `emails.declare`. A type
+in its domain app's `emails` module (the `src/order/emails/` package for orders,
+`src/product/emails.py`, `src/user/emails.py`, `src/tenant/emails.py`, ...) through
+`emails.declare`. A type
 names its template pair (`src/core/templates/emails/<directory>/<name>.html` and
 `.txt`), its subject (a gettext msgid with named fields), the builder that
 reads the domain for its context, a `sample` the preview renders, its
@@ -225,7 +226,7 @@ marketing mail the recipient opted out of, renders through
 hands the message to `emails.transport`, the only module that builds one
 (`tests/unit/emails/test_only_transport_sends.py` fails for any other). The
 admin preview (`src/emails/preview.py`, on an email's page under Settings → Emails) calls the same
-`render`: for a real order through `order.emails.preview_object`, which finds
+`render`: for a real order through `order.emails.previews.preview_object`, which finds
 the refund, receipt, dispute or shipment the email is about, else from the
 type's `sample`. The preview is therefore the mail that is sent, subject and
 context included. The builders read the order's lines inside
@@ -505,7 +506,7 @@ is sent:
 
 Cash or card to the courier needs nothing from the shopper and gets no
 instructions. `confirmation_note` is not "how to pay", so it is built apart
-(`order.emails._pay_way_rich_text(pay_way, "confirmation_note")`, HTML with its
+(`order.emails.customer._pay_way_rich_text(pay_way, "confirmation_note")`, HTML with its
 relative links resolved on the store, text with tags stripped) and an emptied
 note prints no card. Every order-received email ends with the line saying the
 store will email as the order progresses. The subject is
@@ -873,7 +874,9 @@ so a staging refresh cannot email real customers. See
 | `grooveshop-django-api/src/emails/headers.py` | `build_list_unsubscribe_headers`, `build_transactional_list_headers` |
 | `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones, their reservation helpers, `_claim_refund_email`, `alert_payment_without_order_task` |
 | `grooveshop-django-api/src/order/tasks/receipts.py`, `grooveshop-django-api/src/order/tasks/credit_receipts.py` | The receipt and credit email tasks (`send_invoice_email` in `receipts.py`, `send_credit_email` in `credit_receipts.py`) |
-| `grooveshop-django-api/src/order/emails.py` | The order email types and builders (subject, context), `ORDER_EMAIL_KEYS` |
+| `grooveshop-django-api/src/order/emails/customer.py` | The types and builders (subject, context) of the emails about one order, `shipment_email` for a carrier's own |
+| `grooveshop-django-api/src/order/emails/ops.py` | The staff alerts about a payment or a refund that needs a person |
+| `grooveshop-django-api/src/order/emails/previews.py` | The preview's samples, `preview_object`, `ORDER_EMAIL_KEYS` |
 | `grooveshop-django-api/src/contact/tasks.py` | The store's contact-form and feedback notifications |
 | `grooveshop-django-api/src/emails/views.py` | The unsubscribe endpoints (one-click, "all", and the GET redirect to the confirm page) |
 | `grooveshop-django-api/src/user/views/email_preferences.py` | The customer's marketing email choices, the one place an opt-out is lifted |
