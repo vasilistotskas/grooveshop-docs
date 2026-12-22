@@ -99,7 +99,7 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | SHIPPED → DELIVERED | Carrier event | Both carriers' `_apply_order_status_transition` |
 | DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
 | SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsOrderStatus.order_status_for_shipment_state` |
-| → CANCELED | Customer, staff, the cleanup task, a changed checkout of the same cart (`order.checkout.supersede`), or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderLifecycleService.cancel_order`, `OrderLifecycleService.cancel_for_dead_shipment` |
+| → CANCELED | Customer, staff, the cleanup task, or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderLifecycleService.cancel_order`, `OrderLifecycleService.cancel_for_dead_shipment` |
 | RETURNED → REFUNDED | Staff, manually; refused with `RefundOutstandingError` while `PaymentLedger.refund_open` holds. The admin action reports the refusal; `update_status` answers `409 refund_outstanding` naming what is left | `POST /api/v1/order/{id}/update_status`, the `mark_as_refunded` admin action |
 | Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it) | `OrderViewSet.update_status` (`src/order/views/order/fulfilment.py`), admin bulk actions in `src/order/admin/order_status_actions.py` |
 
@@ -1039,9 +1039,7 @@ end of `auto_cancel_stuck_pending_orders` counts the same set. The
 refusal is `UnpaidOrderLimitError`, a 400 with the code
 `unpaid_order_limit` on `pay_way_id`. It is counted under the cart row
 lock, so two carts of one customer racing can overshoot by the number in
-flight. The cart's own unpaid orders are not counted: a changed checkout of
-the cart replaces them (`src/order/checkout/supersede.py`). See
-[Checkout & payment](/flows/checkout-and-payment).
+flight. See [Checkout & payment](/flows/checkout-and-payment).
 
 ## Invariants
 
@@ -1335,8 +1333,7 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/refunds/service.py` | `RefundService`: `refund_order`, `_claim_refund`, `_allocate_claim`, `_allocate_lines_claim`, `_waiting_error`, `reason_text`, `_attempts_to_resume`, `_pending_request_shares`, `unresumable_reason`, `_require_resumable`, `resumes_a_refund`, `_make_refund`, `book_share`, `_return_stored_value`, `RefundResult`, `_note_refund_declined` |
 | `grooveshop-django-api/src/order/payments/provider.py` | `refund_payment`, `find_refunds` and `confirm_refund` (the contract), `money_from_minor_units` |
 | `grooveshop-django-api/src/order/payments/stripe_provider.py` | Stripe's `refund_payment` (writes `metadata.refund_attempt`), `find_refunds`, `confirm_refund`, `StripePaymentProvider.retrieve_refund`, `refund_attempt_key`, `_ACCEPTED_REFUND_STATUSES` |
-| `grooveshop-django-api/src/order/payments/viva_provider.py` | Viva's `refund_payment`, `find_refunds`, `confirm_refund`, `end_payment`, `order_viva_codes` |
-| `grooveshop-django-api/src/order/payments/viva_status_ids.py` | Viva's status and transaction type ids, `VIVA_REFUND_TRANSACTION_TYPE_IDS` among them |
+| `grooveshop-django-api/src/order/payments/viva_provider.py` | Viva's `refund_payment`, `find_refunds`, `confirm_refund`, `order_viva_codes`, `VIVA_REFUND_TRANSACTION_TYPE_IDS` |
 | `grooveshop-django-api/src/order/webhooks/viva/verification.py`, `grooveshop-django-api/src/order/webhooks/viva/reversals.py` | `_verify_viva_reversal` (`verification.py`), `_handle_reversal_created`, `_record_viva_chargeback` (`reversals.py`) |
 | `grooveshop-django-api/src/order/signals/handlers.py` | `handle_order_post_save` fan-out, `handle_order_refunded`, `handle_order_stored_value_returned` and every other domain receiver |
 | `grooveshop-django-api/src/order/webhooks/stripe/refunds.py` | `handle_stripe_refund_made`, `handle_stripe_charge_refunded` (gift card purchases only), `handle_stripe_refund_failed` |
