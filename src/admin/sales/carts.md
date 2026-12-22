@@ -85,7 +85,7 @@ Someone who unsubscribed from these emails, or from all your marketing emails, g
 
 ### What the shopper sees
 
-With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it, which withdraws it.
+With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it (which withdraws it), orders, or the time for the last reminder has passed.
 
 The email explains why it came and lets them unsubscribe. A customer with an account is asked to sign in by its link, and then sees their own cart. The link in a guest's email opens the cart it was about:
 
