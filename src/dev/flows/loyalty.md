@@ -256,8 +256,8 @@ Django repo's `docs/loyalty-referrals.md`; `src/loyalty/referrals.py` holds them
 
 - **Off** unless the loyalty programme is on and one of
   `LOYALTY_REFERRAL_REFERRER_POINTS` and `LOYALTY_REFERRAL_FRIEND_POINTS` is
-  above 0. Then `GET /api/v1/loyalty/referral` answers 404 and nothing is
-  recorded or paid.
+  above 0. While it is off, `GET /api/v1/loyalty/referral` answers 404 and
+  nothing is recorded or paid.
 - **The link** is the signup page with `?ref=<code>`. The storefront's
   `server/middleware/7.referral.ts` moves the code from the address into a
   strictly necessary cookie with a redirect, so no page or tracker sees it. It is
