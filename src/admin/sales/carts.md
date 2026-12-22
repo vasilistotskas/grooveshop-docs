@@ -88,7 +88,7 @@ The email lets them unsubscribe. Its link brings them back to the cart, after th
 
 - **Ordering ends the reminders.** So does ordering from another device.
 - **Only what can still be bought is shown.** A product you withdrew or that is short of stock is left out. If nothing is left, no email goes out.
-- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. Changing the list never sends an earlier reminder late.
+- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. When you change the list, a time that is before the last reminder a shopper got is skipped. A time you add after it, and that has already passed, can still go out at the next run, within the same day.
 - **A store that does not want them** can also switch the email off under <span class="sidebar-path">Settings → Emails</span>.
 
 ## Things to know

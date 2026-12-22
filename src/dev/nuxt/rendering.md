@@ -237,16 +237,20 @@ phone's file.
 - **One crop position, chosen by the store**: every renderer of a blog cover (the
   post's cover in every design, lists, cards, the related posts, its `og:image`,
   its schema.org images and the RSS thumbnail) passes the media service the
-  store's `blogCoverCropPosition` as `position`, so every rendition shows the
-  same part of the photograph (`app/composables/useBlogCoverPosition.ts`;
+  store's `blogCoverCropPosition` as `position`, so every rendition is cut by the
+  same rule. Only `center` keeps one point: with `attention` and `entropy` Sharp
+  picks the point for each requested shape, so two shapes can show different
+  parts of the photograph (`app/composables/useBlogCoverPosition.ts`;
   `server/utils/rssFeed.ts` reads it from the request's tenant and keys its
   cache on it). The value is the store setting `BLOG_COVER_CROP_POSITION`
   (`attention`, the default, `center` or `entropy`; refused otherwise by
   `tenant.validators.validate_blog_cover_crop_position_setting`), served in
   `TenantConfig` (`src/tenant/serializers.py`). A change moves Django's
-  resolve cache on (`src/tenant/signals.py`); the storefront's tenant config
-  and cached pages catch up on their own lifetimes unless `store_pages` is
-  purged (see [Caches &amp; purging](/operations/caches#the-tenant-config-epoch)).
+  resolve cache on (`src/tenant/signals.py`) and, like every store setting,
+  queues a purge of the `settings` surface, which drops the storefront's tenant
+  config and moves its epoch, so pages are rendered anew. That surface purges no
+  page at the Cloudflare edge: a copy there lasts its own lifetime unless
+  `store_pages` is purged (see [Caches &amp; purging](/operations/caches#the-tenant-config-epoch)).
 
 ## The blog post in search
 

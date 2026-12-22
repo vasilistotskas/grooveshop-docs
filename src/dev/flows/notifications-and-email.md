@@ -636,7 +636,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   row lock before the send, so two workers never send it twice. Of several due
   steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.
 - **The link** is `/cart/recover/{uuid}`: sign in, then that shopper's cart.
-- **What ends it:** order creation, an opt-out, sign-in, the last step, and the
+- **What ends it:** order creation, an opt-out, the last step, and the
   hourly purge ([Data retention](/operations/data-retention)).
 
 ### Celery delivery and retries

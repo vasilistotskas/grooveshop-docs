@@ -1219,7 +1219,9 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   (`order.tasks.close_returned_movement`). AADE answers 827 or 828 until the
   courier declares the failed delivery, and the sweep asks again every
   `MYDATA_RETURN_CLOSE_RETRY_HOURS`. 826 means it was closed already.
-- The receipt cannot be canceled in myDATA under a live return receipt.
+- The receipt cannot be canceled in myDATA under a return receipt that AADE
+  holds or may hold (`ReturnReceiptQuerySet.held_by_aade`). One AADE refused does
+  not block it: it is withdrawn once the receipt is canceled.
 - `orders_owing_return_receipt` also counts a parcel on its way back that its
   carrier has not reported back `RETURNING_PARCEL_OVERDUE_DAYS` (10) after its
   last event; a lost or missing one is left out. A parcel back before the start

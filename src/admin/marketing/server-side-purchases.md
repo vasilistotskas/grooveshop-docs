@@ -77,7 +77,7 @@ Nothing goes to Meta for a shopper who has not accepted advertising cookies.
 | Creates an account | A registration (CompleteRegistration) |
 
 - **Views and carts carry the price the product page shows.** A wholesale buyer's own price is not sent.
-- **Views and carts are sent without personal details.** Meta gets the product, its price, the shopper's browser and network address and Meta's own cookie ids, never a name, email or account.
+- **What views and carts carry about the shopper.** Their browser, their network (IP) address and Meta's own cookie ids, with which Meta can recognise them, next to the product and its price. Never a name, email or account.
 - **Ordering again** from an old order does not send an add to cart from the server. The Pixel in the browser still does.
 - **Nothing for you to do** once the three settings are in place. Page views are reported by the Pixel only.
 

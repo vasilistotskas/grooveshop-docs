@@ -254,15 +254,17 @@ A customer invites a friend; when the friend's first order completes, both earn
 points. The rule, its settings, the refusals and what each side sees are the
 Django repo's `docs/loyalty-referrals.md`; `src/loyalty/referrals.py` holds them.
 
-- **Off** in Django unless the loyalty programme is on and one of
+- **Off** in Django unless the loyalty programme is on, one of
   `LOYALTY_REFERRAL_REFERRER_POINTS` and `LOYALTY_REFERRAL_FRIEND_POINTS` is
-  above 0; then `GET /api/v1/loyalty/referral` answers 404 and nothing is
-  recorded or paid. The storefront keeps an invitation only while the friend's
+  above 0 and neither is negative; when off, `GET /api/v1/loyalty/referral`
+  answers 404 and nothing is recorded or paid. The storefront keeps an invitation only while the friend's
   points are above 0 (`shared/utils/referral.ts: referralTerms`), so with them
   at 0 it records no new referral.
 - **The link** is the signup page with `?ref=<code>`. The storefront's
   `server/middleware/7.referral.ts` moves the code from the address into a
-  strictly necessary cookie with a redirect, so no page or tracker sees it. It is
+  strictly necessary cookie with a redirect, so no page or tracker sees it. While
+  the store does not pay the friend, or when its public settings cannot be read,
+  there is no redirect and the page is served with `ref` in its address. It is
   kept for the first link only, and never for a signed-in visitor.
 - **The signup** sends it as `X-Referral-Code` with every request that can make
   the account or prove its address (`server/utils/referral.ts`,

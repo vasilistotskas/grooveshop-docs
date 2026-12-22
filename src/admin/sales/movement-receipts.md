@@ -119,7 +119,7 @@ Some parcels need your decision. The order gets a note, and you record the parce
 
 Use this when you issue by hand (`MYDATA_AUTO_SUBMIT` off), when the courier did not report the parcel back, after a return receipt was cancelled, or after myDATA refused one and you fixed the reason.
 
-1. Open the order, once the parcel is in your store.
+1. Open the order, once the parcel is in your store. If the courier does not report the parcel back, or its voucher was cancelled, mark the order as **Returned** first: until then the button answers that the parcel has not come back.
 2. Press **Record returned parcel (myDATA)** and confirm.
 3. See it under <span class="sidebar-path">Sales → Return Receipts</span>: the myDATA status and whether the **Movement** is **Open** or **Closed**. Pressing the button again sends or asks again.
 
@@ -131,7 +131,7 @@ Use this when you issue by hand (`MYDATA_AUTO_SUBMIT` off), when the courier did
 
 ### Cancel one issued in error
 
-Open the return receipt and press **Cancel in myDATA (issued in error)**. After that nothing issues another by itself; you record the parcel again from the order. While a return receipt stands, the original receipt cannot be cancelled in myDATA: cancel the return receipt first.
+Open the return receipt and press **Cancel in myDATA (issued in error)**. After that nothing issues another by itself; you record the parcel again from the order. While myDATA holds a return receipt, or may hold it because it has not answered clearly, the original receipt cannot be cancelled there: cancel the return receipt first. One that myDATA refused does not stand in the way.
 
 ## Things to know
 
