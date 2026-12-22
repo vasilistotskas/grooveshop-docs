@@ -234,10 +234,19 @@ phone's file.
 - **Webside's cover** is one cut at the article column's shape
   (`WEBSIDE_ARTICLE_COLUMN_MAX_WIDTH`), `xs:400px sm:672px`, drawn narrower at
   the same shape on a phone (`variants/webside/Storefront/BlogPost.vue`).
-- **One crop position**: the page's cover in every design, its `og:image` and
-  its schema.org images are cut at `BLOG_COVER_CROP_POSITION`
-  (`shared/constants/index.ts`), so every rendition shows the same part of the
-  photograph.
+- **One crop position, chosen by the store**: every renderer of a blog cover (the
+  post's cover in every design, lists, cards, the related posts, its `og:image`,
+  its schema.org images and the RSS thumbnail) passes the media service the
+  store's `blogCoverCropPosition` as `position`, so every rendition shows the
+  same part of the photograph (`app/composables/useBlogCoverPosition.ts`;
+  `server/utils/rssFeed.ts` reads it from the request's tenant and keys its
+  cache on it). The value is the store setting `BLOG_COVER_CROP_POSITION`
+  (`attention`, the default, `center` or `entropy`; refused otherwise by
+  `tenant.validators.validate_blog_cover_crop_position_setting`), served in
+  `TenantConfig` (`src/tenant/serializers.py`). A change moves Django's
+  resolve cache on (`src/tenant/signals.py`); the storefront's tenant config
+  and cached pages catch up on their own lifetimes unless `store_pages` is
+  purged (see [Caches &amp; purging](/operations/caches#the-tenant-config-epoch)).
 
 ## The blog post in search
 
@@ -293,7 +302,9 @@ result depended on the order the nodes were registered in.
 | `grooveshop-storefront-ui-node-nuxt/test/unit/source-rules/product-page-targets.spec.ts`, `test/unit/source-rules/default-design-phone-targets.spec.ts` | Source rules for 44px targets |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/source-rules/image-sizes-are-breakpoint-lists.spec.ts`, `nuxt.config.ts` (`image.screens`) | `sizes` is a breakpoint list |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/BlogPost.vue`, `app/components/variants/webside/Storefront/BlogPost.vue`, `app/composables/useMediaStreamImage.ts` | The blog cover of each design |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBlogPostPage.ts`, `shared/constants/index.ts` | The post's structured data, `og:image`, the crop position and the Article's image shapes |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBlogPostPage.ts`, `shared/constants/index.ts` | The post's structured data, `og:image` and the Article's image shapes |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBlogCoverPosition.ts`, `server/utils/rssFeed.ts` | The store's crop position, in pages and in the feed |
+| `grooveshop-django-api/src/tenant/serializers.py`, `src/settings/store_settings.py` | `BLOG_COVER_CROP_POSITION`, served as `blogCoverCropPosition` |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/servedImageSize.ts`, `app/composables/useOgImage.ts` | The served size of an og or Article image |
 | `grooveshop-media-stream/src/MediaStream/Processing/jobs/webp-image-manipulation.job.ts` (`boxWithinSource`), `src/MediaStream/common/utils/config-schema.util.ts` (`renditions.sizes.contract`) | The box the media service serves, and the sizes it answers exactly |
 | `grooveshop-media-stream/src/MediaStream/common/constants/rendition-presets.constant.ts` | The rendition ladder the cover's widths are steps of |
