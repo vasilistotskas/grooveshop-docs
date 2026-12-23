@@ -54,7 +54,7 @@ Once you have recorded a manufacturer, while products on sale have none, the [Da
 
 ## What customers see
 
-The product page has a **Product safety** section with the **Manufacturer**, the **Responsible person in the EU** when there is one, and the **Warnings and safety information**. It is on the page as it opens, not behind a tab. What you have not filled in is left out, and a product with none of it has no section. Warnings are shown in the language of the page, or else in your store's default language.
+The product page has a **Product safety** section, below the description, with the **Manufacturer**, the **Responsible person in the EU** when there is one, and the **Warnings and safety information**. It is on the page as it opens, not behind a tab. What you have not filled in is left out, and a product with none of it has no section. Warnings are shown in the language of the page, or else in your store's default language, or else in another language you wrote them in.
 
 ## Things to know
 
