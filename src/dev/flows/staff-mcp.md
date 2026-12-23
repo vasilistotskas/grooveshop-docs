@@ -165,7 +165,7 @@ Declared in `grooveshop-django-api/src/settings/domain.py`:
 | Scope not granted at consent | Tool error `not_granted`: disconnect and connect again, approving it. Every area scope of the AI app's writes is declared at once (`grooveshop-django-api/src/tenant/migrations/0085_staff_clients_action_scopes.py`), so staff connected before it reconnect once |
 | Role does not open the area | Tool error `not_allowed` (Django: 403) |
 | An authorize request naming no store, or an unknown one | 400 page on the connect host, before sign-in |
-| A token request with no `resource`, or one naming no store | 400 `invalid_target` (RFC 8707; `src/core/middleware/idp_oauth_errors.py`): the staff issuer requires the `resource` on the token request too. The exception is the `refresh_token` grant (`AgentOIDCAdapter.validate_resource_uris`, `src/agent/oidc.py`): without a `resource` it is issued for the store its grant holds, and a rotated refresh token keeps it |
+| A token request with no `resource`, or one naming no store | 400 `invalid_target` (RFC 8707), as for a `resource` with a query component: the staff issuer requires the `resource` on the token request too. The exception is the `refresh_token` grant (`AgentOIDCAdapter.validate_resource_uris`, `src/agent/oidc.py`): without a `resource` it is issued for the store its grant holds, and a rotated refresh token keeps it |
 | A refresh naming a store other than its grant's | 400 `invalid_target`: allauth refuses a resource outside the grant (RFC 8707 section 2.2). The refresh token is spent by then (allauth rotates it before checking the resource), so the app has to connect again |
 | Signed in, but not on that store's team | 403 page, no consent form |
 | A superuser with no authenticator yet | Asked to set one up in the admin first |
@@ -249,7 +249,7 @@ Refunds, payment capture or cancellation, order cancellation, deletions, custome
 | Concern | Files |
 |---|---|
 | Policy: scopes, resource, role check | `grooveshop-django-api/src/agent/staff.py` |
-| A refused `resource` at the token endpoints (400 `invalid_target`) | `grooveshop-django-api/src/core/middleware/idp_oauth_errors.py` |
+| Which `resource` each issuer accepts; a refusal at the token endpoint is allauth's 400 `invalid_target` | `grooveshop-django-api/src/agent/oidc.py` |
 | The two issuers | `grooveshop-django-api/src/agent/oidc.py`, `src/settings/application.py` (`SHARED_APPS`), `src/settings/domain.py` (`STAFF_CONNECT_HOST`) |
 | Connect host routing and pages | `grooveshop-django-api/src/tenant/middleware.py`, `src/agent/urls_connect.py`, `src/agent/staff_connect.py`, `src/core/templates/agent/staff_connect/` |
 | Staff API | `grooveshop-django-api/src/agent/staff_auth.py`, `src/agent/staff_views.py`, `src/agent/staff_serializers.py`, `src/agent/urls.py` |

@@ -90,7 +90,7 @@ order-event push the other way.
 | Argo CD | `app-grooveshop-staging`, **manual sync only**; `appset-grooveshop-staging-tenants` generates one Application per `overlays/staging/tenants/*` |
 | Access | Traefik basic auth (`middleware-basic-auth.yaml`, secret `staging-basic-auth`) on HTML and API hosts; the asset origins and the payment/carrier webhook paths are exempt (`ingress-webhooks.yaml`) |
 | Platform hosts | `platform-staging.grooveshop.space`, `assets-staging.grooveshop.space`, `static-staging.grooveshop.space`, `docs-staging.grooveshop.space` |
-| Email | The backend and Celery worker patches set `EMAIL_HOST=mailpit` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml`); the inbox is reached with `kubectl --context grooveshop -n grooveshop-staging port-forward svc/mailpit 8025:8025`, never through an ingress (mail would sit behind basic-auth alone) |
+| Email | The backend, Celery worker, beat and Flower patches set `EMAIL_HOST=mailpit` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml`); the inbox is reached with `kubectl --context grooveshop -n grooveshop-staging port-forward svc/mailpit 8025:8025`, never through an ingress (mail would sit behind basic-auth alone) |
 | Gateway | `ENV=staging`: production network rules, sandbox payment-handler label |
 
 `grooveshop-infrastructure/scripts/staging-refresh.sh` in the infrastructure repo dumps

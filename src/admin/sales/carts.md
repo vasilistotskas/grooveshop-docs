@@ -118,6 +118,8 @@ Before a guest's first reminder, the store also checks that the email arrived, a
 
 With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it (which withdraws it), orders, or the time for the last reminder has passed. Changing the email address also unticks it: the new address needs a tick of its own.
 
+Each product appears with its main photo; one without a photo shows only its name. The preview and the test email under <span class="sidebar-path">Settings → Emails</span> use up to two of your own active products.
+
 The email explains why it came and lets them unsubscribe. A customer who was signed in is asked by its link to sign in, and then sees their own cart. The link in a guest's email opens the cart it was about:
 
 | The shopper who follows it | What they get |

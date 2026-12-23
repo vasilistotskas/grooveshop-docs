@@ -88,7 +88,7 @@ wraps each file into the ConfigMap the Grafana sidecar loads.
 
 The log rules exist because some failures produce no metric: the tasks
 that send transactional mail catch their own exceptions and return
-`False`, so a broken relay raises no 5xx and no `task-failed`. Each rule's
+`False`, so a failing mail transport raises no 5xx and no `task-failed`. Each rule's
 comment in the file records its measured baseline and why its threshold
 is where it is.
 

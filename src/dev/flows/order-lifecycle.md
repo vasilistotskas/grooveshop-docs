@@ -1155,7 +1155,11 @@ signup `SocialAccountAdapter.save_user`), as guest newsletter subscriptions are
   reset link, no sign-in code, no provider sign-in). The first verified address
   of an account always brings them; unless the session that verifies it also
   created the account, the account then belongs to the mailbox owner (every earlier
-  way in ends).
+  way in ends). The sign-in that is proving the address goes on, though the
+  password it started with is removed.
+- **A first sign-in by emailed code** on an account that never signed in and whose
+  address is unverified removes its password, the signup's own session included.
+  This is allauth's rule, apart from the handover above.
 - **A link, nothing else**: one `UPDATE` of `user` and `updated_at`, no `save()`,
   so no email, notification, loyalty points or redemption.
 - **From then on it is an account holder's order**: `Order.served_as_guest` is

@@ -229,8 +229,9 @@ how the secret is created and sealed are in
 ## Mailpit
 
 Staging never sends real mail. `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/mailpit.yaml` deploys
-Mailpit, and the backend and celery-worker patches set `EMAIL_HOST` to
-`mailpit` with no credentials. It is not published on a hostname because
+Mailpit, and the backend, celery-worker, celery-beat and flower patches set
+`EMAIL_HOST` to `mailpit`; the relay password they still pass is staging's own,
+and Mailpit accepts any. It is not published on a hostname because
 the mail staging sends would sit behind basic-auth alone; port-forward
 to read it:
 

@@ -1,15 +1,39 @@
 ---
 title: Receipts for courier and locker orders
-description: How the platform issues a receipt that declares the movement of the goods for ACS and BOX NOW orders, what it shows, when the customer gets it, what happens when myDATA does not answer or refuses it, what a cancellation does to it, and what happens when a parcel comes back undelivered.
+description: How the platform issues a receipt that declares the movement of the goods for ACS and BOX NOW orders, what it shows, when the customer gets it, what happens when myDATA does not answer or refuses it, what a cancellation does to it, what happens when a parcel comes back undelivered, and what the law asks of a store that issues its own receipts.
 ---
 
 # Receipts for courier and locker orders
 
 <span class="sidebar-path">Sales → Orders</span> · <span class="sidebar-path">Settings → Store Settings</span>
 
-When an order is delivered to the customer by a courier (ACS) or to a locker (BOX NOW), the law asks for a receipt that declares the movement of the goods: where the parcel leaves from, where it goes, and when. AADE must receive it before the courier collects the parcel. So for these orders the receipt is issued earlier than for the others, as soon as the courier voucher or the locker parcel exists.
+When an order is delivered to the customer by a courier (ACS) or to a locker (BOX NOW), the law asks for a receipt that declares the movement of the goods: where the parcel leaves from, where it goes, and when. The one exception is a receipt that travels on the outside of the parcel, where it can be seen and reached at once, and that the courier can show at once. The platform cannot know how you pack, so once your dispatch point is set it declares the movement for every ACS and BOX NOW order. AADE must receive such a receipt before the courier collects the parcel, so it is issued earlier than for the other orders, as soon as the courier voucher or the locker parcel exists. By itself, that happens only with `MYDATA_AUTO_SUBMIT` on; with it off you issue it before the handover, and a tracking number you typed by hand does not count ([When the receipt is issued](#when-the-receipt-is-issued)).
 
-This applies only when the platform issues your receipts through myDATA. If you issue them in your own fiscal device or with your provider, nothing changes for you. See [Receipts and credit documents](/admin/sales/receipts) for the rest of the receipt flow.
+This page describes what the platform does when it issues your receipts through myDATA. If you issue them in your own fiscal device or with your provider, the platform does none of it, but the law still asks things of you: see [If you issue your own receipts](#if-you-issue-your-own-receipts). Whoever issues them, the platform also does nothing for [the goods you receive from suppliers](#goods-you-receive-from-suppliers). See [Receipts and credit documents](/admin/sales/receipts) for the rest of the receipt flow.
+
+## If you issue your own receipts
+
+The platform sends nothing to myDATA for these receipts, so what follows is yours to do, with your fiscal device, your provider or your accountant. It comes from law 4308/2014 and from AADE's decisions Α.1122/2024 and Α.1123/2024, as amended.
+
+### A courier or locker parcel
+
+This applies today.
+
+- The receipt is enough on its own only when it is on the outside of the parcel, in a place where it can be seen and reached at once, and the courier can show it at once. Put it there before the courier takes the parcel.
+- Otherwise the law asks for the movement to be declared: a receipt with the movement indication, sent to myDATA before the parcel leaves. If you issue from a fiscal device, the movement document can be separate from the receipt.
+- Cash on delivery is no exception. For a parcel you send yourself, issue the receipt when you hand it to the courier at the latest, not when the money reaches you. If the parcel is not delivered and comes back, issue a credit document for it.
+
+### A parcel that comes back undelivered
+
+From 1 January 2027, if you declared the movement of a parcel and it comes back without having been delivered, issue a quantity receipt (document type 10.2) for the goods that came back, linked to the first document, and send it to myDATA. Then mark the movement as completed in myDATA.
+
+## Goods you receive from suppliers
+
+This is for every store, whoever issues its receipts: the platform does none of it. It applies from 1 January 2027.
+
+- **From a supplier in Greece**, confirm that you received the goods by scanning the QR code on the supplier's movement document, when you finish taking them in.
+- **If you find more or fewer** than the document lists, send a quantity receipt to myDATA within 15 days of receiving the goods.
+- **Goods from abroad**, inside or outside the EU: send a quantity receipt to myDATA within 5 days of receiving them, for every delivery.
 
 ## Set your dispatch point
 
