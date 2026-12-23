@@ -80,6 +80,8 @@ Your customers can protect their account from the **Security** page of their acc
 
 Every new account confirms its email with a six-digit code before it can be used.
 
+If a customer signed up, never confirmed the email or signed in, and later signs in with an emailed code, the password they chose at signup is removed: the code proves only who reads the mailbox. They set a new one with "Forgot password?" on the store's sign-in page.
+
 You change the name customers see in their authenticator app in the **TOTP Issuer** field, under <span class="sidebar-path">Settings → Store Profile</span>. Left blank, the store name is used.
 
 If a customer loses their phone and has no recovery codes, you cannot help them from this screen. See what to send on [When to contact support](/admin/help/contact-support).

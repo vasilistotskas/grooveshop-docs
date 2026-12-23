@@ -204,7 +204,9 @@ refreshed by hand:
    (`.github/scripts/recent_test_durations.py`). Every shard of a run splits
    from that one file.
 
-A test with no recorded time gets the average weight: it costs balance, never
+The cuts move a little from run to run, so a test must not need something
+another file left behind on its shard (a Meilisearch index, for example). A test
+with no recorded time gets the average weight: it costs balance, never
 correctness. The measurements behind the median and the five shards are in
 [CI/CD](/django/reference/ci).
 
