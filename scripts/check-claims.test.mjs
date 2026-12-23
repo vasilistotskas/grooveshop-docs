@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { after, test } from 'node:test'
@@ -22,7 +22,7 @@ after(() => {
  * is not listed is not checked out, which is what CI looks like for the private
  * grooveshop-infrastructure.
  */
-function runGate({ page, repos, sidebars = null }) {
+function runGate({ page, repos, sidebars = null, change = null, args = [], prepare = null }) {
   const root = mkdtempSync(join(tmpdir(), 'check-claims-'))
   roots.push(root)
   const docs = join(root, 'grooveshop-docs')
@@ -35,20 +35,31 @@ function runGate({ page, repos, sidebars = null }) {
     if (sidebars.en !== undefined) writeFileSync(join(docs, '.vitepress', 'sidebars', 'admin-en.ts'), sidebars.en)
     if (sidebars.el !== undefined) writeFileSync(join(docs, '.vitepress', 'sidebars', 'admin-el.ts'), sidebars.el)
   }
-  for (const [repo, files] of Object.entries(repos)) {
-    // A list names empty files; an object maps each file to its content.
+  // A list names empty files; an object maps each file to its content.
+  const checkout = (dir, files) => {
+    mkdirSync(dir, { recursive: true })
     const contents = Array.isArray(files) ? Object.fromEntries(files.map(f => [f, ''])) : files
     for (const [file, content] of Object.entries(contents)) {
-      const full = join(root, repo, file)
+      const full = join(dir, file)
       mkdirSync(dirname(full), { recursive: true })
       writeFileSync(full, content)
     }
   }
+  for (const [repo, files] of Object.entries(repos)) checkout(join(root, repo), files)
+  // `change` is one repository's pull request: its base and head checkouts,
+  // judged as .github/workflows/claims.yml runs the gate.
+  if (change) {
+    for (const side of ['base', 'head']) {
+      if (change[side]) checkout(join(root, side), change[side])
+    }
+    args = ['--repo', change.repo, '--base', join(root, 'base'), '--head', join(root, 'head'), ...args]
+  }
+  prepare?.(root)
   // The run's own environment, minus any GROOVESHOP_<REPO>_DIR the caller has
   // set to check a branch: those would point the fixture at a real checkout.
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !OVERRIDE_VARIABLE.test(name)))
   env.GROOVESHOP_WORKSPACE = resolve(root)
-  const run = spawnSync(process.execPath, [join(docs, 'scripts', 'check-claims.mjs')], { env, encoding: 'utf8' })
+  const run = spawnSync(process.execPath, [join(docs, 'scripts', 'check-claims.mjs'), ...args], { env, encoding: 'utf8' })
   return { status: run.status, output: `${run.stdout}${run.stderr}` }
 }
 
@@ -303,4 +314,188 @@ test('a whats-new entry with a guide fails closed when the admin sidebars cannot
   const { status, output } = runGate({ page: 'See `src/app.module.ts`.\n', repos })
   assert.equal(status, 1)
   assert.match(output, /could not read the admin sidebars/)
+})
+
+/** Every public repository a change is judged beside, each a checkout with something in it. */
+const PUBLIC = {
+  'grooveshop-django-api': CARRIER_SIDEBAR['grooveshop-django-api'],
+  'grooveshop-storefront-ui-node-nuxt': ['nuxt.config.ts'],
+  'grooveshop-media-stream': ['src/app.module.ts'],
+  'grooveshop-agent-gateway': ['go.mod'],
+}
+
+/** The repositories beside a change of `repo`: every public one but itself. */
+function beside(repo, extra = {}) {
+  const { [repo]: _changed, ...others } = { ...PUBLIC, ...extra }
+  return others
+}
+
+const MEDIA = 'grooveshop-media-stream'
+
+test('renaming a cited file fails the change, naming the page, the line and the citation', () => {
+  const { status, output } = runGate({
+    page: 'Intro.\nSee `src/processing/resize.ts: resize`.\n',
+    repos: beside(MEDIA),
+    change: { repo: MEDIA, base: ['src/processing/resize.ts'], head: ['src/processing/scale.ts'] },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /^src\/dev\/page\.md:2 {2}path does not exist: src\/processing\/resize\.ts /m)
+  assert.match(output, /this change to grooveshop-media-stream breaks 1 citation\(s\)/)
+})
+
+test('removing a file cited by repository name fails the change', () => {
+  const INFRA = 'grooveshop-infrastructure'
+  const { status, output } = runGate({
+    page: 'See `grooveshop-infrastructure/scripts/gone.py`.\n',
+    repos: beside(INFRA),
+    change: { repo: INFRA, base: ['scripts/gone.py', 'scripts/kept.py'], head: ['scripts/kept.py'] },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /page\.md:1 {2}path does not exist: grooveshop-infrastructure\/scripts\/gone\.py/)
+})
+
+test('a citation that already fails without the change is listed and does not fail it', () => {
+  const { status, output } = runGate({
+    page: 'See `src/app/gone.ts` and `src/kept.ts`.\n',
+    repos: beside(MEDIA),
+    change: { repo: MEDIA, base: ['src/kept.ts'], head: ['src/kept.ts', 'src/added.ts'] },
+  })
+  assert.equal(status, 0, output)
+  assert.match(output, /1 citation\(s\) already fail without this change[\s\S]*page\.md:1 {2}path does not exist: src\/app\/gone\.ts/)
+  assert.match(output, /this change to grooveshop-media-stream breaks no citation/)
+})
+
+test('a citation another repository still holds does not fail the change', () => {
+  const { status, output } = runGate({
+    page: 'See `src/app.module.ts`.\n',
+    repos: beside('grooveshop-agent-gateway'),
+    change: { repo: 'grooveshop-agent-gateway', base: ['src/app.module.ts'], head: ['go.mod'] },
+  })
+  assert.equal(status, 0, output)
+})
+
+test('renaming an admin screen fails the change to Django', () => {
+  const DJANGO = 'grooveshop-django-api'
+  const head = { ...CARRIER_SIDEBAR[DJANGO] }
+  head['src/admin/navigation.py'] = head['src/admin/navigation.py'].replace('_("Pickup Points")', '_("Lockers")')
+  const { status, output } = runGate({
+    page: '<span class="sidebar-path">Shipping → Pickup Points → ACS Stations</span>\n',
+    repos: beside(DJANGO),
+    change: { repo: DJANGO, base: CARRIER_SIDEBAR[DJANGO], head },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /page\.md:1 {2}"Pickup Points" is not under "Shipping"/)
+})
+
+test('a sidebar the gate cannot read fails the change even when the base could not be read either', () => {
+  const DJANGO = 'grooveshop-django-api'
+  // The same words on both sides: a navigation.py whose shape the gate no longer knows.
+  const moved = { ...CARRIER_SIDEBAR[DJANGO], 'src/admin/navigation.py': '# moved\n' }
+  const { status, output } = runGate({
+    page: 'No citation.\n',
+    repos: beside(DJANGO),
+    change: { repo: DJANGO, base: moved, head: moved },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /could not read the store sidebar in src\/admin\/navigation\.py/)
+})
+
+test('a citation whose failure only changes its advice is not this change\'s', () => {
+  const INFRA = 'grooveshop-infrastructure'
+  // A bare path into the private repository already fails; removing the file
+  // changes where the gate says it is, not whether it resolves.
+  const { status, output } = runGate({
+    page: 'See `base/backend.yaml`.\n',
+    repos: beside(INFRA),
+    change: { repo: INFRA, base: ['base/backend.yaml'], head: ['base/other.yaml'] },
+  })
+  assert.equal(status, 0, output)
+  assert.match(output, /1 citation\(s\) already fail without this change/)
+})
+
+test('a sidebar the gate cannot read does not fail a change to another repository', () => {
+  const { status, output } = runGate({
+    page: 'No citation.\n',
+    repos: beside(MEDIA, { 'grooveshop-django-api': ['manage.py'] }),
+    change: { repo: MEDIA, base: ['src/app.module.ts'], head: ['src/app.module.ts'] },
+  })
+  assert.equal(status, 0, output)
+  assert.match(output, /already fail without this change[\s\S]*could not read src\/admin\/navigation\.py/)
+})
+
+test('sidebars the guides cannot be checked against fail a change to any repository', () => {
+  const files = { 'src/app.module.ts': '', 'whats-new/entry.yaml': 'kind: new\nguide: /admin/getting-started/whats-new\n' }
+  const { status, output } = runGate({
+    page: 'No citation.\n',
+    repos: beside(MEDIA),
+    change: { repo: MEDIA, base: files, head: files },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /could not read the admin sidebars/)
+})
+
+test('a change that adds a whats-new guide the sidebars do not list fails', () => {
+  const { status, output } = runGate({
+    page: 'No citation.\n',
+    repos: beside(MEDIA),
+    sidebars: ADMIN_SIDEBARS,
+    change: {
+      repo: MEDIA,
+      base: ['src/app.module.ts'],
+      head: { 'src/app.module.ts': '', 'whats-new/entry.yaml': 'kind: new\nguide: /admin/getting-started/missing\n' },
+    },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /whats-new\/entry\.yaml {2}guide "\/admin\/getting-started\/missing" is missing from/)
+})
+
+test('a checkout that is missing or empty is an error, never a pass', () => {
+  const page = 'See `src/processing/resize.ts`.\n'
+  const change = { repo: MEDIA, base: ['src/processing/resize.ts'], head: ['src/processing/resize.ts'] }
+  // An absent base would call every citation broken on both sides, and so pass.
+  const noBase = runGate({ page, repos: beside(MEDIA), change: { ...change, base: null } })
+  assert.equal(noBase.status, 1)
+  assert.match(noBase.output, /the checkout of grooveshop-media-stream \(--base\) cannot be read: .*base \(ENOENT\)/)
+
+  const emptyBase = runGate({ page, repos: beside(MEDIA), change: { ...change, base: {} } })
+  assert.equal(emptyBase.status, 1)
+  assert.match(emptyBase.output, /the checkout of grooveshop-media-stream \(--base\) is empty/)
+
+  const noHead = runGate({ page, repos: beside(MEDIA), change: { ...change, head: null } })
+  assert.equal(noHead.status, 1)
+  assert.match(noHead.output, /the checkout of grooveshop-media-stream \(--head\) cannot be read/)
+
+  const { 'grooveshop-agent-gateway': _gateway, ...withoutGateway } = beside(MEDIA)
+  const noSibling = runGate({ page, repos: withoutGateway, change })
+  assert.equal(noSibling.status, 1)
+  assert.match(noSibling.output, /the checkout of grooveshop-agent-gateway cannot be read/)
+})
+
+test('a folder the gate cannot list is an error, never a pass', { skip: process.getuid?.() === 0 }, () => {
+  let locked
+  const { status, output } = runGate({
+    page: 'See `src/processing/resize.ts`.\n',
+    repos: beside(MEDIA),
+    change: { repo: MEDIA, base: ['src/processing/resize.ts'], head: ['src/processing/scale.ts'] },
+    prepare: (root) => {
+      locked = join(root, 'base', 'src', 'processing')
+      chmodSync(locked, 0o000)
+    },
+  })
+  chmodSync(locked, 0o700)
+  assert.equal(status, 1, output)
+  assert.match(output, /the check could not run with grooveshop-media-stream at .*base:[\s\S]*EACCES/)
+})
+
+test('a change is judged only with a known repository and both its checkouts', () => {
+  const run = args => runGate({ page: 'No citation.\n', repos: PUBLIC, args })
+  const unknown = run(['--repo', 'grooveshop-docs', '--base', '.', '--head', '.'])
+  assert.equal(unknown.status, 1)
+  assert.match(unknown.output, /--repo must be one of .*, not grooveshop-docs/)
+  const noHead = run(['--repo', MEDIA, '--base', '.'])
+  assert.equal(noHead.status, 1)
+  assert.match(noHead.output, /--repo needs both --base <dir> and --head <dir>/)
+  // A lone --base must not fall through to the whole check, which would pass.
+  assert.equal(run(['--base', '.']).status, 1)
+  assert.equal(run(['--repos', MEDIA]).status, 1)
 })

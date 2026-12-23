@@ -9,7 +9,7 @@
  *   paths    — every `repo/relative/path.ext` in backticks exists
  *   screens  — every `sidebar-path` span is a real route through the admin
  *              sidebar, section → entry → sub-entry, in English or Greek
- *   settings — every SNAKE_CASE key is a real setting or stored choice
+ *   guides   — every What's New entry's `guide` is a page in both admin sidebars
  *
  * It cannot check whether a sentence is TRUE; only that the things it names
  * still exist. Semantic review is a separate, human or agent, job.
@@ -21,11 +21,23 @@
  * prose that is correct.
  *
  * Exit 1 on any unresolved citation. Run: pnpm check:claims
+ *
+ * A code repository's pull request runs it for that repository's change alone
+ * (.github/workflows/claims.yml):
+ *
+ *   check-claims.mjs --repo <name> --base <dir> --head <dir>
+ *
+ * It runs the whole check with the repository read from `--base` and again from
+ * `--head`, and fails on what only the second finds: the citations that pointed
+ * into that repository and no longer resolve. Every checkout it reads must be
+ * there, since a citation it cannot judge would pass.
  */
+import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { REPO, WORKSPACE, repoDir } from './workspace.mjs'
+import { join, relative, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+import { REPO, WORKSPACE, overrideVariable, repoDir } from './workspace.mjs'
 
 const SRC = join(REPO, 'src')
 const REPOS = [
@@ -49,31 +61,88 @@ const REPOS = [
 const SCOPED_ONLY = new Set(['grooveshop-infrastructure'])
 const SKIP = new Set(['node_modules', '.git', '.venv', 'dist', '.output', '.nuxt', '__pycache__', 'staticfiles', 'coverage', '.vitepress'])
 const CODE_EXT = /\.(py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|html|txt|json|toml|mod|lock|sh)$/
-/** Only these are worth scanning for symbol definitions. */
-const SYMBOL_EXT = /\.(py|ts|mts|cts|vue|js|mjs|cjs|go)$/
 
 function* walk(dir, match) {
-  let entries
-  try {
-    entries = readdirSync(dir)
-  }
-  catch {
-    return
-  }
-  for (const entry of entries) {
+  // A folder that cannot be listed throws: indexing part of a tree would call
+  // what it holds broken, or a broken citation in it unseen.
+  for (const entry of readdirSync(dir)) {
     if (SKIP.has(entry)) continue
     const full = join(dir, entry)
-    let st
-    try {
-      st = statSync(full)
-    }
-    catch {
-      continue
-    }
+    // A link to nothing has nothing to index.
+    const st = statSync(full, { throwIfNoEntry: false })
+    if (!st) continue
     if (st.isDirectory()) yield* walk(full, match)
     else if (match.test(full)) yield full
   }
 }
+
+function refuse(reason) {
+  console.error(`check-claims: ${reason}`)
+  process.exit(1)
+}
+
+/**
+ * The whole check in a process of its own, with `repo` read from `dir`. It
+ * reports what it found instead of failing on it.
+ */
+function problemsWith(repo, dir) {
+  const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--report'], {
+    env: { ...process.env, [overrideVariable(repo)]: dir },
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
+  if (run.status !== 0) refuse(`the check could not run with ${repo} at ${dir}:\n${run.stderr}`)
+  return JSON.parse(run.stdout)
+}
+
+/** Fails on what `repo` at `head` breaks that `repo` at `base` did not. */
+function judgeChange({ repo, base, head }) {
+  if (!REPOS.includes(repo)) refuse(`--repo must be one of ${REPOS.join(', ')}, not ${repo}`)
+  if (!base || !head) refuse('--repo needs both --base <dir> and --head <dir>')
+  const others = REPOS.filter(r => r !== repo && !SCOPED_ONLY.has(r))
+  const checkouts = [
+    [`${repo} (--base)`, resolve(base)],
+    [`${repo} (--head)`, resolve(head)],
+    ...others.map(r => [r, repoDir(r)]),
+  ]
+  for (const [what, dir] of checkouts) {
+    let entries
+    try {
+      entries = readdirSync(dir)
+    }
+    catch (error) {
+      refuse(`the checkout of ${what} cannot be read: ${dir} (${error.code})`)
+    }
+    if (!entries.some(name => name !== '.git')) refuse(`the checkout of ${what} is empty: ${dir}`)
+  }
+
+  const before = new Set(problemsWith(repo, resolve(base)).map(p => p.key))
+  const after = problemsWith(repo, resolve(head))
+  // What leaves this change unjudged fails it, even when the base had it too.
+  const broken = after.filter(p => p.unjudged === repo || p.unjudged === '*' || !before.has(p.key))
+  const standing = after.filter(p => !broken.includes(p))
+  if (standing.length) {
+    console.log(`check-claims: ${standing.length} citation(s) already fail without this change to ${repo}:`)
+    for (const p of standing) console.log(p.message)
+  }
+  if (broken.length) {
+    for (const p of broken) console.error(p.message)
+    console.error(`\ncheck-claims: this change to ${repo} breaks ${broken.length} citation(s) of the documentation (grooveshop-docs).`)
+    process.exit(1)
+  }
+  console.log(`check-claims: this change to ${repo} breaks no citation.`)
+  process.exit(0)
+}
+
+const { values: args } = parseArgs({
+  options: {
+    repo: { type: 'string' },
+    base: { type: 'string' },
+    head: { type: 'string' },
+    report: { type: 'boolean' },
+  },
+})
+if (args.repo !== undefined || args.base !== undefined || args.head !== undefined) judgeChange(args)
 
 const present = REPOS.filter(r => existsSync(repoDir(r)))
 if (!present.length) {
@@ -81,24 +150,11 @@ if (!present.length) {
   process.exit(0)
 }
 
-/** Index the source tree once: file paths, basenames, and defined symbols. */
+/** Index the source tree once: file paths and basenames. */
 const filesByPath = new Set()
 const filesByName = new Map()
 /** Files of the SCOPED_ONLY repositories, by repository name, to say where a bare citation points. */
 const scopedFiles = new Map()
-const symbols = new Set()
-
-const DEFINITIONS = [
-  /^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)/gm, // python
-  /^\s*class\s+([A-Za-z_]\w*)/gm, // python / ts
-  /^([A-Z][A-Z0-9_]+)\s*[:=]/gm, // module-level constants
-  /^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/gm, // ts/js
-  /^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)/gm, // ts/js
-  /^\s*(?:export\s+)?(?:interface|type|enum)\s+([A-Za-z_$][\w$]*)/gm, // ts
-  /^\s*func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)/gm, // go
-  /^\s*(?:type)\s+([A-Za-z_]\w*)\s+struct/gm, // go
-  /^\s{2,}([A-Za-z_]\w*)\s*=\s*(?:models|serializers|forms)\./gm, // django fields
-]
 
 for (const repoName of [...present, null]) {
   // `null` is this repository: pages legitimately cite their own scripts.
@@ -117,18 +173,6 @@ for (const repoName of [...present, null]) {
     const base = rel.split('/').pop()
     if (!filesByName.has(base)) filesByName.set(base, [])
     filesByName.get(base).push(rel)
-    if (!SYMBOL_EXT.test(file)) continue
-    let text
-    try {
-      text = readFileSync(file, 'utf8')
-    }
-    catch {
-      continue
-    }
-    for (const re of DEFINITIONS) {
-      re.lastIndex = 0
-      for (const m of text.matchAll(re)) symbols.add(m[1])
-    }
   }
 }
 
@@ -470,16 +514,19 @@ function adminSidebar() {
 }
 const SIDEBAR = adminSidebar()
 
+/**
+ * `{ message, key?, unjudged? }`: `key` is the message without what may differ
+ * between two checkouts. `unjudged` is set when the gate could not check: the
+ * repository whose change it therefore cannot judge, or `*` for any.
+ */
 const problems = []
 for (const what of SIDEBAR?.unreadable ?? []) {
-  problems.push(`could not read ${what}: it moved or its shape changed, so update adminSidebar() in scripts/check-claims.mjs`)
+  problems.push({ message: `could not read ${what}: it moved or its shape changed, so update adminSidebar() in scripts/check-claims.mjs`, unjudged: 'grooveshop-django-api' })
 }
 const stats = { paths: 0, screens: 0, guides: 0 }
 
 /** A citation that looks like a path: has a slash or a known code extension. */
 const PATH_RE = /`([A-Za-z0-9_.\-/]+\.(?:py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|json|html|txt|toml|lock|mod|sh))(?::[^`]*)?`/g
-/** A citation that looks like a code identifier rather than prose. */
-const IDENT_RE = /`([A-Za-z_$][\w$]*(?:\(\))?)`/g
 const SPAN_RE = /<span class="sidebar-path">([^<]+)<\/span>/g
 
 const absent = REPOS.filter(r => !present.includes(r))
@@ -548,7 +595,10 @@ for (const file of walk(SRC, /\.md$/)) {
         continue
       }
       stats.paths++
-      if (!verdict) problems.push(`${where}  path does not exist: ${cite} (${brokenAdvice(cite)})`)
+      if (!verdict) {
+        const key = `${where}  path does not exist: ${cite}`
+        problems.push({ key, message: `${key} (${brokenAdvice(cite)})` })
+      }
     }
 
     if (SIDEBAR?.paths.size) {
@@ -566,7 +616,7 @@ for (const file of walk(SRC, /\.md$/)) {
           // A sidebar label that is not a section means the path skips the
           // levels above it; anything else is a non-sidebar surface.
           if (SIDEBAR.labels.has(parts[0])) {
-            problems.push(`${where}  sidebar path does not start at its section: "${span}"`)
+            problems.push({ message: `${where}  sidebar path does not start at its section: "${span}"` })
           }
           continue
         }
@@ -574,7 +624,7 @@ for (const file of walk(SRC, /\.md$/)) {
         if (SIDEBAR.paths.has(parts.join(PATH_SEP))) continue
         let depth = 1
         while (SIDEBAR.paths.has(parts.slice(0, depth + 1).join(PATH_SEP))) depth++
-        problems.push(`${where}  "${parts[depth]}" is not under "${parts.slice(0, depth).join(' → ')}" in the admin sidebar (from "${span}")`)
+        problems.push({ message: `${where}  "${parts[depth]}" is not under "${parts.slice(0, depth).join(' → ')}" in the admin sidebar (from "${span}")` })
       }
     }
   })
@@ -652,7 +702,7 @@ async function checkWhatsNewGuides() {
     const dir = join(repoDir(repoName), 'whats-new')
     if (!existsSync(dir)) continue
     if (!statSync(dir).isDirectory()) {
-      problems.push(`${repoName}/whats-new  exists but is not a directory`)
+      problems.push({ message: `${repoName}/whats-new  exists but is not a directory` })
       continue
     }
     for (const name of readdirSync(dir).sort()) {
@@ -669,7 +719,7 @@ async function checkWhatsNewGuides() {
   const enLinks = await readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-en.ts'))
   const elLinks = await readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-el.ts'))
   if (!enLinks || !elLinks) {
-    problems.push('could not read the admin sidebars (.vitepress/sidebars/admin-en.ts and .vitepress/sidebars/admin-el.ts): update checkWhatsNewGuides() in scripts/check-claims.mjs')
+    problems.push({ message: 'could not read the admin sidebars (.vitepress/sidebars/admin-en.ts and .vitepress/sidebars/admin-el.ts): update checkWhatsNewGuides() in scripts/check-claims.mjs', unjudged: '*' })
     return
   }
 
@@ -681,21 +731,26 @@ async function checkWhatsNewGuides() {
     if (!enLinks.has(enLink)) missing.push(`admin-en.ts (${enLink})`)
     if (!elLinks.has(elLink)) missing.push(`admin-el.ts (${elLink})`)
     if (missing.length) {
-      problems.push(`${file}  guide "${guide}" is missing from ${missing.join(' and ')}`)
+      problems.push({ message: `${file}  guide "${guide}" is missing from ${missing.join(' and ')}` })
     }
   }
 }
 
 await checkWhatsNewGuides()
 
-console.log(`check-claims: ${stats.paths} path(s), ${stats.screens} sidebar path(s) and ${stats.guides} What's New guide link(s) checked`)
-if (absent.length) {
-  console.log(`check-claims: ${skipped} citation(s) skipped — these repositories are not checked out here: ${absent.join(', ')}`)
+if (args.report) {
+  process.stdout.write(JSON.stringify(problems.map(p => ({ ...p, key: p.key ?? p.message }))))
 }
-if (problems.length) {
-  for (const p of problems) console.error(p)
-  console.error(`\ncheck-claims: ${problems.length} unresolved citation(s).`)
-  console.error('A citation that names something which no longer exists is the documentation rotting. Fix the page or the citation.')
-  process.exit(1)
+else {
+  console.log(`check-claims: ${stats.paths} path(s), ${stats.screens} sidebar path(s) and ${stats.guides} What's New guide link(s) checked`)
+  if (absent.length) {
+    console.log(`check-claims: ${skipped} citation(s) skipped — these repositories are not checked out here: ${absent.join(', ')}`)
+  }
+  if (problems.length) {
+    for (const p of problems) console.error(p.message)
+    console.error(`\ncheck-claims: ${problems.length} unresolved citation(s).`)
+    console.error('A citation that names something which no longer exists is the documentation rotting. Fix the page or the citation.')
+    process.exit(1)
+  }
+  console.log('check-claims: clean — every cited path and screen still exists.')
 }
-console.log('check-claims: clean — every cited path, symbol and screen still exists.')
