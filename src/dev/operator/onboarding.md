@@ -287,8 +287,10 @@ Two traps:
 
 - `Tenant.from_email` does nothing on its own. It takes effect only once
   the platform ticks `from_email_verified`, which may be done **after**
-  the store's sending domain is authenticated in Resend — SPF and
-  DKIM published and confirmed. Until then
+  the store's sending domain is authenticated in Resend (SPF and
+  DKIM published and confirmed) and the store's own Resend key is saved,
+  which the admin asks for before it accepts the flag
+  ([Onboard a store with its own domain](/operations/resend#onboard-a-store-with-its-own-domain)). Until then
   `src/emails/sender.py: from_address` builds
   `"{store name}" <DEFAULT_FROM_EMAIL>` and the merchant's own address
   rides in `Reply-To`, which is `contact_email`. Ticking the flag early
