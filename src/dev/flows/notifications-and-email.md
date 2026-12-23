@@ -305,8 +305,7 @@ domain uses the key on its `Tenant` row and, with none, fails instead of
 borrowing the platform's (the platform's team does not own that domain);
 every other store and every platform type uses `RESEND_API_KEY`. A timeout,
 a connection error, a 5xx and a 429 are retried by the calling task; any
-other 4xx is permanent. Selecting `resend` while a store with its own verified domain has no key is refused: `migration_preflight` fails the deploy (`emails.E001`), the tenant admin refuses the save, and both dashboards flag the store. Production still sends over SMTP until the switch in
-[Resend setup](/operations/resend) is made.
+other 4xx is permanent. Selecting `resend` while a store with its own verified domain has no key is refused: `migration_preflight` fails the deploy (`emails.E001`), the tenant admin refuses the save, and both dashboards flag the store. Production uses `resend`; see [Resend setup](/operations/resend).
 
 ### Provider events, the webhook and suppression
 
@@ -824,57 +823,27 @@ redelivered task writes no second `Notification` and sends no second mail
 `transaction.on_commit` so a worker never sees a row the creating
 transaction has not committed.
 
-### The production relay
+### The production transport
 
-Until `EMAIL_TRANSPORT=resend` is set (see [Resend setup](/operations/resend)),
-transactional mail goes through **Resend's SMTP relay**, configured entirely as
-explicit `env` entries on all four Django containers (backend,
-celery-worker, celery-beat, flower) in
+Production sends through **Resend's HTTP API**: `EMAIL_TRANSPORT: 'resend'` in
+`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/patches/backend-config-patch.yaml`.
+`RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` come from `backend-secrets`, which
+every Django container (backend, celery-worker, celery-beat, flower) and the
+PreSync hook read through `envFrom`. The platform sender,
+`DEFAULT_FROM_EMAIL`, is in
 `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`.
-`env` beats every `envFrom`, so the relay configuration cannot be shadowed
-by a key that drifts back into `backend-secrets`. Since Django 6.1 those
-`EMAIL_*` variables fill `settings.MAILERS` rather than Django's `EMAIL_*`
-settings: the `default` mailer, `core.mail.DemoRecipientSuppressingBackend`,
-hands every send to the `relay` mailer, whose options they set
-(`src/settings/email.py`). The variable names did not change.
-
-Three details are counter-intuitive enough to be worth stating, each of
-which cost a production incident:
-
-- **The port is 2465, not 465.** Hetzner blocks outbound 25 and 465 from
-  both cluster nodes — a connect attempt times out at 12s, while 587, 2465
-  and 2587 answer in 0.11s. 2465 is Resend's documented implicit-TLS
-  alternate, so the TLS posture is unchanged: encrypted from the first
-  byte, with none of the plaintext-EHLO or STARTTLS-stripping surface that
-  moving to 587 would have introduced. `EMAIL_USE_SSL=True` and
-  `EMAIL_USE_TLS=False` are both set explicitly, because Django treats
-  them as mutually exclusive and `src/settings/email.py` refuses to boot if both are
-  on.
-- **`EMAIL_TIMEOUT` must be set.** Django's default is `None`, meaning no
-  socket timeout at all: a relay that accepts the connection and then goes
-  quiet blocks the Celery worker that ran the send, forever, with nothing
-  in the logs and no failed task result. `src/settings/email.py` defaults it to 20s
-  so no deployment can inherit the `None`. The Resend request uses the same
-  value (`EMAIL_SEND_TIMEOUT`) as its connect and read timeout. Both bound
-  each wait, not the whole message: a relay that keeps sending bytes slowly
-  can run past it.
-- **The relay credential is a boot dependency of every management
-  command.** `src/settings/email.py` raises `ImproperlyConfigured` when
-  `EMAIL_HOST_PASSWORD` is still `changeme` under
-  `SYSTEM_ENV=production`, so the Argo PreSync hook — which sends no mail —
-  names the `resend-smtp` Secret explicitly. It used to receive the
-  password implicitly through `backend-secrets`, and removing the dead
-  Gmail keys from that Secret broke every deploy until the dependency was
-  made visible.
+`EMAIL_TIMEOUT` (20 seconds by default, `EMAIL_SEND_TIMEOUT` in
+`src/settings/email.py`) is the request's connect and read timeout; it bounds
+each wait, not the whole message.
 
 **Per-tenant sending domains.** `webside.gr` is verified on Resend with
 DKIM selector `resend`; the Return-Path rides `rsend.webside.gr` in
 eu-west-1 (`send.webside.gr` is published too), which is a subdomain of
 the From domain, so SPF aligns under DMARC's relaxed default while DKIM
-signs `d=webside.gr` directly. Onboarding another tenant's domain is the
-same three steps every time: add the domain in Resend, publish the DKIM
-TXT and the two CNAMEs it returns, then tick `from_email_verified` on the
-tenant row. **Leave the apex MX and apex SPF alone** — inbound mail for
+signs `d=webside.gr` directly. Onboarding another store's
+own domain, with its own Resend team and key, is in
+[Resend setup](/operations/resend#onboard-a-store-with-its-own-domain).
+**Leave the apex MX and apex SPF alone** — inbound mail for
 addresses like `info@` and `orders@` is Cloudflare Email Routing and has
 nothing to do with sending; adding Resend's MX would break it.
 
@@ -882,12 +851,12 @@ nothing to do with sending; adding Resend's MX would break it.
 
 Staging routes all outbound mail into an in-cluster Mailpit instance:
 `EMAIL_BACKEND`, `EMAIL_HOST=mailpit`, `EMAIL_PORT=1025` and
-`EMAIL_USE_TLS=False` are patched onto the backend and celery-worker
-deployments in
+`EMAIL_USE_TLS=False` are patched onto the backend, celery-worker,
+celery-beat and flower deployments in
 `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/`.
-The credentials are deliberately **not** patched — they stay whatever the
-sealed secret holds, and Mailpit accepts them regardless because it runs
-with `MP_SMTP_AUTH_ACCEPT_ANY`. Mail therefore does not leave the cluster,
+The relay user and password are still passed, the password from staging's own
+sealed secret, and Mailpit accepts any because it runs with
+`MP_SMTP_AUTH_ACCEPT_ANY`. Mail therefore does not leave the cluster,
 so a staging refresh cannot email real customers. See
 [Staging](/operations/staging).
 

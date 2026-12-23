@@ -55,6 +55,8 @@ In the store each question is a bar; the answer opens when the reader taps it.
 ### Add a video
 Choose **Insert → Media** in the **Body** and paste a YouTube or Vimeo link. Video files and other platforms are not accepted. On the store a video shows as a play button, with the video's picture for YouTube: the player loads only when the visitor clicks it, so the page opens fast and the visitor's browser contacts YouTube or Vimeo only then.
 
+An article with a YouTube video tells search engines the video's title, length and picture by itself, shortly after you save (not for a private video, or one that may not be played on other sites). It helps them understand the page and does not secure a place in video results.
+
 ### Take a post down
 Untick **Is Published** and save, or select posts and choose **Unpublish selected posts**. The post's page then shows "Not found".
 

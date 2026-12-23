@@ -1,15 +1,16 @@
 ---
 title: Resend setup
-description: "How a store's mail reaches Resend: one team per store with its own verified domain, the platform team for the rest, the keys, how to switch production from SMTP to the HTTP API, the live-send check, and key rotation."
+description: "How a store's mail reaches Resend: one team per store with its own verified domain, the platform team for the rest, the keys, the guard on a store's key, the live-send check, and key rotation."
 ---
 
 # Resend setup
 
 Transactional mail can leave over SMTP or over Resend's HTTP API
-(`settings.EMAIL_TRANSPORT`, `smtp` or `resend`). The HTTP API returns a
-message id and carries hidden tags, which is what delivery events are matched
-on; SMTP returns neither. Production sends over SMTP until the switch below
-is made; staging stays on Mailpit. The code wins over this page.
+(`settings.EMAIL_TRANSPORT`, `smtp` or `resend`). Production uses the HTTP API
+(`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/patches/backend-config-patch.yaml`);
+staging sends over SMTP into Mailpit. The HTTP API returns a message id and
+carries hidden tags, which is what delivery events are matched on; SMTP returns
+neither. The code wins over this page.
 
 Source: `src/emails/transport.py`, `src/emails/resend.py`, `src/emails/sender.py`
 (`own_sender`), `src/tenant/credentials.py` (`tenant_resend_api_key`),
@@ -56,16 +57,16 @@ hand in the Resend dashboard.
 Never put a store's key in `backend-secrets`: that Secret holds the
 platform's own `RESEND_API_KEY` only.
 
-## Switch production from SMTP to the HTTP API
+## The guard on a store's key
 
-The order matters, and the platform enforces it: the switch is guarded three
-ways while `EMAIL_TRANSPORT=resend`.
+A store that sends from its own verified domain must have its Resend key, and
+while `EMAIL_TRANSPORT=resend` the platform enforces that three ways:
 
 - **Deploy guard.** `migration_preflight`, step 0 of the PreSync hook, runs
   the database system checks first. `emails.E001` is an error naming every
   active, not suspended store that sends from its own verified domain and
   has no Resend key, so the hook fails before any pod rolls and the previous
-  release keeps sending over SMTP. Nothing is half-switched.
+  release keeps running. Save the key on the tenant row and sync again.
 - **Save-time validation.** The tenant admin refuses to save such a store
   (ticking From Email verified without a key, or clearing the key of a
   verified store), with the error on the Resend API key field.
@@ -74,34 +75,19 @@ ways while `EMAIL_TRANSPORT=resend`.
   own dashboard tells its owner and admins that its emails are not being sent
   and to contact support.
 
-The checklist:
+The platform's `RESEND_API_KEY` reaches the four Django containers and the
+PreSync hook through `backend-secrets`. A production process with
+`EMAIL_TRANSPORT=resend` and no key refuses to start (`src/settings/email.py`).
 
-1. For **each store on its own verified domain** (webside today): create its
-   team and key as above and save the key on its tenant row. The save-time
-   validation does not apply yet (the transport is still `smtp`), so check the
-   store's page yourself; the deploy guard in step 4 is what proves it.
-2. Create the platform team's key (sending access on the platform sender
-   domain) and seal it as `RESEND_API_KEY` into `backend-secrets` with
-   `kubeseal --merge-into`, never a full `seal.sh` run (it rebuilds the whole
-   Secret from the plaintext). Sync that SealedSecret **before** the setting
-   below: a production process with `EMAIL_TRANSPORT=resend` and no key
-   refuses to start, and the PreSync hook is such a process.
-3. Set `EMAIL_TRANSPORT=resend` on the backend, worker, beat and flower
-   containers (the same four that carry the relay settings). `src/settings/email.py`
-   then requires `RESEND_API_KEY` and no longer requires
-   `EMAIL_HOST_PASSWORD`.
-4. Deploy. If a verified store still has no key the PreSync hook fails with
-   `emails.E001` naming it: save its key (or set the transport back to
-   `smtp`) and sync again. Nothing has rolled.
-5. Send one real mail from each kind of store (a store on its own domain, a
-   store on the platform sender, a platform mail such as a password reset) and
-   check, in the Resend dashboard and the `EmailLog` row: the message exists
-   with the `schema` and `log` tags; `provider_message_id` equals the id
-   Resend shows; the customer list headers (`List-Unsubscribe`, and
-   `List-Unsubscribe-Post` on a marketing mail) survived; the
-   `Idempotency-Key` equals the row's uuid.
-6. Watch the Resend dashboard for the first hour. The rollback is to set
-   `EMAIL_TRANSPORT=smtp` again; nothing else changes.
+## Check a send
+
+Send one real mail from each kind of store (a store on its own domain, a
+store on the platform sender, a platform mail such as a password reset) and
+check, in the Resend dashboard and the `EmailLog` row: the message exists
+with the `schema` and `log` tags; `provider_message_id` equals the id
+Resend shows; the customer list headers (`List-Unsubscribe`, and
+`List-Unsubscribe-Post` on a marketing mail) survived; the
+`Idempotency-Key` equals the row's uuid.
 
 ## The webhook
 
