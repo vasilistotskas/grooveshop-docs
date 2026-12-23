@@ -54,7 +54,11 @@ zero-byte partial file `pg_dump --file` creates before it connects, and
 the task no longer swallows that error, so a failed dump is a failed task
 that retries and shows in Flower rather than a green task with an empty
 file. The Dockerfile installs the PostgreSQL client matching the deployed
-server major so `pg_dump` and the engine agree.
+server major so `pg_dump` and the engine agree. The dump holds no rows of the
+models in `DATABASE_DUMP_EXCLUDED_DATA` (`src/settings/schedule.py`): what
+YouTube said about videos, which may not be kept as long as the backups are
+([Data retention](/operations/data-retention)). A restored database has those
+tables empty until the next daily run.
 
 Where it lands: `BASE_DIR/backups/scheduled/` in the container, which is
 the `grooveshop-backend-backups-enc-pvc` (20Gi, `longhorn-rwx-encrypted`) mounted at

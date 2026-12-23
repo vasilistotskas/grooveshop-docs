@@ -1,11 +1,11 @@
 ---
 title: Manufacturers and product safety
-description: Who makes each product and how to reach them, the responsible person in the European Union, and the product's warnings, which the law asks every product page to show.
+description: Who makes each product and how to reach them, the responsible person in the European Union, and the product's warnings, which EU product safety law asks product pages to show.
 ---
 
 # Manufacturers and product safety
 
-EU product safety law (Regulation (EU) 2023/988, article 19) asks every product page of an online store to show who makes the product, how to reach them, and the product's warnings. You record each manufacturer once, here, and set it on a brand or on a product.
+EU product safety law (Regulation (EU) 2023/988, article 19) asks an online store to show, on the page of each product it covers, who makes it, how to reach them and its warnings. It does not cover, among others, food, feed, medicines, living plants and animals, plant protection products and antiques: leave these fields empty for them. You record each manufacturer once, here, and set it on a brand or on a product.
 
 <span class="sidebar-path">Catalog → Manufacturers</span>
 
@@ -20,7 +20,7 @@ When the manufacturer is outside the European Union, the law also asks for a **r
 
 ## What you see
 
-One row per manufacturer, with its **Name**, the **Name of the responsible person** and when it was created. Your store's own entry is listed as **This store**. Search looks in both names.
+One row per manufacturer, with its **Name**, the **Name of the responsible person** and when it was created. Your store's own entry is listed as **This store**. Search looks in both names, and finds your store's entry by **This store** or by your company name.
 
 ## Tasks
 
@@ -50,7 +50,7 @@ Open the product, go to the **Product Safety** tab, choose the **Manufacturer** 
 2. Also fill in the **GTIN** or **MPN** on the **Product Information** tab, if the product has one: they say exactly which product it is.
 
 ### Find the products with no manufacturer
-While products on sale have none, the [Dashboard](/admin/getting-started/dashboard) shows **Products without a manufacturer**, with **Open the products**. In [Products](/admin/catalog/products) you can also filter **Manufacturer** by **No manufacturer**. A product whose brand has a manufacturer is not listed.
+Once you have recorded a manufacturer, while products on sale have none, the [Dashboard](/admin/getting-started/dashboard) shows **Products without a manufacturer**, with **Open the products**. A store whose goods the law does not cover records none and is not reminded. In [Products](/admin/catalog/products) you can also filter **Manufacturer** by **No manufacturer**. A product whose brand has a manufacturer is not listed.
 
 ## What customers see
 
