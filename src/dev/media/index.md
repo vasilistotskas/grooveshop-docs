@@ -71,8 +71,14 @@ pnpm run lint:ci
 pnpm run type-check
 pnpm run test           # unit + integration (vitest)
 pnpm run test:e2e
-pnpm run cache:clear    # Redis image cache + the scratch directory
+pnpm run cache:clear    # the whole Redis database + the scratch files
 ```
+
+`cache:clear` (`scripts/clear-cache.cjs`) runs `FLUSHDB` on the Redis database
+it connects to (`REDIS_DB`, 0 by default), so it removes every key there, not
+only images: the rate-limit counters, the circuit-breaker state and the
+rendition records such as `renditions:catalogue`, whose loss holds up
+pre-generation until traffic rebuilds it.
 
 ## Reference
 

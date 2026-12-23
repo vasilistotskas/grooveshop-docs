@@ -85,7 +85,7 @@ Until then nothing is recorded about checkout visits, so shoppers who left befor
 | Signed in | They have bought from your store before (paid or received, not cancelled or returned). Subscribing to your newsletter alone is not enough: that consent is to news and offers, not to messages about a cart. |
 | Not signed in | They ticked the reminder box at checkout. |
 
-Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not. A customer with an account who [refused marketing emails](/admin/customers/subscriptions) at checkout or sign-up gets none either; a shopper who is not signed in and ticked the reminder box still does.
+Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not. A signed-in customer who [refused marketing emails](/admin/customers/subscriptions) at checkout or sign-up gets none either; a shopper who is not signed in and ticked the reminder box still does, even if they have an account.
 
 ### What the shopper sees
 

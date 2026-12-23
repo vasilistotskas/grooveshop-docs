@@ -1019,8 +1019,9 @@ Each cancel re-fetches under `select_for_update(skip_locked=True)`, so
 two beat workers cannot both close the same order, and delegates to
 `cancel_order` with `refund_payment=False`.
 
-This task is the **only** thing that returns stock held by a failed
-online payment. Nothing happens at the moment the payment fails.
+Nothing happens at the moment an online payment fails: the stock stays held
+until this task cancels the order, a changed checkout of the same cart
+replaces it (`src/order/checkout/supersede.py`), or a person cancels it.
 
 Because an unpaid online order holds stock for the whole never-completed
 window, how many one customer can have waiting is bounded per store:

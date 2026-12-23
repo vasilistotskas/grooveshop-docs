@@ -85,7 +85,7 @@ To review it:
 3. Update your page in every language of the store, and save:
    - **A whole rewrite:** replace your text with the new one, or change yours to match it. Keep the boxes it marks as filled in automatically: the store's details and the lists of services appear in them when the page is shown. Copy the whole platform text into your page and change it there; a box copied or retyped on its own loses what marks it, and stays an empty note.
    - **An added part:** add it to your text, adjusted if your store works differently.
-4. In the list, select the page and run **Mark platform legal update as reviewed**. If the platform changed a legal text again after you opened the list, nothing is marked: open the page, check whether there is a new text to review, then mark it again.
+4. In the list, select the page and run **Mark platform legal update as reviewed**. If the platform changed a legal text again after you opened the list, nothing is marked: open the page and check whether there is a new text to review. If there is, update your page with it and save, as in step 3. Then mark it again.
 
 Marking it only clears the notice; it does not change the text. In December 2026 the platform rewrote all three documents: the terms of use, the privacy policy and the cookie policy. A privacy policy still waiting for the earlier server-log section is shown the rewrite only, which already has that section. The legal pages are your responsibility, so it is worth having your legal adviser look at them.
 

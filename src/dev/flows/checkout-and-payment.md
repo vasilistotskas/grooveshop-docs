@@ -114,13 +114,14 @@ idempotent, and a line that changed or left the cart is freed in the same
 step. Holds of other carts still count, so two carts exclude each other for
 the last unit. Because the cart row lock serialises this call with a
 checkout of the same cart and with the login merge that rehomes its holds,
-a checkout never reads a hold set half replaced. Units that the cart's own
-unpaid orders took count as available to the cart here and in the cart check,
-so the last units pass to the order that replaces them
-(`src/order/payments/unpaid_orders.py: ReplaceableOrders`). The cart's own
-quantity check counts them too (`src/cart/serializers/item.py`): a line may go
-past the product's `stock` by what the cart's unpaid orders hold, and keeping or
-lowering a quantity is never refused for stock. The storefront still judges a
+a checkout never reads a hold set half replaced. Units taken by the cart's
+replaceable unpaid orders count as available to the cart here and in the cart
+check, so the last units pass to the order that replaces them
+(`src/order/payments/unpaid_orders.py: ReplaceableOrders`); what an order left
+alone or an agent's order holds does not. The cart's own quantity check counts
+them too (`src/cart/serializers/item.py`): a line may go past the product's
+`stock` by what those replaceable orders hold, and keeping or lowering a
+quantity is never refused for stock. The storefront still judges a
 line by `stock` alone, which leaves those units out, so it shows the line of a
 shopper whose order took the last units as sold out; their way back is that
 order's own "Pay now". If any line is short the

@@ -78,7 +78,7 @@ Some products have neither, such as some handmade goods. You can say so, and the
 
 For many products at once, select them in the list and choose **Mark products as having no barcode or manufacturer part number**. Products that have a **GTIN** or **MPN** are skipped, and a message says how many were marked and how many were skipped. To take the mark off, untick the box on the product.
 
-Leave the box unticked when you simply do not know the numbers yet. Do not tick it for clothing that has a brand: Google wants "no identifiers" on clothing only when the brand is unavailable. The mark changes only the Google product feed; the store and the Meta and TikTok feeds do not show it.
+Leave the box unticked when you simply do not know the numbers yet. Do not tick it for clothing that has a brand: Google wants "no identifiers" on clothing only when the brand is unavailable. If you make a product yourself and nobody else sells it, Google recommends giving it your brand and a number of your own in **MPN** instead of ticking the box. The mark changes only the Google product feed; the store and the Meta and TikTok feeds do not show it.
 
 ### Give the product a different title in Google and other feeds
 By default the product feeds use the product's name. To use another title there, write it in **Feed title** (up to 150 characters) in each language tab, then save. This changes only the feeds; the store keeps showing the name. Leave it empty to use the name.
