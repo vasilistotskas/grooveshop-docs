@@ -675,9 +675,11 @@ purged by the prefix of its own file
 the five a media-stream copy can live, and five of margin for the clocks of the
 two services. `user.tasks.remove_profile_photos` deletes the file, right after
 an erasure and daily in every store, and queues
-`user.tasks.purge_profile_photo_images` for the purge. `user.PhotoRemoval` holds
-one row for each photo until Cloudflare purged it (`purge_from` says from when it
-may), so a row that stays for more than a day is a purge that keeps failing. A
+`user.tasks.purge_profile_photo_images` for the purge, half a minute past the ten
+(`PURGE_RUN_DELAY`). `user.PhotoRemoval` holds one row for each photo until
+Cloudflare purged it. `purge_from` is empty while the file is still there, so a
+row that stays for more than a day is a file that could not be deleted (empty) or
+a purge that keeps failing (set); the task logs an error for each. A
 worker of a release that does not know the purge task drops its message, and the
 photo waits for the daily run. Rolling back: Django first, media-stream only
 once that rollout has finished (`docs/gdpr-erasure.md` in grooveshop-django-api).

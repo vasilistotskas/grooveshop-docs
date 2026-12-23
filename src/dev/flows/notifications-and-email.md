@@ -690,8 +690,8 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   gated by `cart.reminder_switch.reminders_are_sent`, so it stops with the
   reminders. Once per consent: `CheckoutVisit.informed_at` is written only after
   the email was sent, under an advisory lock on the cart, and another address is
-  told anew. So is a box ticked again, unless an email reached the address (the
-  log says sent or delivered) in the last
+  told anew. So is a box ticked again, unless the log says an earlier email to the
+  address was sent or delivered in the last
   `CHECKOUT_REMINDER_NOTICE_COUNTS_DAYS` (7), since it last ordered, and
   counted the very steps the store has now: the visit then takes that email's
   time and steps (`src/cart/notice_log.py: delivery_for`). Nothing is kept for
@@ -699,7 +699,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   and a number, used again only for an attempt the provider never took. A failure leaves the consent untold for the next run; only a refusal of
   the address itself (`core.retry.is_recipient_refused`) or a suppression deletes
   the address, so refused credentials or a refused sender lose no guest. It is
-  not sent to an account holder, to an address that confirmed a newsletter of
+  not sent to a signed-in shopper, to an address that confirmed a newsletter of
   the store, to an address no reminder could reach (which is then deleted), or
   to one that got `CHECKOUT_REMINDER_NOTICES_PER_ADDRESS` (3) of them within
   `GUEST_SEQUENCE_REST` (30 days), counted in the email log since it last
@@ -720,7 +720,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   | `[1, 3, 6]` | 12.5 to 13.5, the 6-hour one | none |
 
   A visit that takes an earlier email's time (above) waits from that time.
-- **Before the first reminder the log is asked whether that email arrived**
+- **Before the first reminder the log is asked what became of that email**
   (`src/cart/notice_log.py: status_of`, from `may_be_reminded`), since only the
   log hears from the provider afterwards. Sent or delivered: the reminder may
   leave once the wait is over. Delayed, a passing bounce included: it waits.
@@ -764,7 +764,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   everything kept with it go, and the tick stays
   (`src/cart/models/checkout_visit.py: forget_address`) until the hourly purge
   deletes the whole visit (`src/cart/checkout_reminder.py: ended_visits`).
-- **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
+- **The link.** A signed-in shopper's is `/cart/recover/{uuid}` (sign in, then that
   shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
   posts to Django's `POST /cart/claim` (`server/routes/cart/restore/`,
   `server/utils/cartLink.ts`, `server/utils/cartClaim.ts`). A shopper whose
