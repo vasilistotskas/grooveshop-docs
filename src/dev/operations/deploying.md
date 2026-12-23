@@ -218,6 +218,13 @@ docs change reaches a new image tag without a docs-repo edit; moving the
 image pin in the infra repository stays the deploy step, as for every
 release.
 
+A page that cites a file or an admin screen of another repository breaks the
+next docs release when that repository moves it, so each code repository's pull
+requests call `grooveshop-docs/.github/workflows/claims.yml`: the docs site's
+citation gate, run on that pull request's change. A failure names the page, the
+line and the citation; the fix is a docs pull request from a branch of the same
+name, whose pages are judged while it is open.
+
 The image holds two VitePress builds in one tree: the public site at `/`
 and this developer site, built on its own at the base `/dev/` (the `build`
 script in `grooveshop-docs/package.json` runs both). Every file the
@@ -379,6 +386,7 @@ Deployment.
 | `grooveshop-django-api/src/core/db/serving_migrations.py`, `src/core/management/commands/record_serving_migrations.py`, `src/core/management/commands/mark_migrations_may_serve.py` | The serving record, the markers and their two writers |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/docker.yml`, `grooveshop-media-stream/.github/workflows/docker.yml`, `grooveshop-docs/.github/workflows/docker.yml` | Image publish on release |
 | `grooveshop-docs/.github/workflows/sources.yml`, `scripts/source-lock.mjs`, `sources.lock.json` | The pinned reference-docs commits and the job that moves them |
+| `grooveshop-docs/.github/workflows/claims.yml`, `scripts/check-claims.mjs` | The citation gate on the code repositories' pull requests |
 | `grooveshop-docs/package.json`, `grooveshop-docs/docker/nginx.conf` | The developer site's own build at `/dev/`, the public site without it, and the `private` caching of everything under `/dev/` |
 | `grooveshop-agent-gateway/.github/workflows/release.yml` | Tag-triggered release and image |
 | `grooveshop-storefront-ui-node-nuxt/nuxt.config.ts`, `shared/constants/prerender.ts` | SWR route rules |

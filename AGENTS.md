@@ -126,6 +126,18 @@ workflow, or `node scripts/source-lock.mjs resolve` and commit the result.
 A failed sync run (a source's docs break a gate) commits nothing and shows
 red in the Actions tab: fix the page here or the source, then re-run it.
 
+**A code repository's pull request runs `check:claims` here.** Each of the
+five calls `.github/workflows/claims.yml` on every pull request: it runs
+`scripts/check-claims.mjs --repo <name> --base <dir> --head <dir>`, the whole
+check with that repository as it was and as the pull request leaves it, and
+fails on what only the second finds. When it fails, fix the pages in a docs
+pull request from a branch of the same name and re-run the job: while that
+pull request is open, its pages are the ones judged. A removed file's citation
+can merge first; a new name or screen cannot (the docs' own CI reads each
+repository's `main`), so merge the code pull request first and the docs one
+right after it. `claims-selftest.yml` runs the workflow from a docs pull
+request that changes it.
+
 The image is pinned in
 `grooveshop-infrastructure/manifests/app-directory/app-grooveshop.yaml`
 (kustomize image `grooveshop-docs`) and served by `base/docs.yaml`. Bump with
