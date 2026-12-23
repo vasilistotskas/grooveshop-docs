@@ -541,8 +541,8 @@ IndexNow on, the first half-hourly submission after the sweep queued it.
 
 ## Layer 4: media-stream image cache
 
-The media service keeps processed images in memory, Redis and on disk
-under the namespace `image:{tenantSchema}`, and keeps every rendition in a
+The media service keeps processed images in memory and Redis under the
+namespace `image:{tenantSchema}`, and keeps every rendition in a
 Cloudflare R2 bucket (S3 API, EU jurisdiction) that every replica shares, so a
 restart or a deploy loses nothing; Redis is full by design and evicts, so it
 cannot be the durable copy. Every call to the bucket has a deadline and fails
@@ -570,7 +570,7 @@ kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/pyth
   "from tenant.media_flush import flush_tenant_media; print(flush_tenant_media('<schema>'))"
 ```
 
-The flush reaches **every replica**. Memory and disk are private to a pod,
+The flush reaches **every replica**. The memory tier is private to a pod,
 and the request lands on one pod through the Service, so the pod that
 takes it flushes itself and publishes the tenant on the Redis channel
 `mediastream:tenant-flush:{REDIS_DB}`; every other pod flushes itself the
@@ -592,12 +592,10 @@ and a request that starts after the flush never joins work that began
 before it (the epoch is part of the deduplication key). The 5-minute
 negative cache is not covered.
 
-A tier that could not be cleared (Redis unreachable, or a pair of the
-tenant that could not be removed from disk) answers **503
+A tier that could not be cleared (Redis unreachable, a store listing or
+delete that failed, or a tenant feed that could not be read) answers **503
 `TENANT_FLUSH_INCOMPLETE`**, after the remaining tiers and the broadcast,
-so the Celery task retries. A sidecar the sweep cannot read does not
-count: its tenant is unknown and a pair without a valid sidecar is never
-served.
+so the Celery task retries.
 
 **media-stream refuses a suspended store.** Django's internal tenant feed
 (`src/tenant/internal.py: build_domains_payload`) lists the suspended stores in

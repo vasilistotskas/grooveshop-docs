@@ -7,7 +7,7 @@ description: What the media stream service is, how it processes and caches image
 
 `grooveshop-media-stream` is a NestJS service that fetches original images
 from the backend, resizes and converts them with Sharp, caches the result
-across memory, Redis and disk, and streams it to the browser. The
+across memory, Redis and an R2 bucket, and streams it to the browser. The
 storefront builds its URLs directly against this service; nothing goes
 through Nuxt.
 
@@ -71,7 +71,7 @@ pnpm run lint:ci
 pnpm run type-check
 pnpm run test           # unit + integration (vitest)
 pnpm run test:e2e
-pnpm run cache:clear    # Redis + file system cache
+pnpm run cache:clear    # Redis image cache + the scratch directory
 ```
 
 ## Reference
