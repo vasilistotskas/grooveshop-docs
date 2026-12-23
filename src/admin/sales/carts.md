@@ -108,6 +108,12 @@ It is not sent to:
 
 If the email does not go out, the store tries again at the next hourly run, for as long as a reminder could still follow it, and no reminder leaves before the email has. If the address itself is refused, the store stops trying and deletes it.
 
+Before a guest's first reminder, the store also checks that the email arrived, as far as your email provider reports it:
+
+- while it is delayed, the reminder waits;
+- if it failed, the guest is sent the email again, by the same rules, and the 12 hours start over;
+- if it bounced for good or was marked as spam, the store deletes the address and no reminder goes out.
+
 ### What the shopper sees
 
 With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it (which withdraws it), orders, or the time for the last reminder has passed. Changing the email address also unticks it: the new address needs a tick of its own.

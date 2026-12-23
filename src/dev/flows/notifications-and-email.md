@@ -694,9 +694,9 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   log says sent or delivered) in the last
   `CHECKOUT_REMINDER_NOTICE_COUNTS_DAYS` (7), since it last ordered, and
   counted the very steps the store has now: the visit then takes that email's
-  time and steps (`consent_notice._delivery_for`). Nothing is kept for this: the
-  delivery id in the email log is made of the address hash, the steps and a
-  number. A failure leaves the consent untold for the next run; only a refusal of
+  time and steps (`src/cart/notice_log.py: delivery_for`). Nothing is kept for
+  this: the delivery id in the email log is made of the address hash, the steps
+  and a number, used again only for an attempt the provider never took. A failure leaves the consent untold for the next run; only a refusal of
   the address itself (`core.retry.is_recipient_refused`) or a suppression deletes
   the address, so refused credentials or a refused sender lose no guest. It is
   not sent to an account holder, to an address that confirmed a newsletter of
@@ -720,6 +720,14 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   | `[1, 3, 6]` | 12.5 to 13.5, the 6-hour one | none |
 
   A visit that takes an earlier email's time (above) waits from that time.
+- **Before the first reminder the log is asked whether that email arrived**
+  (`src/cart/notice_log.py: status_of`, from `may_be_reminded`), since only the
+  log hears from the provider afterwards. Sent or delivered: the reminder may
+  leave once the wait is over. Delayed, a passing bounce included: it waits.
+  Anything else: `informed_at` is cleared and the guest is told again, as a new
+  delivery, by the rules above; a permanent bounce or a complaint has put a hold
+  on the address, which is then deleted. No row counts as told: the log keeps one
+  for a day at least. Over SMTP nothing says more than that the mail was taken.
 - **The email's limits hold.** The visit keeps the steps the email counted
   (`CheckoutVisit.told_hours`, written once per consent, before it leaves), and
   the guest gets only steps that are both in that list and in the store's list
@@ -745,7 +753,8 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   failed send gives the step back to the next run; only a refusal of the address
   itself spends it, and a guest's address goes. The run sends the reminders
   first and the consent emails after them; the task's time limit ends it, giving
-  back the step it interrupted
+  back the step it interrupted, and so does a refusal of the store's own mail
+  credentials, with one line in the log
   (`src/order/tasks/periodic.py: send_checkout_abandonment_emails`).
 - **A guest's address gets one sequence in 30 days** per store unless it ordered
   since, because anyone can type someone else's.
