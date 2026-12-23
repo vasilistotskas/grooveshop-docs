@@ -10,7 +10,7 @@ Longhorn copies that volume, the uploaded media, the private media and the agent
 gateway's Redis daily to a Cloudflare R2 bucket in the EU jurisdiction. There is
 no Kubernetes CronJob and no operator-side logical backup, the Postgres volume
 itself is not copied (the dump is its backup), and production is the only
-environment that is backed up. The infrastructure repository's `docs/backups.md`
+environment that is backed up. The infrastructure repository's `grooveshop-infrastructure/docs/backups.md`
 is the runbook (retention, cost, credentials, the tested restores); this page
 describes what the manifests do. Read the gaps section before assuming anything
 else.
@@ -144,7 +144,7 @@ Retention is a count, not an age: the bucket takes no lifecycle rule.
 
 ## Restore
 
-The restore runbook is the infrastructure repository's `docs/backups.md`: a
+The restore runbook is the infrastructure repository's `grooveshop-infrastructure/docs/backups.md`: a
 backup is restored through a StorageClass with `fromBackup` and the same volume
 key (a bare Longhorn restore of an encrypted backup hangs), the newest dump is
 restored into a scratch database first, and the gateway's Redis has its own
@@ -232,7 +232,7 @@ What does not exist:
 - **No error tracker.** Sentry is not wired into any service; errors are
   log lines in VictoriaLogs and, for Celery, `MonitoredTask.on_failure`.
 - **No scheduled restore check.** The restores were tested by hand and are
-  recorded in the infrastructure repository's `docs/backups.md`; the staging
+  recorded in the infrastructure repository's `grooveshop-infrastructure/docs/backups.md`; the staging
   refresh is the routine exercise of a dump.
 
 ## Invariants
@@ -260,7 +260,7 @@ What does not exist:
   what restores them.
 - **A backup alert fires**: the Longhorn backup to R2 failed, is stale or is
   missing. Check the backup target and the `longhorn-r2-backup` credentials;
-  the runbook is `docs/backups.md` in the infrastructure repository.
+  the runbook is `grooveshop-infrastructure/docs/backups.md` in the infrastructure repository.
 
 ## Source
 

@@ -233,7 +233,7 @@ context included. The builders read the order's lines inside
 `translation.override`: parler fixes a model's language when the instance is
 created, so lines loaded before the override named every product in the
 worker's language. The full reference is the Django repository's
-`docs/emails.md`.
+`docs/emails/index.md`.
 
 **The platform's own mail** (`Owner.PLATFORM`) is sent from the `public`
 schema whatever store is bound: the billing notices to a store's owner

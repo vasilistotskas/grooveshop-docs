@@ -756,7 +756,7 @@ token (`CLOUDFLARE_PLATFORM_*` settings); a store on its own domain in its
 own Cloudflare account carries its zone ID and a Cache-Purge-only token on
 its Tenant row. The rule's definition, and why it lists paths instead of
 excluding them, are in the infrastructure repo's
-`docs/cloudflare-zone-settings.md`.
+`grooveshop-infrastructure/docs/cloudflare-zone-settings.md`.
 
 **Speed Brain must stay off** on every zone. It answers
 `Sec-Purpose: prefetch` requests for non-cacheable content with an

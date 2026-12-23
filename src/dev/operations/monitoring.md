@@ -11,7 +11,7 @@ vmalert evaluates the rules, Alertmanager routes them to Discord, and
 Grafana shows them at `grafana.grooveshop.space`, behind its own
 Cloudflare Access application. Grafana signs you in from the Access token
 itself (`auth.jwt` in `grooveshop-infrastructure/manifests/app-constructs/victoria-metrics/values.yaml`), so the Access
-one-time code is the only login; see `docs/operator-dashboards.md` in the
+one-time code is the only login; see `grooveshop-infrastructure/docs/operator-dashboards.md` in the
 infrastructure repository. Logs live in VictoriaLogs
 (`app-victoria-logs`); a second vmalert turns log lines into alerts.
 

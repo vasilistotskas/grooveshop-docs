@@ -97,4 +97,4 @@ are cached with the store host's own rules.
 | CSP | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` |
 | Glyphs | `grooveshop-storefront-ui-node-nuxt/public/maps/fonts/` |
 | Tile server, refresh, region, Ingress | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/maps/` |
-| Runbook, Cloudflare settings | `grooveshop-infrastructure/docs/maps.md`, `docs/cloudflare-zone-settings.md` |
+| Runbook, Cloudflare settings | `grooveshop-infrastructure/docs/maps.md`, `grooveshop-infrastructure/docs/cloudflare-zone-settings.md` |

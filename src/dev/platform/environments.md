@@ -196,7 +196,7 @@ the sealed `frontend-secrets`
   (`grooveshop-infrastructure/AGENTS.md`).
 - A child Application reports "Synced" against old pins after a push: the
   root app has not refreshed yet; force a hard refresh and verify the
-  running images, not the sync status (`docs/deploying.md`).
+  running images, not the sync status (`grooveshop-infrastructure/docs/deploying.md`).
 - Staging serves 401 on a `/_nuxt` chunk: basic auth was applied to a
   build-asset prefix; those prefixes are exempt by design.
 
@@ -218,4 +218,4 @@ the sealed `frontend-secrets`
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/` | Platform ingresses, sealed secrets, tenant overlays |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/` | Basic auth, Mailpit, webhook exemptions |
 | `grooveshop-infrastructure/manifests/app-constructs/cert-manager/setup/issuers/letsencrypt-http01.cluster-issuer.yaml` | HTTP-01 issuer |
-| `grooveshop-infrastructure/docs/staging.md`, `docs/deploying.md`, `docs/tenant-onboarding.md` | Runbooks |
+| `grooveshop-infrastructure/docs/staging.md`, `grooveshop-infrastructure/docs/deploying.md`, `grooveshop-infrastructure/docs/tenant-onboarding.md` | Runbooks |
