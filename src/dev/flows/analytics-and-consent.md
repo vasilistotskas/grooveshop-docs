@@ -117,8 +117,8 @@ categories are on) and `cookiesEnabled` (their category objects).
 
 A consent to email is not a cookie category and is not held in these cookies.
 The box for cart reminders that a guest ticks at the checkout is recorded by
-Django with its sentence, and the guest is told of it by email before any
-reminder: see [Checkout reminders](/flows/notifications-and-email#checkout-reminders).
+Django with its sentence, and the guest is told of it by email before the first
+reminder, unless the address already confirmed a newsletter: see [Checkout reminders](/flows/notifications-and-email#checkout-reminders).
 
 ### Consent as a load trigger
 

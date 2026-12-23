@@ -93,8 +93,9 @@ Nobody checks the address a guest types at checkout, so it may be somebody else'
 
 - It says when and on which store's checkout the box was ticked, what the reminders are, how many can follow at most and until when. It has a link that withdraws the consent (the mail program's own unsubscribe button does the same) and a link to your privacy policy. It names no product and sells nothing.
 - It leaves between 30 and 90 minutes after the guest was last at checkout. Someone who orders within minutes never gets it.
-- **No reminder comes earlier than 12 hours after it.** This changes what early hours do for guests. With `[1, 24]` a guest's reminders leave about 13 and 24 hours after checkout. With `[1, 3, 6]` only the 6-hour one goes out, about 13 hours after checkout. Only the first reminder waits, so two can arrive close together: with `[1, 14]`, about 13 and 14 hours after checkout. Customers with an account are not affected.
+- **The first reminder waits about 12 hours after it.** This changes what early hours do for guests. The hours below are counted from the visit to checkout. With `[1, 24]` a guest's reminders leave 12½ to 13½ hours and 24 to 25 hours after it. With `[1, 14]` they leave 12½ to 13½ hours and 14 to 15 hours after it. With `[1, 3, 6]` only one goes out, the 6-hour one, 12½ to 13½ hours after it. Only the first reminder waits, so two can arrive close together. Customers with an account are not affected.
 - **The guest gets no more than the email announced.** It says how many reminders can follow and until when. An hour you add to the list later does not reach a guest who already got this email; an hour you remove stops for everybody.
+- **A guest who comes back within 7 days** and ticks the box again gets no second email, when the first one reached them, they have not ordered since and your hours are the same. The 12 hours are then counted from that first email, so a reminder can follow sooner.
 - You cannot switch it off on its own. It goes out while your store sends reminders, and stops when you turn them off.
 
 It is not sent to:
@@ -105,7 +106,7 @@ It is not sent to:
 - a guest whose cart holds nothing that can still be ordered;
 - an address that got three of these emails within 30 days without ordering, because somebody else may be typing it.
 
-If the email cannot be delivered, no reminder follows.
+If the email does not go out, the store tries again at the next hourly run, for as long as a reminder could still follow it, and no reminder leaves before the email has. If the address itself is refused, the store stops trying and deletes it.
 
 ### What the shopper sees
 
