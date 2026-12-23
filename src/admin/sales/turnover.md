@@ -77,7 +77,7 @@ This section appears when your store issues its receipts through the platform. m
 |---|---|
 | **Receipts whose parcel had not left by the end of the month** | myDATA only |
 | **Parcels that left on a receipt from an earlier month** | This report only |
-| **Parcels whose receipt is from a later month, or that have none yet** | This report only |
+| **Parcels whose receipt is from a later month, or that have none** | This report only |
 | **Receipts issued after the month their parcel left** | myDATA only |
 | **Receipts canceled before their parcel left** | Neither |
 | **Credit documents for a return of another month** | myDATA only |
@@ -92,7 +92,7 @@ At the top, a summary gives each list's **Count**, **Net**, **VAT** and **Gross*
 3. Subtract the **Gross** of the receipts marked myDATA only, and add back that of the credit documents marked myDATA only.
 4. Add the **Gross** of the parcels marked This report only, and subtract that of the returns marked This report only.
 
-The result is this report's **Gross** for the month. With a range of several months, each month is compared on its own, so an order can be in the list of one month and in that of the next.
+The result is this report's **Gross** for the month, apart from [what the lists leave out](#what-the-lists-leave-out). With a range of several months, each month is compared on its own, so an order can be in the list of one month and in that of the next. Of a month the range cuts, only the days inside the range are compared.
 
 ### Export the lists
 
@@ -100,12 +100,13 @@ The result is this report's **Gross** for the month. With a range of several mon
 
 ### What the lists leave out
 
-- A refund made before the receipt was issued: the receipt is issued for what is left, so there is no credit document.
+- A refund made before the receipt was issued: the receipt is issued for what is left, or not at all, so there is no credit document. A sale refunded in full in the month its parcel left is in no list; refunded in a later month, its parcel is listed among those with no receipt.
+- An order deleted from your store whose receipt or credit document myDATA still holds: the report leaves such an order out.
 - A return whose credit document is not issued yet, or not registered in myDATA yet, and a refund that the payment provider reversed.
 - Orders with a business invoice: your store issues those outside the platform.
 - [Return receipts](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered), which list goods and no money.
 
-A receipt counts once myDATA has registered it and while it is not cancelled there. Parcels without a receipt are listed only from your store's first receipt through the platform, so switching the platform's receipts on during the year does not list the months before. A credit document with no **Returned** date reverses something this report never counted, such as an order that never left the store.
+A receipt counts once myDATA has registered it and while it is not cancelled there. Parcels without a receipt are listed only from your store's first receipt that myDATA registered, so switching the platform's receipts on during the year does not list the months before. A credit document with no **Returned** date reverses something this report never counted, such as an order that never left the store.
 
 ## Things to know
 
