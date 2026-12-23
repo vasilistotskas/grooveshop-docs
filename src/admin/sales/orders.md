@@ -53,6 +53,8 @@ Press the apply button once you have chosen. The search box finds an order by nu
 
 Cards at the top show **Status**, **Payment**, **Total**, **Customer**, **Shipment** and **Receipt** (or **Invoice** for an invoice order). Below them are tabs: **Order Information**, **Billing / Invoice** (only when business invoices are switched on, or on an order that asked for an invoice), **Customer Information**, **Shipping Address**, **Payment Information**, **Shipping & Tracking** and **Additional Information**.
 
+A click ID is a code that Google adds to your store's address when somebody clicks your Google ad, so that the sale can be credited to the ad. The order keeps it when the shopper came from an ad and accepted advertising cookies. **Additional Information** then shows **Ad click ID**, **Ad click ID type** (`gclid`, `gbraid` or `wbraid`) and **Ad click ID saved** (when the order stored it; empty on older orders, which did not record the time). On an order without a click ID, none of the three appears.
+
 Further down: the order lines (read-only, see [Things to know](#things-to-know)), **Payment Transactions** (every charge, refund and chargeback), the receipt and credit documents, the order's history, and an ACS or BoxNow tab when a courier is attached.
 
 The header holds **Return and refund** while money can still be refunded, **Restock returned items** on a **Delivered**, **Completed** or **Returned** order with units not back in stock, **Download shipping voucher (PDF)** and, if the platform issues your receipts, the **Invoicing & myDATA** menu. **Record refund outcome**, **Settle chargeback (goods)** and **Acknowledge receipt differences** appear only on an order that needs them; see [Refunds and disputes](/admin/sales/refunds-and-disputes) and [Receipts and credit documents](/admin/sales/receipts).
@@ -98,6 +100,21 @@ The order's history keeps who confirmed it, when, and how much. Card payments ar
 ### Print the voucher or the receipt
 - **Download shipping voucher (PDF)**, on the row or on the order page, fetches the label from the courier. It tells you if no voucher exists yet.
 - The receipt is the **Download PDF** link in the order's receipts tab. See [Receipts and credit documents](/admin/sales/receipts).
+
+### Export ad click IDs for Google Ads
+
+This is for a store that uploads its own sales to Google Ads. If your store already reports purchases to Google Ads by itself (see [Server-side purchase reporting](/admin/marketing/server-side-purchases)), you do not need to upload them as well.
+
+1. Tick the orders in the list. The date filters help you pick a period.
+2. From the actions choose **Export ad click IDs (CSV)**. A file called `ad-clicks.csv` downloads.
+3. Read the messages at the top. They say how many of the ticked orders were left out, because they have no ad click ID or because their online payment has not been completed. If no order is left to write, no file downloads.
+
+The file has one row per order, oldest purchase first, with these columns: **Order Number**, **Purchase time**, **Amount Due**, **Currency**, **Status**, **Ad click ID**, **Ad click ID type** and **Ad click ID saved**. It holds no customer details.
+
+- **Purchase time** is when the payment arrived for an order placed to be paid online, and when the order was placed for every other order (for example cash on delivery, bank transfer or payment in store), or when discounts and gift cards covered it in full. It is in your store's time zone.
+- Canceled and refunded orders stay in the file, and **Status** shows it. Delete the rows you do not want to report.
+- Google Ads does not accept the file as it is. Copy the columns into the upload template you download from Google Ads, and add the name of your own conversion action, exactly as it is written in Google Ads.
+- One export takes up to 10,000 orders. With more ticked, nothing downloads: narrow the list with the filters.
 
 ### Add a tracking number by hand
 1. Open the order, tab **Shipping & Tracking**.

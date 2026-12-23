@@ -254,10 +254,11 @@ A customer invites a friend; when the friend's first order completes, both earn
 points. The rule, its settings, the refusals and what each side sees are the
 Django repo's `docs/loyalty-referrals.md`; `src/loyalty/referrals.py` holds them.
 
-- **Off** in Django unless the loyalty programme is on,
-  `LOYALTY_REFERRAL_FRIEND_POINTS` is above 0 and
-  `LOYALTY_REFERRAL_REFERRER_POINTS` is not negative
-  (`src/loyalty/referrals.py: current_terms`); when off, `GET /api/v1/loyalty/referral`
+- **Off** in Django unless the loyalty programme is on and
+  `LOYALTY_REFERRAL_FRIEND_POINTS` is above 0
+  (`src/loyalty/referrals.py: current_terms`). The three
+  `LOYALTY_REFERRAL_*` settings refuse a negative value when saved
+  (`src/loyalty/setting_validators.py: validate_referral_setting`); when off, `GET /api/v1/loyalty/referral`
   answers 404 and nothing is recorded or paid. The storefront keeps an invitation only while the friend's
   points are above 0 (`shared/utils/referral.ts: referralTerms`), so with them
   at 0 it records no new referral.
