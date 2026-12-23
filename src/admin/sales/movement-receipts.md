@@ -159,7 +159,7 @@ Open the return receipt and press **Cancel in myDATA (issued in error)**. After 
 
 ## Things to know
 
-- **Turnover** still counts the sale when the parcel leaves, not on the receipt's date. A voucher made in the last days of a month whose parcel leaves in the next one puts the receipt in myDATA's earlier month and the sale in the Turnover report's later one.
+- **Turnover** still counts the sale when the parcel leaves, not on the receipt's date. A voucher made in the last days of a month whose parcel leaves in the next one puts the receipt in myDATA's earlier month and the sale in the Turnover report's later one. [Turnover](/admin/sales/turnover#receipts-and-months) names every such order under **Receipts and months**.
 - An order no carrier takes keeps the plain receipt, issued when the order ships.
 - An order cancelled after its parcel left, or whose goods come back, goes through the refund and credit documents as usual. From 2027 a parcel that comes back undelivered also gets a return receipt (above).
 

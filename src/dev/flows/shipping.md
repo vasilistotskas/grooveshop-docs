@@ -1235,7 +1235,14 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   carrier has not reported back `RETURNING_PARCEL_OVERDUE_DAYS` (10) after its
   last event; a lost or missing one is left out. A parcel back before the start
   date gets no return receipt by itself.
-- No call of this flow has been made to AADE: its sandbox needs credentials.
+- Run against AADE's development environment on 23 December 2026. It refuses a
+  10.2 that carries `movePurpose` or `otherDeliveryNoteHeader` (error 205) or
+  an issue date other than the day it is sent (238), so the builder sends neither
+  and a 10.2 AADE never registered is dated anew when it goes later. The 10.2
+  does not close the movement: `ConfirmDeliveryReturn` does, once the courier
+  has declared the failed delivery. The results, and what to test again from 1
+  January 2027, are in the Django repo's
+  `docs/order/fiscal-return-receipts.md`.
 
 ### COD payout reconciliation
 

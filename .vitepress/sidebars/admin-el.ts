@@ -36,6 +36,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Προϊόντα', link: '/el/admin/catalog/products' },
       { text: 'Κατηγορίες', link: '/el/admin/catalog/categories' },
       { text: 'Μάρκες', link: '/el/admin/catalog/brands' },
+      { text: 'Κατασκευαστές', link: '/el/admin/catalog/manufacturers' },
       { text: 'Χαρακτηριστικά & τιμές', link: '/el/admin/catalog/attributes-and-values' },
       { text: 'Ομάδες παραλλαγών', link: '/el/admin/catalog/variant-groups' },
       { text: 'Εικόνες', link: '/el/admin/catalog/images' },

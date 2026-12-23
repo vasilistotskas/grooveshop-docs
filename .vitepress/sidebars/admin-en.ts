@@ -40,6 +40,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Products', link: '/admin/catalog/products' },
       { text: 'Categories', link: '/admin/catalog/categories' },
       { text: 'Brands', link: '/admin/catalog/brands' },
+      { text: 'Manufacturers', link: '/admin/catalog/manufacturers' },
       { text: 'Attributes & values', link: '/admin/catalog/attributes-and-values' },
       { text: 'Variant groups', link: '/admin/catalog/variant-groups' },
       { text: 'Images', link: '/admin/catalog/images' },

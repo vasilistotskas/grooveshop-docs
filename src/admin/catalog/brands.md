@@ -11,7 +11,7 @@ This is where you keep the names of the brands you sell. The brand shows above t
 
 ## What you see
 
-One row per brand with its **Name**, how many **Products** carry it and when it was created. Search looks in the name.
+One row per brand with its **Name**, its **Manufacturer**, how many **Products** carry it and when it was created. Search looks in the name.
 
 ## Tasks
 
@@ -24,6 +24,9 @@ One row per brand with its **Name**, how many **Products** carry it and when it 
 1. Open the product from [Products](/admin/catalog/products).
 2. On the **Product Information** tab, type the first letters in **Brand** and pick it.
 3. Save.
+
+### Say who makes the brand
+In the brand, choose its **Manufacturer** and save. The product pages show it: see [Manufacturers and product safety](/admin/catalog/manufacturers).
 
 ### Correct a brand's name
 Open the brand, change the **Name** and save. The change shows on all its products.
@@ -40,4 +43,5 @@ Open the brand, change the **Name** and save. The change shows on all its produc
 ## Related
 
 - [Products](/admin/catalog/products)
+- [Manufacturers and product safety](/admin/catalog/manufacturers)
 - [Categories](/admin/catalog/categories)

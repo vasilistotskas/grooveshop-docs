@@ -18,6 +18,7 @@ The figure your accountant asks for: what you sold without VAT, shipping and pay
 - A table with one row for each period and a **Total** row. A period with no sales shows zeros.
 - When you break down, a second table with the biggest groups first.
 - **Export CSV** and **Export XLSX**, which download what you see as a file for your spreadsheet.
+- When your store issues its receipts through the platform, a [Receipts and months](#receipts-and-months) section below the tables.
 
 | Column | What it holds |
 |---|---|
@@ -68,6 +69,44 @@ The figure your accountant asks for: what you sold without VAT, shipping and pay
 - **A refused parcel.** When a customer refuses cash on delivery and the parcel comes back, the sale is taken out in the period it came back.
 - **Refunds are split in proportion.** The goods part of a refund is spread over the products, the shipping and the fees in proportion to the receipt, so refunding a whole order takes out the whole sale. This holds for a refund of products too: here it is spread over the whole order, even though its credit document carries only those products' VAT rates.
 
+## Receipts and months
+
+This section appears when your store issues its receipts through the platform. myDATA counts a receipt in the month it was issued; this report counts the sale in the month its parcel left, and a return in the month the money went back. Near the end of a month the two differ, and **Receipts and months** names each document that falls in a different month.
+
+| List | Counted in that month by |
+|---|---|
+| **Receipts whose parcel had not left by the end of the month** | myDATA only |
+| **Parcels that left on a receipt from an earlier month** | This report only |
+| **Parcels whose receipt is from a later month, or that have none yet** | This report only |
+| **Receipts issued after the month their parcel left** | myDATA only |
+| **Receipts canceled before their parcel left** | Neither |
+| **Credit documents for a return of another month** | myDATA only |
+| **Returns whose credit document is from another month** | This report only |
+
+At the top, a summary gives each list's **Count**, **Net**, **VAT** and **Gross**. Under it, each list that has something in it has its own table: the **Order** (click it to open the order), the **Receipt or credit document**, its **MARK**, the **Issue Date**, the day it **Left the store** (the two credit and return lists also show **Returned**), the amounts and a total. The two lists of parcels show the sale as this report counts it; the others show the document's own amounts.
+
+### Reconcile a month with myDATA
+
+1. Set the range to the month.
+2. Take the month's gross in myDATA: its receipts less its credit documents.
+3. Subtract the **Gross** of the receipts marked myDATA only, and add back that of the credit documents marked myDATA only.
+4. Add the **Gross** of the parcels marked This report only, and subtract that of the returns marked This report only.
+
+The result is this report's **Gross** for the month. With a range of several months, each month is compared on its own, so an order can be in the list of one month and in that of the next.
+
+### Export the lists
+
+**Export these lists (CSV)**, in the section, downloads every document of every list. **Export XLSX** has them as its last sheet. **Export CSV** does not include them. The page shows at most 400 documents of a list; its total is of all of them, and the files hold every one.
+
+### What the lists leave out
+
+- A refund made before the receipt was issued: the receipt is issued for what is left, so there is no credit document.
+- A return whose credit document is not issued yet, or not registered in myDATA yet, and a refund that the payment provider reversed.
+- Orders with a business invoice: your store issues those outside the platform.
+- [Return receipts](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered), which list goods and no money.
+
+A receipt counts once myDATA has registered it and while it is not cancelled there. Parcels without a receipt are listed only from your store's first receipt through the platform, so switching the platform's receipts on during the year does not list the months before. A credit document with no **Returned** date reverses something this report never counted, such as an order that never left the store.
+
 ## Things to know
 
 - **Periods follow your store's timezone.** An order sent just after midnight on the 1st belongs to the new period.
@@ -82,5 +121,6 @@ The figure your accountant asks for: what you sold without VAT, shipping and pay
 - [Orders](/admin/sales/orders)
 - [Refunds and disputes](/admin/sales/refunds-and-disputes)
 - [Receipts and credit documents](/admin/sales/receipts)
+- [Receipts for courier and locker orders](/admin/sales/movement-receipts)
 - [Dashboard](/admin/getting-started/dashboard)
 - [Roles & team](/admin/getting-started/roles-and-team)
