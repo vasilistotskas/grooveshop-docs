@@ -707,9 +707,15 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   once the last of those steps is over (`forget_told_guests`).
 - **The privacy policy** describes the reminders through the marker
   `<div id="checkout-reminders">` (`src/page_config/legal_disclosures.py:
-  GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long
-  while the store sends reminders, nothing otherwise. The platform's seeded
-  legal texts do not carry the marker, so a store adds it to its own page.
+  GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long,
+  empty while `reminders_are_sent` is false. Its durations come from
+  `src/cart/reminder_switch.py` and `OLD_GUEST_CART_CLEANUP_DAYS`. The
+  platform's privacy text carries the marker
+  (`src/page_config/migrations/0045_privacy_checkout_reminders.py` rewrites the
+  translations still on the previous platform text); a merchant's own text gets
+  it added by hand. A change to who is reminded, what is kept or for how long
+  also changes `src/core/templates/legal/checkout_reminders.html`. A new
+  generated block ships one release before the text that marks it.
 - **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
   row lock before the send, so two workers never send it twice. Of several due
   steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.

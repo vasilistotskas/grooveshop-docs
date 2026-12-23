@@ -67,7 +67,7 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
 
 ::: warning Check your privacy policy first
-**Before you turn reminders on, check your privacy policy.** It must describe the reminders: see [Your privacy policy](#your-privacy-policy).
+**Before you turn reminders on, check your privacy policy.** If you changed its text or wrote it yourself, add the reminders section to it first: see [Your privacy policy](#your-privacy-policy).
 :::
 
 ### Turn them on
@@ -123,7 +123,7 @@ When the two carts are put together, the reminded one is gone, and a box ticked 
 
 ### Your privacy policy
 
-The privacy policy does not describe cart reminders on its own. Add the platform's section to it once, and it shows while reminders are on and disappears while they are off:
+The platform's privacy text describes cart reminders by itself, and only while your store sends them. If your privacy page still has the platform's text, you have nothing to do. In a language where you changed the text or wrote it yourself, add the section to it once: it then shows while reminders are on and disappears while they are off. You can copy its code from **Platform update to review** on the page (see [Pages](/admin/content/pages#review-a-legal-text-update-from-the-platform)), or:
 
 1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
 2. In the **Body**, open **View → Source code**.
