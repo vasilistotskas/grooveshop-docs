@@ -16,7 +16,7 @@ Source: `src/emails/transport.py`, `src/emails/resend.py`, `src/emails/sender.py
 (`own_sender`), `src/tenant/credentials.py` (`tenant_resend_api_key`),
 `src/tenant/models/tenant.py` (`Tenant.resend_api_key`, `Tenant.resend_webhook_secret`),
 `src/settings/email.py` (`EMAIL_TRANSPORT`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`),
-`src/emails/webhooks.py`, `src/emails/events.py`, `src/emails/suppression.py`, `docs/emails.md` in the
+`src/emails/webhooks.py`, `src/emails/events.py`, `src/emails/suppression.py`, `docs/emails/delivery.md` in the
 Django repository, [Secrets](/operations/secrets).
 
 ## Who sends through which team
@@ -113,7 +113,7 @@ platform does not track opens or clicks. An event it does not act on is
 recorded and changes nothing.
 
 What each event does (the full table is in the Django repository's
-`docs/emails.md`):
+`docs/emails/delivery.md`):
 
 - `delivered`, `delivery_delayed`, `failed` and `suppressed` set the log
   row's status; a temporary bounce counts as delayed. The status only moves

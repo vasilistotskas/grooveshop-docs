@@ -99,7 +99,7 @@ A store on a platform subdomain has no `www` host, and its API host is
 never `api.shop.grooveshop.space`. The zone's free Universal SSL
 certificate covers `*.grooveshop.space` one label deep, so a second-level
 name cannot be proxied and would bypass Cloudflare for good
-(grooveshop-infrastructure `docs/edge-trust-boundary.md`).
+(grooveshop-infrastructure `grooveshop-infrastructure/docs/edge-trust-boundary.md`).
 
 Create the records **DNS-only** (grey cloud), let cert-manager issue the
 certificates, then switch them to **proxied**. Issuing first keeps the

@@ -1,0 +1,159 @@
+name: Docs claims
+
+# check:claims reads every repository's main, so a move or rename passes its
+# own pull request and breaks the next documentation release. Every code
+# repository calls this on its pull requests: the same gate, on that pull
+# request's change alone (scripts/check-claims.mjs --repo). Nothing is
+# installed: the script needs only Node built-ins.
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: >-
+          The repository whose change is judged. Empty means the caller's own;
+          claims-selftest.yml names another to run this workflow from here.
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  # Same Node line as docker/Dockerfile's NODE_VERSION
+  NODE_VERSION: 26.15.0
+
+jobs:
+  claims:
+    name: Docs claims
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHANGED: ${{ inputs.repository || github.repository }}
+    steps:
+      # A rename cannot be fixed on the docs' main first: the page would then
+      # cite a file no main has yet. The fix is a docs pull request from a
+      # branch of the same name, and while it is open its pages are judged.
+      # Only a branch of the docs repository itself is read: a fork's pages,
+      # anyone's to write, would decide this job's verdict.
+      - name: Find a documentation pull request for this branch
+        id: docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          head=''
+          if [ -n "$BRANCH" ]; then
+            head=$(gh api --method GET repos/vasilistotskas/grooveshop-docs/pulls -f state=open -f head="vasilistotskas:$BRANCH" --jq '.[0].head.sha // empty')
+          fi
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+
+      # The script, and all that runs, comes from the commit of this workflow
+      # that was called (the docs' main for the code repositories). A docs pull
+      # request brings pages only, which the script reads and never runs: this
+      # job may hold the private infrastructure checkout.
+      - name: Checkout the gate
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: gate
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      # main, whatever commit of this file a caller names: the pages judged are
+      # always the current ones. The whole history, for the merge below.
+      - name: Checkout the documentation pages
+        uses: actions/checkout@v7
+        with:
+          repository: vasilistotskas/grooveshop-docs
+          ref: main
+          fetch-depth: 0
+          path: workspace/grooveshop-docs
+          persist-credentials: false
+
+      # What main will hold once the pull request merges, so a citation main
+      # gained since its branch was cut is judged too. Merged here because
+      # GitHub rebuilds refs/pull/<n>/merge for a newer main only after hours.
+      - name: Merge the documentation pull request into the pages
+        if: steps.docs.outputs.head != ''
+        env:
+          HEAD_SHA: ${{ steps.docs.outputs.head }}
+        run: |
+          if ! git -C workspace/grooveshop-docs -c user.name=grooveshop-docs-bot -c user.email='41898282+github-actions[bot]@users.noreply.github.com' merge --quiet --no-edit "$HEAD_SHA"; then
+            echo "::error::The documentation pull request for this branch conflicts with grooveshop-docs main. Merge main into it, then run this job again."
+            exit 1
+          fi
+
+      # Two commits: a pull request is checked out as its merge into the base,
+      # so the first parent is the repository without the change.
+      - name: Checkout the change
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.CHANGED }}
+          path: head
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Lay out the repository without the change
+        run: git -C head worktree add --quiet --detach "$GITHUB_WORKSPACE/base" HEAD^1
+
+      # The other repositories the pages cite, at main. The private
+      # grooveshop-infrastructure is read only by its own pull requests.
+      - name: Checkout grooveshop-django-api
+        if: env.CHANGED != 'vasilistotskas/grooveshop-django-api'
+        uses: actions/checkout@v7
+        with:
+          repository: vasilistotskas/grooveshop-django-api
+          path: workspace/grooveshop-django-api
+          persist-credentials: false
+
+      - name: Checkout grooveshop-storefront-ui-node-nuxt
+        if: env.CHANGED != 'vasilistotskas/grooveshop-storefront-ui-node-nuxt'
+        uses: actions/checkout@v7
+        with:
+          repository: vasilistotskas/grooveshop-storefront-ui-node-nuxt
+          path: workspace/grooveshop-storefront-ui-node-nuxt
+          persist-credentials: false
+
+      - name: Checkout grooveshop-media-stream
+        if: env.CHANGED != 'vasilistotskas/grooveshop-media-stream'
+        uses: actions/checkout@v7
+        with:
+          repository: vasilistotskas/grooveshop-media-stream
+          path: workspace/grooveshop-media-stream
+          persist-credentials: false
+
+      - name: Checkout grooveshop-agent-gateway
+        if: env.CHANGED != 'vasilistotskas/grooveshop-agent-gateway'
+        uses: actions/checkout@v7
+        with:
+          repository: vasilistotskas/grooveshop-agent-gateway
+          path: workspace/grooveshop-agent-gateway
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Check the documentation's citations of this change
+        id: claims
+        env:
+          GROOVESHOP_WORKSPACE: ${{ github.workspace }}/workspace
+          GROOVESHOP_DOCS_DIR: ${{ github.workspace }}/workspace/grooveshop-docs
+        run: node gate/scripts/check-claims.mjs --repo "${CHANGED#*/}" --base base --head head
+
+      - name: Say how to fix it
+        if: failure() && steps.claims.outcome == 'failure'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: >-
+          echo "::error::Fix each page named above in a pull request from a
+          branch called $BRANCH in grooveshop-docs itself (a fork's is not
+          read), then run this job again: while that pull request is open, its
+          pages are the ones judged. A 'could not read' line about Django's
+          sidebar is not a page: this job runs main's script, so change
+          adminSidebar() in scripts/check-claims.mjs on grooveshop-docs main
+          first, in a form that still reads Django's main."

@@ -64,9 +64,8 @@ flowchart LR
    storefront consumer of a field whose type changed; it catches template
    errors that `vue-tsc --noEmit` misses.
 
-From the workspace root the `/schema-sync` skill
-(`.claude/skills/schema-sync/SKILL.md`) runs steps 1 to 5 in order across
-both repositories; `/openapi-sync` inside the storefront runs the Nuxt
+From the workspace root the `/schema-sync` skill (workspace tooling, in none of
+the six repositories) runs steps 1 to 5 in order across both repositories; `/openapi-sync` inside the storefront runs the Nuxt
 half when Django's schema is already current. Both refuse to guess: a
 local Django must be running.
 
@@ -183,4 +182,3 @@ by `error.type`.
 | `grooveshop-storefront-ui-node-nuxt/shared/openapi/types.gen.ts`, `zod.gen.ts` | Generated output |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/ci.yml` | `schema-freshness` job |
 | `grooveshop-django-api/src/tenant/cache.py` | Shape-keyed `tenant_resolve_key` |
-| `.claude/skills/schema-sync/SKILL.md` | Workspace-root tooling |

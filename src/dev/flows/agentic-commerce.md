@@ -1471,7 +1471,7 @@ feed sweeps) instead of losing a record. A record without a TTL or with a long
 one is never evicted. The volume carries the backup labels
 (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/patches/pvc-offsite-backup-patch.yaml`), because a store's
 signing key and the year-long order links are not rebuilt by anything; the
-infrastructure repository's `docs/backups.md` has the restore. The key that seals
+infrastructure repository's `grooveshop-infrastructure/docs/backups.md` has the restore. The key that seals
 the signing keys is `SIGNING_KEY_ENCRYPTION_KEY` in `agent-gateway-secrets`: a
 restored volume's keys open only with it.
 
@@ -1668,7 +1668,7 @@ yourself, then bumping the pin in the infrastructure repo.
   It connected on a host that is not the store's primary domain. Connect on the
   URL the Server Card names.
 - **Staging refuses a real OAuth client.** Only the demo store exempts the OAuth
-  paths from basic auth; see `docs/staging.md` in the infrastructure repository.
+  paths from basic auth; see `grooveshop-infrastructure/docs/staging.md` in the infrastructure repository.
 - **The assistant tells a signed-in shopper to reload the page.** A cart tool
   answered `cart_unreachable`. The shopper's own cart is reached only through
   the `cartToken` the widget sends (`django.CartToken`; Django's

@@ -86,7 +86,7 @@ field means the integration is off for that tenant. They were removed from
 the Secrets at the multi-tenant cutover, and their last plaintext values
 sit in `untracked/secrets/retired/` for the record. Onboarding a store
 therefore needs no kubeseal run; see the infrastructure repository's
-`docs/tenant-onboarding.md`. The exception is the shared infrastructure:
+`grooveshop-infrastructure/docs/tenant-onboarding.md`. The exception is the shared infrastructure:
 email transport, Meilisearch host, base URLs and internal service secrets
 stay platform env.
 
@@ -111,7 +111,7 @@ placeholders may be present at build time. The same applies to any
 ## Rotation
 
 - **Any key**: edit the plaintext, reseal, commit, push, sync; Reloader
-  rolls the pods. Runbook: `docs/missing-secrets-runbook.md`.
+  rolls the pods. Runbook: `grooveshop-infrastructure/docs/missing-secrets-runbook.md`.
 - **`SECRET_KEY`**: seal the old value as `SECRET_KEY_FALLBACK`, deploy,
   seal the new `SECRET_KEY`, deploy, remove the fallback once sessions,
   Knox tokens, password-reset links and signed cookies have re-issued.
@@ -123,14 +123,15 @@ placeholders may be present at build time. The same applies to any
   initial setup, after every key renewal (every 30 days) and after every rotation; rotate by relabeling
   the active key and restarting the controller; restore a rebuilt cluster
   by applying the backed-up key before anything else. Full procedure:
-  `docs/sealed-secrets-key-management.md`.
+  `grooveshop-infrastructure/docs/sealed-secrets-key-management.md`.
 
 ## Invariants
 
 - `base/` contains no Secret and no SealedSecret; only overlays do
   (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/kustomization.yaml`).
 - `untracked/` is gitignored; `seal.sh` reads from it and writes into the
-  overlay (`.gitignore`, `grooveshop-infrastructure/untracked/secrets/seal.sh`).
+  overlay (`.gitignore`; `seal.sh` sits in the folder it reads, so no checkout has
+  it).
 - The backend refuses to start in production without `SECRET_KEY` and
   `CELERY_BROKER_URL` (`src/settings/env.py`, `src/settings/celery.py`); Flower refuses to start without
   `FLOWER_BASIC_AUTH` (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`).
@@ -154,7 +155,7 @@ placeholders may be present at build time. The same applies to any
 
 | File | Role |
 |---|---|
-| `grooveshop-infrastructure/untracked/secrets/seal.sh` | Seals every plaintext per environment (local, gitignored) |
+| `seal.sh` in `grooveshop-infrastructure/untracked/secrets/` | Seals every plaintext per environment (local, gitignored) |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/sealed-*.yaml`, `overlays/staging/sealed-*.yaml` | Committed SealedSecrets |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`, `frontend.yaml`, `media-stream.yaml`, `agent-gateway.yaml` | `envFrom` / `secretKeyRef` wiring, Reloader annotations |
 | `grooveshop-agent-gateway/internal/config/config.go` | `checkInternalSecret` and `minInternalSecretLen`: what the gateway accepts as `INTERNAL_EVENTS_SECRET` |

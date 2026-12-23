@@ -242,7 +242,7 @@ Writes outside page-builder drafts need the owner's approval, tool by tool. Each
 - order status, forward only;
 - product price.
 
-Refunds, payment capture or cancellation, order cancellation, deletions, customer-data edits, settings, team changes and replies to customers stay out of MCP. The list with risks and undo paths is in the owner's design note, `notes/grooveshop/admin-mcp-design-2026-11-09.md` in NotepadLLM, outside this repository.
+Refunds, payment capture or cancellation, order cancellation, deletions, customer-data edits, settings, team changes and replies to customers stay out of MCP. The list with risks and undo paths is in the owner's design note in NotepadLLM, outside these repositories.
 
 ## Source
 

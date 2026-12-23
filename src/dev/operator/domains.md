@@ -364,7 +364,7 @@ consequences:
   (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/middleware-ratelimit.yaml`): the visitor Cloudflare appended. A
   DNS-only host's visitors arrive from non-Cloudflare peers, whose header
   Traefik deletes, so they share one bucket per router. The full model is
-  `docs/edge-trust-boundary.md` in the infrastructure repository.
+  `grooveshop-infrastructure/docs/edge-trust-boundary.md` in the infrastructure repository.
 
 ### Unmapped hosts
 
