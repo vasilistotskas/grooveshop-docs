@@ -375,7 +375,10 @@ Transactional mail carries `List-ID` and a `mailto:` `List-Unsubscribe`
 from `src/emails/headers.py: build_transactional_list_headers`.
 `List-Unsubscribe-Post=One-Click` is deliberately omitted — there is no
 programmatic unsubscribe for a receipt, and advertising one without a
-matching endpoint penalises the sender.
+matching endpoint penalises the sender. A transactional type that names a
+marketing type in `EmailType.unsubscribes_from` is the exception: the
+[consent notice](#checkout-reminders) carries the reminder's one-click pair, so
+the mail program's button withdraws the consent.
 
 **Marketing mail** is different: every `Kind.MARKETING` type carries the
 full RFC 8058 pair (`src/emails/headers.py: build_list_unsubscribe_headers`)
@@ -675,14 +678,84 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   new address (`app/stores/checkoutReminder.ts`). The consent sentence is added by
   the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
   same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
+- **A guest is told of the consent first** (`cart.reminder_consent_notice`,
+  `src/cart/consent_notice.py`), as Directive 2/2011 of the Greek data
+  protection authority, art. 4(2)(a), asks of consent given on a web page. The
+  hourly sweep sends it `CHECKOUT_REMINDER_NOTICE_AFTER_MINUTES` (30) after the
+  guest was last at the checkout, while a reminder could still follow it and the
+  cart holds something to order. It names no product and is no marketing, so it
+  goes out although the address refused the mail sent without consent; its link
+  and its one-click `List-Unsubscribe` headers are the reminder's own
+  (`EmailType.unsubscribes_from`). The type is `required` (no switch) and
+  gated by `cart.reminder_switch.reminders_are_sent`, so it stops with the
+  reminders. Once per consent: `CheckoutVisit.informed_at` is written only after
+  the email was sent, under an advisory lock on the cart, and another address is
+  told anew. So is a box ticked again, unless the log says an earlier email to the
+  address was sent or delivered in the last
+  `CHECKOUT_REMINDER_NOTICE_COUNTS_DAYS` (7), since it last ordered, and
+  counted the very steps the store has now: the visit then takes that email's
+  time and steps (`src/cart/notice_log.py: delivery_for`). Nothing is kept for
+  this: the delivery id in the email log is made of the address hash, the steps
+  and a number, used again only for an attempt the provider never took. A failure leaves the consent untold for the next run; only a refusal of
+  the address itself (`core.retry.is_recipient_refused`) or a suppression deletes
+  the address, so refused credentials or a refused sender lose no guest. It is
+  not sent to a signed-in shopper, to an address that confirmed a newsletter of
+  the store, to an address no reminder could reach (which is then deleted), or
+  to one that got `CHECKOUT_REMINDER_NOTICES_PER_ADDRESS` (3) of them within
+  `GUEST_SEQUENCE_REST` (30 days), counted in the email log since it last
+  ordered (deleted too).
+- **The reminder waits.** A guest gets none until
+  `CHECKOUT_REMINDER_AFTER_NOTICE_HOURS` (12) hourly runs after the one that
+  sent that email, counted from that run's start and to the nearest run
+  (`HALF_A_RUN`), unless the address confirmed a newsletter before
+  (`src/cart/checkout_reminder.py: may_be_reminded`). The step is not spent
+  meanwhile and the catch-up time does not grow. Of the steps that waited the
+  latest goes alone, and the next keeps its own time. In hours after the guest
+  was last at the checkout:
+
+  | The store's list | First reminder | Second |
+  |---|---|---|
+  | `[1, 24]` | 12.5 to 13.5 | 24 to 25 |
+  | `[1, 14]` | 12.5 to 13.5 | 14 to 15 |
+  | `[1, 3, 6]` | 12.5 to 13.5, the 6-hour one | none |
+
+  A visit that takes an earlier email's time (above) waits from that time.
+- **Before the first reminder the log is asked what became of that email**
+  (`src/cart/notice_log.py: status_of`, from `may_be_reminded`), since only the
+  log hears from the provider afterwards. Sent or delivered: the reminder may
+  leave once the wait is over. Delayed, a passing bounce included: it waits.
+  Anything else: `informed_at` is cleared and the guest is told again, as a new
+  delivery, by the rules above; a permanent bounce or a complaint has put a hold
+  on the address, which is then deleted. No row counts as told: the log keeps one
+  for a day at least. Over SMTP nothing says more than that the mail was taken.
+- **The email's limits hold.** The visit keeps the steps the email counted
+  (`CheckoutVisit.told_hours`, written once per consent, before it leaves), and
+  the guest gets only steps that are both in that list and in the store's list
+  now (`checkout_reminder.steps_for`), each once: a checkout visit more than a
+  day after a reminder ends a told guest's consent. One email can count for two
+  carts, so a reminder sent for one ends the other's consent
+  (`_spend_guest_sequence`). The hourly purge also deletes the address once the
+  last of those steps and its catch-up time are over (`forget_told_guests`).
 - **The privacy policy** describes the reminders through the marker
   `<div id="checkout-reminders">` (`src/page_config/legal_disclosures.py:
-  GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long
-  while the store sends reminders, nothing otherwise. The platform's seeded
-  legal texts do not carry the marker, so a store adds it to its own page.
+  GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long,
+  empty while `reminders_are_sent` is false. Its durations come from
+  `src/cart/reminder_switch.py` and `OLD_GUEST_CART_CLEANUP_DAYS`. The
+  platform's privacy text carries the marker
+  (`src/page_config/migrations/0045_privacy_checkout_reminders.py` rewrites the
+  translations still on the previous platform text); a merchant's own text gets
+  it added by hand. A change to who is reminded, what is kept or for how long
+  also changes `src/core/templates/legal/checkout_reminders.html`. A new
+  generated block ships one release before the text that marks it.
 - **Sending** is hourly. `claim_due_reminder` spends the step under the cart's
   row lock before the send, so two workers never send it twice. Of several due
-  steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late.
+  steps only the latest goes, up to `CHECKOUT_REMINDER_CATCH_UP_HOURS` late. A
+  failed send gives the step back to the next run; only a refusal of the address
+  itself spends it, and a guest's address goes. The run sends the reminders
+  first and the consent emails after them; the task's time limit ends it, giving
+  back the step it interrupted, and so does a refusal of the store's own mail
+  credentials, with one line in the log
+  (`src/order/tasks/periodic.py: send_checkout_abandonment_emails`).
 - **A guest's address gets one sequence in 30 days** per store unless it ordered
   since, because anyone can type someone else's.
 - **When no reminder may follow** (the store sends none, an opt-out, the
@@ -691,7 +764,7 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   everything kept with it go, and the tick stays
   (`src/cart/models/checkout_visit.py: forget_address`) until the hourly purge
   deletes the whole visit (`src/cart/checkout_reminder.py: ended_visits`).
-- **The link.** An account holder's is `/cart/recover/{uuid}` (sign in, then that
+- **The link.** A signed-in shopper's is `/cart/recover/{uuid}` (sign in, then that
   shopper's cart). A guest's is `/cart/restore/{uuid}`, a server route that
   posts to Django's `POST /cart/claim` (`server/routes/cart/restore/`,
   `server/utils/cartLink.ts`, `server/utils/cartClaim.ts`). A shopper whose

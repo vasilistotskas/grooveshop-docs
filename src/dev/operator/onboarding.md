@@ -214,14 +214,14 @@ Seeding detail worth knowing:
   composed homepage, its terms, privacy and cookie policies, and a set
   of marketing pages that nobody can see until the merchant writes and
   publishes them.
-- **Legal text is versioned.** The seeded legal pages are stamped
-  `ContentPage.legal_text_revision = LEGAL_TEXT_REVISION`
-  (`src/page_config/legal_documents.py`). A later change to the platform
-  text is a new `LEGAL_TEXT_UPDATES` entry plus a data migration that
-  rewrites only pages still byte-identical to the previous platform
-  text (`src/page_config/migrations/0032_privacy_server_logs_section.py`
-  is the first). Any other page keeps its text, stays below the
-  revision, and is flagged to the merchant (dashboard banner, content
+- **Legal text is versioned.** The seeded legal pages are stamped with their
+  document's newest revision
+  (`src/page_config/legal_documents.py: current_legal_revision`). A later change
+  to the platform text is a new `LEGAL_TEXT_UPDATES` entry plus a data migration
+  that rewrites only the translations still on the previous platform text
+  (`src/page_config/migrations/0032_privacy_server_logs_section.py` is the
+  first). A page is stamped with the new revision only when the platform owns
+  every non-empty translation of it; any other stays below it and is flagged to the merchant (dashboard banner, content
   page list and form, `pending_legal_reviews` in
   `src/page_config/content_pages.py`) until they run the admin action that marks
   it reviewed. `manage.py legal_text_status` lists, per tenant, the
@@ -571,7 +571,7 @@ Applications.
 | `grooveshop-django-api/src/tenant/allauth_adapter.py` | `TenantSocialAccountAdapter.get_app`, `pre_login` |
 | `grooveshop-django-api/src/builder/seeding.py` | `seed_store`: the page builder's default documents as release 1 |
 | `grooveshop-django-api/src/page_config/content_pages.py` | `seed_content_pages` (legal documents published, the rest unpublished), `pending_legal_reviews` |
-| `grooveshop-django-api/src/page_config/legal_documents.py` | The seeded legal text, `LEGAL_TEXT_UPDATES`, `LEGAL_TEXT_REVISION` |
+| `grooveshop-django-api/src/page_config/legal_documents.py` | The seeded legal text, `LEGAL_TEXT_UPDATES`, `current_legal_revision` |
 | `grooveshop-django-api/src/page_config/management/commands/legal_text_status.py` | Which tenants have legal pages behind the platform text |
 | `grooveshop-django-api/src/recommendation/presets.py` | `seed_recommendation_slots`, `reset_slot_to_preset` |
 | `grooveshop-django-api/src/core/utils/tenant_urls.py` | `resolve_tenant_api_domain`, tenant-scoped link building |

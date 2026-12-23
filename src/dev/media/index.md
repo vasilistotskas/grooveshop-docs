@@ -43,9 +43,11 @@ through Nuxt.
   requests (`Renditions/`, `common/utils/rendition.util.ts`; see
   [renditions](/media/reference/renditions)).
 - Cache under the `image:{schema}:…` namespace in memory and Redis, with
-  every rendition in an R2 bucket (the rendition store), and flush one tenant on every replica on
-  request (`POST /admin/cache/flush-tenant` with `x-internal-secret`; the
-  pod that takes it broadcasts over Redis pub/sub) (`Cache/`).
+  every rendition in an R2 bucket (the rendition store) except profile photos,
+  whose copies live five minutes and never reach the bucket, and flush one
+  tenant on every replica on request (`POST /admin/cache/flush-tenant` with
+  `x-internal-secret`; the pod that takes it broadcasts over Redis pub/sub)
+  (`Cache/`).
   Originals are read only here: the static host redirects every public
   request for one to the media-stream URL of the same image. Cloudflare's
   copies of a suspended tenant's images are purged by Django; see

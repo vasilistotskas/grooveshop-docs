@@ -187,7 +187,7 @@ admission control and per-resource deduplication.
 | Nuxt SWR pages | Nitro cache | `varies: ['host', 'x-device-class', 'x-tenant-epoch']` (`CACHED_PAGE_VARIES`) | Homepage, brand pages, blog and catalogue families (`nuxt.config.ts: routeRules`, `shared/constants/prerender.ts`); cached HTML is rendered anonymously by contract |
 | Gateway tenant config | Process memory 5 min, then the gateway's Redis `ag:tenant:<version>:{host}`, then Django | host | Singleflight, negative cache, stale-if-error; credentials stay in memory (`internal/tenant`) |
 | Gateway feeds and sessions | The gateway's own Redis (`redis-gateway`, no eviction) | `ag:{schema}:...` | Feeds have fresh and stale TTLs; checkout sessions expire after half an hour open, a day once ended; order links a year. It is state, not cache: [The gateway's own Redis](/flows/agentic-commerce#the-gateway-s-own-redis) |
-| Media stream | Memory, then Redis, then the rendition store (an R2 bucket) | `image:{schema}:…` from `Cache/utils/cache-namespace.util.ts: imageNamespace` | Per-tenant flush via `POST /admin/cache/flush-tenant` with the internal secret |
+| Media stream | Memory, then Redis, then the rendition store (an R2 bucket) | `image:{schema}:…` from `Cache/utils/cache-namespace.util.ts: imageNamespace` | Per-tenant flush via `POST /admin/cache/flush-tenant` with the internal secret. Profile photos: memory and Redis only, five minutes |
 
 Purging procedures are in [Caches & purging](/operations/caches).
 

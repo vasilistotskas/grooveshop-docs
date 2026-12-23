@@ -66,8 +66,8 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 
 A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
 
-::: warning Do not switch cart reminders on yet
-A legal step that they need is still being built. Until it is ready, leave `CHECKOUT_ABANDONMENT_REMINDER_HOURS` at `[]`.
+::: warning Check your privacy policy first
+**Before you turn reminders on, check your privacy policy.** If you changed its text or wrote it yourself, add the reminders section to it first: see [Your privacy policy](#your-privacy-policy).
 :::
 
 ### Turn them on
@@ -87,11 +87,38 @@ Until then nothing is recorded about checkout visits, so shoppers who left befor
 
 Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not. A signed-in customer who [refused marketing emails](/admin/customers/subscriptions) at checkout or sign-up gets none either; a shopper who is not signed in and ticked the reminder box still does, even if they have an account.
 
+### Guests are told of their consent first
+
+Nobody checks the address a guest types at checkout, so it may be somebody else's. The law asks the store to tell that address that consent to email was given, and how to take it back, before it writes anything else. So a guest who ticked the box and left without ordering first gets one email, with the subject **This address was given for cart reminders** and your store's name.
+
+- It says when and on which store's checkout the box was ticked, what the reminders are, how many can follow at most and until when. It has a link that withdraws the consent (the mail program's own unsubscribe button does the same) and a link to your privacy policy. It names no product and sells nothing.
+- It leaves between 30 and 90 minutes after the guest was last at checkout. Someone who orders within minutes never gets it.
+- **The first reminder waits about 12 hours after it.** This changes what early hours do for guests. The hours below are counted from the visit to checkout. With `[1, 24]` a guest's reminders leave 12½ to 13½ hours and 24 to 25 hours after it. With `[1, 14]` they leave 12½ to 13½ hours and 14 to 15 hours after it. With `[1, 3, 6]` only one goes out, the 6-hour one, 12½ to 13½ hours after it. Only the first reminder waits, so two can arrive close together. Signed-in customers are not affected.
+- **The guest gets no more than the email announced.** It says how many reminders can follow and until when. An hour you add to the list later does not reach a guest who already got this email; an hour you remove stops for everybody.
+- **A guest who comes back within 7 days** and ticks the box again gets no second email, when the email log shows the first one as **Sent** or **Delivered**, they have not ordered since and your hours are the same. The 12 hours are then counted from that first email, so a reminder can follow sooner.
+- You cannot switch it off on its own. It goes out while your store sends reminders, and stops when you turn them off.
+
+It is not sent to:
+
+- a signed-in customer (their reminder rests on an earlier purchase);
+- a guest whose address already confirmed one of your newsletters: they have shown it is theirs, and get reminders at your hours;
+- an address no reminder could reach anyway, for example because it unsubscribed, or already had its series of reminders in the last 30 days;
+- a guest whose cart holds nothing that can still be ordered;
+- an address that got three of these emails within 30 days without ordering, because somebody else may be typing it.
+
+If the email does not go out, the store tries again at the next hourly run, for as long as a reminder could still follow it, and no reminder leaves before the email has. If the address itself is refused, the store stops trying and deletes it.
+
+Before a guest's first reminder, the store also checks that the email arrived, as far as your email provider reports it:
+
+- while it is delayed, the reminder waits;
+- if it failed, the guest is sent the email again, by the same rules, and the 12 hours start over;
+- if it bounced for good or was marked as spam, the store deletes the address and no reminder goes out.
+
 ### What the shopper sees
 
 With reminders on, a shopper who is not signed in sees an optional box under the email and phone fields at checkout, not ticked: *"I want the store to email me reminders about my cart if I do not complete my order. I can unsubscribe at any time. Read the Privacy Policy."* Its wording is fixed, because it is the record of their consent. Once ticked it stays ticked, after a reload too, until the shopper unticks it (which withdraws it), orders, or the time for the last reminder has passed. Changing the email address also unticks it: the new address needs a tick of its own.
 
-The email explains why it came and lets them unsubscribe. A customer with an account is asked to sign in by its link, and then sees their own cart. The link in a guest's email opens the cart it was about:
+The email explains why it came and lets them unsubscribe. A customer who was signed in is asked by its link to sign in, and then sees their own cart. The link in a guest's email opens the cart it was about:
 
 | The shopper who follows it | What they get |
 |---|---|
@@ -103,7 +130,7 @@ When the two carts are put together, the reminded one is gone, and a box ticked 
 
 ### Your privacy policy
 
-The privacy policy does not describe cart reminders on its own. Add the platform's section to it once, and it shows while reminders are on and disappears while they are off:
+The platform's privacy text describes cart reminders by itself, and only while your store sends them. If your privacy page still has the platform's text, you have nothing to do. In a language where you changed the text or wrote it yourself, add the section to it once: it then shows while reminders are on and disappears while they are off. You can copy its code from **Platform update to review** on the page (see [Pages](/admin/content/pages#review-a-legal-text-update-from-the-platform)), or:
 
 1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
 2. In the **Body**, open **View → Source code**.
@@ -124,7 +151,7 @@ The editor shows only the short note inside. Shoppers never see the note: they s
 - **Only what can still be bought is shown.** A product you withdrew or that is short of stock is left out. If nothing is left, no email goes out.
 - **One series per guest address in 30 days**, unless they ordered in between, because somebody can type another person's address.
 - **Coupons when two carts are put together** (by a reminder link, or at sign-in): see [Coupon codes](/admin/marketing/coupon-codes#things-to-know).
-- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. When you change the list, a time that is before the last reminder a shopper got is skipped. A time you add after it, and that has already passed, can still go out at the next run, within the same day.
+- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. When you change the list, a time that is before the last reminder a shopper got is skipped. A time you add after it, and that has already passed, can still go out at the next run, within the same day (not to a guest whose [consent email](#guests-are-told-of-their-consent-first) did not announce it).
 - **A store that does not want them** can also switch the email off under <span class="sidebar-path">Settings → Emails</span>.
 
 ## Things to know

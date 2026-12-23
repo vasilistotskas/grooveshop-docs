@@ -550,6 +550,17 @@ to a miss or to serving the image uncached, so an outage of the bucket costs a
 request an encode, never a broken image. What is stored is a finite set of
 presets, and the renditions of an upload are made ahead of time (see
 [Media stream reference: renditions](/media/reference/renditions)).
+
+**Profile photos are the exception** (`uploads/users/`). They are never in the
+bucket, and media-stream hands out a copy of one for five minutes at most,
+counted from when it asked for the original (`PROFILE_PHOTO_LIFETIME_MS`,
+`src/MediaStream/common/constants/profile-photo.constant.ts`), whichever tier
+holds it. That is what makes a removed photo disappear without a flush: Django
+deletes the file, waits ten minutes and purges its images from Cloudflare (see
+[the Cloudflare edge copy](#the-cloudflare-edge-copy)). A longer lifetime is
+raised in Django first. Cloudflare keeps a photo for an hour at most
+(`PROFILE_PHOTO_CACHE_SECONDS` in the same file), other images for 360 days.
+
 Django's
 `PROTECTED_FRAGMENTS` includes `image:` so a surface purge never touches
 it. The flush is per tenant: `POST /admin/cache/flush-tenant` with body
@@ -563,7 +574,9 @@ Django calls it from `src/tenant/media_flush.py` through
 `tenant.tasks.flush_tenant_media_task`, using `MEDIA_STREAM_INTERNAL_URL`
 and `MEDIA_STREAM_INTERNAL_SECRET`; suspending a tenant
 (`src/tenant/lifecycle.py: suspend_tenant`) and destroying one (`destroy_tenant`)
-queue it. Do it by hand from a backend pod:
+queue it, and so does reactivating one (`activate_tenant`). Django waits up to
+five minutes for the answer: the sweep of a large store takes over a minute, and
+Cloudflare is purged only after it. Do it by hand from a backend pod:
 
 ```bash
 kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
@@ -629,7 +642,7 @@ was away. Destroying a tenant erases its uploads (`purge_tenant_files`).
 ### The Cloudflare edge copy
 
 Cloudflare keeps each processed image for a year (`s-maxage` 360 days, no
-`Cache-Tag`), so flushing media-stream alone
+`Cache-Tag`; a profile photo for an hour), so flushing media-stream alone
 leaves the edge copies of a suspended or destroyed tenant's images in place. The same Celery task purges
 the edge **after** the flush, never before, because a purge that ran
 first would let the edge refetch images media-stream still holds. It
@@ -655,6 +668,21 @@ exists:
 kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
   "from core.cache import edge; from tenant.models import Tenant; t = Tenant.objects.get(schema_name='<schema>'); edge.purge_media(t.schema_name, edge.tenant_media_purges(t))"
 ```
+
+**A removed profile photo** (its account was deleted, or it was replaced) is
+purged by the prefix of its own file
+(`src/core/cache/edge.py: purge_media_files`), ten minutes after the file went:
+the five a media-stream copy can live, and five of margin for the clocks of the
+two services. `user.tasks.remove_profile_photos` deletes the file, right after
+an erasure and daily in every store, and queues
+`user.tasks.purge_profile_photo_images` for the purge, half a minute past the ten
+(`PURGE_RUN_DELAY`). `user.PhotoRemoval` holds one row for each photo until
+Cloudflare purged it. `purge_from` is empty while the file is still there, so a
+row that stays for more than a day is a file that could not be deleted (empty) or
+a purge that keeps failing (set); the task logs an error for each. A
+worker of a release that does not know the purge task drops its message, and the
+photo waits for the daily run. Rolling back: Django first, media-stream only
+once that rollout has finished (`docs/gdpr-erasure.md` in grooveshop-django-api).
 
 Cloudflare's Free plan allows five prefix purges a minute per account;
 one suspend or destroy sends one request per zone.
@@ -822,5 +850,7 @@ PageSpeed runs while Traefik's counters never moved.
 | `grooveshop-storefront-ui-node-nuxt/nuxt.config.ts`, `shared/constants/prerender.ts` | SWR route rules, `CACHED_PAGE_VARIES` |
 | `grooveshop-django-api/src/core/cache/registry.py`, `src/core/cache/nuxt.py`, `src/core/cache/service.py` | `CacheSurface.invalidates_tenant_config`, `request_purge(..., tenant_config=)` |
 | `grooveshop-media-stream/src/MediaStream/Cache/controllers/admin-cache.controller.ts` | `flush-tenant` |
+| `grooveshop-django-api/src/user/services/photo_removal.py` | A removed profile photo: its file and its edge purge |
+| `grooveshop-media-stream/src/MediaStream/common/utils/profile-photo.util.ts` | What counts as a profile photo, and how long a copy of one may be handed out |
 | `grooveshop-django-api/src/meili/management/commands/` | Meilisearch commands |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend-config.yaml` | Internal service URLs |
