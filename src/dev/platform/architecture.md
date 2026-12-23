@@ -154,7 +154,13 @@ The full procedure is in [OpenAPI contract](/django/openapi-contract).
 
 Django stores uploads under `media/{schema}/uploads/...`, so the tenant is
 in the path (`grooveshop-django-api` model helpers such as
-`image_to_media_path`). The storefront's `mediaStream` image provider
+`image_to_media_path`). Every new public upload is stored as
+`<readable part>-<32 random hex digits><extension>`
+(`grooveshop-django-api/src/core/utils/files.py: unique_upload_name`), so a name
+freed by a deletion is never given to the next file called the same, whose
+address would show the old picture from every cache that still holds it. Files
+stored before that keep their names, and the demo store's images keep theirs
+because the store finds them by name. The storefront's `mediaStream` image provider
 (`app/providers/media-stream.ts`) appends the processing parameters:
 
 ```

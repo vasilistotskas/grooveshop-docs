@@ -173,7 +173,8 @@ gets the size a browser shows (EXIF orientation applied, so it can reserve
 space and size `srcset`), a focal point, the alt text per language
 (a parler translation, because the row stands alone, unlike a block's JSON
 overlay) and `path`, what media-stream serves
-(`media/<schema>/uploads/builder/<name>`). `src/builder/media_services.py` is
+(`media/<schema>/uploads/builder/<name>`, the name carrying a random part,
+see [Image URLs](/platform/architecture#image-urls)). `src/builder/media_services.py` is
 the only writer: raster images only, within `BUILDER_MEDIA_MAX_BYTES` and
 `BUILDER_MEDIA_MAX_PIXELS`. A used asset cannot be deleted
 (`409 media_in_use`, from the reference index), and changing a used asset's

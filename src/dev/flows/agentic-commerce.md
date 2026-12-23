@@ -982,7 +982,8 @@ matter are listed at the top of `internal/feeds/rss.go`:
   A store that makes its own goods gives them a brand named after the store.
 - **`g:identifier_exists` is `no` only when the store declares it**
   (`Product.has_no_identifiers`, served as `hasNoIdentifiers` on
-  `/product/feed`; Django refuses it beside a GTIN or MPN). Google's document
+  `/product/feed`; Django refuses it beside a GTIN or MPN, and so does the
+  database, constraint `product_no_identifiers_empty`). Google's document
   then writes it, with the product's brand beside it when it has one
   (`grooveshop-agent-gateway/internal/feeds/rss.go: rssWriter.statesNoIdentifiers`);
   the Meta and TikTok document never does, since Meta counts the brand it

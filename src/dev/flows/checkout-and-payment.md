@@ -117,7 +117,13 @@ checkout of the same cart and with the login merge that rehomes its holds,
 a checkout never reads a hold set half replaced. Units that the cart's own
 unpaid orders took count as available to the cart here and in the cart check,
 so the last units pass to the order that replaces them
-(`src/order/payments/unpaid_orders.py: ReplaceableOrders`). If any line is short the
+(`src/order/payments/unpaid_orders.py: ReplaceableOrders`). The cart's own
+quantity check counts them too (`src/cart/serializers/item.py`): a line may go
+past the product's `stock` by what the cart's unpaid orders hold, and keeping or
+lowering a quantity is never refused for stock. The storefront still judges a
+line by `stock` alone, which leaves those units out, so it shows the line of a
+shopper whose order took the last units as sold out; their way back is that
+order's own "Pay now". If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
