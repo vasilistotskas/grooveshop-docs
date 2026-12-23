@@ -10,6 +10,9 @@
  *                         `grooveshop-` prefix, upper-cased, `-` as `_`
  *                         (DJANGO_API, STOREFRONT_UI_NODE_NUXT, MEDIA_STREAM,
  *                         AGENT_GATEWAY, INFRASTRUCTURE)
+ *   GROOVESHOP_DOCS_DIR   check-claims only: the pages to judge, when they are
+ *                         not this repository's (a docs pull request, judged by
+ *                         the script of another commit)
  *
  * The override is what checks the docs against a branch of a sibling
  * repository before it merges, without switching the branch of its main

@@ -30,16 +30,21 @@
  * It runs the whole check with the repository read from `--base` and again from
  * `--head`, and fails on what only the second finds: the citations that pointed
  * into that repository and no longer resolve. Every checkout it reads must be
- * there, since a citation it cannot judge would pass.
+ * there, since a citation it cannot judge would pass. The pages are those of
+ * this repository, or of GROOVESHOP_DOCS_DIR: CI takes them from a docs pull
+ * request while running its own copy of this script, so nothing of theirs is
+ * ever run.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { REPO, WORKSPACE, overrideVariable, repoDir } from './workspace.mjs'
 
-const SRC = join(REPO, 'src')
+/** The documentation judged: this repository's, unless GROOVESHOP_DOCS_DIR names other pages. */
+const DOCS = process.env[overrideVariable('grooveshop-docs')] ? repoDir('grooveshop-docs') : REPO
+const SRC = join(DOCS, 'src')
 const REPOS = [
   'grooveshop-django-api',
   'grooveshop-storefront-ui-node-nuxt',
@@ -60,7 +65,7 @@ const REPOS = [
  */
 const SCOPED_ONLY = new Set(['grooveshop-infrastructure'])
 const SKIP = new Set(['node_modules', '.git', '.venv', 'dist', '.output', '.nuxt', '__pycache__', 'staticfiles', 'coverage', '.vitepress'])
-const CODE_EXT = /\.(py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|html|txt|json|toml|mod|lock|sh)$/
+const CODE_EXT = /\.(py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|html|txt|json|toml|mod|lock|sh|md)$/
 
 function* walk(dir, match) {
   // A folder that cannot be listed throws: indexing part of a tree would call
@@ -82,10 +87,11 @@ function refuse(reason) {
 }
 
 /**
- * The whole check in a process of its own, with `repo` read from `dir`. It
- * reports what it found instead of failing on it.
+ * The whole check in a process of its own, with `repo` read from `dir`. Instead
+ * of failing it reports `problems`, and `screens`, the sidebar citations it
+ * found in the admin sidebar.
  */
-function problemsWith(repo, dir) {
+function reportWith(repo, dir) {
   const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--report'], {
     env: { ...process.env, [overrideVariable(repo)]: dir },
     encoding: 'utf8',
@@ -101,6 +107,7 @@ function judgeChange({ repo, base, head }) {
   if (!base || !head) refuse('--repo needs both --base <dir> and --head <dir>')
   const others = REPOS.filter(r => r !== repo && !SCOPED_ONLY.has(r))
   const checkouts = [
+    ['the documentation pages', SRC],
     [`${repo} (--base)`, resolve(base)],
     [`${repo} (--head)`, resolve(head)],
     ...others.map(r => [r, repoDir(r)]),
@@ -116,11 +123,18 @@ function judgeChange({ repo, base, head }) {
     if (!entries.some(name => name !== '.git')) refuse(`the checkout of ${what} is empty: ${dir}`)
   }
 
-  const before = new Set(problemsWith(repo, resolve(base)).map(p => p.key))
-  const after = problemsWith(repo, resolve(head))
+  const before = reportWith(repo, resolve(base))
+  const after = reportWith(repo, resolve(head))
+  const known = new Set(before.problems.map(p => p.key))
   // What leaves this change unjudged fails it, even when the base had it too.
-  const broken = after.filter(p => p.unjudged === repo || p.unjudged === '*' || !before.has(p.key))
-  const standing = after.filter(p => !broken.includes(p))
+  const broken = after.problems.filter(p => p.unjudged === repo || p.unjudged === '*' || !known.has(p.key))
+  const standing = after.problems.filter(p => !broken.includes(p))
+  // A sidebar citation is recognised by its section, so renaming the section
+  // leaves no problem at head: it is missed only against the base.
+  const kept = new Set([...after.screens, ...after.problems.map(p => p.key)])
+  for (const key of new Set(before.screens)) {
+    if (!kept.has(key)) broken.push({ message: `${key} is no longer in the admin sidebar` })
+  }
   if (standing.length) {
     console.log(`check-claims: ${standing.length} citation(s) already fail without this change to ${repo}:`)
     for (const p of standing) console.log(p.message)
@@ -158,7 +172,7 @@ const scopedFiles = new Map()
 
 for (const repoName of [...present, null]) {
   // `null` is this repository: pages legitimately cite their own scripts.
-  const root = repoName ? repoDir(repoName) : REPO
+  const root = repoName ? repoDir(repoName) : DOCS
   for (const file of walk(root, CODE_EXT)) {
     const rel = relative(root, file).replace(/\\/g, '/')
     // Addressable by repository name: pages cite this repo's own files
@@ -523,10 +537,12 @@ const problems = []
 for (const what of SIDEBAR?.unreadable ?? []) {
   problems.push({ message: `could not read ${what}: it moved or its shape changed, so update adminSidebar() in scripts/check-claims.mjs`, unjudged: 'grooveshop-django-api' })
 }
+/** The sidebar citations found in the admin sidebar. */
+const screens = []
 const stats = { paths: 0, screens: 0, guides: 0 }
 
 /** A citation that looks like a path: has a slash or a known code extension. */
-const PATH_RE = /`([A-Za-z0-9_.\-/]+\.(?:py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|json|html|txt|toml|lock|mod|sh))(?::[^`]*)?`/g
+const PATH_RE = /`([A-Za-z0-9_.\-/]+\.(?:py|ts|mts|cts|vue|js|mjs|cjs|go|yaml|yml|json|html|txt|toml|lock|mod|sh|md))(?::[^`]*)?`/g
 const SPAN_RE = /<span class="sidebar-path">([^<]+)<\/span>/g
 
 const absent = REPOS.filter(r => !present.includes(r))
@@ -574,7 +590,7 @@ function brokenAdvice(cite) {
 }
 
 for (const file of walk(SRC, /\.md$/)) {
-  const rel = relative(REPO, file).replace(/\\/g, '/')
+  const rel = relative(DOCS, file).replace(/\\/g, '/')
   if (rel.includes('/reference/')) continue // verbatim copies, owned elsewhere
   const lines = readFileSync(file, 'utf8').split(/\r?\n/)
   let inFence = false
@@ -604,6 +620,8 @@ for (const file of walk(SRC, /\.md$/)) {
     if (SIDEBAR?.paths.size) {
       for (const m of line.matchAll(SPAN_RE)) {
         const span = m[1].trim()
+        // One key however the citation fails, or does not.
+        const key = `${where}  sidebar path "${span}"`
         // Spans also carry directions ("Not in the sidebar. Open the command
         // palette…") and non-sidebar surfaces. Only the clean
         // `Section → Screen` form, with any sub-menu levels between, is
@@ -616,15 +634,18 @@ for (const file of walk(SRC, /\.md$/)) {
           // A sidebar label that is not a section means the path skips the
           // levels above it; anything else is a non-sidebar surface.
           if (SIDEBAR.labels.has(parts[0])) {
-            problems.push({ message: `${where}  sidebar path does not start at its section: "${span}"` })
+            problems.push({ key, message: `${where}  sidebar path does not start at its section: "${span}"` })
           }
           continue
         }
         stats.screens++
-        if (SIDEBAR.paths.has(parts.join(PATH_SEP))) continue
+        if (SIDEBAR.paths.has(parts.join(PATH_SEP))) {
+          screens.push(key)
+          continue
+        }
         let depth = 1
         while (SIDEBAR.paths.has(parts.slice(0, depth + 1).join(PATH_SEP))) depth++
-        problems.push({ message: `${where}  "${parts[depth]}" is not under "${parts.slice(0, depth).join(' → ')}" in the admin sidebar (from "${span}")` })
+        problems.push({ key, message: `${where}  "${parts[depth]}" is not under "${parts.slice(0, depth).join(' → ')}" in the admin sidebar (from "${span}")` })
       }
     }
   })
@@ -633,29 +654,22 @@ for (const file of walk(SRC, /\.md$/)) {
 const WHATS_NEW_NON_ENTRY_FILES = new Set(['README.md', 'entry.schema.json', 'glossary.yaml'])
 const PUBLIC_SERVICE_REPOS = REPOS.filter(r => !SCOPED_ONLY.has(r))
 
+/** A comment, or a string literal of TypeScript, with the `link:` it is the value of. */
+const SIDEBAR_TOKEN = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(\blink\s*:\s*)?(?:'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"|`(?:\\.|[^`\\])*`)/g
+
 /**
- * Every `link` of a VitePress admin sidebar, read by importing the module (Node
- * strips its types), so a commented-out link is never counted. Null when the
- * file is missing, does not load, or exports no sidebar array.
+ * Every `link` of a VitePress admin sidebar. The file is read as data, never
+ * imported: the pages judged may be a pull request's, and none of them is run.
+ * Comments are matched so that a commented-out link is never counted. Null when
+ * the file is missing or holds no link.
  */
-async function readSidebarLinks(filePath) {
+function readSidebarLinks(filePath) {
   if (!existsSync(filePath)) return null
-  let sidebar
-  try {
-    sidebar = Object.values(await import(pathToFileURL(filePath).href)).find(Array.isArray)
-  }
-  catch {
-    return null
-  }
-  if (!sidebar) return null
   const links = new Set()
-  const walk = (items) => {
-    for (const item of items) {
-      if (typeof item?.link === 'string' && item.link) links.add(item.link)
-      if (Array.isArray(item?.items)) walk(item.items)
-    }
+  for (const [, isLink, single, double] of readFileSync(filePath, 'utf8').matchAll(SIDEBAR_TOKEN)) {
+    const link = single ?? double
+    if (isLink && link) links.add(link)
   }
-  walk(sidebar)
   return links.size ? links : null
 }
 
@@ -695,7 +709,7 @@ function readEntryGuide(yamlText) {
  * `guide` is set must resolve to a page listed in BOTH admin sidebars (en as
  * given; el prefixed with `/el`).
  */
-async function checkWhatsNewGuides() {
+function checkWhatsNewGuides() {
   const entriesWithGuide = []
   for (const repoName of PUBLIC_SERVICE_REPOS) {
     if (!present.includes(repoName)) continue
@@ -716,8 +730,8 @@ async function checkWhatsNewGuides() {
   }
   if (!entriesWithGuide.length) return
 
-  const enLinks = await readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-en.ts'))
-  const elLinks = await readSidebarLinks(join(REPO, '.vitepress', 'sidebars', 'admin-el.ts'))
+  const enLinks = readSidebarLinks(join(DOCS, '.vitepress', 'sidebars', 'admin-en.ts'))
+  const elLinks = readSidebarLinks(join(DOCS, '.vitepress', 'sidebars', 'admin-el.ts'))
   if (!enLinks || !elLinks) {
     problems.push({ message: 'could not read the admin sidebars (.vitepress/sidebars/admin-en.ts and .vitepress/sidebars/admin-el.ts): update checkWhatsNewGuides() in scripts/check-claims.mjs', unjudged: '*' })
     return
@@ -736,10 +750,10 @@ async function checkWhatsNewGuides() {
   }
 }
 
-await checkWhatsNewGuides()
+checkWhatsNewGuides()
 
 if (args.report) {
-  process.stdout.write(JSON.stringify(problems.map(p => ({ ...p, key: p.key ?? p.message }))))
+  process.stdout.write(JSON.stringify({ problems: problems.map(p => ({ ...p, key: p.key ?? p.message })), screens }))
 }
 else {
   console.log(`check-claims: ${stats.paths} path(s), ${stats.screens} sidebar path(s) and ${stats.guides} What's New guide link(s) checked`)

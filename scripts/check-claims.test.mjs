@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { after, test } from 'node:test'
@@ -22,18 +22,23 @@ after(() => {
  * is not listed is not checked out, which is what CI looks like for the private
  * grooveshop-infrastructure.
  */
-function runGate({ page, repos, sidebars = null, change = null, args = [], prepare = null }) {
+function runGate({ page, repos, sidebars = null, change = null, args = [], prepare = null, pages = null }) {
   const root = mkdtempSync(join(tmpdir(), 'check-claims-'))
   roots.push(root)
   const docs = join(root, 'grooveshop-docs')
   mkdirSync(join(docs, 'scripts'), { recursive: true })
   for (const name of ['check-claims.mjs', 'workspace.mjs']) copyFileSync(join(SCRIPTS, name), join(docs, 'scripts', name))
-  mkdirSync(join(docs, 'src', 'dev'), { recursive: true })
-  writeFileSync(join(docs, 'src', 'dev', 'page.md'), page)
+  // `pages` is a directory of its own for the documentation judged, named by
+  // GROOVESHOP_DOCS_DIR, so the script's own repository holds no page.
+  const judged = pages ? join(root, pages) : docs
+  if (page !== null) {
+    mkdirSync(join(judged, 'src', 'dev'), { recursive: true })
+    writeFileSync(join(judged, 'src', 'dev', 'page.md'), page)
+  }
   if (sidebars) {
-    mkdirSync(join(docs, '.vitepress', 'sidebars'), { recursive: true })
-    if (sidebars.en !== undefined) writeFileSync(join(docs, '.vitepress', 'sidebars', 'admin-en.ts'), sidebars.en)
-    if (sidebars.el !== undefined) writeFileSync(join(docs, '.vitepress', 'sidebars', 'admin-el.ts'), sidebars.el)
+    mkdirSync(join(judged, '.vitepress', 'sidebars'), { recursive: true })
+    if (sidebars.en !== undefined) writeFileSync(join(judged, '.vitepress', 'sidebars', 'admin-en.ts'), sidebars.en)
+    if (sidebars.el !== undefined) writeFileSync(join(judged, '.vitepress', 'sidebars', 'admin-el.ts'), sidebars.el)
   }
   // A list names empty files; an object maps each file to its content.
   const checkout = (dir, files) => {
@@ -59,8 +64,9 @@ function runGate({ page, repos, sidebars = null, change = null, args = [], prepa
   // set to check a branch: those would point the fixture at a real checkout.
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !OVERRIDE_VARIABLE.test(name)))
   env.GROOVESHOP_WORKSPACE = resolve(root)
+  if (pages) env.GROOVESHOP_DOCS_DIR = judged
   const run = spawnSync(process.execPath, [join(docs, 'scripts', 'check-claims.mjs'), ...args], { env, encoding: 'utf8' })
-  return { status: run.status, output: `${run.stdout}${run.stderr}` }
+  return { status: run.status, output: `${run.stdout}${run.stderr}`, root }
 }
 
 const CODE = { 'grooveshop-media-stream': ['src/app.module.ts'] }
@@ -498,4 +504,78 @@ test('a change is judged only with a known repository and both its checkouts', (
   // A lone --base must not fall through to the whole check, which would pass.
   assert.equal(run(['--base', '.']).status, 1)
   assert.equal(run(['--repos', MEDIA]).status, 1)
+})
+
+const DJANGO = 'grooveshop-django-api'
+
+/** CARRIER_SIDEBAR's Django checkout with one title of navigation.py renamed. */
+function renamed(from, to) {
+  const files = { ...CARRIER_SIDEBAR[DJANGO] }
+  files['src/admin/navigation.py'] = files['src/admin/navigation.py'].replace(`_("${from}")`, `_("${to}")`)
+  return files
+}
+
+test('renaming an admin section fails the change, although the head no longer knows the citation', () => {
+  const span = path => `<span class="sidebar-path">${path}</span>`
+  const { status, output } = runGate({
+    // The last span is no sidebar path in either checkout.
+    page: `${span('Shipping → ACS Shipments')}\n${span('Μεταφορικά → ACS Shipments')}\n${span('Site dropdown → Cache')}\n`,
+    repos: beside(DJANGO),
+    change: { repo: DJANGO, base: CARRIER_SIDEBAR[DJANGO], head: renamed('Shipping', 'Delivery') },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /^src\/dev\/page\.md:1 {2}sidebar path "Shipping → ACS Shipments" is no longer in the admin sidebar$/m)
+  assert.match(output, /^src\/dev\/page\.md:2 {2}sidebar path "Μεταφορικά → ACS Shipments" is no longer in the admin sidebar$/m)
+  assert.match(output, /breaks 2 citation\(s\)/)
+})
+
+test('a sidebar citation already broken stays one citation when a rename changes how it fails', () => {
+  const { status, output } = runGate({
+    page: '<span class="sidebar-path">Shipping → Pickup Points → Missing</span>\n',
+    repos: beside(DJANGO),
+    change: { repo: DJANGO, base: CARRIER_SIDEBAR[DJANGO], head: renamed('Pickup Points', 'Lockers') },
+  })
+  assert.equal(status, 0, output)
+  assert.match(output, /1 citation\(s\) already fail without this change[\s\S]*"Pickup Points" is not under "Shipping"/)
+})
+
+test('a cited Markdown file is checked like any other path', () => {
+  const { status, output } = runGate({
+    page: 'See `docs/emails.md`.\n',
+    repos: beside(MEDIA),
+    change: { repo: MEDIA, base: ['docs/emails.md'], head: ['docs/emails/index.md'] },
+  })
+  assert.equal(status, 1, output)
+  assert.match(output, /page\.md:1 {2}path does not exist: docs\/emails\.md/)
+})
+
+test('the pages judged can be another checkout than the script runs from', () => {
+  const change = { repo: MEDIA, base: ['src/processing/resize.ts'], head: ['src/processing/scale.ts'] }
+  const page = 'See `src/processing/resize.ts`.\n'
+  const { status, output } = runGate({ page, repos: beside(MEDIA), change, pages: 'proposed' })
+  assert.equal(status, 1, output)
+  assert.match(output, /^src\/dev\/page\.md:1 {2}path does not exist/m)
+
+  const missing = runGate({ page: null, repos: beside(MEDIA), change, pages: 'proposed' })
+  assert.equal(missing.status, 1)
+  assert.match(missing.output, /the checkout of the documentation pages cannot be read/)
+})
+
+test('a sidebar of the pages judged is read, never run', () => {
+  const marker = 'sidebar-ran'
+  const run = code => ({
+    en: `import { writeFileSync } from 'node:fs'\nwriteFileSync(new URL('./${marker}', import.meta.url), '')\n${code}`,
+    el: ADMIN_SIDEBARS.el,
+  })
+  const files = { 'src/app.module.ts': '', 'whats-new/entry.yaml': 'kind: new\nguide: /admin/getting-started/whats-new\n' }
+  const { status, output, root } = runGate({
+    page: 'No citation.\n',
+    repos: beside(MEDIA),
+    sidebars: run(ADMIN_SIDEBARS.en),
+    change: { repo: MEDIA, base: files, head: files },
+    pages: 'proposed',
+  })
+  assert.equal(status, 0, output)
+  assert.match(output, /breaks no citation/)
+  assert.equal(existsSync(join(root, 'proposed', '.vitepress', 'sidebars', marker)), false)
 })

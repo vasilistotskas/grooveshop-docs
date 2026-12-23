@@ -223,7 +223,11 @@ next docs release when that repository moves it, so each code repository's pull
 requests call `grooveshop-docs/.github/workflows/claims.yml`: the docs site's
 citation gate, run on that pull request's change. A failure names the page, the
 line and the citation; the fix is a docs pull request from a branch of the same
-name, whose pages are judged while it is open.
+name, whose pages are judged while it is open. The branch must be in
+`grooveshop-docs` itself, not a fork, whose pages would decide the verdict. The
+verdict holds for that pull request's pages as they were when the job ran:
+merge the code pull request first, then re-run the docs one's CI before merging
+it.
 
 The image holds two VitePress builds in one tree: the public site at `/`
 and this developer site, built on its own at the base `/dev/` (the `build`

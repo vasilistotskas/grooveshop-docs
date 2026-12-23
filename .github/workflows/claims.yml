@@ -34,6 +34,8 @@ jobs:
       # A rename cannot be fixed on the docs' main first: the page would then
       # cite a file no main has yet. The fix is a docs pull request from a
       # branch of the same name, and while it is open its pages are judged.
+      # Only a branch of the docs repository itself is read: a fork's pages,
+      # anyone's to write, would decide this job's verdict.
       # An empty ref is the docs' main, whatever commit of this file a caller
       # names: the pages judged are always the current ones.
       - name: Find a documentation pull request for this branch
@@ -48,12 +50,26 @@ jobs:
           fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout grooveshop-docs
+      # The script, and all that runs, comes from the commit of this workflow
+      # that was called (the docs' main for the code repositories). A docs pull
+      # request brings pages only, which the script reads and never runs: this
+      # job may hold the private infrastructure checkout.
+      - name: Checkout the gate
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: gate
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Checkout the documentation pages
         uses: actions/checkout@v7
         with:
           repository: vasilistotskas/grooveshop-docs
           ref: ${{ steps.docs.outputs.ref }}
           path: workspace/grooveshop-docs
+          persist-credentials: false
 
       # Two commits: a pull request is checked out as its merge into the base,
       # so the first parent is the repository without the change.
@@ -63,6 +79,7 @@ jobs:
           repository: ${{ env.CHANGED }}
           path: head
           fetch-depth: 2
+          persist-credentials: false
 
       - name: Lay out the repository without the change
         run: git -C head worktree add --quiet --detach "$GITHUB_WORKSPACE/base" HEAD^1
@@ -75,6 +92,7 @@ jobs:
         with:
           repository: vasilistotskas/grooveshop-django-api
           path: workspace/grooveshop-django-api
+          persist-credentials: false
 
       - name: Checkout grooveshop-storefront-ui-node-nuxt
         if: env.CHANGED != 'vasilistotskas/grooveshop-storefront-ui-node-nuxt'
@@ -82,6 +100,7 @@ jobs:
         with:
           repository: vasilistotskas/grooveshop-storefront-ui-node-nuxt
           path: workspace/grooveshop-storefront-ui-node-nuxt
+          persist-credentials: false
 
       - name: Checkout grooveshop-media-stream
         if: env.CHANGED != 'vasilistotskas/grooveshop-media-stream'
@@ -89,6 +108,7 @@ jobs:
         with:
           repository: vasilistotskas/grooveshop-media-stream
           path: workspace/grooveshop-media-stream
+          persist-credentials: false
 
       - name: Checkout grooveshop-agent-gateway
         if: env.CHANGED != 'vasilistotskas/grooveshop-agent-gateway'
@@ -96,6 +116,7 @@ jobs:
         with:
           repository: vasilistotskas/grooveshop-agent-gateway
           path: workspace/grooveshop-agent-gateway
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -105,13 +126,17 @@ jobs:
 
       - name: Check the documentation's citations of this change
         id: claims
-        run: node workspace/grooveshop-docs/scripts/check-claims.mjs --repo "${CHANGED#*/}" --base base --head head
+        env:
+          GROOVESHOP_WORKSPACE: ${{ github.workspace }}/workspace
+          GROOVESHOP_DOCS_DIR: ${{ github.workspace }}/workspace/grooveshop-docs
+        run: node gate/scripts/check-claims.mjs --repo "${CHANGED#*/}" --base base --head head
 
       - name: Say how to fix it
         if: failure() && steps.claims.outcome == 'failure'
         env:
           BRANCH: ${{ github.head_ref }}
         run: >-
-          echo "::error::Fix each page named above in a grooveshop-docs pull
-          request from a branch called $BRANCH, then run this job again: while
-          that pull request is open, its pages are the ones judged."
+          echo "::error::Fix each page named above in a pull request from a
+          branch called $BRANCH in grooveshop-docs itself (a fork's is not
+          read), then run this job again: while that pull request is open, its
+          pages are the ones judged."
