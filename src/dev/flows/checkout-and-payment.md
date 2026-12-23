@@ -932,7 +932,9 @@ soon as it is placed, an online payment once the provider has confirmed it
 - **Checkout attempt.** The storefront mints one `Idempotency-Key` per
   attempt and reuses it across automatic retries
   (`useCheckoutSubmit.ts`), clearing it on success or on a
-  non-retryable error. Django scopes the key to the shopper, not the
+  non-retryable error. A retry still waiting is dropped when the shopper
+  leaves the checkout, and none is scheduled after that: a retry would hold
+  stock and order for someone who is gone. Django scopes the key to the shopper, not the
   connection (`src/core/middleware/idempotency.py`: the authenticated user,
   else the cart token or id, else the session), so a retry from another
   address (a phone changing networks, the other gateway pod) still
