@@ -22,7 +22,6 @@ tests/
   utils/
 tests_mt/
   conftest.py        # the multi-tenant lane, real router + middleware
-.test_durations      # pytest-split timings for the CI shards
 ```
 
 `pyproject.toml` sets `testpaths = ["tests"]`, so a bare `uv run pytest`
@@ -118,7 +117,8 @@ test asserts on ordering, and expect the model to renumber on collisions.
 
 `tests_mt/` is a sibling of `tests/`, not a subdirectory, so the main
 `conftest.py` never applies. It keeps the real `TenantSyncRouter` and
-`TenantMainMiddleware`, provisions one tenant schema per session and runs a
+`TenantMainMiddleware`, provisions two tenant schemas per session (`mt_smoke`
+and `mt_smoke_b`) beside the seeded `webside` one, and runs a
 small set of smoke tests for the class of bug the main suite cannot see:
 cross-schema foreign keys, cache-key leaks between tenants, seed migrations
 that stop reaching new tenants. It uses its own test database name
@@ -164,20 +164,23 @@ coverage needs `-n0`:
 uv run pytest --cov=src --cov-report=term --cov-config=pyproject.toml -n0
 ```
 
-In CI the four shards upload raw data and the gate job combines them, so
+In CI the five shards upload raw data and the gate job combines them, so
 no single shard is expected to reach the threshold on its own.
 
 ## CI (`.github/workflows/ci.yml`)
 
 | Job | What it runs |
 |---|---|
+| Changes | whether a pull request touches anything but the ignored paths; a docs-only one skips the jobs that test code |
 | Already tested in its PR | on a push to `main`: `tested=true` when the pushed tree is exactly what a green pull_request run tested (`.github/scripts/tested_in_pr.sh`) |
 | Security Scan (Trivy) | filesystem scan; HIGH/CRITICAL fail |
 | Code Quality | `ruff format --check`, `ruff check`, `ty check`, OpenAPI schema validation, committed `schema.yml` matches the code |
 | Migration Check | migrates at the base commit (the release still serving), then the head's `makemigrations --check --dry-run`, `migration_preflight` and both django-tenants migration paths on top |
-| Testing | four pytest-split shards from `.test_durations`, each `-n auto --dist loadfile` with coverage data upload |
+| Test durations | writes the times the shards split from (below) |
+| Testing | five pytest-split shards, one xdist worker per runner vCPU, `--dist loadfile`, with coverage data upload |
 | Testing (multi-tenant lane) | `uv run pytest tests_mt -n 0` |
-| Coverage Gate | combines the shards and enforces `fail_under` |
+| Coverage Gate | combines the shards, enforces `fail_under` and merges the shards' test durations |
+| CI Gate | always reports, and is the one check branch protection requires |
 | Release | python-semantic-release on `main`; needs "Already tested in its PR" and Trivy to pass, and every other job to pass or, only when the push is already tested, to be skipped; the published release triggers `docker.yml` |
 
 A push to `main` is "already tested" when the PR branch was up to date
@@ -187,11 +190,23 @@ jobs and the Coverage Gate skip, and the release starts as soon as the
 Trivy scan passes, under a minute after the merge. Merging a branch that
 is behind `main` costs a full second run.
 
-Each shard records its tests' durations on the runner. Refresh
-`.test_durations` from them, not from a local run (a developer machine
-weighs the shards wrongly):
-`uv run python .github/scripts/merge_test_durations.py` merges the four
-shards of the latest green pull_request run.
+### How the shards are balanced
+
+pytest-split cuts the suite into contiguous blocks of equal time, so it needs
+each test's time on a CI runner. No file of times is committed and nothing is
+refreshed by hand:
+
+1. Each shard records the tests it ran. The Coverage Gate job merges them
+   (`.github/scripts/merge_test_durations.py`) into the run's `test-durations`
+   artifact, kept 90 days. It exists only when every shard passed.
+2. The Test durations job of later runs takes the 9 newest of those artifacts,
+   only from this repository's own branches, and writes each test's median
+   (`.github/scripts/recent_test_durations.py`). Every shard of a run splits
+   from that one file.
+
+A test with no recorded time gets the average weight: it costs balance, never
+correctness. The measurements behind the median and the five shards are in
+[CI/CD](/django/reference/ci).
 
 ## Source
 
@@ -203,8 +218,8 @@ shards of the latest green pull_request run.
 | `grooveshop-django-api/infra.compose.yml` | The `test_db` service |
 | `grooveshop-django-api/tests_mt/conftest.py` | Multi-tenant lane |
 | `grooveshop-django-api/src/devtools/factories.py` | `CustomDjangoModelFactory` |
-| `grooveshop-django-api/.test_durations` | Shard timings |
 | `grooveshop-django-api/.github/workflows/ci.yml` | CI jobs |
 | `grooveshop-django-api/.github/scripts/tested_in_pr.sh` | The "already tested in its PR" rule |
-| `grooveshop-django-api/.github/scripts/merge_test_durations.py` | `.test_durations` refresh from CI |
+| `grooveshop-django-api/.github/scripts/merge_test_durations.py` | Merges the shards' recorded durations |
+| `grooveshop-django-api/.github/scripts/recent_test_durations.py` | The median times the shards split from |
 | `grooveshop-django-api/.claude/skills/migration-check/`, `migration-safety-audit/` | Migration skills |
