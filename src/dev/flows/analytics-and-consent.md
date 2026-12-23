@@ -115,6 +115,11 @@ over that plugin state, and downstream gates read `isConsentGiven` (a current
 decision covering the store's services exists), `cookiesEnabledIds` (which
 categories are on) and `cookiesEnabled` (their category objects).
 
+A consent to email is not a cookie category and is not held in these cookies.
+The box for cart reminders that a guest ticks at the checkout is recorded by
+Django with its sentence, and the guest is told of it by email before any
+reminder: see [Checkout reminders](/flows/notifications-and-email#checkout-reminders).
+
 ### Consent as a load trigger
 
 `app/composables/setups.ts: useAdStorageConsent()` — declared without

@@ -66,8 +66,8 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 
 A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
 
-::: warning Do not switch cart reminders on yet
-A legal step that they need is still being built. Until it is ready, leave `CHECKOUT_ABANDONMENT_REMINDER_HOURS` at `[]`.
+::: warning Check your privacy policy first
+**Before you turn reminders on, check your privacy policy.** It must describe the reminders: see [Your privacy policy](#your-privacy-policy).
 :::
 
 ### Turn them on
@@ -86,6 +86,26 @@ Until then nothing is recorded about checkout visits, so shoppers who left befor
 | Not signed in | They ticked the reminder box at checkout. |
 
 Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not. A signed-in customer who [refused marketing emails](/admin/customers/subscriptions) at checkout or sign-up gets none either; a shopper who is not signed in and ticked the reminder box still does, even if they have an account.
+
+### Guests are told of their consent first
+
+Nobody checks the address a guest types at checkout, so it may be somebody else's. The law asks the store to tell that address that consent to email was given, and how to take it back, before it writes anything else. So a guest who ticked the box and left without ordering first gets one email, with the subject **This address was given for cart reminders** and your store's name.
+
+- It says when and on which store's checkout the box was ticked, what the reminders are, how many can follow at most and until when. It has a link that withdraws the consent (the mail program's own unsubscribe button does the same) and a link to your privacy policy. It names no product and sells nothing.
+- It leaves between 30 and 90 minutes after the guest was last at checkout. Someone who orders within minutes never gets it.
+- **No reminder comes earlier than 12 hours after it.** This changes what early hours do for guests. With `[1, 24]` a guest's reminders leave about 13 and 24 hours after checkout. With `[1, 3, 6]` only the 6-hour one goes out, about 13 hours after checkout. Only the first reminder waits, so two can arrive close together: with `[1, 14]`, about 13 and 14 hours after checkout. Customers with an account are not affected.
+- **The guest gets no more than the email announced.** It says how many reminders can follow and until when. An hour you add to the list later does not reach a guest who already got this email; an hour you remove stops for everybody.
+- You cannot switch it off on its own. It goes out while your store sends reminders, and stops when you turn them off.
+
+It is not sent to:
+
+- a customer with an account (their reminder rests on an earlier purchase);
+- a guest whose address already confirmed one of your newsletters: they have shown it is theirs, and get reminders at your hours;
+- an address no reminder could reach anyway, for example because it unsubscribed, or already had its series of reminders in the last 30 days;
+- a guest whose cart holds nothing that can still be ordered;
+- an address that got three of these emails within 30 days without ordering, because somebody else may be typing it.
+
+If the email cannot be delivered, no reminder follows.
 
 ### What the shopper sees
 
@@ -124,7 +144,7 @@ The editor shows only the short note inside. Shoppers never see the note: they s
 - **Only what can still be bought is shown.** A product you withdrew or that is short of stock is left out. If nothing is left, no email goes out.
 - **One series per guest address in 30 days**, unless they ordered in between, because somebody can type another person's address.
 - **Coupons when two carts are put together** (by a reminder link, or at sign-in): see [Coupon codes](/admin/marketing/coupon-codes#things-to-know).
-- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. When you change the list, a time that is before the last reminder a shopper got is skipped. A time you add after it, and that has already passed, can still go out at the next run, within the same day.
+- **The job runs every hour.** A reminder can leave up to about an hour after its time. One that could not go out within a day of its time is dropped. When you change the list, a time that is before the last reminder a shopper got is skipped. A time you add after it, and that has already passed, can still go out at the next run, within the same day (not to a guest whose [consent email](#guests-are-told-of-their-consent-first) did not announce it).
 - **A store that does not want them** can also switch the email off under <span class="sidebar-path">Settings → Emails</span>.
 
 ## Things to know

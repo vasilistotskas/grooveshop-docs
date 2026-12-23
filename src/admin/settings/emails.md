@@ -87,6 +87,7 @@ When emails failed in the last 7 days (not delivered, bounced, marked as spam or
 ## Things to know
 
 - **A failing email is not always your problem.** A bounce usually means the customer typed the address wrongly; fix it with them and remove the row.
+- **Guests are told of their consent before any cart reminder.** The email **Notice of consent to checkout reminders** is **Required**, so it has no switch: the law asks for it, and it is sent only while your store sends reminders. See [Carts](/admin/sales/carts#guests-are-told-of-their-consent-first).
 - **Emails the platform sends itself**, such as the notices about your store's subscription and the link to reset an admin password, are not on this page.
 - **Emails to you** go to the store's contact email and the owner's email (set under <span class="sidebar-path">Settings → Store Profile</span>), and are written in the store's default language. Customer emails go out in the customer's language.
 - **Marketing emails can be unsubscribed from.** A customer who unsubscribes, or marks an email as spam, stops getting that kind; see [Newsletter subscriptions](/admin/customers/subscriptions).

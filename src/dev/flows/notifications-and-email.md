@@ -675,6 +675,36 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   new address (`app/stores/checkoutReminder.ts`). The consent sentence is added by
   the storefront's server from `shared/i18n/checkoutReminderConsent.ts`, the
   same module the label renders (`server/api/cart/checkout-reminder.post.ts`).
+- **A guest is told of the consent first** (`cart.reminder_consent_notice`,
+  `src/cart/consent_notice.py`), as Directive 2/2011 of the Greek data
+  protection authority, art. 4(2)(a), asks of consent given on a web page. The
+  hourly sweep sends it `CHECKOUT_REMINDER_NOTICE_AFTER_MINUTES` (30) after the
+  guest was last at the checkout, while a reminder could still follow it and the
+  cart holds something to order. It names no product and is no marketing, so it
+  goes out although the address refused the mail sent without consent; its link
+  and its one-click `List-Unsubscribe` headers are the reminder's own
+  (`EmailType.unsubscribes_from`). The type is `required` (no switch) and
+  gated by `cart.reminder_switch.reminders_are_sent`, so it stops with the
+  reminders. Once per consent: `CheckoutVisit.informed_at` is written only when
+  the email was sent, under an advisory lock on the cart, and another address or
+  a tick after a withdrawal is told again. A failure another attempt may cure
+  leaves it for the next run; a refused or suppressed address is deleted. It is
+  not sent to an account holder, to an address that confirmed a newsletter of
+  the store, to an address no reminder could reach (which is then deleted), or
+  to one that got `CHECKOUT_REMINDER_NOTICES_PER_ADDRESS` (3) of them within
+  `GUEST_SEQUENCE_REST` (30 days) since it last ordered (deleted too).
+- **The reminder waits.** A guest gets none until
+  `CHECKOUT_REMINDER_AFTER_NOTICE_HOURS` (12) after that email was really sent,
+  unless the address confirmed a newsletter before
+  (`src/cart/checkout_reminder.py: may_be_reminded`). The step is not spent
+  meanwhile and the catch-up time does not grow: with `[1, 24]` a guest's
+  reminders leave about 13 and 24 hours after the checkout, with `[1, 3, 6]`
+  only the 6-hour one does.
+- **The email's limits hold.** The visit keeps the steps the email counted
+  (`CheckoutVisit.told_hours`, written once per consent, before it leaves), and
+  the guest gets only steps that are both in that list and in the store's list
+  now (`checkout_reminder.steps_for`). The hourly purge also deletes the address
+  once the last of those steps is over (`forget_told_guests`).
 - **The privacy policy** describes the reminders through the marker
   `<div id="checkout-reminders">` (`src/page_config/legal_disclosures.py:
   GENERATED_BLOCKS`): a section on who gets them, what is kept and for how long
