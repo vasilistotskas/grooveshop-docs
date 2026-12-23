@@ -48,9 +48,9 @@ Login, signup, email verification, MFA, passkeys and social providers are
 django-allauth headless, mounted at `_allauth/` outside `i18n_patterns`
 (`src/urls/__init__.py`) with `HEADLESS_CLIENTS = ("app",)` and a custom token
 strategy (`src/core/api/tokens.py: SessionTokenStrategy`). Social providers
-configured in `TENANT_APPS`: Google, Facebook, GitHub, Discord. The storefront
-signs in only with the providers that have allauth's token flow, Google and
-Facebook ([Security](/platform/security)).
+configured in `TENANT_APPS`: Google and Facebook. The storefront signs in only
+with providers that have allauth's token flow
+([Security](/platform/security)).
 
 ## Permissions
 
