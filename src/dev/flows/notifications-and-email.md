@@ -26,7 +26,7 @@ sequenceDiagram
   participant DB as Notification tables
   participant CL as Channels layer
   participant B as Browser
-  participant M as SMTP
+  participant M as Mail transport
 
   D->>Q: dispatch_on_commit notify_*_live
   D->>Q: dispatch_on_commit send_*_email
@@ -358,16 +358,16 @@ unbranded tenant's mail never wears another store's brand.
 
 Envelope addressing comes from `src/emails/sender.py: from_address`,
 and the sending domain decides it, not the merchant's preference. A tenant
-whose own domain is verified on the relay — `Tenant.from_email` set **and**
+whose own domain is verified in Resend — `Tenant.from_email` set **and**
 `Tenant.from_email_verified` ticked — sends as `"{store name}" <from_email>`.
 Every other tenant sends as `"{store name}" <DEFAULT_FROM_EMAIL>`: the
-platform envelope the relay can sign, with the merchant's brand in the
+platform envelope Resend can sign, with the merchant's brand in the
 sender line and their own address in `Reply-To` via `store_reply_to`.
 
 `from_email_verified` **is** the safety property, which is why it is
 platform-only and absent from `TENANT_SELF_EDITABLE_FIELDS` — a store
 operator can propose a `from_email`, but only the platform can certify
-that the relay holds a DKIM key for that domain. Putting an unsignable
+that Resend holds a DKIM key for that domain. Putting an unsignable
 address in `From` fails DMARC alignment and lands the mail in spam.
 
 Transactional mail carries `List-ID` and a `mailto:` `List-Unsubscribe`

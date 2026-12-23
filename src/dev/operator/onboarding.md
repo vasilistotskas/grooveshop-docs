@@ -287,7 +287,7 @@ Two traps:
 
 - `Tenant.from_email` does nothing on its own. It takes effect only once
   the platform ticks `from_email_verified`, which may be done **after**
-  the store's sending domain is authenticated on the mail relay — SPF and
+  the store's sending domain is authenticated in Resend — SPF and
   DKIM published and confirmed. Until then
   `src/emails/sender.py: from_address` builds
   `"{store name}" <DEFAULT_FROM_EMAIL>` and the merchant's own address

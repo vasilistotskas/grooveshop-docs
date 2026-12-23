@@ -277,14 +277,14 @@ of three `From` headers:
 
 | Condition | `From` |
 |---|---|
-| `from_email` set **and** `from_email_verified` true | `"<store name>" <from_email>` — the relay holds a DKIM key for that domain, so the message is signed and DMARC-aligned. This is the white-label case |
+| `from_email` set **and** `from_email_verified` true | `"<store name>" <from_email>` — Resend holds a DKIM key for that domain, so the message is signed and DMARC-aligned. This is the white-label case |
 | Any other tenant | `"<store name>" <DEFAULT_FROM_EMAIL>` — the platform's authenticated envelope with the store's brand in the sender line; the store's own address rides in `Reply-To` |
 | No tenant context (public schema, management commands) | a bare `DEFAULT_FROM_EMAIL` |
 
 The flag **is** the safety property, which is why it is platform-only:
 `from_email` is in `TENANT_SELF_EDITABLE_FIELDS` and
 `from_email_verified` deliberately is not, so a merchant may name an
-address but cannot certify a domain the relay has no key for — ticking it
+address but cannot certify a domain Resend has no key for — ticking it
 early makes every message from that store fail DMARC. It is absent from
 `TenantAdminSerializer` too, so the admin form is the only place it can be
 set. `DEFAULT_FROM_EMAIL` must itself be a **platform** address.
