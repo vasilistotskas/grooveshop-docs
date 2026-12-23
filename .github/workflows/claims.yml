@@ -36,19 +36,17 @@ jobs:
       # branch of the same name, and while it is open its pages are judged.
       # Only a branch of the docs repository itself is read: a fork's pages,
       # anyone's to write, would decide this job's verdict.
-      # An empty ref is the docs' main, whatever commit of this file a caller
-      # names: the pages judged are always the current ones.
       - name: Find a documentation pull request for this branch
         id: docs
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref }}
         run: |
-          ref=''
+          head=''
           if [ -n "$BRANCH" ]; then
-            ref=$(gh api --method GET repos/vasilistotskas/grooveshop-docs/pulls -f state=open -f head="vasilistotskas:$BRANCH" --jq '.[0].head.sha // empty')
+            head=$(gh api --method GET repos/vasilistotskas/grooveshop-docs/pulls -f state=open -f head="vasilistotskas:$BRANCH" --jq '.[0].head.sha // empty')
           fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
 
       # The script, and all that runs, comes from the commit of this workflow
       # that was called (the docs' main for the code repositories). A docs pull
@@ -63,13 +61,29 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
 
+      # main, whatever commit of this file a caller names: the pages judged are
+      # always the current ones. The whole history, for the merge below.
       - name: Checkout the documentation pages
         uses: actions/checkout@v7
         with:
           repository: vasilistotskas/grooveshop-docs
-          ref: ${{ steps.docs.outputs.ref }}
+          ref: main
+          fetch-depth: 0
           path: workspace/grooveshop-docs
           persist-credentials: false
+
+      # What main will hold once the pull request merges, so a citation main
+      # gained since its branch was cut is judged too. Merged here because
+      # GitHub rebuilds refs/pull/<n>/merge for a newer main only after hours.
+      - name: Merge the documentation pull request into the pages
+        if: steps.docs.outputs.head != ''
+        env:
+          HEAD_SHA: ${{ steps.docs.outputs.head }}
+        run: |
+          if ! git -C workspace/grooveshop-docs -c user.name=grooveshop-docs-bot -c user.email='41898282+github-actions[bot]@users.noreply.github.com' merge --quiet --no-edit "$HEAD_SHA"; then
+            echo "::error::The documentation pull request for this branch conflicts with grooveshop-docs main. Merge main into it, then run this job again."
+            exit 1
+          fi
 
       # Two commits: a pull request is checked out as its merge into the base,
       # so the first parent is the repository without the change.
@@ -139,4 +153,7 @@ jobs:
           echo "::error::Fix each page named above in a pull request from a
           branch called $BRANCH in grooveshop-docs itself (a fork's is not
           read), then run this job again: while that pull request is open, its
-          pages are the ones judged."
+          pages are the ones judged. A 'could not read' line about Django's
+          sidebar is not a page: this job runs main's script, so change
+          adminSidebar() in scripts/check-claims.mjs on grooveshop-docs main
+          first, in a form that still reads Django's main."

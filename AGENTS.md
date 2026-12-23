@@ -132,10 +132,14 @@ five calls `.github/workflows/claims.yml` on every pull request: it runs
 check with that repository as it was and as the pull request leaves it, and
 fails on what only the second finds. When it fails, fix the pages in a docs
 pull request from a branch of the same name and re-run the job: while that
-pull request is open, its pages are the ones judged. The branch must be in this
+pull request is open, the job judges `main` with it merged in, and a conflict
+fails the job. The branch must be in this
 repository: a fork's is not read, since its pages would decide the job's
 verdict. The script the job runs is this repository's `main`, never the pull
-request's, which brings pages only. A removed file's citation
+request's, which brings pages only. So a "could not read" line about Django's
+sidebar is not fixed there: change `adminSidebar()` in
+`scripts/check-claims.mjs` on `main` first, in a form that still reads
+Django's `main`, then re-run the job. A removed file's citation
 can merge first; a new name or screen cannot (the docs' own CI reads each
 repository's `main`), so merge the code pull request first and the docs one
 right after it. `claims-selftest.yml` runs the workflow from a docs pull

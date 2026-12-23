@@ -92,8 +92,8 @@ sources.lock.json   the source-repository commits a release publishes
   semantic-release on `main`. Unlike the other GrooveShop repositories, a
   `docs:` commit cuts a patch release here.
 - Every code repository's pull requests call `.github/workflows/claims.yml`, which runs
-  `check:claims` on that pull request's change and fails one that moves or renames something a page
-  cites. The fix is a docs pull request from a branch of the same name, in this repository (a
+  `check:claims` on that pull request's change and fails one that moves or renames a file or admin screen a
+  page cites. The fix is a docs pull request from a branch of the same name, in this repository (a
   fork's is not read: its pages would decide the verdict): while it is open, its pages are the ones
   judged.
 - A published release triggers `docker.yml`, which pushes the image to Docker
