@@ -395,7 +395,7 @@ emails" (`POST /api/v1/emails/unsubscribe/<token>/all`, through
 `src/user/services/subscription.py: unsubscribe_from_all_marketing`: every
 marketing type, the account's `marketing_opted_out_at` and its active topic
 subscriptions). `send_email` reads `EmailOptOut` for every marketing send;
-no task filters on its own. See `grooveshop-django-api/docs/emails.md`.
+no task filters on its own. See `grooveshop-django-api/docs/emails/sending.md`.
 
 Only the customer lifts an opt-out, from the storefront account's email
 page ("Store emails", `app/composables/useEmailPreferences.ts` in both
