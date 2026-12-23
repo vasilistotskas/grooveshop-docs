@@ -67,7 +67,18 @@ Google Merchant Center recognises a product by its barcode number or by its manu
 2. In **MPN** enter the manufacturer's part number, as the manufacturer prints it. It is most useful for a product without a barcode.
 3. Save.
 
-Leave a field empty when the product has none. Do not copy the SKU into either: the SKU is your own code, and Google disapproves products whose numbers do not belong to the manufacturer.
+Leave a field empty when the product has none. Do not copy the SKU into either: the SKU is your own code, and Google disapproves products whose numbers do not belong to the manufacturer. A product you make yourself is the exception: you are the manufacturer, so give it your own brand and, if you like, your own number as **MPN**.
+
+### Say that a product has no barcode or manufacturer number
+Some products have neither, such as some handmade goods. You can say so, and the store then tells Google, so it does not wait for a number that will never come.
+
+1. Open the product and go to the **Product Information** tab.
+2. Tick **This product has no barcode or manufacturer part number**. It is refused while **GTIN** or **MPN** is filled in, so clear them first.
+3. Save.
+
+For many products at once, select them in the list and choose **Mark products as having no barcode or manufacturer part number**. Products that have a **GTIN** or **MPN** are skipped, and a message says how many were marked and how many were skipped. To take the mark off, untick the box on the product.
+
+Leave the box unticked when you simply do not know the numbers yet. Do not tick it for clothing that has a brand: Google wants "no identifiers" on clothing only when the brand is unavailable. If you make a product yourself and nobody else sells it, Google recommends giving it your brand and a number of your own in **MPN** instead of ticking the box. The mark changes only the Google product feed; the store and the Meta and TikTok feeds do not show it.
 
 ### Give the product a different title in Google and other feeds
 By default the product feeds use the product's name. To use another title there, write it in **Feed title** (up to 150 characters) in each language tab, then save. This changes only the feeds; the store keeps showing the name. Leave it empty to use the name.
@@ -96,7 +107,7 @@ Select products and choose **Export selected to CSV** (for Excel) or **Export se
 
 | Tab | What it holds |
 |---|---|
-| **Product Information** | Category, variant group, brand, **GTIN**, **MPN**, **Active**, name, **Feed title** and description per language. The SKU is filled in automatically. |
+| **Product Information** | Category, variant group, brand, **GTIN**, **MPN**, the no-identifiers box, **Active**, name, **Feed title** and description per language. The SKU is filled in automatically. |
 | **Pricing & Inventory** | Price, discount, VAT, stock, weight and **Low Stock Threshold**. Also, read-only, **Effective Price**, **Prior Price** and **Reduction Started At** (see below). The **Owner** also sees **Cost price** here (see below). |
 | **Loyalty Points** | **Points Coefficient** (multiplies the points the product earns; 0 = none) and **Bonus Points** (fixed points per purchase). |
 | **Customer Alerts** | **Price-drop Alerts Enabled**: tick it so customers can ask for an email when the price drops. Off by default. |

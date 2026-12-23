@@ -13,7 +13,8 @@ backing services in Docker and the applications on your machine.
 ## Local
 
 **Django.** `docker-compose.yml` includes two files: `infra.compose.yml`
-(PostgreSQL, Redis, RabbitMQ, Meilisearch, pgAdmin, RedisInsight, Mailpit)
+(PostgreSQL, Redis, RabbitMQ, Meilisearch, pgAdmin, RedisInsight, Mailpit; a
+second PostgreSQL, `test_db` on port 5433, serves the [test suites](/django/testing#the-database-server) only)
 and `app.compose.yml` (`backend-init` for migrations, `backend`,
 `celery_worker`, `celery_beat`, `celery_flower`). Run only the
 infrastructure and the app on the host for a normal dev loop:

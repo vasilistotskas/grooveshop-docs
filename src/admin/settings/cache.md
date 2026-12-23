@@ -30,7 +30,7 @@ The **Cache Management** page shows one card for each area of the storefront, in
 | **Content pages** | content pages (policies, FAQ, information pages) and the pages that show or link them. |
 | **Page builder** | the pages and menus made in the page builder, and every page that shows them. |
 | **Storefront pages** | every page of the storefront at once. |
-| **Sitemap & SEO** | the sitemap (the site map for search engines) and the RSS feeds. It clears itself whenever a post, product, category or page changes, and when a scheduled post's date passes, so you do not need to clear it after changing a post. |
+| **Sitemap & SEO** | the sitemap (the site map for search engines), the Google News sitemap and the RSS feeds. It clears itself whenever a post, product, category or page changes, and when a scheduled post's date passes, so you do not need to clear it after changing a post. |
 | **Site settings** | values in Store Settings and the seller details at the bottom of the page. |
 
 At the bottom, the **Recent activity** table shows your store's last twenty clears: who, when and which areas.

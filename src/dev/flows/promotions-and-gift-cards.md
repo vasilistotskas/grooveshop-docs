@@ -175,7 +175,11 @@ usage limits would count nothing — and mirrors a summary into
 `order.metadata` under `promotions`, `promotion_gifts` and
 `promotion_free_shipping`. `PromotionRedemption` is the usage-limit ledger;
 counting it under the promotion lock is what makes limit enforcement
-race-free.
+race-free. A redemption of an order canceled before it was paid is kept but
+not counted (`src/promotion/managers/redemption.py: counted_redemption_q`,
+from `src/order/closed_unpaid.py: closed_unpaid_q`): usage limits, the
+first-order rule, offer lists and the admin's Redemptions column skip it, and
+an order paid before it was canceled still counts.
 
 `CouponService.clear_after_order(cart)` detaches the code once the order
 exists — the redemption rows are the durable record.

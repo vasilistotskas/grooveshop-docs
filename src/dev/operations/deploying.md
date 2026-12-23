@@ -267,6 +267,21 @@ kubectl --context grooveshop -n argocd patch app app-grooveshop-staging --type m
 
 See [Staging](/operations/staging).
 
+## Rollouts of the autoscaled Deployments
+
+`backend` and `frontend-nuxt` run two to four pods and spread their new
+ReplicaSet across the nodes with a hard rule (`DoNotSchedule` per
+ReplicaSet), so on a full node the next new pod waits for an old one to go.
+Their `maxUnavailable` is `67%`, rounded down: one pod of two, two of
+three, two of four. At three pods a rollout guarantees one serving until
+the new pods are Ready. With a fixed `1` the rollout stalled at three pods
+on 22 December 2026. Their staging patches set `1`: with one pod, `67%`
+rounds down to none and the rollout would need room for a second pod.
+`grooveshop-infrastructure/scripts/check-rollout-strategy.py`, run by
+`validate-manifests.sh` over every rendered root, refuses a Deployment with
+that spread whose rollout could stall or stop every pod at any pod count it
+can run.
+
 ## `base/` edits reach production immediately
 
 `manifests/app-constructs/grooveshop/base/` is shared by both overlays and
@@ -352,6 +367,8 @@ Deployment.
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` | PreSync hook |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/record-serving-job.yaml` | PostSync hook that records the release that serves |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/*.yaml` | Deployments, Reloader annotations, `preStop` |
+| `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/frontend.yaml` | The autoscaled Deployments' rollout strategy |
+| `grooveshop-infrastructure/scripts/check-rollout-strategy.py` | Refuses a rollout strategy that cannot finish |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/docs.yaml` | Documentation Deployment and Service |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-docs.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/ingress-docs.yaml` | Documentation hosts and the `/dev` basic-auth split |
 | `grooveshop-infrastructure/docs/deploying.md` | The runbook this page distils |

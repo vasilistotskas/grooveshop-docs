@@ -67,7 +67,7 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 A shopper who reaches checkout and leaves without ordering can get an email with what is in their cart. Cart reminders are **off until you set their hours**.
 
 ::: warning Do not switch cart reminders on yet
-Two legal steps that they need are still being built. Until both are ready, leave `CHECKOUT_ABANDONMENT_REMINDER_HOURS` at `[]`.
+A legal step that they need is still being built. Until it is ready, leave `CHECKOUT_ABANDONMENT_REMINDER_HOURS` at `[]`.
 :::
 
 ### Turn them on
@@ -85,7 +85,7 @@ Until then nothing is recorded about checkout visits, so shoppers who left befor
 | Signed in | They have bought from your store before (paid or received, not cancelled or returned). Subscribing to your newsletter alone is not enough: that consent is to news and offers, not to messages about a cart. |
 | Not signed in | They ticked the reminder box at checkout. |
 
-Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not.
+Someone who unsubscribed from these emails, or from all your marketing emails, gets none, ticked box or not. A signed-in customer who [refused marketing emails](/admin/customers/subscriptions) at checkout or sign-up gets none either; a shopper who is not signed in and ticked the reminder box still does, even if they have an account.
 
 ### What the shopper sees
 

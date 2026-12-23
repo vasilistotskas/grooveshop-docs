@@ -28,6 +28,25 @@ tests_mt/
 `pyproject.toml` sets `testpaths = ["tests"]`, so a bare `uv run pytest`
 never collects `tests_mt/`.
 
+## The database server
+
+Both lanes run on a PostgreSQL server of their own, never the development one:
+`test_db` of `infra.compose.yml`, at `127.0.0.1:5433`. Start it with
+
+```bash
+docker compose -f infra.compose.yml up -d --wait test_db
+```
+
+It has no named volume and does not flush to disk, so nothing on it is worth
+keeping. After a crash it may not start again; remove it with
+`docker compose -f infra.compose.yml rm -sfv test_db` and start it again, at the
+cost of one cold migration replay. `tests/settings.py` sets its address and user
+before `src/settings/` reads `.env`, so a developer's `DB_HOST`, `DB_PORT`,
+`DB_USER` and `DB_PASSWORD` never reach a test run; a variable set for the run
+itself wins, which is how CI names its own server. `DB_NAME` still comes from
+`.env`. When nothing answers, `tests/db_server.py` ends the run before the first
+worker starts, with the command above.
+
 ## Configuration (`tests/conftest.py`)
 
 Applied at import, before Django starts:
@@ -180,6 +199,8 @@ shards of the latest green pull_request run.
 |---|---|
 | `grooveshop-django-api/pyproject.toml` | `[tool.pytest.ini_options]`, `[tool.coverage.report]` |
 | `grooveshop-django-api/tests/conftest.py` | Settings overrides, autouse fixtures, `count_queries`, `bind_tenant` |
+| `grooveshop-django-api/tests/settings.py`, `tests/db_server.py` | The database server the suites use, and the check that it answers |
+| `grooveshop-django-api/infra.compose.yml` | The `test_db` service |
 | `grooveshop-django-api/tests_mt/conftest.py` | Multi-tenant lane |
 | `grooveshop-django-api/src/devtools/factories.py` | `CustomDjangoModelFactory` |
 | `grooveshop-django-api/.test_durations` | Shard timings |

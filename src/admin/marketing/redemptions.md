@@ -40,7 +40,7 @@ A date navigation bar sits above the list. Filters: promotion and date range. Se
 
 - **One row per promotion per order.** An order that got two promotions has two rows.
 - **Usage limits count these rows.** A promotion's **Total Usage Limit** and **Per-customer Usage Limit**, and a code's **Usage Limit**, are compared with this list.
-- **Rows are never removed.** A canceled order keeps its row and still counts towards the limits.
+- **Rows are never removed.** A canceled order keeps its row. It counts towards the limits only if it was paid before it was canceled: an order canceled before payment gives its use back, so the number in the **Redemptions** column of [Promotions](/admin/marketing/promotions) can be lower than the rows here.
 - The same list, for one promotion, opens below each row of the [Promotions](/admin/marketing/promotions) list.
 
 ## Related

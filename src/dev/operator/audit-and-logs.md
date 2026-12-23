@@ -115,6 +115,13 @@ after the file is built (`EXPORT_TTL`, `src/user/services/gdpr.py`); the
 nightly `cleanup_expired_data_exports` deletes the file and marks the row
 Expired.
 
+The bundle is one JSON file, so the profile photo is inside it:
+`profile.photo` holds the file name and its content as base64 text
+(`src/user/services/gdpr.py: _profile_photo`). A photo whose file is missing is
+listed with `content_base64: null` and the rest of the export goes on. Any other
+failure to read it, a media volume that is not mounted included, fails the
+attempt and the task tries again.
+
 ## Invariants
 
 - No store role can open any of the eight, whatever URL is typed

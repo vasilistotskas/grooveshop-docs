@@ -62,6 +62,16 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 `RETENTION_PURGE_BATCH_SIZE` (env, 1000) sets the rows per delete statement
 for every sweep above.
 
+A contact attachment's file goes right after the deletion of its row commits
+(`src/contact/signals.py: delete_attachment_file`), whatever removed the row:
+the retention sweep, an account erasure, a deleted enquiry or a staff delete.
+A deletion that rolls back keeps both the row and the file. What a crash or a
+storage failure leaves behind goes with the hourly
+`contact.tasks.reap_unclaimed_attachments`, which also removes every file in the
+store's attachment folder that no row names and that was written more than
+7 days ago (`UPLOAD_GRACE` in `src/contact/tasks.py`). The 90-day purge of
+attachment bytes is separate: it keeps the row.
+
 The ACS poll runs every 15 minutes and was 85% of the `AcsApiCall` table, so
 its successful calls have the short period: nothing was written to ACS by
 them, and a failed poll keeps the 90-day period like every other call.

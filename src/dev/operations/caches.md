@@ -467,8 +467,8 @@ refreshes.
 Django's `sitemap_seo` surface (`src/core/cache/surfaces.py:
 SITEMAP_SEO_SURFACE`, label "Sitemap & SEO") is what purges them: its Nuxt
 patterns are `nuxt_functions("sitemap", "rss")` (so
-`cache:nitro:functions:rss*`), the `/sitemap.xml` route and the
-`nuxt-ai-ready` handlers, and its `invalidated_by` names the blog post,
+`cache:nitro:functions:rss*`), the `/sitemap.xml` and `/news-sitemap.xml` routes and
+the `nuxt-ai-ready` handlers, and its `invalidated_by` names the blog post,
 blog category, product, product category and content page models and their
 translations, with `ignored_update_fields` `stock` and `updated_at` so an
 order's stock decrement does not purge it. It is the surface itself that
@@ -494,6 +494,22 @@ SITEMAP_RETRY_AFTER_SECONDS`, so the route rule keeps the last good sitemap
 it holds, the edge and the browser keep nothing, and a crawler retries
 rather than reading the store's pages as gone. `test/e2e/sitemapOutage.ts`
 holds it on a real server.
+
+**The news sitemap.** `/news-sitemap.xml`
+(`grooveshop-storefront-ui-node-nuxt/server/routes/news-sitemap.xml.ts`, built by
+`server/utils/newsSitemap.ts`) is answered only while the store's
+`newsSitemap` preference is on (the `NEWS_SITEMAP_ENABLED` setting, always
+false without the blog: `grooveshop-django-api/src/tenant/features.py`), else
+404 without asking Django. It lists the posts published in the last two days,
+one entry per language the store serves and the post has a title and a body in,
+at most 1,000, with the store's name as the publication; none leaves an empty
+`<urlset>`, which Google accepts. The route rule keeps the document five
+minutes (`NEWS_SITEMAP_CACHE_SECONDS`, `swr: false`, in
+`shared/constants/feeds.ts`), Cloudflare keeps no copy
+(`server/utils/edgeCache.ts: isNewsSitemapResponse`), and `sitemap_seo` purges
+it. A failed read answers 503 with `Retry-After` and is kept nowhere, as
+`/sitemap.xml` does. `robots.txt` names it only while it is on
+(`server/plugins/tenant-robots.ts`) and carries the store's `Cache-Tag`.
 
 **Publish dates.** A post (any `core.models.PublishableModel`: blog posts,
 content pages, reviews) saved with `is_published=True` and a future
@@ -525,8 +541,8 @@ IndexNow on, the first half-hourly submission after the sweep queued it.
 
 ## Layer 4: media-stream image cache
 
-The media service keeps processed images in memory, Redis and on disk
-under the namespace `image:{tenantSchema}`, and keeps every rendition in a
+The media service keeps processed images in memory and Redis under the
+namespace `image:{tenantSchema}`, and keeps every rendition in a
 Cloudflare R2 bucket (S3 API, EU jurisdiction) that every replica shares, so a
 restart or a deploy loses nothing; Redis is full by design and evicts, so it
 cannot be the durable copy. Every call to the bucket has a deadline and fails
@@ -554,7 +570,7 @@ kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/pyth
   "from tenant.media_flush import flush_tenant_media; print(flush_tenant_media('<schema>'))"
 ```
 
-The flush reaches **every replica**. Memory and disk are private to a pod,
+The flush reaches **every replica**. The memory tier is private to a pod,
 and the request lands on one pod through the Service, so the pod that
 takes it flushes itself and publishes the tenant on the Redis channel
 `mediastream:tenant-flush:{REDIS_DB}`; every other pod flushes itself the
@@ -576,12 +592,10 @@ and a request that starts after the flush never joins work that began
 before it (the epoch is part of the deduplication key). The 5-minute
 negative cache is not covered.
 
-A tier that could not be cleared (Redis unreachable, or a pair of the
-tenant that could not be removed from disk) answers **503
+A tier that could not be cleared (Redis unreachable, a store listing or
+delete that failed, or a tenant feed that could not be read) answers **503
 `TENANT_FLUSH_INCOMPLETE`**, after the remaining tiers and the broadcast,
-so the Celery task retries. A sidecar the sweep cannot read does not
-count: its tenant is unknown and a pair without a valid sidecar is never
-served.
+so the Celery task retries.
 
 **media-stream refuses a suspended store.** Django's internal tenant feed
 (`src/tenant/internal.py: build_domains_payload`) lists the suspended stores in

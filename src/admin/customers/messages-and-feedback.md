@@ -69,7 +69,7 @@ On the **Contact Attachments** tab click the file name. The **Scan** column show
 
 ### A customer asks for their details to be erased
 
-Delete their messages here; the attachments go with them. Deleting a customer account does not remove messages, because they are not linked to an account.
+Delete their messages here; the attachments go with them. When a customer deletes their account, the messages sent from one of its verified email addresses are deleted with it, with their attachments. Messages sent from another address stay until you delete them or the retention period below removes them.
 
 ## Things to know
 
