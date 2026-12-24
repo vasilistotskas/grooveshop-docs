@@ -80,6 +80,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Pages', link: '/admin/content/pages' },
       { text: 'Page builder', link: '/admin/content/page-builder' },
       { text: 'Storefront texts', link: '/admin/content/storefront-texts' },
+      { text: 'Redirects', link: '/admin/content/redirects' },
       {
         text: 'Blog',
         items: [
