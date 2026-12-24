@@ -924,8 +924,10 @@ placeholder) and a cancel URL on this store.
 The purchase pixels fire once per order from the success page, keyed on
 the Meta event id Django minted at creation, and only when the shopper
 arrived through a real checkout: an order that needs no online payment as
-soon as it is placed, an online payment once the provider has confirmed it
-(`isPaid`), as Django's server-side purchase does. See
+soon as it is placed, an online payment once the order is paid
+(`app/utils/orderPayment.ts: isOrderPaid`: payment status COMPLETED, or
+PARTIALLY_REFUNDED with a `paymentMethod`, which Django writes only as a
+payment arrives), as Django's server-side purchase does. See
 [Analytics & consent](/flows/analytics-and-consent).
 
 ### 8. Idempotency
