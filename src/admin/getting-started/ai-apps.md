@@ -29,6 +29,8 @@ Each person sees and does only what their [role](/admin/getting-started/roles-an
 | Your pages, their drafts, the store's brand voice and the media library | yes | yes | yes |
 | Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
 | Write and edit blog posts | yes | yes | yes |
+| Add and edit categories and tags | yes | yes | yes |
+| Approve or reject product reviews | yes | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
 
@@ -56,6 +58,23 @@ Some apps can show the change right in the conversation. Under each change they 
 
 After an Undo, press **Show preview** again to see the restored draft. An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Προβολή προεπισκόπησης**, **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
 
+## What it can prepare for your store
+
+Ask in plain words, for example "add a hidden category for gift boxes" or "approve the reviews that wait and have no personal details in them". The first column happens at once, because customers see none of it. The second waits for a person.
+
+| | At once | Waits for approval |
+|---|---|---|
+| **Categories** | Create a category, hidden, also under another one | Change its name, description, footer text or SEO texts; show it or hide it |
+| **Tags** | | Create a tag; change its label |
+| **Reviews** | | Approve or reject a review |
+
+- **Only what the proposal names changes.** A text it does not mention stays exactly as it is.
+- **Showing or hiding a category.** Hiding one takes its subcategories off the store too, but not its products: they stay on sale and customers still find them. Showing one publishes its texts, so the proposal's page lists them all, with every link in them. If a text changes in the meantime, the approval is refused.
+- **Reviews.** The proposal's page shows the rating and the customer's words, so you decide after reading them. If the customer edits the review in the meantime, the approval is refused. Reject a review for what it contains, never because it is negative.
+- **It never touches** the cost price, wholesale price lists or loyalty points, and it never deletes a category, a tag, a review, a product, a promotion or an order.
+
+A category or tag action needs the catalog turned on for your store, and a review action the product reviews.
+
 ## Changes the app proposes
 
 Any change that customers would see or be told about never runs on the AI app's word alone. Drafts (such as page-builder drafts or draft blog posts) apply right away because they change nothing shoppers see, while live or customer-facing changes are only **proposed** and wait for a person to confirm them in the admin.
@@ -63,7 +82,7 @@ Any change that customers would see or be told about never runs on the AI app's 
 To review, approve or decline proposed changes, open <span class="sidebar-path">Settings → AI Changes</span>. The list shows every change your team's AI apps made or proposed, with the columns **Created at**, **Action**, **Tier**, **State**, **Store user**, **AI app**, **Target** and **Expires at**, and filters for **State** (**Proposed**, **Applied**, **Declined**, **Expired**), **Tier**, **Store user**, **AI app** and **Created at**.
 
 1. Open a change in **Proposed** state (or follow the link the app gave you) while signed in to your own admin account.
-2. Check **Proposed input**, which compares the proposed values beside what is in the store now.
+2. Check **Proposed input**, which compares the proposed values beside what is in the store now. Below the values, the page also says what else follows from the change, for example how many subcategories are hidden with a category.
 3. Click **Approve** to make the change as you, or **Decline** to drop it without changing anything. Both buttons appear only while the proposal is still waiting and only if your role allows you to make that change yourself. The AI app can check whether a proposal was approved, declined or expired, but it can never approve or decline one itself.
 
 - **Expiry.** Each proposal expires after the number of minutes set in `AGENT_PROPOSAL_TTL_MINUTES` under <span class="sidebar-path">Settings → Store Settings</span> (60 minutes by default; you can set it from 10 minutes up to 10080 minutes, one week). Once it expires, it can no longer be approved and the app has to propose it again.
