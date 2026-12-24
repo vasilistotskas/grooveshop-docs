@@ -212,7 +212,7 @@ which writes exactly `PRESET_FIELDS`.
 
 `backfill_recommendation_slots` seeds missing rows for every active tenant
 (or one `--schema`, optionally forcing a `--vertical`, with `--dry-run`). The
-Argo CD PreSync job runs it as **step 4 of 4** on every deploy, so tenants
+Argo CD PreSync job runs it as **step 5/6** on every deploy, so tenants
 that predate the engine — or a surface added in a later release — get their
 rows without a manual step.
 
@@ -368,7 +368,7 @@ drawer and in webside's strip); the cached body is anonymous.
   out-of-stock candidate is dropped — then `price_band_ratio` on the cart
   slot.
 - **A new tenant shows nothing until the next deploy.** Slots are seeded by
-  the PreSync job's step 4/4 and at provisioning. `_slot` falls back to the
+  the PreSync job's step 5/6 and at provisioning. `_slot` falls back to the
   in-memory preset so the engine still answers, but a merchant editing "the
   slot" in admin will not find a row.
 - **A merchant's curated relation does not appear.** The rebuild is dispatched
@@ -426,4 +426,4 @@ drawer and in webside's strip); the cached body is anonymous.
 | `grooveshop-storefront-ui-node-nuxt/server/api/recommendations.get.ts` | Cached read proxy for the empty cart and for a basket of `seeds` (the cart page and drawer) |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useProductSuggestions.ts` | The strip's fetch: seed, basket, `enabled`, impression |
 | `grooveshop-storefront-ui-node-nuxt/server/api/analytics/recommendation-event.post.ts` | Rate-limited event proxy |
-| `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` | PreSync step 4/4 |
+| `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` | PreSync step 5/6 |

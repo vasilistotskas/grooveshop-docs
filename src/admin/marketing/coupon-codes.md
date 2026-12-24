@@ -42,6 +42,8 @@ The codes never contain 0, O, 1 or I, so they cannot be mistyped.
 1. Add a code and pick the customer in **Assigned To**. If they shop without an account, enter their email in **Assigned To Email**.
 2. Only that customer can use it. When signed in, they see the code in the checkout's coupon list; it never appears on the public offers page.
 
+**When the customer's account is deleted.** The codes assigned to that customer are switched off and marked "Owner account deleted". They are not shown to shoppers. Before you switch one on again, assign it to a customer or an email address. A code that already had an email address may keep it: switched on again, it works for whoever uses that address. Past orders still show the code they used.
+
 ### A code has leaked
 
 1. Open it and untick **Active**. Save.
