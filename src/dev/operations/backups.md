@@ -171,9 +171,11 @@ after step 4 anonymises it. A production restore would follow the same shape:
 4. Scale the Deployments back, hard-refresh the Argo Application so the
    PreSync hook runs `migrate_schemas` if the dump predates the running
    code. As soon as the backend is up, run
-   `manage.py refresh_youtube_videos --all-tenants`: no dump holds the video
-   details, so until it ends every video opens on YouTube and no privacy policy
-   names it.
+   `manage.py refresh_youtube_videos --all-tenants`: a dump made since
+   `DATABASE_DUMP_EXCLUDED_DATA` holds no video details, so until the run ends
+   every video opens on YouTube and no privacy policy names it. It reaches the
+   active stores only: run it with `--tenant <schema>` for a suspended store when
+   that store is activated.
 5. Purge every cache layer ([Caches & purging](/operations/caches))
    and resync Meilisearch.
 

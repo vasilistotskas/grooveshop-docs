@@ -1237,7 +1237,8 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   date gets no return receipt by itself.
 - Run against AADE's development environment on 23 December 2026. It refuses a
   10.2 that carries `movePurpose` or `otherDeliveryNoteHeader` (error 205) or
-  an issue date other than the day it is sent (238), so the builder sends neither
+  an issue date other than the day it is sent (238, unless it carries AADE's
+  loss-of-connection indication), so the builder sends neither
   and a 10.2 AADE never registered is dated anew when it goes later. The 10.2
   does not close the movement: `ConfirmDeliveryReturn` does, once the courier
   has declared the failed delivery. The results, and what to test again from 1

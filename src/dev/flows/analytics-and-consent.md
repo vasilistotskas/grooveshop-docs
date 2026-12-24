@@ -214,7 +214,7 @@ YouTube video's poster is served by the store's own media host (`youtube/<id>/â€
 on Media Stream), so an embed contacts YouTube only once its button is pressed,
 and YouTube's image host is not in the CSP. A YouTube video that is Made For
 Kids, or whose status is not known (a playlist included), is not played in the
-page: its poster is a link that opens it on YouTube (`embeddedVideos`, the Django repo's `docs/youtube-videos.md`). What
+page: what stands in its place is a link that opens it on YouTube (`embeddedVideos`, the Django repo's `docs/youtube-videos.md`). What
 else loads after consent is set out above. Other embeds have a plain
 button.
 

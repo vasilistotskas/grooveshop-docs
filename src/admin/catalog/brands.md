@@ -26,7 +26,7 @@ One row per brand with its **Name**, its **Manufacturer**, how many **Products**
 3. Save.
 
 ### Say who makes the brand
-In the brand, choose its **Manufacturer** and save. The product pages show it: see [Manufacturers and product safety](/admin/catalog/manufacturers).
+In the brand, choose its **Manufacturer** and save. The product pages show it, unless a product names another: see [Manufacturers and product safety](/admin/catalog/manufacturers).
 
 ### Correct a brand's name
 Open the brand, change the **Name** and save. The change shows on all its products.

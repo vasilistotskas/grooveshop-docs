@@ -74,7 +74,9 @@ input and textarea inside it whose `name` is a key of `state` and whose value
 differs from the one the server rendered; in `onHydrated`, before anything more can
 be typed, it writes those values into `state`, which draws them back. Writing after
 hydration, as `v-model` does, keeps the hydration free of a mismatch (an input is
-checked against its `value` attribute, which typing does not change). A component
+checked against its `value` attribute, which typing does not change; a textarea has
+none, so Vue's development build reports its typed text as a mismatch, and
+production checks neither). A component
 mounted in the browser has no server element and keeps nothing. Call it in setup
 before any `await`. `onKept` gets what was kept, by field name, for a form that
 acts on a field's `change`, which the browser fired before anything listened; it can

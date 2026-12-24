@@ -18,7 +18,7 @@ The figure your accountant asks for: what you sold without VAT, shipping and pay
 - A table with one row for each period and a **Total** row. A period with no sales shows zeros.
 - When you break down, a second table with the biggest groups first.
 - **Export CSV** and **Export XLSX**, which download what you see as a file for your spreadsheet.
-- When your store issues its receipts through the platform, a [Receipts and months](#receipts-and-months) section below the tables.
+- When there are receipts of the platform's to compare, a [Receipts and months](#receipts-and-months) section below the tables.
 
 | Column | What it holds |
 |---|---|
@@ -71,7 +71,7 @@ The figure your accountant asks for: what you sold without VAT, shipping and pay
 
 ## Receipts and months
 
-This section appears when your store issues its receipts through the platform. myDATA counts a receipt in the month it was issued; this report counts the sale in the month its parcel left, and a return in the month the money went back. Near the end of a month the two differ, and **Receipts and months** names each document that falls in a different month.
+This section appears when the range has a receipt the platform issued for your store, or a list has something to show; a store that issues its receipts outside the platform never sees it. myDATA counts a receipt in the month it was issued; this report counts the sale in the month its parcel left, and a return in the month the money went back. Near the end of a month the two differ, and **Receipts and months** names each document that falls in a different month.
 
 | List | Counted in that month by |
 |---|---|
