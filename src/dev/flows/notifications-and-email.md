@@ -118,8 +118,8 @@ code can be delivered. `force_logout` is a second handler on the same
 consumer. The Knox tokens are revoked in the request, and the push is
 queued after the commit as `src/user/tasks.py: push_force_logout`
 (`dispatch_on_commit`): by the receivers in `src/user/signals.py` for a
-password change, a password reset or an email change, and by
-`src/user/views/account.py: delete_account` itself, which calls the same
+password change or reset, by `src/user/services/logins.py` for an email change,
+and by `src/user/views/account.py: delete_account` itself, which calls the same
 helpers before it queues the deletion. The task pushes `force.logout`
 through the same `send_to_user_group`, with the same retry policy and time
 limits, and a push that fails never turns the saved change into an error.
@@ -132,6 +132,14 @@ socket of a later sign-in is not closed; a socket whose ticket was checked
 just before the revocation and whose `connect` finished just after it is
 kept too.
 
+A password change or reset ends every login, the caller's included. A new email
+address ends every login but the one that changed it
+(`src/user/services/logins.py: keep_only_this_login`): the other sessions, API
+tokens, socket tickets and AI agent tokens end, and the session that confirmed
+the address gets a new API token on the answer to that request
+(`meta.access_token`), its old one dead. The push names that login, so its open
+sockets stay and move to the new token while the others close with 4003.
+
 The route is `ws/notifications/` (`src/asgi/__init__.py`), wrapped in
 `AllowedHostsOriginValidator` → `TenantWebsocketMiddleware` →
 `TokenAuthMiddlewareStack`.
@@ -143,14 +151,14 @@ Knox tokens and cookies are **not** accepted on the socket URL.
 (`src/notification/views/websocket.py: create_websocket_ticket`) requires an
 authenticated HTTP request, refuses if the user has no live Knox token,
 and returns a URL-safe ticket of 32 bytes of entropy (a 43-character
-string) cached against the user's primary key for 60 seconds
-(`WS_TICKET_TTL_SECONDS`).
+string) cached for 60 seconds (`WS_TICKET_TTL_SECONDS`) against the login that
+asked for it, named by the digest of its API token.
 
 `src/core/middleware/channels.py: TokenAuthMiddleware` reads `?ticket=` and
 consumes it with an atomic Redis `GETDEL` — a compare-then-delete has a
 window in which two concurrent connects both succeed. It then re-checks
-that a live Knox token still exists, so a password change between minting
-and connecting denies the connection even though the ticket is valid.
+that this login's token is still live, so a login ended between minting and
+connecting opens nothing, although another login of the same customer may go on.
 
 The consumption runs inside `tenant_context(tenant)` using the tenant the
 WebSocket middleware already resolved. Without that binding the cache key
