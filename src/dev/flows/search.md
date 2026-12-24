@@ -510,4 +510,4 @@ every failure — tracking must never affect the shopper. It no-ops without a
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useStorefrontSearch.ts` | The search page: product and guide searches, each paged on its own |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useSearchClickTracking.ts` | Click attribution |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Search/` | Modal, input, guide card |
-| `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` | PreSync step 3/4 |
+| `grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` | PreSync step 4/6 |

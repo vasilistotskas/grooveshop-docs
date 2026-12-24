@@ -82,9 +82,9 @@ moves the search engine too.
 **The Django tag appears twice per file and must move together.** Hook
 bumped but pods not: migrations relocate tables and the old pods query
 `public` and find nothing, a total outage. Pods bumped but hook not: the
-hook's `migrate_schemas` runs the old image, `set -e` aborts PreSync, the
-sync never applies, and `hook-delete-policy: HookFailed` deletes the Job
-so the logs vanish. The `/update-deploy-version` skill in the
+hook runs the old image, which has none of the new release's migrations.
+`grooveshop-infrastructure/scripts/check-pin-lockstep.sh` refuses such a
+commit. The `/update-deploy-version` skill in the
 infrastructure repository edits every pin and confirms both Django sites
 moved; it does not commit or push.
 
@@ -118,21 +118,30 @@ kubectl --context grooveshop -n grooveshop rollout status deploy/backend --timeo
 
 ## The PreSync job
 
-`grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` runs one shell script per deploy, before
-any pod rolls. Step 0, `migration_preflight`, steps 1 to 3,
-`migrate_schemas`, `check_store_settings` and `collectstatic`, and the last
-step, `mark_migrations_may_serve`, run under `set -e` and abort the sync on
-failure. Steps 4
-and 5 are convergence, not gates, and the script continues past either:
-`meilisearch_apply_settings --all-tenants` (exit 3 means no active tenants
-yet, which is normal on a fresh bring-up; any other non-zero exit is
-logged as real index drift) and `backfill_recommendation_slots`, which
-seeds the recommendation slot rows for tenants that predate the engine.
-Step 6 marks, in every schema, the release whose pods may now serve (see
-step 0). It needs the Redis and RabbitMQ secrets to start Django, has
-`activeDeadlineSeconds: 1800` and `backoffLimit: 2`. Do not create a
-tenant while a sync is in flight: the tenant-creation migrate races the
-hook.
+`grooveshop-infrastructure/manifests/app-constructs/grooveshop/prepare-helm/templates/job.yaml` runs one command
+per deploy, before any pod rolls: `manage.py prepare_release`
+(`grooveshop-django-api/src/core/management/commands/prepare_release.py`). It
+starts Django once and runs these steps in order, each as `manage.py` would run
+it alone, and names each in the log as `[prepare] step N/6`:
+
+| Step | Command | On failure |
+|---|---|---|
+| 0 | `migration_preflight` | the sync aborts |
+| 1 | `migrate_schemas` | the sync aborts |
+| 2 | `check_store_settings` | the sync aborts |
+| 3 | `collectstatic` | the sync aborts |
+| 4 | `meilisearch_apply_settings --all-tenants` | reported, the run goes on |
+| 5 | `backfill_recommendation_slots` | reported, the run goes on |
+| 6 | `mark_migrations_may_serve` | the sync aborts |
+
+A gate stops the run with its command's own error and exit status. Steps 4 and 5
+are convergence, not gates: no active tenants yet is normal on a fresh
+bring-up, any other failure of step 4 means real index drift, and step 5 seeds
+the recommendation slot rows for tenants that predate the engine. Step 6 marks,
+in every schema, the release whose pods may now serve (see step 0). The job
+needs the Redis and RabbitMQ secrets to start Django, has
+`activeDeadlineSeconds: 1800` and `backoffLimit: 2`. Do not create a tenant
+while a sync is in flight: the tenant-creation migrate races the hook.
 
 ### Step 0: the migration preflight
 
@@ -388,6 +397,7 @@ Deployment.
 | `grooveshop-infrastructure/.claude/skills/update-deploy-version/SKILL.md` | Pin-bump skill |
 | `grooveshop-django-api/.github/workflows/ci.yml`, `docker.yml` | Release and image publish; the `Migration Check` deploy replay |
 | `grooveshop-django-api/.github/scripts/tested_in_pr.sh`, `grooveshop-storefront-ui-node-nuxt/.github/scripts/tested_in_pr.sh` | Skip the tests on `main` when the PR run already passed the tree |
+| `grooveshop-django-api/src/core/management/commands/prepare_release.py` | The PreSync command and its steps |
 | `grooveshop-django-api/src/core/management/commands/migration_preflight.py`, `src/core/db/migration_safety.py` | PreSync step 0 and its classifier |
 | `grooveshop-django-api/src/core/db/serving_migrations.py`, `src/core/management/commands/record_serving_migrations.py`, `src/core/management/commands/mark_migrations_may_serve.py` | The serving record, the markers and their two writers |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/docker.yml`, `grooveshop-media-stream/.github/workflows/docker.yml`, `grooveshop-docs/.github/workflows/docker.yml` | Image publish on release |
