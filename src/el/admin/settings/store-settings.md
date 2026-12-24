@@ -223,6 +223,7 @@ description: Πώς αλλάζετε μια ρύθμιση λειτουργία�
 | `LOYALTY_REDEMPTION_RATIO_USD` | Δεν ισχύει, αφού το κατάστημα πουλά σε ευρώ. | 100 |
 | `LOYALTY_POINTS_EXPIRATION_DAYS` | Σε πόσες μέρες λήγουν οι πόντοι· 0 ποτέ. | 0 |
 | `LOYALTY_REFERRAL_REFERRER_POINTS`, `LOYALTY_REFERRAL_FRIEND_POINTS`, `LOYALTY_REFERRAL_MAX_FRIENDS` | Πόντοι όταν ένας πελάτης φέρνει φίλο: τι κερδίζει ο καθένας και για πόσους φίλους. Κλειστό όσο οι πόντοι του φίλου είναι 0. Δείτε [Loyalty](/el/admin/customers/loyalty#προσκάλεσε-έναν-φίλο). | 0, 0, 20 |
+| `LOYALTY_QUIZ_POINTS`, `LOYALTY_QUIZ_DAILY_LIMIT` | Πόντοι για την ολοκλήρωση του κουίζ ενός άρθρου Blog, μία φορά ανά πελάτη και άρθρο, και πόσα κουίζ την ημέρα δίνουν πόντους. Με 0 πόντους δεν δίνονται και οι αναγνώστες δεν βλέπουν τίποτα για πόντους· το ίδιο με όριο 0. Δείτε [Loyalty](/el/admin/customers/loyalty#πόντοι-για-τα-κουίζ-του-blog). | 0, 1 |
 | `LOYALTY_TIER_MULTIPLIER_ENABLED` | Οι βαθμίδες πολλαπλασιάζουν τους πόντους. | ανενεργό |
 | `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED`, `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Πόντοι καλωσορίσματος για νέο πελάτη, και πόσοι. | ανενεργό, 100 |
 | `LOYALTY_XP_PER_LEVEL` | Πόντοι εμπειρίας (XP) ανά επίπεδο. | 1000 |

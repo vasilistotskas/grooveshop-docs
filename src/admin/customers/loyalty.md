@@ -131,6 +131,16 @@ Tell customers on your terms or programme page:
 
 Referral points add no XP and do not expire.
 
+## Points for blog quizzes
+
+While the programme is on, a signed-in customer with a verified email address can earn points for finishing the [quiz of a blog post](/admin/content/blog/posts#add-a-quiz-to-a-post), once per post, whatever they answered. The points are a bonus: they do not raise the customer's level or tier and do not expire.
+
+1. Name the quiz in the published terms of your loyalty programme. If you wrote your own privacy policy, add the section its page offers in the admin.
+2. In **Store Settings**, set `LOYALTY_QUIZ_POINTS` to the points of a quiz.
+3. In `LOYALTY_QUIZ_DAILY_LIMIT`, set how many quizzes a customer is rewarded for in one day.
+
+A guest who finishes a quiz is told what a customer earns and can sign in there. A customer who gets no points is told why: they already have them, their email is not verified, or they reached the day's limit. Someone who signs up with a second email address can earn again, so keep the points low.
+
 ## Settings
 
 All under <span class="sidebar-path">Settings → Store Settings</span>.
@@ -148,10 +158,12 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_REFERRAL_REFERRER_POINTS` | Points a customer earns when a friend they invited completes a first order. | 0 |
 | `LOYALTY_REFERRAL_FRIEND_POINTS` | Points the invited friend earns. At 0, invitations are off. | 0 |
 | `LOYALTY_REFERRAL_MAX_FRIENDS` | How many friends one customer is rewarded for. | 20 |
+| `LOYALTY_QUIZ_POINTS` | Points for finishing the quiz of a blog post, once per customer and post. At 0, none. | 0 |
+| `LOYALTY_QUIZ_DAILY_LIMIT` | How many quizzes a customer is rewarded for in one day. At 0, none. | 1 |
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 
-`LOYALTY_XP_PER_LEVEL` and the redemption rates (`LOYALTY_REDEMPTION_RATIO_EUR`, `LOYALTY_REDEMPTION_RATIO_USD`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` settings take whole numbers from 0 up; a negative number is refused when saved.
+`LOYALTY_XP_PER_LEVEL` and the redemption rates (`LOYALTY_REDEMPTION_RATIO_EUR`, `LOYALTY_REDEMPTION_RATIO_USD`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved.
 
 On each product's page, the **Points Coefficient** multiplies its points (0 = no points) and **Bonus Points** adds a fixed number. See [Products](/admin/catalog/products).
 
