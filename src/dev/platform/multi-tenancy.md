@@ -178,11 +178,8 @@ Rules the code encodes:
   indistinguishable from one that was never registered. Only the server
   log tells them apart: every refusal goes through
   `src/tenant/permissions.py: refuse()`, which logs `feature_gate:refused`
-  with the gate, the switch, the route, who called (`log.caller`, `log.edge`)
-  and a keyed hash of the client (`log.client_hash`), never its address. The
-  infrastructure's `GrooveShopFeatureGateRefused` alert reads them, so a
-  scanner does not page on its own ([Monitoring](/operations/monitoring#alerts)).
-  A route a client still
+  with the gate, the switch and the route, and the infrastructure's
+  `GrooveShopFeatureGateRefused` alert fires on it. A route a client still
   calls stays in the OpenAPI documents once gated, so the deploy's contract
   check cannot catch it: ship the client release that stops calling it
   first.
