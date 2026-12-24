@@ -5,7 +5,7 @@ description: "How a store's owner and staff connect their own AI app to /mcp/adm
 
 # Store-admin tools over MCP
 
-A store's owner and staff connect their own AI app (Claude, ChatGPT, Gemini and other MCP clients) to `https://<store>/mcp/admin` and ask it about the store: orders, sales, profit, products and stock, customers, reviews and contact messages. What they see follows their role in the store. The app can also edit drafts of the store's pages (the page-builder tools, below), but **nothing publishes**: a person publishes in the editor. In an app that runs MCP Apps and lets its views call tools, each draft change shows in the conversation with **Keep** and **Undo** ([The draft view](#the-draft-view-mcp-apps)); an app that runs MCP Apps without tool calls shows the change with neither. Every other write tool is proposed below and waits for the owner's approval. The page editor's own AI assistant runs the same page tools on a copy of the page ([below](#the-page-editor-s-assistant)).
+A store's owner and staff connect their own AI app (Claude, ChatGPT, Gemini and other MCP clients) to `https://<store>/mcp/admin` and ask it about the store: orders, sales, profit, products and stock, customers, reviews and contact messages. What they see follows their role in the store. The app can also edit drafts of the store's pages (the page-builder tools, below), but **nothing publishes**: a person publishes in the editor. In an app that runs MCP Apps and lets its views call tools, each draft change shows in the conversation with **Keep** and **Undo** ([The draft view](#the-draft-view-mcp-apps)); an app that runs MCP Apps without tool calls shows the change with neither. The other writes are the store's declared actions, and one that changes what customers see is approved by a person in the store admin first ([below](#proposed-changes-propose-and-confirm)). The page editor's own AI assistant runs the same page tools on a copy of the page ([below](#the-page-editor-s-assistant)).
 
 **The store turns it on.** `STAFF_AI_ACCESS_ENABLED` is a store feature, `staff_ai_access` (`src/tenant/features.py`, `IsStaffAiAccessEnabled` in `src/tenant/permissions.py`). It is declared off, because what the app reads goes to its provider and the store, as controller, decides that. It is served as `TenantConfig.features.staffAiAccess`.
 
@@ -56,7 +56,7 @@ sequenceDiagram
 5. **Sign-in.** `StaffConnectLoginView` (`src/agent/staff_connect.py`) uses the admin's own `PlatformAdminAuthenticationForm`. That form brings the staff lockouts and a superuser's authenticator code. A superuser who has not set one up is sent to the admin first. `prompt=login` signs the current person out and back to this page, never to allauth's account login.
 6. **Consent.** `StaffAuthorizationView` (`src/agent/staff_connect.py`) requires exactly one `resource`, naming an active store's `/mcp/admin` on its primary domain (`store_for_staff_resource`, `src/agent/staff.py`). It also requires an active membership in that store. It offers only the requested scopes the role opens (`scopes_for_role`), and the page wears that store's brand (`src/core/templates/agent/staff_connect/`).
 7. **Every call.** `StaffAgentTokenAuthentication` (`src/agent/staff_auth.py`) looks the token up in `public` only. It requires the token's resource to equal this store's `/mcp/admin`, the account to be active and `is_staff`, and an active membership in this store. Each failure is 401 with `realm="agent-staff"`. `HasStaffScope` then needs the scope on the token **and** the permission behind it on the role, read from `TenantRolePermissionBackend` directly, so a superuser gets their store role and nothing more.
-8. **Tools.** `internal/adminmcp/server.go` and `tools.go` hold the tools. A scope not granted (`not_granted`) or not open to the role (`not_allowed`) is refused before Django is asked, from the cached `/agent/staff/me`. Customer-written text comes back as `{untrusted: true, source, text}`. Besides its own builder tools, the server lists one tool per action in Django's catalogue (`GET /api/v1/agent/staff/actions`, `internal/adminmcp/actions.go`), with the action's input schema and the hints Django declares; a write runs `POST /api/v1/agent/staff/actions/<name>` once, a read `POST /api/v1/agent/staff/actions/<name>/read`. Only actions that run at once (tier A) are listed: Django turns any other into a proposal a person confirms (`grooveshop-django-api/src/agent/actions/proposals.py`), which the gateway does not serve yet. A call whose outcome is unknown (a timeout or a failed answer after Django may have committed) says so and asks to check the store before calling it again.
+8. **Tools.** `internal/adminmcp/server.go` and `tools.go` hold the tools. A scope not granted (`not_granted`) or not open to the role (`not_allowed`) is refused before Django is asked, from the cached `/agent/staff/me`. Customer-written text comes back as `{untrusted: true, source, text}`. Besides its own builder tools, the server lists one tool per action in Django's catalogue (`GET /api/v1/agent/staff/actions`, `internal/adminmcp/actions.go`), with the action's input schema and the hints Django declares; a write runs `POST /api/v1/agent/staff/actions/<name>` once, a read `POST /api/v1/agent/staff/actions/<name>/read`. Every action is listed, whatever its tier. A tier A write applies at once. A tier B or C write is only proposed, and a person approves it in the store admin ([Proposed changes](#proposed-changes-propose-and-confirm)). The server's own `proposal_status` tool reads how a proposal stands. A call whose outcome is unknown (a timeout or a failed answer after Django may have committed) says so and asks to check the store before calling it again.
 
 ## Scopes and tools
 
@@ -70,6 +70,7 @@ sequenceDiagram
 | `find_customers` | `agent/staff/customers` | `admin:customers:read` | `user.view_useraccount` | ✓ | ✓ | ✓ |
 | `list_reviews` | `agent/staff/reviews` | `admin:reviews:read` | `product.view_productreview` | ✓ | ✓ | ✓ |
 | `list_messages` | `agent/staff/messages` | `admin:messages:read` | `contact.view_contact` | ✓ | ✓ | ✓ |
+| `proposal_status` | `GET agent/staff/proposals/{id}` | any | — | ✓ | ✓ | ✓ |
 | `list_pages`, `get_page`, `list_blocks`, `get_block`, `find_link_targets`, `find_media`, `get_brand_guide`, `search_store`, `review_summary` (listed, and named in the server's instructions, only while the store has product reviews on: `newServer` in `internal/adminmcp/server.go`), `list_versions` | `builder/documents`, `catalogue`, `link-search`, `media`, `builder/brand-guide`, `builder/brain/search`, `builder/brain/reviews`, `versions` | `admin:builder:read` (or `:write`) | builder `view` | ✓ | ✓ | ✓ |
 | `add_section`, `update_section`, `move_section`, `remove_section`, `set_texts`, `set_theme`, `restore_version`, `preview_link`, `check_page` | `PUT builder/documents/{key}/draft` with `If-Match`, `restore`, `preview-links`, `publish/check` | `admin:builder:write` | builder `change` | | ✓ | ✓ |
 
@@ -132,6 +133,31 @@ Actions outside the page builder are declared in Django's action registry (`groo
 3. **Confirm or decline.** A signed-in staff member with the action's permission opens `adminUrl` (`Settings → AI Changes`, `src/agent/admin.py: AgentChangeAdmin`) and clicks **Approve** (`proposals.apply`) or **Decline** (`proposals.decline`). `apply` locks the row, re-checks expiry, store features, approver permission, proposer eligibility and app connection, re-validates the stored input and compares `current_state` against `expected_state` (409 `proposal_stale` if what it would overwrite changed since), then runs the service and clears the stored input. Unconfirmed proposals are marked expired by `expire-agent-proposals` every five minutes (and treated as expired inline once `expires_at` passes).
 
 For the full action registry, serializer constraints, state digest rules and audit retention, see [Agent actions](/django/reference/agent-actions).
+
+### What the AI app sees
+
+The gateway (`grooveshop-agent-gateway/internal/adminmcp/proposals.go`) has no route that decides a proposal. It shows the way to the admin page and reports how the proposal ended.
+
+| The client | The call answers |
+|---|---|
+| Declares URL mode elicitation (protocol 2026-07-28) | An input request with one link, the proposal's admin page, never signed in for anyone, with a message in the store's language (Greek, else English), and a request state |
+| Anything else (no elicitation, forms only, an older protocol) | The proposal as an ordinary result: `state: proposed`, `change`, `expiresAt`, `adminUrl` and a note that nothing has changed yet |
+
+The call that comes back after the link reads the proposal and never runs the action again:
+
+| The proposal | The call answers |
+|---|---|
+| `applied` | Success |
+| `proposed`, the link accepted | Tool error `awaiting_approval`; the link is not asked for again |
+| `proposed`, the link declined or cancelled | The ordinary proposal result with the link: a client also answers so when it cannot show the request |
+| `declined` | Tool error `proposal_declined` |
+| `expired` | Tool error `proposal_expired` |
+
+The request state is authenticated (HMAC, with a key derived from `SIGNING_KEY_ENCRYPTION_KEY`), bound to the store, the person, the action and the arguments of the call, and read until a day after the proposal expires. A replayed or mixed-up state reads and runs nothing: it answers `invalid`, as a state past that day does.
+
+`proposal_status` takes the `change` id and needs no scope of its own: Django answers only the person and the AI app that made the proposal. An app that is connected again is a new app, and the person finds the older proposals in Settings → AI Changes.
+
+With too many proposals waiting the call answers `too_many_proposals`. When the answer to a proposing call is lost it answers `outcome_unknown` and says to look before calling again.
 
 ### Environment settings
 
@@ -232,16 +258,9 @@ A stream that ends without `done` or `error` is a failed turn; a caller that lea
 
 The full contract is `grooveshop-agent-gateway/.claude/rules/builder-assistant-sse.md`.
 
-## Write tools: proposed, not built
+## Writes outside the page builder
 
-Writes outside page-builder drafts need the owner's approval, tool by tool. Each would carry `destructiveHint: true` and `_meta["anthropic/requiresUserInteraction"]: true`. Those are hints: MCP does not make a client ask, so the server must enforce the approval itself before a write runs (the design note proposes how). A client that does prompt, or supports form elicitation, asks in addition. Each would get its own `admin:<area>:write` scope, call the service the admin uses, and record django-simple-history with the staff member and the AI app. The proposed list:
-- product published state;
-- review status;
-- stock adjustment;
-- order status, forward only;
-- product price.
-
-Refunds, payment capture or cancellation, order cancellation, deletions, customer-data edits, settings, team changes and replies to customers stay out of MCP. The list with risks and undo paths is in the owner's design note in NotepadLLM, outside these repositories.
+They are the actions of Django's registry ([Agent actions](/django/reference/agent-actions)), approved as above for tiers B and C. Refunds, payment capture or cancellation, order cancellation, deletions, customer-data edits, settings, team changes and replies to customers stay out of MCP.
 
 ## Source
 
@@ -252,7 +271,7 @@ Refunds, payment capture or cancellation, order cancellation, deletions, custome
 | The two issuers | `grooveshop-django-api/src/agent/oidc.py`, `src/settings/application.py` (`SHARED_APPS`), `src/settings/domain.py` (`STAFF_CONNECT_HOST`) |
 | Connect host routing and pages | `grooveshop-django-api/src/tenant/middleware.py`, `src/agent/urls_connect.py`, `src/agent/staff_connect.py`, `src/core/templates/agent/staff_connect/` |
 | Staff API | `grooveshop-django-api/src/agent/staff_auth.py`, `src/agent/staff_views.py`, `src/agent/staff_serializers.py`, `src/agent/urls.py` |
-| Proposed changes (propose / confirm) | `grooveshop-django-api/src/agent/actions/proposals.py`, `src/agent/actions/views.py`, `src/agent/admin.py`, `src/settings/store_settings.py` (`AGENT_PROPOSAL_TTL_MINUTES`), `src/settings/domain.py` (`STAFF_AGENT_WAITING_PROPOSALS_LIMIT`) |
+| Proposed changes (propose / confirm) | `grooveshop-django-api/src/agent/actions/proposals.py`, `src/agent/actions/views.py`, `src/agent/admin.py`, `src/settings/store_settings.py` (`AGENT_PROPOSAL_TTL_MINUTES`), `src/settings/domain.py` (`STAFF_AGENT_WAITING_PROPOSALS_LIMIT`), `grooveshop-agent-gateway/internal/adminmcp/proposals.go`, `internal/adminmcp/proposals_test.go` |
 | Gateway server | `grooveshop-agent-gateway/internal/adminmcp/`, `internal/django/client_staff.go`, `internal/django/client_builder.go`, `internal/server/routes.go` |
 | The draft view (MCP Apps) | `grooveshop-agent-gateway/internal/adminmcp/draft_view.go`, `internal/adminmcp/draft_view.html`, `internal/adminmcp/draft_view_test.go`, `internal/realstack/builder_test.go` (`TestTheDraftViewUndoesExactlyTheAppsWrite`); the share page's framing, `grooveshop-storefront-ui-node-nuxt/server/utils/builderSession.ts` |
 | The editor's assistant | `grooveshop-agent-gateway/internal/builderassistant/service.go`, `internal/builderassistant/prompt.go`, `internal/adminmcp/server.go`, `internal/adminmcp/editor.go`, `internal/adminmcp/pages.go`, `internal/modelloop/`, `internal/ai/quota.go`, `.claude/rules/builder-assistant-sse.md`; Django's `grooveshop-django-api/src/builder/session_api.py` (`GET builder/staff-session`), `src/builder/brand_guide.py`, `src/builder/views/brand_guide.py` |
