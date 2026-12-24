@@ -70,7 +70,6 @@ sequenceDiagram
 | `find_customers` | `agent/staff/customers` | `admin:customers:read` | `user.view_useraccount` | ✓ | ✓ | ✓ |
 | `list_reviews` | `agent/staff/reviews` | `admin:reviews:read` | `product.view_productreview` | ✓ | ✓ | ✓ |
 | `list_messages` | `agent/staff/messages` | `admin:messages:read` | `contact.view_contact` | ✓ | ✓ | ✓ |
-
 | `list_pages`, `get_page`, `list_blocks`, `get_block`, `find_link_targets`, `find_media`, `get_brand_guide`, `search_store`, `review_summary` (listed, and named in the server's instructions, only while the store has product reviews on: `newServer` in `internal/adminmcp/server.go`), `list_versions` | `builder/documents`, `catalogue`, `link-search`, `media`, `builder/brand-guide`, `builder/brain/search`, `builder/brain/reviews`, `versions` | `admin:builder:read` (or `:write`) | builder `view` | ✓ | ✓ | ✓ |
 | `add_section`, `update_section`, `move_section`, `remove_section`, `set_texts`, `set_theme`, `restore_version`, `preview_link`, `check_page` | `PUT builder/documents/{key}/draft` with `If-Match`, `restore`, `preview-links`, `publish/check` | `admin:builder:write` | builder `change` | | ✓ | ✓ |
 

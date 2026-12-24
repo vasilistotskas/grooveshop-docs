@@ -20,7 +20,7 @@ The list opens on the reviews waiting for approval. The number next to **Reviews
 | **Rating** | Stars out of 5, e.g. `4.5/5`. |
 | **Comment** | The start of the comment. |
 | **Status** | **Waiting for approval**, **Approved** or **Rejected**. |
-| **Verified purchase** | The customer has an order with this product in status **Completed**. |
+| **Verified purchase** | The customer has an order with this product that is **Completed**, or **Delivered** and paid on delivery (cash to the courier or card at the door). |
 
 Search finds reviews by the customer's email or username. The **Status** filter also has an **All** option.
 
