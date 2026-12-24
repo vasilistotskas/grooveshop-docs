@@ -1,6 +1,6 @@
 ---
 title: Gift cards
-description: "Issuing and sending a gift card, correcting a balance, blocking a card, a lost code, how shoppers pay with a card, refunds and expiry."
+description: "Issuing and sending a gift card, correcting a balance, blocking a card, a lost code, how shoppers pay with a card, refunds, withdrawals and expiry."
 ---
 
 # Gift cards
@@ -68,6 +68,23 @@ The correction is recorded as an **Adjust** movement with your name. Movements a
 
 1. Search by the recipient's or the account's email.
 2. Open the card, check the **Recipient Email** and click **Resend delivery email**.
+
+### A buyer withdraws from a card purchase
+
+Buying a gift card is a distance contract, so the buyer has a right of withdrawal and uses your store's withdrawal form, as for an order. The period is at least 14 days from the day they paid, or your `RETURN_WINDOW_DAYS` if that was longer on that day; a last day on a Saturday, Sunday or Greek public holiday runs to the end of the next working day. Only the buyer can withdraw, never the recipient: a guest with the purchase number and their email, and a purchase made from an account only from that account. Once nothing is left to refund, there is nothing to withdraw.
+
+As soon as the statement is sent, the card is blocked, so it cannot be spent while you refund it. The statement pays nothing back by itself.
+
+1. Open <span class="sidebar-path">Marketing → Gift Cards → Gift card withdrawals</span> and the statement.
+2. Read **Still to refund**: the price less what was used on orders, and less what was already refunded or removed by staff.
+3. Refund that amount from your Viva Wallet or Stripe account. The statement then changes to **Refunded** by itself.
+
+- **Paid back another way?** Click **Mark as refunded**. It pays nothing and empties the card. Do not use it for a refund made in your provider's account: that one counts twice.
+- **The statement does not count?** Click **Reject** and write why. The card can be used again, and its expiry moves on by the time it was blocked. The buyer is not emailed: tell them yourself. You cannot reject once money has been paid back for it.
+- **Payment in dispute.** While **Payment dispute** shows an open dispute, do not pay the buyer: their bank may return the same money.
+- **The recipient returns goods paid with the card.** The value goes back on the blocked card and is added to what you owe the buyer. A closed statement opens again, and you get the email again.
+- While a statement is waiting, the card cannot be switched on again and its balance cannot be adjusted.
+- The buyer gets an email that the statement arrived, and your team gets one too. All this works also while gift cards are switched off.
 
 ## Things to know
 
