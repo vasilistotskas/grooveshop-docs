@@ -96,7 +96,7 @@ is where it is.
 |---|---|
 | `GrooveShopLoggedErrors` | Any ERROR, CRITICAL or FATAL line in `grooveshop` in 10 minutes, by container |
 | `GrooveShopResponseContractBroken` | Any storefront `validation:response` line in 5 minutes, production or staging |
-| `GrooveShopFeatureGateRefused` | `feature_gate:refused` lines in 10 minutes, by store and route. One is enough when the caller is the agent gateway or the storefront, when no proof of our Cloudflare reached Django (`log.edge` false: always so on staging) or when the line has no `log.caller`; any other caller pages only from 3 distinct clients, so a scanner walking switched-off routes does not |
+| `GrooveShopFeatureGateRefused` | `feature_gate:refused` lines in 10 minutes, by store and route. One is enough when the caller is the agent gateway or the storefront, when no proof of our Cloudflare reached Django (`log.edge` false: always so on staging) or when the line has no `log.caller`; any other caller pages only from 3 distinct clients, so a scanner that walks switched-off routes through Cloudflare does not. An alert with `log.edge` false and no client of ours means that someone reached Django past Cloudflare |
 | `GrooveShopApiServerErrorCode` | Three or more 5xx with the same `log.code` on the same `log.route` in 10 minutes (`none` when Django's own 500 page answered) |
 | `GrooveShopCheckoutFlowFailing` | Two or more of one flow-breaking checkout or payment code (provider and verification failures, unserved payment methods, refused order bodies, broken stock reservations) per store and route in 30 minutes |
 | `GrooveShopAcsTrackingRejected` | ACS answering HTTP 406 to 10% or more of the tracking polls over 6 hours, with at least 10 rejections |
