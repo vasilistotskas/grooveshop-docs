@@ -53,7 +53,13 @@ Tick **Featured**, in the list (then click **Save**) or inside the post. A featu
 In the store each question is a bar; the answer opens when the reader taps it.
 
 ### Add a video
-Choose **Insert → Media** in the **Body** and paste a YouTube or Vimeo link. Video files and other platforms are not accepted. On the store a video shows as a play button, with the video's picture for YouTube: the player loads only when the visitor clicks it, so the page opens fast and the visitor's browser contacts YouTube or Vimeo only then.
+Choose **Insert → Media** in the **Body** and paste a YouTube or Vimeo link. Video files and other platforms are not accepted. On the store a video shows as a play button, with the video's picture for YouTube: nothing from YouTube or Vimeo loads before the visitor clicks it, so the page opens fast and the visitor's browser contacts them only then.
+
+A YouTube video follows YouTube's rules, wherever it is in your texts (articles, products, pages, page builder sections):
+
+- A video that YouTube says is **made for children** is not played in the page: clicking it opens it on YouTube in a new tab, and a line under it says so. The same happens to one YouTube has told the store nothing about (a video you have just added, until the store has asked about it, or a private or removed one) and to a playlist. The page builder's editor, and only the editor, also says why a video opens on YouTube.
+- Every other video plays in the page, with a line under it linking YouTube's Terms of Service and Google's Privacy Policy.
+- The list of recipients that your privacy policy fills in by itself names **Google (YouTube)** while any of your texts has a YouTube video, and the platform's terms of use have a paragraph on YouTube videos. If your policy or terms are your own text without these, add them yourself: see [Review a legal text update](/admin/content/pages#review-a-legal-text-update-from-the-platform).
 
 An article with a YouTube video tells search engines the video's title, length and picture by itself, shortly after you save (not for a private video, a live broadcast or premiere that has not ended, or a video that may not be played on other sites). It helps them understand the page and does not secure a place in video results.
 

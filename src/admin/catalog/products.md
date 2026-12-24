@@ -53,7 +53,7 @@ The very first save of a new product is not recorded there; later changes are.
 ### Make a similar product
 1. In the list, click **Duplicate as draft** on the product's row.
 2. An inactive copy opens with stock 0. It has no name, description, images, attributes or tags.
-3. The price, discount, VAT, weight, category, brand and variant group **are copied**. Check them.
+3. The price, discount, VAT, weight, category, brand, manufacturer and variant group **are copied**. Check them.
 4. Fill in the copy and activate it when it is ready.
 
 ### Take a product off the store
@@ -109,6 +109,7 @@ Select products and choose **Export selected to CSV** (for Excel) or **Export se
 |---|---|
 | **Product Information** | Category, variant group, brand, **GTIN**, **MPN**, the no-identifiers box, **Active**, name, **Feed title** and description per language. The SKU is filled in automatically. |
 | **Pricing & Inventory** | Price, discount, VAT, stock, weight and **Low Stock Threshold**. Also, read-only, **Effective Price**, **Prior Price** and **Reduction Started At** (see below). The **Owner** also sees **Cost price** here (see below). |
+| **Product Safety** | **Manufacturer** (empty uses the brand's) and **Warnings and safety information** per language. See [Manufacturers and product safety](/admin/catalog/manufacturers). |
 | **Loyalty Points** | **Points Coefficient** (multiplies the points the product earns; 0 = none) and **Bonus Points** (fixed points per purchase). |
 | **Customer Alerts** | **Price-drop Alerts Enabled**: tick it so customers can ask for an email when the price drops. Off by default. |
 | **Stock Audit** | How many units customers are holding at checkout right now, how many remain available, and the **Open full stock history chart** link. |
@@ -141,6 +142,7 @@ Only the **Owner** role sees **Cost price**, under **Price** on the **Pricing & 
   - A change to a shipping rate, to the product's price, weight or size, or to a promotion updates the line within a few minutes.
 - **What hides a product from customers**: only **Active** turned off, or deletion. An out-of-stock product still shows.
 - **Languages**: where the name or description is missing in a language, the store shows the store's default language instead.
+- **Videos in the description**: a YouTube video plays as described under [Add a video](/admin/content/blog/posts#add-a-video).
 - **Search**: customers find a product in the store's search by its codes (**SKU**, **GTIN**, **MPN**), its name, brand, category, description and attributes. A code matches only when typed exactly, so a barcode with one wrong digit never matches another product's code; the search may still find products whose name or description contains similar words. Saving a product updates the search shortly after. So do the bulk activate and deactivate actions, and renaming the product's brand, category or attributes.
 - **Cache**: a change you save to text, price, stock, images or attributes reaches the store on its own within seconds. Stock that moves with orders (sales, cancellations) can take a few minutes to show on the page; checkout always checks the real stock.
 - **Stock reservations**: while a customer completes a purchase, their units are held for a while. The length is the `STOCK_RESERVATION_TTL_MINUTES` setting under <span class="sidebar-path">Settings → Store Settings</span> (category **Orders & Checkout**), 30 minutes to start with.
@@ -152,6 +154,7 @@ Only the **Owner** role sees **Cost price**, under **Price** on the **Pricing & 
 
 - [Categories](/admin/catalog/categories)
 - [Brands](/admin/catalog/brands)
+- [Manufacturers and product safety](/admin/catalog/manufacturers)
 - [Attributes & values](/admin/catalog/attributes-and-values)
 - [Variant groups](/admin/catalog/variant-groups)
 - [Images](/admin/catalog/images)

@@ -156,6 +156,7 @@ Defaults are the values a new store starts with. Amounts are in euros.
 | `PRODUCT_REVIEWS_PURCHASE_REQUIRED` | Only someone who bought the product can review it. Off: any signed-in customer can. A buyer's review always carries the verified-purchase badge. Switch it off if you want more reviews early on. | on |
 | `ACCOUNT_REVIEWS_ENABLED` | The "My reviews" page in the customer's account. Does not affect reviews on product pages. | on |
 | `BLOG_COMMENTS_ENABLED` | Comments and likes under blog posts. | on |
+| `BLOG_COMMENTS_MODERATION_ENABLED` | New comments and replies wait for your approval before readers see them, and so does an approved comment the customer changes. See [Comments](/admin/content/blog/comments#approve-comments-before-they-show). | off |
 | `BLOG_COVER_CROP_POSITION` | Which part of a blog post's image stays when it is cut to fit: `attention` (the part that draws the eye), `center` (the middle) or `entropy` (the part with the most detail). Applies to every post. It can take a few minutes to show; clear **Storefront pages** on the [Cache](/admin/settings/cache) page to see it at once. | `attention` |
 | `BLOG_FAQ_FIRST_OPEN_ENABLED` | In a blog article, the first answer of the first FAQ block is open when the page loads. The other answers stay closed. | off |
 | `NEWS_SITEMAP_ENABLED` | Gives Google News its own list of the articles published in the last two days, at `/news-sitemap.xml`. It works only while the blog is on. Turn it on only if you publish news often, then submit that address in Google Search Console. After two days without a new article the list is empty, and Search Console may warn that it is; that is expected. The publication name in it is your store's name, which must be the name Google News shows for you. | off |
@@ -188,12 +189,12 @@ Fill in the business details **before the first receipt**. They are printed on e
 | `MYDATA_ENABLED` | The platform itself issues your retail receipts to AADE's myDATA. Off: you issue them in your own fiscal device or with your provider. | off |
 | `MYDATA_FHM_EXEMPTION_GROUND` | The legal ground of your exemption from a fiscal device, as your accountant confirmed it. While it is empty, no receipt is issued. | empty |
 | `MYDATA_AUTO_SUBMIT` | The receipt is issued by itself when the order ships (for a courier or locker order, before the courier collects the parcel), and the credit document when money is refunded. | off |
-| `MYDATA_ENVIRONMENT` | `dev` for testing (not tax documents) or `prod` for real receipts. | dev |
+| `MYDATA_ENVIRONMENT` | `dev` for testing (not tax documents) or `prod` for real receipts. With `MYDATA_ENABLED` on, any other value means the platform issues no receipt, and platform staff see a red alert on their Dashboard until it is corrected. | dev |
 | `MYDATA_INVOICE_SERIES_PREFIX`, `MYDATA_CREDIT_SERIES_PREFIX` | The series prefix for receipts and credit documents. | GRVP, GRVC |
 | `MYDATA_ISSUER_BRANCH` | Your AADE branch code; 0 is the head office. | 0 |
 | `MYDATA_GIFT_CARD_PAYMENT_TYPE` | How an amount paid by gift card is declared to AADE: 3 cash, 5 on credit. | 3 |
 | `MYDATA_LOADING_STREET`, `MYDATA_LOADING_NUMBER`, `MYDATA_LOADING_POSTAL_CODE`, `MYDATA_LOADING_CITY` | The dispatch point settings (street, number, postcode, city): the street, the number, the postcode (a Greek one) and the city of the place your parcels leave from. Fill in all four: then a courier or locker order's receipt is issued before the courier collects the parcel and declares the movement of the goods. Until then it is issued when the order ships, without it. The **Open the dispatch point settings** link on the Dashboard alert leads to them. | empty |
-| `MYDATA_REQUEST_TIMEOUT_SECONDS` | How many seconds the store waits for AADE to answer. Leave it as it is. | 30 |
+| `MYDATA_REQUEST_TIMEOUT_SECONDS` | How many seconds the store waits for AADE to answer, from 1 to 120. Leave it as it is. With `MYDATA_ENABLED` on, a value outside that range means the platform issues no receipt, and platform staff see a red alert on their Dashboard until it is corrected. | 30 |
 
 Set the myDATA settings together with your accountant. See [Receipts](/admin/sales/receipts), and [Receipts for courier and locker orders](/admin/sales/movement-receipts) for the dispatch point.
 
