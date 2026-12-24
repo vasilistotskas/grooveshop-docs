@@ -302,7 +302,7 @@ What does not show:
 | **Loyalty programme** | **Main button**, **Second button** | Empty **Label** uses “Join free” and “How it works”; empty **Link** leads to the sign-up page and the loyalty programme page. Each setting replaces only its own default. |
 | **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the button inside the closing card) | Both need **Label** and **Link** to draw a button. The **Closing card button**'s **Link** also makes the whole closing card a link, even without a **Label** and so with no button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
 
-The **Search** section holds its **Search field** as a part, and the **Questions and answers** section its **Contact link** (the link to the contact page in the line under the heading). In a store whose design has a **Contact** section, that section's **Main button** is a part. Click a part in the outline or on the preview. The **Search field** has one setting, the question inside the field. The **Contact link** and the **Main button** have **Label**, **Link**, **Colour**, **Style**, **Size** and **Icon**. **Hide from shoppers** takes a part away. Hiding the **Contact link** hides the whole line it ends ("Can't find it? Contact us."), including the mention of the shopping assistant. The line is not shown while the section has its own **Subheading**, as before. Pages saved before keep their search field and links as they were.
+The **Search** section holds its **Search field** as a part, and the **Questions and answers** section its **Contact link** (the link to the contact page in the line under the heading). The **Contact** section's **Main button** is a part too. Click a part in the outline or on the preview. The **Search field** has one setting, the question inside the field. The **Contact link** and the **Main button** have **Label**, **Link**, **Colour**, **Style**, **Size** and **Icon**. **Hide from shoppers** takes a part away. Hiding the **Contact link** hides the whole line it ends ("Can't find it? Contact us."), including the mention of the shopping assistant. The line is not shown while the section has its own **Subheading**, as before. Pages saved before keep their search field and links as they were.
 
 - **Default** keeps the section's own button look. Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** also drops the look's own touches, such as an arrow.
 - **Hide from shoppers**, above a button's settings, takes the button away (on **Loyalty programme**, even when its fields are empty). A button part cannot be moved or removed.
@@ -384,6 +384,18 @@ The section draws nothing when the newsletter is switched off or when the chosen
 Both layouts take an **Eyebrow**, a **Title** and a **Subheading**, and end in a **See all button** (see [The "see all" button of a list](#the-see-all-button-of-a-list)). With **Layout** set to **Tiles**, write `{count}` in its **Label** and it shows how many articles the listed categories hold between them, for example “All {count} articles”. The number follows your blog, with nothing to publish. This works in every style. Under **What it lists** you set **How many** categories. The section disappears when the blog has no categories, and with the blog switched off.
 
 **Style** takes **Bold** for the **Tiles** layout: see [Give a section the bold look](#give-a-section-the-bold-look). The sliding row of categories keeps its usual look whatever **Style** says. In the **Bold** style the tiles keep the icon beside the name at every width, and a desk shows as many columns as fit. On a phone the **Bold** tiles show no button.
+
+## Show a quote, your partners or your contact details
+
+Three sections say who you are:
+
+| Section | What it shows | Background when left on **Default** |
+|---|---|---|
+| **Pull quote** | A sentence in large italic type, with a **Text** above it and an **Attribution** under it. | Dark |
+| **Partners** | A small **Label** and the names of your partners or brands in a row. Add one **Partner** per name, with an **External link** if the name should lead somewhere. | Dark |
+| **Contact** | Your phone as a large headline with your email, address and opening hours, your own heading and text, and a button to the contact page. The details come from your store's settings; a detail you have not filled in is left out. | A tint of your primary colour |
+
+**Background** changes the colour behind a section. **Dark** uses your theme's dark colours, in light and in dark mode alike.
 
 ## Give a section the bold look
 
