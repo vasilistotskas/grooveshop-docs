@@ -136,6 +136,8 @@ key or an email with a platform operator. Only provenance is safe, which is
 why `IsPlatformSuperuser` honours `is_superuser` solely on stamped
 identities or on the public schema itself.
 
+**A team login counts only on staff surfaces.** On a store's API a platform identity (the admin session or a `StaffBearer` token) is taken up only by a view one of whose permission classes is `staff_only`, or by an action the view names in `staff_actions` (`grooveshop-django-api/src/tenant/membership.py`, `src/core/api/permissions.py`). Every other route takes the store's own customers: to it the team login is a visitor. A `StaffBearer` token is refused outright before that when it has no staff role in the store, or is a builder session outside the builder's routes (`src/tenant/api_tokens.py`). The Django admin is not ruled by this: it has its own check, a platform staff session with a staff role in the store (`src/admin/admin.py: MyAdminSite.has_permission`).
+
 ### Platform operators
 
 The control-plane API (`TenantAdminViewSet`) requires

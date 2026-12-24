@@ -164,7 +164,7 @@ coverage needs `-n0`:
 uv run pytest --cov=src --cov-report=term --cov-config=pyproject.toml -n0
 ```
 
-In CI the five shards upload raw data and the gate job combines them, so
+In CI the seven shards upload raw data and the gate job combines them, so
 no single shard is expected to reach the threshold on its own.
 
 ## CI (`.github/workflows/ci.yml`)
@@ -172,23 +172,24 @@ no single shard is expected to reach the threshold on its own.
 | Job | What it runs |
 |---|---|
 | Changes | whether a pull request touches anything but the ignored paths; a docs-only one skips the jobs that test code |
-| Already tested in its PR | on a push to `main`: `tested=true` when the pushed tree is exactly what a green pull_request run tested (`.github/scripts/tested_in_pr.sh`) |
+| Already tested in its PR | on a push to `main`: `tested=true` when a green pull_request run tested the merge of the PR head into the previous tip of `main` and the pushed tree is that merge's (`.github/scripts/tested_in_pr.sh`) |
 | Security Scan (Trivy) | filesystem scan; HIGH/CRITICAL fail |
 | Code Quality | `ruff format --check`, `ruff check`, `ty check`, OpenAPI schema validation, committed `schema.yml` matches the code |
 | Migration Check | migrates at the base commit (the release still serving), then the head's `makemigrations --check --dry-run`, `migration_preflight` and both django-tenants migration paths on top |
 | Test durations | writes the times the shards split from (below) |
-| Testing | five pytest-split shards, one xdist worker per runner vCPU, `--dist loadfile`, with coverage data upload |
+| Testing | seven pytest-split shards, one xdist worker per runner vCPU, `--dist loadfile`, with coverage data upload |
 | Testing (multi-tenant lane) | `uv run pytest tests_mt -n 0` |
 | Coverage Gate | combines the shards, enforces `fail_under` and merges the shards' test durations |
 | CI Gate | always reports, and is the one check branch protection requires |
 | Release | python-semantic-release on `main`; needs "Already tested in its PR" and Trivy to pass, and every other job to pass or, only when the push is already tested, to be skipped; the published release triggers `docker.yml` |
 
-A push to `main` is "already tested" when the PR branch was up to date
-with `main` at merge: the squash commit then carries the PR head's own
-tree, which the PR run passed. Code Quality, Migration Check, both test
-jobs and the Coverage Gate skip, and the release starts as soon as the
-Trivy scan passes, under a minute after the merge. Merging a branch that
-is behind `main` costs a full second run.
+A `pull_request` run tests GitHub's test merge of the head into `main`, not the head. A push to `main` is
+"already tested" when that merge was into the tip of `main` before the push, its tree is the pushed tree, and
+every job that tests code succeeded in the newest run of the head. The run names its test merge in the first step
+of its "Already tested in its PR" job; no artifact is read. Anything that cannot be proven runs in full: among
+others, something landed on `main` after the test merge was built (a release's version commit included), the push
+changes `.github/`, the run was re-run or comes from a fork. The whole rule is in `docs/ci.md` of the API
+repository.
 
 ### How the shards are balanced
 
@@ -207,7 +208,7 @@ refreshed by hand:
 The cuts move a little from run to run, so a test must not need something
 another file left behind on its shard (a Meilisearch index, for example). A test
 with no recorded time gets the average weight: it costs balance, never
-correctness. The measurements behind the median and the five shards are in
+correctness. The measurements behind the median and the seven shards are in
 [CI/CD](/django/reference/ci).
 
 ## Source

@@ -150,6 +150,14 @@ Only the **Owner** role sees **Cost price**, under **Price** on the **Pricing & 
 - **The two deletes differ.** **Delete** on the product's page keeps the record. Bulk delete from the list erases the product for good, with its reviews and images. Prefer deactivating.
 - The **History** button at the top right of the form shows who changed what and when.
 
+## The legal guarantee on the product page and at checkout
+
+On every product page, under the buy button, and on the payment step, above the order button, the shopper sees the line "Your legal guarantee: at least 2 years". One click opens the official notice of the European Union in the page's language, with its text and the link to Your Europe.
+
+The law asks for it since 27 September 2026 (Directive 2011/83/EU, Regulation (EU) 2025/1960). It cannot be turned off and its texts cannot be changed. Only a store without a cart, which takes no orders, does not show it.
+
+**If you give a guarantee of your own**, take care how you word it in a product's text or specifications. A bare "Guarantee: 1 year" reads as if one year were all, while the legal guarantee is at least 2 years. Write, for example, "Manufacturer's guarantee of 1 year, on top of the 2-year legal guarantee", where that is true.
+
 ## Related
 
 - [Categories](/admin/catalog/categories)

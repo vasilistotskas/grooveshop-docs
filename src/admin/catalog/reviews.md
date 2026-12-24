@@ -7,6 +7,8 @@ description: Approving and rejecting product reviews, what customers see, who ma
 
 Customers write reviews of your products. No review shows in the store until you approve it here.
 
+Once a product has a review, the store tells shoppers under its heading that you check every review before it shows, that the ones marked "Verified purchase" come from a customer who bought and received the product, and that the others are not confirmed. The text cannot be changed.
+
 <span class="sidebar-path">Catalog → Reviews</span>
 
 ## What you see
@@ -20,7 +22,7 @@ The list opens on the reviews waiting for approval. The number next to **Reviews
 | **Rating** | Stars out of 5, e.g. `4.5/5`. |
 | **Comment** | The start of the comment. |
 | **Status** | **Waiting for approval**, **Approved** or **Rejected**. |
-| **Verified purchase** | The customer has an order with this product in status **Completed**. |
+| **Verified purchase** | The customer has an order with this product that is **Completed**, or **Delivered** and paid on delivery (cash to the courier or card at the door). |
 
 Search finds reviews by the customer's email or username. The **Status** filter also has an **All** option.
 
