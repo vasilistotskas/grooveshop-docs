@@ -1,21 +1,21 @@
 ---
 title: Connect your AI app
-description: Ask Claude, ChatGPT or another AI app about your store's orders, sales, stock, customers, reviews and messages, and have it edit drafts of your pages, with the access your role gives you. It never publishes and never changes anything else.
+description: Ask Claude, ChatGPT or another AI app about your store's orders, sales, stock, customers, reviews and messages, and have it prepare drafts and propose changes, with the access your role gives you. What customers see or are told changes only once a person approves it.
 ---
 
 # Connect your AI app
 
 You and your team can connect your own AI app (Claude, ChatGPT and others that support connectors) to your store. You then ask it questions in plain words: "which orders are still waiting to ship?", "how did sales go last month compared to the month before?", "which products are about to run out?".
 
-The app **looks**, and the app of an Owner or Administrator can also **edit drafts of your pages**. It never publishes them: visitors see a change only once a person publishes it in the page builder. It cannot change an order, a price, stock or anything else in your store.
+The app **looks**, and it can also **prepare work for you**. What customers do not see yet, such as a draft post, it saves at once. What customers would see or be told about, it only **proposes**: nothing changes until a person approves it in the admin ([Changes the app proposes](#changes-the-app-proposes)). It never publishes a page or a post, never cancels or refunds an order and never deletes a page, a post, a product or an order.
 
 It is **off until your store turns it on**, because what the app reads goes to the company behind it.
 
 <span class="sidebar-path">Settings → Store Settings</span> → `STAFF_AI_ACCESS_ENABLED`
 
-## What the app can see
+## What the app can see and do
 
-Each person sees only what their [role](/admin/getting-started/roles-and-team) allows, and only the areas they approve when they connect:
+Each person sees and does only what their [role](/admin/getting-started/roles-and-team) allows, and only in the areas they approve when they connect:
 
 | Area | Staff | Admin | Owner |
 |---|---|---|---|
@@ -28,10 +28,13 @@ Each person sees only what their [role](/admin/getting-started/roles-and-team) a
 | Profit and costs, as in the **Profit** report | no | no | yes |
 | Your pages, their drafts, the store's brand voice and the media library | yes | yes | yes |
 | Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
+| Write and edit blog posts | yes | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
 
-Your AI app can work with the blog: it can list your posts (with their state: draft, scheduled or published) and read one, create a new post as a draft (texts in each language, category, tags and a cover image from the media library) and change a draft. It never publishes, and it cannot change a post that is already published or scheduled. You publish from the admin; a post can be published only with an author and a category, so you set them if the app did not. If you connected the app before 12 Dec 2026, disconnect it and connect it again once to allow the blog. This needs the blog turned on for your store.
+Your AI app can work with the blog: it can list your posts (with their state: draft, scheduled or published) and read one, create a new post as a draft (texts in each language, category, tags, level and a cover image from the media library) and change a draft. It can propose a change to a post that is already published or scheduled, and a person approves it. It never publishes: you do that from the admin, and a post can be published only with an author and a category, so you set them if the app did not. This needs the blog turned on for your store.
+
+If you connected the app before 12 Dec 2026, disconnect it and connect it again once, to allow the areas in this table.
 
 ## Edit your pages from the app
 
