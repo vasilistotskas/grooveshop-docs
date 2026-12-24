@@ -153,9 +153,9 @@ The call that comes back after the link reads the proposal and never runs the ac
 | `declined` | Tool error `proposal_declined` |
 | `expired` | Tool error `proposal_expired` |
 
-The request state is authenticated (HMAC, with a key derived from `SIGNING_KEY_ENCRYPTION_KEY`), bound to the store, the person, the action and the arguments of the call, and read until a day after the proposal expires. A replayed or mixed-up state reads and runs nothing: it answers `invalid`, as a state past that day does.
+The request state is authenticated (HMAC, with a key derived from `SIGNING_KEY_ENCRYPTION_KEY`), bound to the store, the person, the action and the arguments of the call, and read until a day after the proposal expires. Sent again with the same call, it only reads the proposal again; nothing runs. A state that was altered, was made for another call or is past that day reads nothing and answers `invalid`.
 
-`proposal_status` takes the `change` id and needs no scope of its own: Django answers only the person and the AI app that made the proposal. An app that is connected again is a new app, and the person finds the older proposals in Settings → AI Changes.
+`proposal_status` takes the `change` id and needs no scope of its own: Django answers only the person and the AI app that made the proposal. An app is told apart by its OAuth client, so one that comes back with a new registration cannot read the older proposals; the person finds them in Settings → AI Changes.
 
 With too many proposals waiting the call answers `too_many_proposals`. When the answer to a proposing call is lost it answers `outcome_unknown` and says to look before calling again.
 

@@ -43,8 +43,11 @@ release, and a dispatch must never overwrite the image production pins.
 In `grooveshop-django-api` and `grooveshop-storefront-ui-node-nuxt` a
 merge skips the tests on `main` when the pull request's run tested the merge of
 its head into the tip of `main` it landed on
-(`.github/scripts/tested_in_pr.sh`), so the release starts within a minute of
-the merge; otherwise `main` runs the full workflow first.
+(`.github/scripts/tested_in_pr.sh`), the merged tree is the tested one, the merge
+changes nothing under `.github/` and the pull request's newest run passed every
+job that tests code at its first attempt, from a branch of the repository itself.
+The release then starts within a minute of the merge; otherwise `main` runs the
+full workflow first ([CI](/django/testing)).
 
 Commit type decides the bump (`feat` minor, `fix`/`perf` patch). The image
 workflow triggers on the published release and lags the tag by several
