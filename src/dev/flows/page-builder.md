@@ -122,9 +122,8 @@ A section or block is a default-exported `defineBlock({...})` in
   link are optional: `useButtonElement` takes the text and destination the
   section computes (the listing, the sort's wording) for an empty part, and a
   hidden part draws nothing. `Band.vue`, `BandBold.vue` and
-  ekfyseosfyteias' `SectionHeader.vue` take the drawn button, keeping the
-  band's own look (`app/utils/bandButton.ts`) while the merchant chooses no
-  colour or style.
+  `BandMagazine.vue` take the drawn button, keeping the band's own look
+  (`app/utils/bandButton.ts`) while the merchant chooses no colour or style.
 - **The content bands' buttons** are static `button` parts too:
   - `cta_banner` (version 3 to 4): `buttonText`/`buttonLink` moved into
     `primaryButton` (`app/blocks/cta_banner.block.ts`).
@@ -142,12 +141,13 @@ A section or block is a default-exported `defineBlock({...})` in
     `text` (`app/blocks/features_grid.block.ts`). Its `limits.maxBlocks` rose
     from 12 to 14 because the two static parts count among its blocks alongside
     the twelve `feature_item` cards.
-  - Both the default components (`app/components/PageSection/CtaBanner.vue`,
-    `app/components/PageSection/FeaturesGrid.vue`,
-    `app/components/PageSection/LoyaltyHero.vue`) and the `ekfyseosfyteias`
-    variants (`app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`,
-    `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue`)
-    read each part through `useButtonElement` and mark it with `button.mark`.
+  - `app/components/PageSection/CtaBanner.vue`,
+    `app/components/PageSection/FeaturesGrid.vue` and
+    `app/components/PageSection/LoyaltyHero.vue` read each part through
+    `useButtonElement` and mark it with `button.mark`. The magazine look of
+    the first two draws the same parts (`CtaBanner.vue` on
+    `PageSection/BandMagazine`, `FeaturesGrid.vue` through
+    `PageSection/FeaturesGridMagazine`).
 - **The search band's field and the contact links** are static parts too:
   `search_bar` (version 1 to 2, `app/blocks/search_bar.block.ts`) makes a
   `search` part (`search@1`), `faq` (2 to 3, `app/blocks/faq.block.ts`) a
@@ -188,10 +188,10 @@ A section or block is a default-exported `defineBlock({...})` in
     7 (four `stat` children plus the three static parts). Its
     `editor.partSettings.image` restricts the slot to `['image',
     'mobileImage', 'decorative']` because the banner never draws a linked
-    picture. Both `app/components/PageSection/HeroBanner.vue` and
-    `app/components/PageSection/variants/ekfyseosfyteias/Hero.vue`
-    (`designSettings.ekfyseosfyteias` lists the three slots) read the parts
-    through `useImageElement` and `useButtonElement`.
+    picture. `app/components/PageSection/HeroBanner.vue` reads the parts
+    through `useImageElement` and `useButtonElement`, and so does
+    `app/components/PageSection/HeroBannerLayout.vue`, which draws the
+    block's `layout` values (`ring`, `card`, `type`).
   - `hero_slide` (version 3 to 4, `app/blocks/hero_slide.block.ts`): the
     **first static parts inside a list child**. Each slide of `hero_carousel`
     (`children.maxDepth: 2` in `app/blocks/hero_carousel.block.ts`: slides at
@@ -210,13 +210,11 @@ A section or block is a default-exported `defineBlock({...})` in
   `media_text` step 4 in Django's `src/builder/block_upgrades.py`.
   `limits.maxBlocks` is 12 (ten `bullet` and `spec_card` children plus the two
   static parts). Its `editor.partSettings.image` restricts the `image` slot to
-  `['image', 'decorative']`, since neither design draws a phone picture or a
-  picture link. Both `app/components/PageSection/MediaText.vue` and
-  `app/components/PageSection/variants/ekfyseosfyteias/MediaText.vue`
-  (`designSettings.ekfyseosfyteias` lists both slots) read the parts through
-  `useImageElement` and `useButtonElement` and mark them with `.mark`
-  (`ekfyseosfyteias` keeps its own ink link until the merchant chooses a colour,
-  style, size or icon).
+  `['image', 'decorative']`, since neither look draws a phone picture or a
+  picture link. `app/components/PageSection/MediaText.vue` reads the parts
+  through `useImageElement` and `useButtonElement` and marks them with
+  `.mark`; its magazine look reads them the same way
+  (`app/components/PageSection/MediaTextMagazine.vue`).
 - `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
   A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
   the node's static parts from its settings (`shared/builder/partUpgrades.ts:
@@ -294,7 +292,7 @@ sections and child blocks:
   when a picture shows on this device, `imagePartShown`). `cta_banner` (version
   5) and `hero_showcase` (version 4) declare it as `extras`, drawn by every
   design that draws them (in `hero_showcase` under the buttons, in `cta_banner`
-  under the copy, in the `ekfyseosfyteias` box too); a section whose only
+  under the copy, in the magazine look's box too); a section whose only
   content is its slot is a band.
 
 **Drawing an element.** `PageSection/Element`
@@ -500,8 +498,9 @@ delivery, shipping, returns and payment facts) as well as what is typed in.
   beside "category · reading time" and the title, each row one link at least
   92px tall) and from `sm` up the band is the swipe row or the grid as ever.
   The list sets `data-phone-layout="list"` on the `<ul>`, and it is off for a
-  `stacked` rail (the load-more band), so only the grid block offers it; the
-  `ekfyseosfyteias` variant of the grid ignores it.
+  `stacked` rail (the load-more band), so only the grid block offers it. The
+  magazine look's rail (`Blog/RailMagazine.vue`) takes the same setting: `list`
+  puts its cards one under the other instead of the swipe row.
 - **`blog_categories`** is at version 4: an optional `layout` (`tiles`; no key
   is the slider) and `subheading` beside its `title`, and its `seeAllButton`
   part; `upgradeBlogCategories` carries a version 1 node over, the version 2
@@ -1009,10 +1008,10 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cta_banner.block.ts`, `app/blocks/features_grid.block.ts`, `app/blocks/loyalty_hero.block.ts` | The content bands whose buttons are static `button` parts |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_banner.block.ts`, `app/blocks/hero_slide.block.ts`, `app/blocks/hero_carousel.block.ts` | The heroes whose buttons and picture are static parts, including `hero_slide` inside `hero_carousel` (`editor.partSettings`) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/media_text.block.ts` | `media_text`: picture and button as static parts (`editor.partSettings.image`) |
-| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/MediaText.vue`, `app/components/PageSection/variants/ekfyseosfyteias/MediaText.vue` | Default and `ekfyseosfyteias` `media_text` components reading their image and button parts through `useImageElement` and `useButtonElement` |
-| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/Hero.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (default and `ekfyseosfyteias`) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
-| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Default content-band components reading their button parts through `useButtonElement` |
-| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/variants/ekfyseosfyteias/CtaBanner.vue`, `app/components/PageSection/variants/ekfyseosfyteias/FeaturesGrid.vue` | `ekfyseosfyteias` content-band variants reading their button parts through `useButtonElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/MediaText.vue`, `app/components/PageSection/MediaTextMagazine.vue` | `media_text` in its usual and magazine looks, reading the image and button parts through `useImageElement` and `useButtonElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/HeroBannerLayout.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (over the picture, and its `ring`, `card` and `type` layouts) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Content-band components reading their button parts through `useButtonElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/BandMagazine.vue`, `app/components/PageSection/FeaturesGridMagazine.vue`, `app/components/PageSection/StoryTimelineMagazine.vue`, `app/components/Blog/RailMagazine.vue` | The magazine look (`look: 'magazine'`): its band, feature grid, timeline and post cards |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/search_bar.block.ts`, `app/blocks/faq.block.ts`, `app/blocks/contact_panel.block.ts` | The search band, the questions and the contact band, with their static parts |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/SearchBar.vue`, `app/components/PageSection/Faq.vue`, `app/components/PageSection/ContactPanel.vue` | The components that draw those parts |
 | `grooveshop-storefront-ui-node-nuxt/test/fixtures/builder/upgrade-cases.json` | The upgrade vectors both repositories run |
