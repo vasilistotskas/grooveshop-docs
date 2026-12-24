@@ -156,6 +156,8 @@ On every product page, under the buy button, and on the payment step, above the 
 
 The law asks for it since 27 September 2026 (Directive 2011/83/EU, Regulation (EU) 2025/1960). It cannot be turned off and its texts cannot be changed. Only a store without a cart, which takes no orders, does not show it.
 
+**In the order confirmation email.** The "order received" or "payment confirmed" email also says that the goods are covered by the legal guarantee for at least two years, and has the official notice of the European Union attached as a PDF, in the email's language.
+
 **If you give a guarantee of your own**, take care how you word it in a product's text or specifications. A bare "Guarantee: 1 year" reads as if one year were all, while the legal guarantee is at least 2 years. Write, for example, "Manufacturer's guarantee of 1 year, on top of the 2-year legal guarantee", where that is true.
 
 ## Related
