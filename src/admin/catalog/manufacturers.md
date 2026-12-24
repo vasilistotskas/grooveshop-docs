@@ -27,7 +27,7 @@ One row per manufacturer, with its **Name**, the **Name of the responsible perso
 ### Add a manufacturer
 1. Click **Add**.
 2. Fill in **Name**, **Postal address** (street and number, postcode, city and country), and **Email**, **Web address** or both. The law asks for an address where they can be contacted, so a **Web address** should lead to a way of writing to them.
-3. If the manufacturer is established in the European Union, tick **The manufacturer is established in the European Union**. If not, leave it unticked and fill in, under **Responsible person in the European Union**, their **Name of the responsible person**, **Postal address of the responsible person**, and **Email of the responsible person**, **Web address of the responsible person** or both.
+3. If the manufacturer is established in the European Union, tick **The manufacturer is established in the European Union**. If not, leave it unticked and fill in, under **Responsible person in the European Union**, their **Name of the responsible person**, **Postal address of the responsible person**, and **Email of the responsible person**, **Web address of the responsible person** or both, again an address where they can be contacted.
 4. Save. The form does not save while something the law asks for is missing, and says what.
 
 ### When your store is the manufacturer
