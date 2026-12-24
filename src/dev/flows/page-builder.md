@@ -169,6 +169,15 @@ A section or block is a default-exported `defineBlock({...})` in
   (`app/utils/bandGround.ts`): `default`, `muted`, `ink` (the store theme's
   dark scheme) or `primary` (a tint of its primary colour). Each block's
   `surface` offers the three its component does not draw when it is left out.
+  `soft` (a wash of the primary colour) is the fifth ground, for the sections
+  that offer it. A design can give its bands grounds and an accent of its own
+  through optional tokens in its stylesheet: `--ds-band-ground`,
+  `--ds-band-primary`, `--ds-band-ink`, `--ds-band-card`, `--ds-band-accent`
+  and `--ds-on-band-accent`. `app/assets/css/tenants/ekfyseosfyteias.css` sets
+  them (its paper, dark greens, ink and apricot); a design that sets none is
+  painted with its page's tokens, and `app/assets/css/accessibility.css`
+  overrides them all in high contrast. They paint the bands only: the page
+  behind them, and a `muted` band in its plain look, keep `--ui-bg-muted`.
 - **The heroes' buttons, pictures and search** are static parts too:
   - `hero_showcase` (version 2 to 3, `app/blocks/hero_showcase.block.ts`):
     `/image`, `/mobileImage`, `/imageDecorative` and `/imageLink` moved into
