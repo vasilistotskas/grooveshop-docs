@@ -7,6 +7,8 @@ description: Approving and rejecting product reviews, what customers see, who ma
 
 Customers write reviews of your products. No review shows in the store until you approve it here.
 
+Once a product has a review, the store tells shoppers under its heading that you check every review before it shows, that the ones marked "Verified purchase" come from a customer who bought and received the product, and that the others are not confirmed. The text cannot be changed.
+
 <span class="sidebar-path">Catalog → Reviews</span>
 
 ## What you see
