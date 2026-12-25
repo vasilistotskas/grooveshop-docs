@@ -943,7 +943,7 @@ whose plan enables it, and Django still gates the data.
   redemption comes back with the refund that makes the order REFUNDED, or
   with a cancel. A card that needs value back before then gets a manual
   `ADJUST`.
-- **A refunded gift-card purchase left the card spendable.** Either the
+- **A refunded gift-card purchase left the card spendable.** The
   refunds so far are below the purchase amount (`refunded_amount` on the
   purchase says how much came back). Once they reach it every card of the
   purchase is voided; what was already spent stays spent, is recorded as
