@@ -55,7 +55,7 @@ These emails to the store go to the **Contact Email** and the **Owner Email** of
 |---|---|---|
 | Loyalty points past their validity expire. Time when Loyalty was off does not count. | every day 03:00 | `LOYALTY_POINTS_EXPIRATION_DAYS` (0; they never expire) |
 | A gift card's remaining balance expires on its expiry date. | every day 03:00 | `GIFT_CARD_VALIDITY_DAYS` (1825 days, that is 5 years from issue) |
-| A gift card whose delivery date came is sent, and so is a paid card that could not be sent earlier (gift cards were off, or its email failed). | every day 06:00 | — |
+| A gift card whose delivery date came is sent, and so is a paid card that could not be sent earlier (gift cards were off, or its email failed). Not one whose address has refused it three times in a row. | every day 06:00 | — |
 | A [newsletter campaign](/admin/customers/campaigns) larger than the day's limit goes on with the next subscribers. | every day after 10:00 | `NEWSLETTER_DAILY_LIMIT` (50 a day; 0 means no limit) |
 | The recipient of a gift card with a balance, who was sent the card, gets one reminder before it expires. | every day 06:00 | `GIFT_CARD_EXPIRY_REMINDER_DAYS` (30 days; 0 stops it) |
 | A customer whose order was delivered gets one email asking them to review the products they have not reviewed yet, unless they unsubscribed from marketing emails or refused them at checkout or sign-up. Never twice for the same order. | every day 12:00 | `REVIEW_REQUEST_DELAY_DAYS` (8 days after delivery; 0 stops it) |
@@ -121,6 +121,7 @@ Even with an email off, some of the work stays in **Needs attention** on the [Da
 | A payment arrived for an order already canceled, and you have to refund it. |
 | A refund through Stripe failed, although the customer had been told it went through. |
 | A gift card's payment was disputed, or was refunded or charged back after part of the card had been spent. |
+| A gift card did not reach its recipient, because the address refuses it. |
 | A newsletter campaign paused by itself before everybody got it. It says why and what to do. |
 | A payment does not match its order. The order is not marked paid. |
 | A review is waiting for approval. |
