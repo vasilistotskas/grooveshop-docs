@@ -51,7 +51,6 @@ Fill in **Minimum order value** on the group. Below that amount the customer's c
 ## Things to know
 
 - **How the wholesale price comes out.** Example: a product at €10.00 without VAT and 24% VAT, so €12.40 retail. With **Discount percent** 20%, the price without VAT becomes €8.00 and the customer pays €9.92. If the group has a fixed price of €7.50 for the product, that applies instead of the percentage, and the customer pays €9.30.
-- **To change your own prices from a file**, see [Export and import](/admin/catalog/export#import-from-a-file).
 - **Prices here are always without VAT.** The product's VAT is added at the end.
 - **A fixed price replaces the percentage**; it is never added to it.
 - **The product's retail discount is not added** on top of the wholesale price.

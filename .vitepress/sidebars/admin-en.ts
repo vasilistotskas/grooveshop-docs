@@ -38,7 +38,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
     text: 'Catalog',
     items: [
       { text: 'Products', link: '/admin/catalog/products' },
-      { text: 'Export and import', link: '/admin/catalog/export' },
+      { text: 'Export products', link: '/admin/catalog/export' },
       { text: 'Categories', link: '/admin/catalog/categories' },
       { text: 'Brands', link: '/admin/catalog/brands' },
       { text: 'Manufacturers', link: '/admin/catalog/manufacturers' },
