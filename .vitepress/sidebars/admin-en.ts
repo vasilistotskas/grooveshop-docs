@@ -39,6 +39,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Products', link: '/admin/catalog/products' },
       { text: 'Export and import', link: '/admin/catalog/export' },
+      { text: 'Move from WooCommerce', link: '/admin/catalog/woocommerce' },
       { text: 'Categories', link: '/admin/catalog/categories' },
       { text: 'Brands', link: '/admin/catalog/brands' },
       { text: 'Manufacturers', link: '/admin/catalog/manufacturers' },

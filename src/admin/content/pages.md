@@ -22,7 +22,7 @@ A page's form has:
 
 - **Content**: the **Title** and the **Body**, with one tab per language.
 - **Organization**: the **Slug** and **Is Published**.
-- **SEO** (collapsed): **Seo Title**, **Seo Description** and **Seo Keywords**, for search engines.
+- **SEO** (collapsed): **Seo Title**, **Seo Description** and **Seo Keywords**, for search engines. On the terms, privacy, cookies and returns pages an empty **Seo Description** shows the line under the page's title. If you change a rule in the text, for example the days to return, change the description you wrote too.
 
 ### The pages you start with
 
@@ -60,6 +60,8 @@ Within about ten seconds the page shows at `/return-policy` and at the bottom of
 4. Tick **Is Published** when it is ready and save.
 
 The page is added to the footer automatically. To put it in a menu as well, see [Page builder](/admin/content/page-builder).
+
+To put sections above or below all your texts, open **Text page** in the page editor: see [Offers, gift cards, your texts and the messages](/admin/content/page-builder#offers-gift-cards-your-texts-and-the-messages).
 
 ### Take a page down
 
