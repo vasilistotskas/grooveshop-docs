@@ -24,6 +24,8 @@ A topic is something a customer signs up to. For each topic you see:
 | **Requires Confirmation** | The subscriber gets an email and must click its link before the subscription is switched on. |
 | **Subscribers** | How many are active, out of how many in total. The total also counts people who never confirmed or who unsubscribed. |
 
+A topic's own page also shows its **Last campaign**: the last [newsletter campaign](/admin/customers/campaigns) sent to it, and when.
+
 **Default Subscription** does different things per category:
 
 | Category | What it does |
