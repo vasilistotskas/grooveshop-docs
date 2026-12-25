@@ -1028,13 +1028,15 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 
 ### 10. A page's working part
 
-The contact form, the feedback form, the withdrawal and the product itself are
-sections of their pages, each its page's **anchor**: a stored page holds it exactly once, at the
+The contact form, the feedback form, the withdrawal, the product itself, the
+list of products and the search results are sections of their pages, each its
+page's **anchor**: a stored page holds it exactly once, at the
 top level and shown. It can be moved among the page's sections and nothing else.
 
 **Declared once in the storefront.** `STATIC_LAYOUT_ROUTES`
 (`shared/utils/staticLayoutRoutes.ts`) names the anchor of `contact`,
-`feedback`, `withdrawal` and `product`; the block says the same with `anchorOf`
+`feedback`, `withdrawal`, `product`, `products`, `products-category` and
+`search`; the block says the same with `anchorOf`
 (`app/blocks/contact_form.block.ts` and its twins). The catalogue publishes
 `anchorOf` per block and `templateDefaults`: the document of each such page as a
 store that saved none has it (`standardPageDocument`,
@@ -1090,14 +1092,43 @@ builder route holds one answer per store and language for all of them.
   design's `StandardPage.vue` (`app/components/Storefront/Product/StandardPage.vue`,
   `app/components/variants/webside/Storefront/Product/StandardPage.vue`). Only a
   saved page loads the renderer and the section registry
-  (`app/components/Storefront/Product/SavedPage.vue`), about 8 kB of script more.
+  (`app/components/Storefront/SavedPage.vue`), about 8 kB of script more.
 - Each design's `product_main` file also exports the page body and the other
   sections, so a product page stays one lazy file.
 
-**One `h1` on a record's page.** A product's name or an article's title is the
-page's `h1` wherever the store's sections stand: the page calls
+**The pages that list products.** `products` and `products-category` share the
+anchor `product_listing`; `search` has `search_results`. The page loads and the
+anchor draws: the texts come from `useListingPage()`
+(`app/composables/useListingPage.ts`), the category from `useListingScope()`, the
+search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
+
+| Template | Address | `h1` | Search-engine copy | Rendered pages purged |
+|---|---|---|---|---|
+| `products` | `/products` | a hero above, else the list's title | the template's settings, else the design's texts | `/products` |
+| `products-category` | none (`record: 'category'`) | the category's name, always | the category's own | every category page (`RECORD_ROUTES`) |
+| `search` | `/search` | a hero above, else the search's title | none (`answersSearch`), `noindex` | never kept |
+
+- Each design keeps its page files (`app/components/Storefront/ProductsIndex.vue`,
+  `ProductsCategory.vue`, `SearchPage.vue` beside it, and webside's twins). They
+  draw through `app/components/Storefront/AnchoredPage.vue`: a page no store
+  saved is the trail and the anchor, with none of the script that draws sections;
+  a saved one is `app/components/Storefront/SavedPage.vue`, the product page's
+  too.
+- The sections are read beside the page's data and never with the category's id,
+  so one cached answer serves every category.
+- **Another page's anchor takes only itself away.** Only a broken document holds
+  one. It is drawn in an error boundary (`useIsPageAnchor`,
+  `app/composables/usePageAnchor.ts`) and fails there, because the page provides
+  nothing for it: it never lists the whole catalogue in place of a category.
+- `test/nuxt/components/Storefront/ListingTemplates.spec.ts` holds a page saved
+  unchanged to the markup of one never saved.
+
+**One `h1` on a page.** A product's or a category's name or an article's title is
+the page's `h1` wherever the store's sections stand: the page calls
 `provideRecordHeading`, and a hero there draws an `h2` (`useHeroHeading`, both in
-`app/composables/usePageSectionPlacement.ts`). A section below an anchor is
+`app/composables/usePageSectionPlacement.ts`). On any other page the first hero
+with a heading has the `h1` and the ones after it an `h2` (`headingSection`,
+`shared/pageSections.ts`). A section below an anchor is
 `below-content` (`app/utils/sectionPlacement.ts`), so a hero there does not fetch
 its picture ahead of the product's.
 
