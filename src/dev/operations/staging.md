@@ -55,10 +55,11 @@ agree; a tenant present in one and not the other either fails DNS or 404s at
 The script rewrites every production `TenantDomain` and `django_site` row,
 and the hosts embedded in content (blog and product bodies, notification
 links and messages, the store's logo and favicon URLs), to its staging twin,
-then asserts none is left. A `django_site` row that no store names any more
-becomes `gone-<id>-staging.invalid`. A production host without a twin, on any
-domain, stops it before it writes anything, naming the store, the host and what
-to add to `REWRITES`; the refresh runs that check alone right after the restore
+and leaves no production host in either table: a `django_site` row that no store
+names any more becomes `gone-<id>-staging.invalid`. A production host without a
+twin, on any domain, stops it before it writes anything, naming the store, the
+host and what to add to `REWRITES`, and so do two rows that would get the same
+staging host. The refresh runs that check alone right after the restore
 (`STAGING_HOSTS=check`), so a new store is found in the first minute. The script
 is idempotent, refuses to run unless `SYSTEM_ENV` is `staging`, and can be run on
 its own through `manage.py shell` when production content reaches staging again.
@@ -89,7 +90,7 @@ these steps:
    `pg_restore --list`.
 2. Creates an empty scratch database, `groovedb_scrub`.
 3. `pg_restore`s the dump into the scratch database, checks that every production
-   hostname has a staging twin (see [Hostnames](#hostnames)), and runs
+   hostname has a staging twin of its own (see [Hostnames](#hostnames)), and runs
    `manage.py migrate_schemas` on it: the dump has production's schema, and
    staging's release is often ahead of it.
 4. Anonymises the scratch database with `manage.py staging_anonymise` (see
