@@ -145,8 +145,8 @@ A section or block is a default-exported `defineBlock({...})` in
     the twelve `feature_item` cards.
   - A `feature_item` (`app/blocks/feature_item.block.ts`) is a card: it takes an
     `image`, a link (`to`) and up to six elements as its own children
-    (`itemList: 'elements'`; no `image` element), because the card is the second of
-    a document's three levels and could not hold an `element_group`. A linked card
+    (`itemList: 'elements'`; no `image` element): it has one place for them, so
+    an `element_group` would be a level that says nothing. A linked card
     is one link in its title laid over the card
     (`app/components/PageSection/CardTitle.vue`); its controls stand above that link
     (`app/components/PageSection/CardElements.vue`). `layout: 'uneven'` on the grid
@@ -188,7 +188,16 @@ A section or block is a default-exported `defineBlock({...})` in
   them (its paper, dark greens, ink and apricot); a design that sets none is
   painted with its page's tokens, and `app/assets/css/accessibility.css`
   overrides them all in high contrast. They paint the bands only: the page
-  behind them, and a `muted` band in its plain look, keep `--ui-bg-muted`.
+  behind them keeps its own ground, and a `muted` band in its plain look keeps
+  `--ui-bg-muted`, unless the store sets a ground for its bands (next).
+- **A store's own grounds.** The theme may set two colours per scheme, `ground` (the
+  muted ground) and `ink` (the dark one), its only optional keys
+  (`shared/theme/settings.ts`). `shared/theme/compile.ts` writes them as
+  `--ds-theme-ground`, by the scheme of the part, and `--ds-theme-ink`, by the
+  page's, since a band on ink is itself a part forced dark. They go over a design's
+  `--ds-band-ground` and `--ds-band-ink`, and a plain `muted` band takes the ground too (`BAND_MUTED`,
+  `app/utils/bandGround.ts`). Unset, nothing is written and a band keeps what its
+  design paints.
 - **The heroes' buttons, pictures and search** are static parts too:
   - `hero_showcase` (version 2 to 3, `app/blocks/hero_showcase.block.ts`):
     `/image`, `/mobileImage`, `/imageDecorative` and `/imageLink` moved into
@@ -313,8 +322,7 @@ sections and child blocks:
   drawn through `ImgWithFallback`; its description is the part's `alt`, else the
   asset's.
 - `element_group` (`app/blocks/element_group.block.ts`): an open slot, a static
-  part whose block takes children (the editor handles it like any node; nesting
-  stays 3 levels). It allows `badge`, `button`, `separator`, `alert`, `avatar`
+  part whose block takes children (the editor handles it like any node). It allows `badge`, `button`, `separator`, `alert`, `avatar`
   and `image`, at most six (`limits.maxBlocks`), and has no settings.
   `itemList: 'elements'` (`defineBlock`, `sectionProps`; storefront-only, not in
   the catalogue) hands all its children, whatever their type, as one ordered
@@ -416,7 +424,9 @@ of publishing a gap.
     "limits": {}, "children": {"allowed": []}, "kinds": ["section"]
   }],
   "documentKinds": { "page": { "schema": {}, "translatable": ["/seoTitle"], "linkRefs": [] }, "template": { "...": "..." } },
-  "templates": ["about", "blog", "…"] }
+  "templates": ["about", "blog", "…"],
+  "$defs": { "s3305a5ae": { "type": "string", "enum": ["…"] } },
+  "childGroups": {} }
 ```
 
 with `groups`, `templates`, `feature` and `deprecated` of a block only when set, and
@@ -428,6 +438,16 @@ immutable per build. `?schema=` names the store's design and is validated, but
 every design offers every block today. With no block defined it is
 `{ "hash", "blocks": [] }`, which Django answers by refusing every save: there
 is no fallback.
+
+The body is in a **short form** (`shared/builder/shortCatalogue.ts`): what repeats
+is written once. A shape that settings of several blocks share stands in `$defs`,
+and `{"$ref": "#/$defs/<name>"}` in a block's `schema` stands for it. A list of
+block types can have a name in `childGroups`, and `@<name>` in a block's
+`children.allowed` stands for all of them. Django and the agent gateway write it
+out in full as they read it, and refuse a name that stands for nothing, so a
+change of the form ships in both of them before the storefront serves it. The
+hash is of the whole catalogue written out (`documentKinds` and the page types
+too), not of its short form.
 
 `documentKinds` says what a kind of document carries at its root: a page's and a
 template's SEO copy (`seoTitle` 70, `seoDescription` 300, `seoKeywords` 255, all
@@ -448,8 +468,9 @@ editor on load, and is always saved at the current version.
 
 A document is `{ settings?, sections: { id: node }, order: [id] }`; a node is
 `{ type: "name@version", disabled?, settings, blocks?, blockOrder? }`, ids are
-`[A-Za-z0-9_-]{1,64}`, and nesting is capped at three levels
-(`shared/constants/builder.ts`).
+`[A-Za-z0-9_-]{1,64}`, and nesting is capped at eight levels
+(`BUILDER_MAX_NODE_DEPTH` in `shared/constants/builder.ts`, Django's
+`BUILDER_MAX_DEPTH`).
 
 `shared/builder/upgrade.ts: upgradeNode` applies `upgrade[n]` from the node's
 version up to the current one. It is pure (each step gets a copy), usable by

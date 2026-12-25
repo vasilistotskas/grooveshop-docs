@@ -685,13 +685,16 @@ in the settings pane (`panel === 'theme'` in `BuilderInspector`, kept in the
 address as `?panel=theme`), and `BuilderThemePanel` edits it: each colour scheme,
 light and dark, with its colours, then the corners, the page width and the three
 faces. A colour with a scale makes its eleven shades as it is picked. The action
-colour follows the primary while `actionLinked` is on.
+colour follows the primary while `actionLinked` is on. The bands' two grounds
+(`ground`, `ink`) are the design's own until the store takes one over
+(`withBandColour`, `shared/theme/editing.ts`).
 
 Every change goes through the editor store, so it is undone, saved and drawn in
 the preview like any other. The panel lists the contrast each pair of the store's
 design must keep (`themeContrastRulesFor`), with a Fix on every rule that fails
-(`fixContrast`). On Groove Volt the neutral colour paints borders and badges, not
-text, so only the action and accent colours have rules. The theme is published
+(`fixContrast`, which never makes a move that leaves a rule that stops the publish
+failing further than before). On Groove Volt the neutral colour paints borders and badges, not
+text, so only the action and accent colours and the bands' grounds have rules. The theme is published
 from the Publish dialog like any other document (see Publishing): it is listed last
 and picked when it has unpublished or unsaved changes. Its versions are read and
 restored in the history panel like any other document's (section 13).
@@ -701,14 +704,24 @@ and `accent-muted-dark` (3:1, large text, WCAG SC 1.4.3), labelled "Accent on th
 muted ground, light / dark" in the panel and the Publish dialog (`RULE_TEXTS` in
 `shared/builder/documentRoots.ts`). A band draws the
 accent as large text there: the newsletter band's accent heading and the showcase
-hero's accent line. They hold in both groups of designs; the muted ground is a
-design token on Groove Volt (`VOLT_MUTED_BACKGROUND`) and, for a store with its own
+hero's accent line. They hold in both groups of designs; the muted ground is
+the store's own where it sets one, else its design's: a design token on Groove Volt
+(`VOLT_MUTED_BACKGROUND`) and, for a store with its own
 templates, white in the light scheme and the store's neutral 900 in the dark
 (`MUTED_BACKGROUND`), both in `shared/builder/documentRoots.ts`. The text paints
 `--ui-secondary-text`, never closer to the ground than the accent, so a rule
 checks the accent itself. The panel lists a warning and offers its Fix; the Publish dialog shows the
 failing ones with a count while the theme is picked, and they never block
 (see Publishing).
+
+The grounds of the bands have four rules per scheme: the text on each stops the
+publish below 4.5:1 (`ground-text-*`, `ink-text-*`), the secondary text warns
+(`ground-muted-text-*`, `ink-muted-text-*`). A colour the theme may leave unset is
+named in a rule as `{ pointer, fallback }`, the fallback being what the design paints
+without it (`themeBandSides` in `shared/builder/documentRoots.ts`,
+`contrastSideColor` in `shared/builder/contrastRules.ts`); Django reads the same
+(`grooveshop-django-api/src/builder/contrast.py: OptionalColour`). Both run
+`test/fixtures/builder/contrast-cases.json`.
 
 ### 17. Data settings
 
