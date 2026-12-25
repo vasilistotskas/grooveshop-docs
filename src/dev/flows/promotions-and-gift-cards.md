@@ -772,7 +772,7 @@ holds them now. The card is the whole purchase, so refunds add up on
 which reports each refund once and lists none) and the payment is reversed
 only once they reach the price; a part refund leaves the buyer the value
 still owned. A lost dispute reverses it at once
-(`GiftCardService.lose_dispute`), and a Viva Refund Claimed type (the
+(`lose_dispute`, `src/giftcard/disputes.py`), and a Viva Refund Claimed type (the
 cardholder's bank taking the money back) counts as one, whatever amount it
 names; an open dispute voids nothing and puts the cards on hold (below). Reversing voids every card of the
 purchase, spent or not. What was already spent, or paid back by staff, is
@@ -1060,7 +1060,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/giftcard/managers.py` | `GiftCardQuerySet`: `mailable`, `due_for_delivery` |
 | `grooveshop-django-api/src/giftcard/delivery.py` | An address that refuses a card's email: the attempts, the count, the staff email |
 | `grooveshop-django-api/src/giftcard/disputes.py` | A purchase's disputes, the hold they put on its cards, and closing one by hand |
-| `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, `lose_dispute`, expiry, `sync_pause` |
+| `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, expiry, `sync_pause` |
 | `grooveshop-django-api/src/giftcard/withdrawals.py` | `GiftCardWithdrawalService` and `owed_amount`: withdrawing from a purchase |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
