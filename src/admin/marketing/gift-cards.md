@@ -1,6 +1,6 @@
 ---
 title: Gift cards
-description: "Issuing and sending a gift card, correcting a balance, blocking a card, a lost code, how shoppers pay with a card, refunds and expiry."
+description: "Issuing and sending a gift card, correcting a balance, blocking a card, a lost code, how shoppers pay with a card, refunds, withdrawals and expiry."
 ---
 
 # Gift cards
@@ -46,7 +46,7 @@ Every movement of every card is under <span class="sidebar-path">Marketing → G
 2. Leave **Expires At** empty for the default validity (five years), or set a date.
 3. If the customer has an account, pick it in **Issued To** so they see the card in their account.
 4. On the **Delivery** tab fill in **Recipient Email**, name and message. Save; the code is created for you.
-5. To send it now, click **Resend delivery email**. To send it later, set **Deliver At**. Every morning at 06:00 the cards whose time has come go out.
+5. To send it now, click **Resend delivery email**. To send it later, set **Deliver At**. Every morning at 06:00 the cards whose time has come go out. The date must be at least one day before the card expires; otherwise the form says the latest date it takes.
 
 Saving alone does not send an email.
 
@@ -69,16 +69,48 @@ The correction is recorded as an **Adjust** movement with your name. Movements a
 1. Search by the recipient's or the account's email.
 2. Open the card, check the **Recipient Email** and click **Resend delivery email**.
 
+The email is not sent, and a message says so, when the card is blocked, expired or empty, has no recipient email, or its payment is in dispute.
+
+### What a buyer sees before paying
+
+Beside the pay button the purchase page links your terms of use and privacy policy, and says how long the buyer can withdraw, that the card is blocked when they do and the value not used is refunded, and where to do it. If one of the two texts changes while they are on the page, no payment starts: the changed text is linked above the notice, and the next press accepts it. If your store has no text to show for one of them, no card can be bought.
+
+On your withdrawal page, while gift cards are on or once one has been bought, the buyer first chooses between an order and a gift card purchase.
+
+### What the buyer's receipt says
+
+The receipt a buyer gets by email states the purchase number, which the withdrawal form asks for, their right of withdrawal, how to use it online and your business as the seller. It carries the model withdrawal form as a PDF and, when the purchase page showed your terms of use, those terms as they accepted them. A guest withdraws with the purchase number and the receipt's email address. A buyer who was signed in signs in and leaves the email empty.
+
+The receipt is sent even if you have switched gift cards off since the payment.
+
+### A buyer withdraws from a card purchase
+
+Buying a gift card is a distance contract, so the buyer has a right of withdrawal and uses your store's withdrawal form, as for an order. The period is at least 14 days from the day they paid, or your `RETURN_WINDOW_DAYS` if that was longer on that day; a last day on a Saturday, Sunday or Greek public holiday runs to the end of the next working day. Only the buyer can withdraw, never the recipient: a guest with the purchase number and their email, and a purchase made from an account only from that account. Once nothing is left to refund, there is nothing to withdraw.
+
+As soon as the statement is sent, the card is blocked, so it cannot be spent while you refund it. The statement pays nothing back by itself.
+
+1. Open <span class="sidebar-path">Marketing → Gift Cards → Gift card withdrawals</span> and the statement.
+2. Read **Still to refund**: the price less what was used on orders, and less what was already refunded or removed by staff.
+3. Refund that amount from your Viva Wallet or Stripe account. The statement then changes to **Refunded** by itself.
+
+- **Paid back another way?** Click **Mark as refunded**. It pays nothing and empties the card. Do not use it for a refund made in your provider's account: that one counts twice.
+- **The statement does not count?** Click **Reject** and write why. The card can be used again, and its expiry moves on by the time it was blocked. The buyer is not emailed: tell them yourself. You cannot reject once money has been paid back for it.
+- **Payment in dispute.** While **Payment dispute** shows an open dispute, do not pay the buyer: their bank may return the same money.
+- **The recipient returns goods paid with the card.** The value goes back on the blocked card and is added to what you owe the buyer. A closed statement opens again, and you get the email again.
+- While a statement is waiting, the card cannot be switched on again and its balance cannot be adjusted.
+- The buyer gets an email that the statement arrived, and your team gets one too. All this works also while gift cards are switched off.
+
 ## Things to know
 
-- **Two switches.** Gift cards work only if your plan includes them and `GIFT_CARDS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, shoppers cannot buy or use a card, and cards do not expire. That time is added to every active card's expiry when you turn them back on.
+- **Two switches.** Gift cards work only if your plan includes them and `GIFT_CARDS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, shoppers cannot buy or use a card, and cards do not expire. That time is added to every active card's expiry when you turn them back on. A paid card that should have been sent meanwhile goes out the first morning after that. One with a later delivery date waits for it, and one that is blocked or whose payment is in dispute is not sent.
 - **The code is all anyone needs.** Whoever has it can pay with the card. Be careful who you send exports of this list to.
 - **At checkout** a shopper can use up to three cards per order. If the cards cover the whole amount, the order counts as paid at once. Otherwise they pay the rest with one of your payment methods.
 - **A gift card combines with any promotion.** It is not a coupon and has no conditions.
 - **Refunds.** On a cancellation, the card gets back everything it paid. On a refund, the money the shopper paid with their payment method (a bank card, say) is returned first, and only what is left goes back onto the gift card. If the card expired in the meantime, it gets a new validity so the money can be spent. See [Refunds & disputes](/admin/sales/refunds-and-disputes).
 - **A lost payment dispute** (chargeback) does not give value back to the gift card.
-- **Expiry.** Every night expired cards are set to zero. The recipient gets a reminder email 30 days before, once; change the number of days with `GIFT_CARD_EXPIRY_REMINDER_DAYS` (0 = no reminder). A new card's default validity is `GIFT_CARD_VALIDITY_DAYS` (1825 days).
-- **Buying from the storefront.** A shopper buys a card of €10 to €500 (`GIFT_CARD_MIN_AMOUNT` and `GIFT_CARD_MAX_AMOUNT`) and pays online. It is not an order: no stock, no shipping, no receipt. The buyer gets a confirmation email and the recipient gets the card.
+- **While the payment of a bought card is in dispute**, no email carries its code: not the delivery, the resend or the expiry reminder. If it was not sent yet, it goes out the morning after you win the dispute, or on its delivery date if that is later, as long as gift cards are on. A card the recipient already has can still be spent.
+- **Expiry.** Every night expired cards are set to zero. The recipient gets a reminder email 30 days before, once, if the card was sent to them (a card you issued and never sent gets none); change the number of days with `GIFT_CARD_EXPIRY_REMINDER_DAYS` (0 = no reminder). A new card's default validity is `GIFT_CARD_VALIDITY_DAYS` (1825 days).
+- **Buying from the storefront.** A shopper buys a card of €10 to €500 (`GIFT_CARD_MIN_AMOUNT` and `GIFT_CARD_MAX_AMOUNT`) and pays online. It is not an order: no stock, no shipping, and no retail receipt for the tax office. The buyer gets the purchase receipt described above by email, and the recipient gets the card. A delivery date the buyer chooses must also be at least one day before the card expires.
 - **Refunding a card purchase.** If you refund the full amount from your Viva Wallet or Stripe account, the card is cancelled automatically. If the shopper had already spent part of it, you get an email; that email can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store).
 - **myDATA.** Selling a gift card is not reported. When an order is paid with a card, the payment type reported is set by `MYDATA_GIFT_CARD_PAYMENT_TYPE` (3 = cash, the default; 5 = on credit). Ask your accountant before changing it.
 

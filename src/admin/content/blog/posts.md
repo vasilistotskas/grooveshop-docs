@@ -45,6 +45,29 @@ In the **Body**, when you add or edit a link, choose in the editor's link window
 ### Feature a post
 Tick **Featured**, in the list (then click **Save**) or inside the post. A featured post on the blog's first page is shown first, as a large card.
 
+### Put posts in a series
+A series is a set of posts meant to be read in order. In the store each of its posts says which part it is and of what, with links to the parts before and after it, and a card after the text leads to the next part.
+
+1. Under <span class="sidebar-path">Content → Blog → Blog Series</span> click **Add**, write the **Name** in every language tab and save.
+2. Open a post, on the **Publishing** tab choose its **Series** and save. A post new to a series goes last.
+3. To change the order, open the series, drag the posts and save. **Order in the series** in the post shows its place and cannot be typed.
+
+A post belongs to one series at most. Drafts and scheduled posts are not counted until readers can see them, so no gap shows. While only one part of a series can be read, the store shows nothing about the series. To take a post out, empty its **Series**. Deleting a series keeps its posts.
+
+### Say how hard a post is
+On the **Publishing** tab choose the **Level**: **Easy**, **Medium** or **Advanced**. The store shows it in the post's header and on its cards, for example "Level 2 · Medium". A post with no level shows nothing. To set many at once, select them in the list and choose **Set level: Easy**, **Set level: Medium**, **Set level: Advanced** or **Remove the level**.
+
+### Add a quiz to a post
+A quiz is one to five questions at the end of the article. Readers answer them together and see at once how many they got, each right answer and why. Everyone can take it, with or without an account.
+
+1. Open the post, go to the **Quiz** tab and add a question.
+2. Write the **Question** and two to four options, in order, without leaving one empty.
+3. In **Right answer**, give the number of the right option. It must be an option of every language you wrote.
+4. In **Explanation**, say why it is right. It is optional.
+5. Drag the questions into the order you want and save.
+
+A question not written in the reader's language is shown in your store's main language or, failing that, in one it has, as the store's other texts are. A post without questions shows nothing. The readers' answers are not sent to the store, so you cannot see them. If your store uses Microsoft Clarity, the page of a post with a quiz is not recorded; the rest of the visit is. To reward readers with Loyalty points, see [Points for blog quizzes](/admin/customers/loyalty#points-for-blog-quizzes).
+
 ### Add questions and answers
 1. In the **Body**, put the cursor where the questions should go and choose **Insert → Accordion**.
 2. Write the question in place of the title and the answer below it.
@@ -71,7 +94,8 @@ Untick **Is Published** and save, or select posts and choose **Unpublish selecte
 | Tab | What it holds |
 |---|---|
 | **Content** | **Title**, **Subtitle**, **Body** per language and the post's **Image**. |
-| **Publishing** | **Slug** (the last part of the page's web address), **Category**, **Tags**, **Author**, **Featured**, **Is Published**, **Published At**. |
+| **Publishing** | **Slug** (the last part of the page's web address), **Category**, **Tags**, **Author**, **Featured**, **Level**, **Series**, **Order in the series**, **Is Published**, **Published At**. |
+| **Quiz** | **Question**, **Option 1** to **Option 4**, **Right answer**, **Explanation**. |
 | **SEO** | **Seo Title**, **Seo Description**, **Seo Keywords** and the **SEO Score**. |
 | **Statistics** | Views, likes, comments, **Created At** and **Updated At**. |
 | **Blog Comments** | The post's comments; see [Comments](/admin/content/blog/comments). |

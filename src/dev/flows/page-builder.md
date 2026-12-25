@@ -98,7 +98,7 @@ A section or block is a default-exported `defineBlock({...})` in
   (`static_child_type`). A design that does not draw a part leaves its slot
   out of the block's `editor.designSettings` list, and the outline then
   hides the part while it holds nothing (`builderPartDrawn`,
-  `app/utils/builderSettingsFields.ts`). A block whose slot does not draw
+  `app/utils/builderSettingsFields.ts`). No block has such a list today. A block whose slot does not draw
   every setting of its element (such as `image`'s `link` on `hero_banner` or
   `hero_slide`) narrows what that slot's form and the AI assistant offer with
   `editor.partSettings` (`shared/types/builder.ts`,
@@ -209,11 +209,21 @@ A section or block is a default-exported `defineBlock({...})` in
     level 2, each slide's static parts at level 3) holds `primaryButton`,
     `secondaryButton` and `image` parts, sharing Django's `_HERO_PARTS` and
     the same `editor.partSettings.image` (`['image', 'mobileImage',
-    'decorative']`). `app/components/PageSection/HeroCarousel.vue` reads each
-    slide's parts through `useImageElement` and `useButtonElement`, keeps the
-    full-picture link from `slide.primaryButton?.to` when a slide has no copy
-    (`!item.hasCopy`), and leaves the flat artwork-only form (`artworks`,
-    `mobileArtworks`, `link`) unchanged.
+    'decorative']`). `app/components/PageSection/HeroSlides.vue` draws the
+    carousel in every design: slides that are pictures alone
+    (`heroSlidesArePictures`, `app/utils/heroSlides.ts`) by the design's
+    `picture_carousel` part, any other by
+    `app/components/PageSection/HeroCarousel.vue`, which reads each slide's parts
+    through `useImageElement` and `useButtonElement` and links a picture without
+    copy to `slide.primaryButton?.to`.
+  - `hero_carousel` (version 3 to 4) holds slides only, up to 18
+    (`limits.maxBlocks`: the ten pictures a flat list held, beside the eight
+    slides a carousel could hide). `upgradeArtworksIntoSlides`
+    (`shared/builder/heroUpgrades.ts`) makes a slide of each picture of
+    `artworks` and `mobileArtworks`, with the one `link` on its button. The lists
+    of a carousel with a slide that shows go without one, as they were never
+    drawn, and a slide never takes the id a hidden one has. Django's half is
+    `_artworks_into_slides` (`grooveshop-django-api/src/builder/block_upgrades.py`).
 - **The media-and-text section's picture and button** (`media_text`, version 4
   to 5, `app/blocks/media_text.block.ts`): `image` and `imageDecorative` moved
   into the `image` part (`image@1`), and `ctaText` and `ctaLink` (with
@@ -875,12 +885,31 @@ The innermost class wins because each declares the scheme on its own element.
 `test/helpers/themeCascade.ts` computes what an element inside a forced band
 gets from the real stylesheets, and `schemes.spec.ts` pins it.
 
+**Text on the store's colours.** `themeCss` (`shared/theme/compile.ts`) picks the
+text on a solid action colour or accent per design and scheme, so no component
+writes `text-white` or `text-inverted` on one:
+
+- `actionPair`: `--ui-on-primary` is the design's own inverted text wherever it
+  reads at 4.5:1, else `readableTextOn` the colour.
+- `accentPair`: `--ui-on-secondary` is the design's own ink on its own accent, and
+  `readableTextOn` an accent the store picked.
+- `--ui-primary-hover` and `--ui-secondary-hover` (`hoverOf`) are the design's own
+  step wherever the text still reads on it and the change shows, else the colour
+  moves away from its text, or toward it where there is no room left.
+- `--ui-knob-on-primary` and `--ui-knob-on-secondary`, a radio's dot and a switch's
+  thumb, are the page's surface where it shows at 3:1, else the colour's text.
+
 **Design parts.** A shared component can draw one piece of itself in the store's
 own design. `resolvePart(key, tenantSchema)` (`app/utils/variantRegistry.ts`)
 returns a `DesignPart` (`component` and a `props` function from the part's input,
 `DesignPartInput` for a product's part, to the props that component takes) for a
-`DesignPartKey` (`product_add_to_cart`, `product_restock_alert`, `search_field`): `part:<key>@<schema>` in
-`partVariants`, else `partDefaults`. `Product/Spotlight.vue` is the same in every
+`DesignPartKey`: `part:<key>@<schema>` in `partVariants`, else `partDefaults`;
+`useDesignPart(key)` reads it for the current store. The parts are the product's
+controls (`product_add_to_cart`, `product_restock_alert`), the `search_field`, and
+the cards the shared sections draw: `product_card`, `product_grid`,
+`recently_viewed`, `blog_category_slider`, `blog_post_list` and
+`picture_carousel`. So a setting added to a section works in every design at
+once. `Product/Spotlight.vue` is the same in every
 design and draws the buy button or the restock alert through it, because the
 two designs' controls take different props and an attribute one does not declare
 would fall through onto its root.
@@ -1119,7 +1148,7 @@ each page that would gain it. It is run by hand, once the storefront release has
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_banner.block.ts`, `app/blocks/hero_slide.block.ts`, `app/blocks/hero_carousel.block.ts` | The heroes whose buttons and picture are static parts, including `hero_slide` inside `hero_carousel` (`editor.partSettings`) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/media_text.block.ts` | `media_text`: picture and button as static parts (`editor.partSettings.image`) |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/MediaText.vue`, `app/components/PageSection/MediaTextMagazine.vue` | `media_text` in its usual and magazine looks, reading the image and button parts through `useImageElement` and `useButtonElement` |
-| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/HeroBannerLayout.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (over the picture, and its `ring`, `card` and `type` layouts) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/HeroBanner.vue`, `app/components/PageSection/HeroBannerLayout.vue`, `app/components/PageSection/HeroSlides.vue`, `app/components/PageSection/HeroCarousel.vue` | Hero banner (over the picture, and its `ring`, `card` and `type` layouts) and carousel reading their button and image parts through `useButtonElement` and `useImageElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/CtaBanner.vue`, `app/components/PageSection/FeaturesGrid.vue`, `app/components/PageSection/LoyaltyHero.vue` | Content-band components reading their button parts through `useButtonElement` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/BandMagazine.vue`, `app/components/PageSection/FeaturesGridMagazine.vue`, `app/components/PageSection/StoryTimelineMagazine.vue`, `app/components/Blog/RailMagazine.vue` | The magazine look (`look: 'magazine'`): its band, feature grid, timeline and post cards |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/search_bar.block.ts`, `app/blocks/faq.block.ts`, `app/blocks/contact_panel.block.ts` | The search band, the questions and the contact band, with their static parts |

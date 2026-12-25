@@ -164,6 +164,7 @@ Defaults are the values a new store starts with. Amounts are in euros.
 | `NEWS_SITEMAP_ENABLED` | Gives Google News its own list of the articles published in the last two days, at `/news-sitemap.xml`. It works only while the blog is on. Turn it on only if you publish news often, then submit that address in Google Search Console. After two days without a new article the list is empty, and Search Console may warn that it is; that is expected. The publication name in it is your store's name, which must be the name Google News shows for you. | off |
 | `FAVOURITES_ENABLED` | Favourites: the hearts, the favourites page, and the notifications in the customer's account when a favourite drops in price or is back in stock (no emails: those are [Product alerts](/admin/customers/product-alerts)). | on |
 | `NEWSLETTER_ENABLED` | Newsletter subscriptions: the customer's account page, the footer form, the box on the sign-up form and the box at checkout. Off hides all of them. A page with a newsletter sign-up section of the page builder does not show the footer form as well. Unsubscribe links in emails already sent always work. | on |
+| `NEWSLETTER_DAILY_LIMIT` | The most newsletter emails the store sends in a day; a larger [campaign](/admin/customers/campaigns) goes on the next morning after 10:00. 0 means no limit: only if your email plan has none. | 50 |
 | `FEEDBACK_ENABLED` | The store's feedback page. | on |
 | `PRODUCT_ALERTS_ENABLED` | The "notify me" alerts for back in stock or price drop, and their emails. | on |
 | `PRICE_HISTORY_ENABLED` | The **Price history** button beside the rating on product pages. It opens how the price has changed over time, with the change and the lowest and highest price. It shows only prices the store already published. | on |
@@ -223,6 +224,7 @@ Set the myDATA settings together with your accountant. See [Receipts](/admin/sal
 | `LOYALTY_REDEMPTION_RATIO_USD` | Does not apply, since the store sells in euros. | 100 |
 | `LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points expire; 0 never. | 0 |
 | `LOYALTY_REFERRAL_REFERRER_POINTS`, `LOYALTY_REFERRAL_FRIEND_POINTS`, `LOYALTY_REFERRAL_MAX_FRIENDS` | Points when a customer brings a friend: what each earns and for how many friends. Off while the friend's points are 0. See [Loyalty](/admin/customers/loyalty#invite-a-friend). | 0, 0, 20 |
+| `LOYALTY_QUIZ_POINTS`, `LOYALTY_QUIZ_DAILY_LIMIT` | Points for finishing the quiz of a blog post, once per customer and post, and how many quizzes a day are rewarded. 0 points gives none and shows readers nothing about points; a limit of 0 does the same. See [Loyalty](/admin/customers/loyalty#points-for-blog-quizzes). | 0, 1 |
 | `LOYALTY_TIER_MULTIPLIER_ENABLED` | Tiers multiply the points earned. | off |
 | `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED`, `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Welcome points for a new customer, and how many. | off, 100 |
 | `LOYALTY_XP_PER_LEVEL` | Experience points (XP) per level. | 1000 |
@@ -251,6 +253,7 @@ Shipping costs, free-shipping thresholds and countries are not here. They are th
 | `ORDER_UNPAID_ONLINE_ALERT_THRESHOLD` | When this many online-payment orders wait for their payment at once, the platform team gets a warning: that many unpaid orders hold stock other shoppers cannot buy. 0 turns it off. | 25 |
 | `ORDER_FOLLOW_UP_DAYS` | After how many days without delivery an order goes into **Orders to follow up**. 0 turns it off. | 7 |
 | `CHECKOUT_ABANDONMENT_REMINDER_HOURS` | The hours after a checkout visit at which a reminder email goes out, as a list such as `[1, 24]`. `[]` keeps reminders off. Check your privacy policy before you turn them on. A guest is first sent an email about their consent, and their first reminder waits about 12 hours after it, unless their address already confirmed one of your newsletters: see [Cart reminders](/admin/sales/carts#cart-reminders). | `[]` |
+| `CHECKOUT_OFFER_ENABLED` | The order summary at checkout offers one more product at the price of an automatic "buy X, get Y" promotion. It is added only if the customer presses **Add**. Needs `PROMOTIONS_ENABLED` on. See [Promotions](/admin/marketing/promotions#offer-one-more-product-at-the-checkout). | off |
 | `REVIEW_REQUEST_DELAY_DAYS` | After how many days from delivery a customer gets one email asking them to review the products they have not reviewed yet. 0 turns it off. See [Reviews](/admin/catalog/reviews). | 0 |
 | `CART_ABANDONED_HOURS` | After how many hours without activity a cart counts as abandoned in the **Carts** list. | 24 |
 | `ABANDONED_CART_CLEANUP_DAYS` | After how many days empty guest carts are deleted. | 7 |

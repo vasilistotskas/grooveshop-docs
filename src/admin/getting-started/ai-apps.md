@@ -1,21 +1,21 @@
 ---
 title: Connect your AI app
-description: Ask Claude, ChatGPT or another AI app about your store's orders, sales, stock, customers, reviews and messages, and have it edit drafts of your pages, with the access your role gives you. It never publishes and never changes anything else.
+description: Ask Claude, ChatGPT or another AI app about your store's orders, sales, stock, customers, reviews and messages, and have it prepare drafts and propose changes, with the access your role gives you. What customers see or are told changes only once a person approves it.
 ---
 
 # Connect your AI app
 
 You and your team can connect your own AI app (Claude, ChatGPT and others that support connectors) to your store. You then ask it questions in plain words: "which orders are still waiting to ship?", "how did sales go last month compared to the month before?", "which products are about to run out?".
 
-The app **looks**, and the app of an Owner or Administrator can also **edit drafts of your pages**. It never publishes them: visitors see a change only once a person publishes it in the page builder. It cannot change an order, a price, stock or anything else in your store.
+The app **looks**, and it can also **prepare work for you**. What customers do not see yet, such as a draft post or a product that is not on sale, it saves at once. What customers would see or be told about, it only **proposes**: nothing changes until a person approves it in the admin ([Changes the app proposes](#changes-the-app-proposes)). It never publishes a page or a post, never cancels or refunds an order and never deletes a page, a post, a product or an order.
 
 It is **off until your store turns it on**, because what the app reads goes to the company behind it.
 
 <span class="sidebar-path">Settings → Store Settings</span> → `STAFF_AI_ACCESS_ENABLED`
 
-## What the app can see
+## What the app can see and do
 
-Each person sees only what their [role](/admin/getting-started/roles-and-team) allows, and only the areas they approve when they connect:
+Each person sees and does only what their [role](/admin/getting-started/roles-and-team) allows, and only in the areas they approve when they connect:
 
 | Area | Staff | Admin | Owner |
 |---|---|---|---|
@@ -28,10 +28,17 @@ Each person sees only what their [role](/admin/getting-started/roles-and-team) a
 | Profit and costs, as in the **Profit** report | no | no | yes |
 | Your pages, their drafts, the store's brand voice and the media library | yes | yes | yes |
 | Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
+| Write and edit blog posts | yes | yes | yes |
+| Add and edit products, categories and tags | yes | yes | yes |
+| Approve or reject product reviews | yes | yes | yes |
+| Move an order forward and add its tracking number | yes | yes | yes |
+| See, create and edit promotions | yes | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
 
-Your AI app can work with the blog: it can list your posts (with their state: draft, scheduled or published) and read one, create a new post as a draft (texts in each language, category, tags and a cover image from the media library) and change a draft. It never publishes, and it cannot change a post that is already published or scheduled. You publish from the admin; a post can be published only with an author and a category, so you set them if the app did not. If you connected the app before 12 Dec 2026, disconnect it and connect it again once to allow the blog. This needs the blog turned on for your store.
+Your AI app can work with the blog: it can list your posts (with their state: draft, scheduled or published) and read one, create a new post as a draft (texts in each language, category, tags, level and a cover image from the media library) and change a draft. It can propose a change to a post that is already published or scheduled, and a person approves it. It never publishes: you do that from the admin, and a post can be published only with an author and a category, so you set them if the app did not. This needs the blog turned on for your store.
+
+If you connected the app before 12 Dec 2026, disconnect it and connect it again once, to allow the areas in this table.
 
 ## Edit your pages from the app
 
@@ -53,6 +60,34 @@ Some apps can show the change right in the conversation. Under each change they 
 
 After an Undo, press **Show preview** again to see the restored draft. An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Προβολή προεπισκόπησης**, **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
 
+## What it can prepare for your store
+
+Ask in plain words, for example "add these five products, not on sale yet" or "approve the reviews that wait and have no personal details in them". The first column happens at once, because customers see none of it. The second waits for a person.
+
+| | At once | Waits for approval |
+|---|---|---|
+| **Categories** | Create a category, hidden, also under another one | Change its name, description, footer text or SEO texts; show it or hide it |
+| **Tags** | | Create a tag; change its label |
+| **Reviews** | | Approve or reject a review |
+| **Products** | Create a product that is not on sale, and change one that is not on sale and that no customer still sees | Change the texts, category or tags of any other product; change a price or the stock; put a product on sale or take it off |
+| **Orders** | | Move an order to processing, shipped, delivered or completed; add a tracking number |
+| **Promotions** | Create a promotion that is off, also with one coupon code, and change one that is off | Switch a promotion on or off |
+
+- **Only what the proposal names changes.** A text it does not mention stays exactly as it is.
+- **Showing or hiding a category.** Hiding one takes its subcategories off the store too, but not its products: they stay on sale and customers still find them. Showing one publishes its texts and its address, which is made from its first name and stays when the name changes, so the proposal's page lists them all, with every link in them. If a text changes in the meantime, the approval is refused.
+- **Reviews.** The proposal's page shows the rating and the customer's words, so you decide after reading them. If the customer edits the review in the meantime, the approval is refused. Reject a review for what it contains, never because it is negative.
+- **Prices.** The app gives the price before VAT and the price the customer pays, and both are refused unless they match. Not every final price exists: with 24% VAT and no discount, no price before VAT makes exactly €10.00 (8.06 makes 9.99 and 8.07 makes 10.01). The product's own discount stays.
+- **Stock.** The app proposes how many units there are, not how many to add. If a sale happens before you approve, the approval is refused, so an old count never overwrites the sale. The product's stock history says **Stock set through an AI app** and who approved it.
+- **Putting a product on sale** publishes everything the app wrote on it, so the proposal's page lists its texts, address, price, VAT, stock, category, brand, tags, codes and photos. The address is made from the product's first name and stays when the name changes. If any of them changes in the meantime, the approval is refused.
+- **Prices under a promotion.** If an automatic promotion is running on the product, the page also says what customers will pay with it. If a promotion that changes that price starts or ends before you approve, the approval is refused and the app has to ask again.
+- **Products customers still see.** A customer keeps seeing a product you took off sale if they bought it, saved it, have it in a cart, reviewed it or set an alert on it. The app cannot change such a product at once: its texts, category, tags, price and stock wait for your approval, and its other fields and photos are yours to change.
+- **Who is told.** Customers who saved the product or set an alert on it can be told of a lower price, or that it is back in stock, while it is on sale. What changed while it was off sale is told when it returns, compared with what they last saw. The proposal's page says so.
+- **Orders.** The proposal's page says first what is known of the payment: received, paid on delivery and not collected yet, or not received. An order that is not paid, or was refunded, can still be moved, so read that line. If the payment changes before you approve, for example with a refund, the approval is refused. The page also says what the customer receives, by email and, for a customer with an account, as a message there, and, when the order ships, that its receipt can be issued and sent to myDATA. Completing an order can also give the customer its loyalty points and pay a referral reward. A tracking number goes in with the courier's name, and moves an order in **Processing** to **Shipped**. It is refused for an order in any other state than those two, and for one that already has a courier voucher from your store. The shipping email goes out once, when the order is shipped and has its tracking number: a number you change after it has gone is not emailed again. Delivery and completion are emailed too. An email your store has turned off is not sent. Cancellations, returns and refunds stay with you, in the admin.
+- **Promotions.** Before you switch one on, the proposal's page lists what it gives, to which products, its conditions, dates and codes. If any of them changes in the meantime, the approval is refused. Where no usage limit is set, it says **No limit**. **A code the app makes is not a secret**: once the promotion is on, every customer can see a code of it on the offers page and at checkout, and the page says so. The app adds no code to a promotion that already has 20. The page also says when switching on an automatic promotion changes the prices customers see, and names the other promotions switched on in the same period. Bulk codes and codes for one customer stay in the admin.
+- **It never touches** the cost price, wholesale price lists or a customer's loyalty balance directly, and it never deletes a category, a tag, a review, a product, a promotion or an order.
+
+A category, tag or product action needs the catalog turned on for your store, a review action the product reviews, and a promotion action the promotions.
+
 ## Changes the app proposes
 
 Any change that customers would see or be told about never runs on the AI app's word alone. Drafts (such as page-builder drafts or draft blog posts) apply right away because they change nothing shoppers see, while live or customer-facing changes are only **proposed** and wait for a person to confirm them in the admin.
@@ -60,7 +95,7 @@ Any change that customers would see or be told about never runs on the AI app's 
 To review, approve or decline proposed changes, open <span class="sidebar-path">Settings → AI Changes</span>. The list shows every change your team's AI apps made or proposed, with the columns **Created at**, **Action**, **Tier**, **State**, **Store user**, **AI app**, **Target** and **Expires at**, and filters for **State** (**Proposed**, **Applied**, **Declined**, **Expired**), **Tier**, **Store user**, **AI app** and **Created at**.
 
 1. Open a change in **Proposed** state (or follow the link the app gave you) while signed in to your own admin account.
-2. Check **Proposed input**, which compares the proposed values beside what is in the store now.
+2. Check **Proposed input**, which compares the proposed values beside what is in the store now. Below the values, the page also says what else follows from the change, for example how many subcategories are hidden with a category.
 3. Click **Approve** to make the change as you, or **Decline** to drop it without changing anything. Both buttons appear only while the proposal is still waiting and only if your role allows you to make that change yourself. The AI app can check whether a proposal was approved, declined or expired, but it can never approve or decline one itself.
 
 - **Expiry.** Each proposal expires after the number of minutes set in `AGENT_PROPOSAL_TTL_MINUTES` under <span class="sidebar-path">Settings → Store Settings</span> (60 minutes by default; you can set it from 10 minutes up to 10080 minutes, one week). Once it expires, it can no longer be approved and the app has to propose it again.

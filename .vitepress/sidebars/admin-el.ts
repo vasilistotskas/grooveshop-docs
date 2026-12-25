@@ -34,6 +34,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     text: 'Κατάλογος',
     items: [
       { text: 'Προϊόντα', link: '/el/admin/catalog/products' },
+      { text: 'Εξαγωγή και εισαγωγή', link: '/el/admin/catalog/export' },
       { text: 'Κατηγορίες', link: '/el/admin/catalog/categories' },
       { text: 'Μάρκες', link: '/el/admin/catalog/brands' },
       { text: 'Κατασκευαστές', link: '/el/admin/catalog/manufacturers' },
@@ -56,6 +57,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Ομάδες πελατών & τιμοκατάλογοι', link: '/el/admin/customers/groups-and-price-lists' },
       { text: 'Loyalty', link: '/el/admin/customers/loyalty' },
       { text: 'Συνδρομές newsletter', link: '/el/admin/customers/subscriptions' },
+      { text: 'Καμπάνιες newsletter', link: '/el/admin/customers/campaigns' },
       { text: 'Εξαγωγή δεδομένων (GDPR)', link: '/el/admin/customers/data-exports' },
     ],
   },
@@ -76,6 +78,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Σελίδες', link: '/el/admin/content/pages' },
       { text: 'Page Builder', link: '/el/admin/content/page-builder' },
       { text: 'Κείμενα καταστήματος', link: '/el/admin/content/storefront-texts' },
+      { text: 'Ανακατευθύνσεις', link: '/el/admin/content/redirects' },
       {
         text: 'Blog',
         items: [

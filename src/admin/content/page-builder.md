@@ -38,7 +38,7 @@ A picture lives in your image library, so you store it once and can use it on as
 Some sections have more than one place for a picture:
 
 - **Image on phones** is the crop phones and tablets see. Leave it empty and they see the same picture. Some store designs do not use it.
-- **Images**, on the **Hero carousel**, holds several pictures, added one at a time and shown in that order. **Images on phones** goes by position: its first picture stands in for the first of **Images**.
+- A **Hero carousel** has one **Slide** for each picture, each with its own **Image** and **Image on phones**; see [Buttons and pictures](#buttons-and-pictures-on-a-hero-banner-or-hero-carousel).
 
 **Decorative image** is for a picture that adds nothing a screen reader user needs. Set it to **On**, and the picture is left out for them. Leaving the alt text empty does not do this: a hero, a slide or a picture beside text with no alt text is described by its heading instead (an **Image with text** in the **Magazine** style is described by its **Note**, the picture's caption, when it has one).
 
@@ -123,6 +123,8 @@ If a pair that **Blocks publishing** still fails, the dialog lists it as a probl
 Among the warnings about the accent colour, **Contrast** lists **Accent on the muted ground, light** and **Accent on the muted ground, dark**. They tell you when the accent is too faint (below 3 to 1) to read as a large heading on the muted background of a section, such as the accent line of a **Hero with picture and search** or an accent **Newsletter sign-up** heading. They are warnings only: the panel lists them, **Fix** corrects the colour, and they never stop a publish. While the theme is ticked in the publish dialog they show there too, as the notice described above.
 
 **Button colour** can keep its own colour or, with **Follows the primary colour** on, change along with the primary colour.
+
+**The text on your colours takes care of itself.** On the button colour and on the accent, the text turns white or dark by itself, whichever reads: pick a light yellow and the words on it become dark, on buttons, labels, tabs, steps and the assistant too. Under the pointer the colour changes a little, always so that the text still reads; a very dark button gets a little lighter. Text that already read well stays as it was.
 
 ## The Contact, Feedback and Withdrawal pages
 
@@ -246,7 +248,7 @@ A **Product grid** and a **Blog post grid** also have settings that [Give a sect
 | **Link** | Where it leads. Empty: what the section lists, as described in the next section and under [Good to know](#good-to-know). |
 | **Colour**, **Style**, **Size** and **Icon** | How the button is drawn. **Default**: the section's own look; each one you choose replaces only that setting of it. |
 
-**Hide from shoppers**, above its settings, takes the button away; it cannot be moved or removed. Each language has its own label. Some designs draw no button on a **Blog post list**; there the part is not listed.
+**Hide from shoppers**, above its settings, takes the button away; it cannot be moved or removed. Each language has its own label.
 
 ### Put products in stock first, or leave sold-out ones out
 
@@ -352,7 +354,8 @@ In the last three layouts:
 
 - **Hide from shoppers**, above a part's settings, takes that button or picture away. A part cannot be moved or removed.
 - Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so that button disappears.
-- An artwork-only **Hero carousel** (one with no slides, using **Images**, **Images on phones** and **Link** on the section itself) is unchanged.
+- **A Hero carousel is made of slides only**, up to 18, in every store. A **Slide** can be a picture alone, which leads where the **Link** of its **Main button** says, or have a heading, a text, buttons and a product beside its picture. As soon as one slide has words, a button or a product, the carousel is drawn as a card with the words beside the picture.
+- **Carousels that held a list of pictures** became slides by themselves: one slide for each picture, with its picture for phones and the same link. A list that did not show, because the carousel also had visible slides, was left out.
 - **Pages saved before keep their buttons and pictures.** Existing settings and translations move into these parts automatically, with nothing for you to do.
 
 ## Buttons on a Call to action, Loyalty programme or Feature grid
@@ -514,8 +517,6 @@ Seven sections can be drawn in the **Magazine** style: large headings, more spac
 
 On the **Feature grid** and the two article sections, the **See all button** is an underlined text link with an arrow while you choose none of its **Colour**, **Style**, **Size** and **Icon**.
 
-A store with its own design that draws the **Blog post list** its own way does not offer **Style** on it.
-
 ## Choose a coloured background
 
 Some sections offer a coloured choice under **Background** beside **Default** and **Muted**, in any style:
@@ -532,7 +533,7 @@ Some sections offer a coloured choice under **Background** beside **Default** an
 
 **Colour scheme** forces a section into the **Light** or the **Dark** colours of your theme, whichever mode the visitor's page is in. The choices are **Default**, **Light** and **Dark**. **Default** leaves the setting empty, and the section then follows the page.
 
-It is a setting of **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel** and **Hero with picture and search**. The colours are the ones you set under **Theme: colours, corners, fonts**, light or dark. Some designs do not offer it on the **Blog post list**.
+It is a setting of **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel** and **Hero with picture and search**. The colours are the ones you set under **Theme: colours, corners, fonts**, light or dark.
 
 ## The header, the phone menu and the tab bar
 
@@ -586,8 +587,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 - **A section for a feature you have switched off stays hidden on your store.** It remains on your page until you switch the feature on again, when it appears once more, and you can keep editing and publishing the rest of the page. When you select it in the editor, a note explains that its feature is off. The Owner and the Administrator can **Remove** it from there, or use the button that turns the feature on in the store settings.
 - **A link to a section of the store that is switched off is not shown.** With the blog switched off, a button linking to the blog (or to one of its articles) disappears from your sections instead of leading to a page that does not exist. In a section that has its own "see all" button (the product, post and offer lists), the button goes back to that automatic destination instead. The same goes for the product catalogue, offers, gift cards, loyalty and the other features. The link comes back when the feature does. A link to another site is never removed this way.
 - **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product or article, and have no address of their own.
-- **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only a **Link** you set on its **See all button** sends it somewhere else. Some designs send it to the blog whatever the category.
-- **Some designs draw the Blog post list as the posts alone**, without the band around them. The section then offers only **What it lists** and **Load more button**.
+- **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only a **Link** you set on its **See all button** sends it somewhere else.
 - **Plain text pages are separate.** The terms, the privacy and cookie policies, the return policy, the FAQ and shipping information are written in [Pages](/admin/content/pages), not here.
 - **Words on buttons and labels are separate too.** They are changed in [Storefront texts](/admin/content/storefront-texts).
 - **A publish shows on the store within moments.** If it does not, purge **Page builder** on the [Cache](/admin/settings/cache) page.

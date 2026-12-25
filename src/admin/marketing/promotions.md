@@ -53,14 +53,32 @@ The promotion shows on the storefront within about ten seconds.
 
 ### A coupon-code campaign
 
-1. Create the promotion as above, but with **Trigger** set to **Coupon code**. Save.
+1. Create the promotion as above, but with **Trigger** set to **Coupon code**, and leave **Active** unticked. Save.
 2. Click **Generate codes** at the top right for many single-use codes, or add one easy code (for example `SUMMER10`) under [Coupon codes](/admin/marketing/coupon-codes).
+3. Open the promotion, tick **Active** and save. Without an active code it cannot be switched on.
 
 ### Buy 2, get 1 free
 
 1. **Benefit Type**: **Buy X get Y discounted**.
 2. On the **Benefit Details** tab: **Buy Quantity** 2, **Get Quantity** 1, **Get Discount Percent** 100 (100 means free, 50 means half price).
 3. Leave **Reward Products** empty if the free item comes from the same products; otherwise pick them.
+
+### Offer one more product at the checkout
+
+The order summary can offer the customer one product at the price of a promotion you already run, for example a case with a phone.
+
+1. Make a promotion with **Benefit Type** set to **Buy X get Y discounted** and **Trigger** set to **Automatic**. Under **Reward Products** choose **one** product.
+2. Open <span class="sidebar-path">Settings → Store Settings</span>, type `CHECKOUT_OFFER_ENABLED` in the search and open it. It is off by default.
+3. Tick **Value (Boolean)** and click **Save**. `PROMOTIONS_ENABLED` must be on too.
+
+To stop showing it, untick the same box. The promotion goes on working in the cart.
+
+When the cart holds X and not Y, the summary shows Y with two prices: what it adds to this order, and what it costs on its own. It is never added by itself: the customer presses **Add**.
+
+- **With several such promotions**, one shows: the one with the lowest **Priority** number, and the older of two with the same number. If it cannot be offered to this customer, the next one is tried, up to three in that order. Those whose Y is out of stock are passed over and do not count.
+- **Y is not offered** when it does not fit the chosen delivery, when it would not cost less than on its own, or when the cart has a coupon that cannot be used with the order.
+- **A promotion with a Per-customer Usage Limit** shows to a guest only once they have typed their email.
+- **The name of the promotion is not shown there**, and no "-50%": the law treats this as an offer tied to the order, not as a price reduction.
 
 ### Stop a promotion right away
 
@@ -75,6 +93,7 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 
 - **Two switches.** Promotions work only if your plan includes them and `PROMOTIONS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, the menu shows an **Off** badge and you can prepare promotions without shoppers seeing them.
 - **New promotions start inactive.** Nothing applies until you tick **Active**.
+- **A promotion is switched on only when it is complete.** One for specific products or categories names at least one, a free gift names exactly one gift product, and a coupon promotion has an active code. You can save it without them while it is off. The bulk action that switches promotions on leaves the incomplete ones off and says how many.
 - **The storefront updates on its own.** Saving, the bulk activate or deactivate actions, changes to coupon codes, and a promotion starting or ending on its dates all refresh the offers within about ten seconds. You do not need to clear the cache.
 - **How they combine.** Promotions with **Stackable** ticked add up, applied in **Priority** order (lower number first). A promotion that is not stackable applies alone, and only if it gives at least as much as all the stackable ones together.
 - **Free shipping** does not open a new destination: the shipping option must already be available for the order's country and weight.
