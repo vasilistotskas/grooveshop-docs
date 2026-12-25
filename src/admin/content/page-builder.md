@@ -189,8 +189,8 @@ To add your own sections:
 2. Add sections above or below the main section, as on any page.
 3. Publish.
 
-- **The list always stays.** The main section has a lock: you can move it, but not hide, copy or remove it. The filters, the sorting, the products and the page numbers are part of it.
-- **The heading.** On **Products** and **Search**, a hero with a heading above the main section becomes the page's main heading, and the main section shows none of its own. On the **Category page** the main heading stays the category's name.
+- **The list always stays.** The main section has a lock: you can move it, but not hide, copy or remove it. The products and the page numbers are part of it, and so are the filters and the sorting on **Products** and **Category page**.
+- **The heading.** On **Products** and **Search**, a hero with a heading above the main section (a **Hero banner** with the **Card** layout only as the first section) becomes the page's main heading, and the main section shows none of its own. On the **Category page** the main heading stays the category's name.
 - **A category's own texts stay in the category.** Its description and the text under its products are written in [Categories](/admin/catalog/categories), and show inside the **Product list**.
 - **Titles for search engines.** **Products** has them in its [page settings](#set-a-page-s-title-and-description-for-search-engines). Every category keeps its own. The **Search** page has none, because search engines do not list search results.
 - **Keep what you put above the list short.** It pushes the products down for every customer who browses.
@@ -216,7 +216,7 @@ To add your own sections:
 3. Publish. A change to the **Blog category page**, the **Author page** or the **Blog post** page shows on every category, author or post at once.
 
 - **The main section always stays.** It has a lock: you can move it, but not hide, copy or remove it. In a post, the title, the picture, the text, the likes, the comments and the related posts are all part of the **Article**.
-- **The heading.** On **Blog** and **Blog categories**, a hero with a heading above the main section becomes the page's main heading, and the main section shows none of its own. On a category, an author and a post, the main heading stays their own name or title.
+- **The heading.** On **Blog** and **Blog categories**, a hero with a heading above the main section (a **Hero banner** with the **Card** layout only as the first section) becomes the page's main heading, and the main section shows none of its own. On a category, an author and a post, the main heading stays their own name or title.
 - **What you write about a category or an author** stays where you write it, under <span class="sidebar-path">Content → Blog</span>.
 - **Titles for search engines.** **Blog** and **Blog categories** have them in their [page settings](#set-a-page-s-title-and-description-for-search-engines). Each category, author and post keeps its own.
 
@@ -463,9 +463,9 @@ In the last three layouts:
 
 | Section | Button parts | When **Label** or the link is empty |
 |---|---|---|
-| **Call to action** | **Main button** | Needs both **Label** and a link; leave either empty and no button is shown. |
+| **Call to action** | **Main button** | A button that opens a link needs both a **Label** and the link; leave either empty and no button is shown. |
 | **Loyalty programme** | **Main button**, **Second button** | Empty **Label** uses “Join free” and “How it works”; an empty link leads to the sign-up page and the loyalty programme page. Each setting replaces only its own default. |
-| **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the button inside the closing card) | Both need **Label** and a link to draw a button. The **Closing card button**'s link also makes the whole closing card a link, even without a **Label** and so with no button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
+| **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the button inside the closing card) | A button that opens a link needs both a **Label** and the link. The **Closing card button**'s link also makes the whole closing card a link, even without a **Label** and so with no button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
 
 The **Search** section holds its **Search field** as a part, and the **Questions and answers** section its **Contact link** (the link to the contact page in the line under the heading). The **Contact** section's **Main button** is a part too. Click a part in the outline or on the preview. The **Search field** has one setting, the question inside the field. The **Contact link** and the **Main button** have **Label**, **What it does**, **Colour**, **Style**, **Size** and **Icon**. **Hide from shoppers** takes a part away. Hiding the **Contact link** hides the whole line it ends ("Can't find it? Contact us."), including the mention of the shopping assistant. The line is not shown while the section has its own **Subheading**, as before. Pages saved before keep their search field and links as they were.
 

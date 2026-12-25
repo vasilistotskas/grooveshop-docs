@@ -1,6 +1,6 @@
 ---
 title: Promotions & gift cards
-description: "Coupon and automatic promotion rules, which one a cart line gets, the on-offer badge and search filter, the gift-card ledger, refund-to-card, the two-tier gates, and the manual cache purge the offers page needs."
+description: "Coupon and automatic promotion rules, which one a cart line gets, the on-offer flag and search filter, the gift-card ledger, refund-to-card, the two-tier gates, and the manual cache purge the offers page needs."
 ---
 
 # Promotions and gift cards
@@ -162,7 +162,8 @@ amounts from that table.
   with.
 - Of two worth the same, one that does not combine comes before the combining ones,
   one without a code before a code, then the lower `priority`, then the older.
-- A condition counts the whole cart, whoever holds its lines.
+- A condition counts lines whoever holds them: `min_subtotal` over the whole cart,
+  `min_quantity` over the eligible units only (`src/promotion/engine/eligibility.py`).
 - `settle` (`src/promotion/engine/stacking.py`) settles the cart with and without
   its code, and uses the code only when the cart costs less with it. A code that is
   not used is `combination_disallowed`, which does not block the order.
@@ -449,7 +450,7 @@ storefront routes (`/gift-cards`, `/gift-cards/success`, `/feedback`) carry
 `robots: false` and never reach a sitemap at all; removing that noindex from
 one of them means adding it to this table.
 
-### The on-offer flag: catalogue badge and search filter
+### The on-offer flag: API field and search filter
 
 The three surfaces above describe promotions. The catalogue asks a different,
 per-product question: **is this product on offer right now?** One SQL
@@ -735,7 +736,9 @@ at the first for a card no sweep sends, staff get `team.giftcard_not_delivered`.
 corrected address or the resend starts the count again. Gift cards that are off
 and a mail server that is down are not counted. A mail the provider took and could
 not send (`email.failed`) is no refusal: the sweep goes on sending the card, and
-staff are told once after three in a row (`GiftCard.delivery_failures`).
+staff are told once after three in a row (`GiftCard.delivery_failures`). A card no
+sweep sends (`is_swept`, `src/giftcard/delivery.py`) is reported at the first failure
+and not tried again.
 
 A delivery date is at least one day before the card expires
 (`GiftCardService.validate_delivery_date`), since the sweep is daily and an
@@ -926,8 +929,9 @@ whose plan enables it, and Django still gates the data.
 - **The gift-card ledger is append-only.** Never update or delete a
   transaction; write an `ADJUST`.
 - **One coupon per cart** in v1, enforced in `CouponService.apply`.
-- **The on-offer badge and the on-offer filter agree.** Both read
-  `offer_kind_expression`; never compute "on offer" anywhere else.
+- **The on-offer filter and `offerKind` agree.** Both read
+  `offer_kind_expression`; never compute "on offer" anywhere else. The badge on a
+  card shows the announced reduction, not this flag.
 - **A reduction is announced only with its prior price.** `priorPrice` and
   `announcedDiscountPercent` come from `ProductPriceSpell`; never compute a
   "was" price or a percentage from `price` or `discount_percent`.
@@ -1089,7 +1093,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/composables/usePromotionOffer.ts` | Headline, conditions, expiry, rejection copy — shared by all three surfaces |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Product/Offers.vue` | The product page's offer panel |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/CouponPicker.vue` | The checkout coupon picker |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Product/Card.vue` | The `offerKind` badge |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Product/Card.vue` | The photograph's badge: sold out, announced reduction, new |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Products/Filters/Availability.vue` | The **On offer** filter |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/promotions-enabled.ts` | Two-tier route gate |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/gift-cards-enabled.ts` | Two-tier route gate |

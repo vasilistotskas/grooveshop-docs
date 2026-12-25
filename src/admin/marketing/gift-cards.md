@@ -75,12 +75,12 @@ The email is not sent, and a message says so, when the card is blocked, expired 
 
 When the recipient's address refuses the email, the card shows as not delivered and is sent again the next morning. After three refusals in a row the store stops trying and your team gets the email **Gift card not delivered**. Do one of the two:
 
-- Correct the **Recipient Email** on the card and save: it goes out the next morning.
+- Correct the **Recipient Email** on the card and save: it goes out the next morning. For a card you issued without a **Deliver At** date, also click **Resend delivery email**.
 - Click **Resend delivery email**: it goes out at once.
 
 A card you issued without a **Deliver At** date is not sent again by itself, so you are told at the first refusal.
 
-The email can also come when nothing is wrong with the address: your email provider accepted the card's email three times and could not send it, for example because the month's emails were used up. The store then goes on trying every morning.
+The email can also come when nothing is wrong with the address: your email provider accepted the card's email three times and could not send it, for example because the month's emails were used up. The store then goes on trying every morning. A card without a **Deliver At** date is not tried again, and you are told at the first failure.
 
 ### Close a payment dispute that stayed open
 
@@ -91,7 +91,7 @@ Your payment provider tells the store when a dispute ends, and the card is then 
 3. Choose the **Dispute**. Beside it you read what your payment provider says of it now.
 4. Under **How it ended** choose **In the store's favour: the card can be used again** or **Against the store: the card is voided for good**, and write a **Reason**. Only your team sees it.
 
-What your payment provider contradicts is refused: a win that it shows as lost, or a loss that it shows as won. The **Payment disputes** tab of the purchase keeps every dispute, with who closed it and why. With two disputes at once, the card works again when none is open.
+What your payment provider contradicts is refused: a win that it shows as lost, or a loss that it shows as won or has no record of. The **Payment disputes** tab of the purchase keeps every dispute, with who closed it and why. With two disputes at once, the card works again when none is open.
 
 ### What a buyer sees before paying
 

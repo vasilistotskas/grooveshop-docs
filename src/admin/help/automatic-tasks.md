@@ -122,7 +122,7 @@ Even with an email off, some of the work stays in **Needs attention** on the [Da
 | A payment arrived for an order already canceled, and you have to refund it. |
 | A refund through Stripe failed, although the customer had been told it went through. |
 | A gift card's payment was disputed, or was refunded or charged back after part of the card had been spent. |
-| A gift card did not reach its recipient, because the address refuses it. |
+| A gift card did not reach its recipient: the address refuses it, or your email provider could not send it. |
 | A newsletter campaign paused by itself before everybody got it. It says why and what to do. |
 | A scheduled newsletter campaign did not start at its time, and nobody got it. It says why and what to do. |
 | A payment does not match its order. The order is not marked paid. |

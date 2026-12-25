@@ -44,7 +44,7 @@ Each field you fill leaves out whoever does not meet it, so a reader has to meet
 
 A purchase is an order that was paid or delivered, and neither canceled nor returned. Orders without an account count too, by their email address.
 
-Whoever ticked "I do not want emails about similar products and offers", at the checkout or when they created their account, is not chosen by their purchases: they are left out of every choice on purchases, also of those who never bought. They still get the campaigns that go to the whole topic or by language.
+Whoever ticked "I do not want emails about my purchases and similar products", at the checkout or when they created their account, is not chosen by their purchases: they are left out of every choice on purchases, also of those who never bought. They still get the campaigns that go to the whole topic or by language.
 
 After you save, the page and the **Send** page show how many meet each choice and how many meet them all. If nobody does, the campaign cannot be sent. A scheduled campaign counts them again when it starts.
 
@@ -95,7 +95,7 @@ The time is your store's time, shown on the page, at least 5 minutes from now. T
 - **Pause** stops it before the next group. Emails that have left cannot be called back.
 - **Continue** goes on with those who have not got it. Nobody gets it twice.
 - **Cancel** ends it for good.
-- **Duplicate** makes a new draft with the same texts and products. When you send it, it goes to everybody who is subscribed then, whoever got the first one included.
+- **Duplicate** makes a new draft with the same topic, **Who gets it** choices, texts, button and products. When you send it, it goes to whoever is subscribed and meets those choices then, whoever got the first one included.
 
 One campaign is sent at a time.
 
@@ -112,7 +112,7 @@ The campaign's page counts what happened, and the campaign list shows the date, 
 | **Bounced** | The address does not exist. The subscription becomes **Bounced**. |
 | **Marked as spam** | The subscription ends. |
 | **Unsubscribed** | They used the unsubscribe link of this campaign. |
-| **Skipped** | They were not written to, and why: unsubscribed meanwhile, stopped marketing emails, or you cancelled. |
+| **Skipped** | They were not written to, and why: unsubscribed meanwhile, stopped marketing emails, their address does not accept mail, or you cancelled. |
 | **Failed** | The email provider refused this message. |
 | **Outcome unknown** | The provider never answered. We do not send it again, so that nobody gets it twice. |
 | **Orders** | Orders placed in a visit that began from a link of this newsletter, once they are paid or delivered. An order that is cancelled or returned leaves the count. |
@@ -126,7 +126,7 @@ The real number of orders is probably higher: somebody who reads the newsletter 
 
 ### Why there is no open rate and no click rate
 
-To know who opened an email, or who clicked, each message must carry something that reports back from the reader's own device. Greek and European law asks for each reader's separate consent for that, and a subscription to a newsletter is not that consent. The links of your newsletter carry the campaign's name, the same for everybody, and are read only when an order is placed.
+To know who opened an email, or who clicked, each message must carry something that reports back from the reader's own device. Greek and European law asks for each reader's separate consent for that, and a subscription to a newsletter is not that consent. The links of your newsletter carry the campaign's name, the same for everybody. The store keeps it only with a cart, from its first product, and with an order.
 
 ## Things to know
 
