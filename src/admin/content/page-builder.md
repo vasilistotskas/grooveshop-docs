@@ -173,6 +173,30 @@ To put something small next to the buy button, such as a **Badge** with “Gift 
 
 Until you publish a change, customers see the page as your store's design has it.
 
+## The Products, Category and Search pages
+
+These three pages list products. Each is in the page list at the top while your store has its catalogue on.
+
+| Page | Where customers see it | Its main section |
+|---|---|---|
+| **Products** | The list of everything you sell. | **Product list** |
+| **Category page** | Every category. A change reaches all your categories at once, so there is no separate page per category. | **Product list** |
+| **Search** | The results of a search in your store. | **Search results** |
+
+To add your own sections:
+
+1. Open **Content → Edit storefront** and choose the page from the list at the top. The preview shows the **Category page** on your newest category with products, and the **Search** page searching for a word from the name of your newest product.
+2. Add sections above or below the main section, as on any page.
+3. Publish.
+
+- **The list always stays.** The main section has a lock: you can move it, but not hide, copy or remove it. The filters, the sorting, the products and the page numbers are part of it.
+- **The heading.** On **Products** and **Search**, a hero with a heading above the main section becomes the page's main heading, and the main section shows none of its own. On the **Category page** the main heading stays the category's name.
+- **A category's own texts stay in the category.** Its description and the text under its products are written in [Categories](/admin/catalog/categories), and show inside the **Product list**.
+- **Titles for search engines.** **Products** has them in its [page settings](#set-a-page-s-title-and-description-for-search-engines). Every category keeps its own. The **Search** page has none, because search engines do not list search results.
+- **Keep what you put above the list short.** It pushes the products down for every customer who browses.
+
+Until you save a change, customers see each page as your store's design has it. **Start again from the standard page**, in the page settings, brings that back, as on the [Contact page](#the-contact-feedback-and-withdrawal-pages).
+
 ## Make a page of your own
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
@@ -199,7 +223,7 @@ Every page has its own **Page settings**: how it appears in search results and, 
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
-The **Product page**, **Blog post** and **Inside a blog post** pages, which show on every product or post, have no title and description of their own: each product and post keeps its own. A hero there shows its heading, but the page's main heading stays the name of the product or the post.
+The **Product page**, **Category page**, **Blog post** and **Inside a blog post** pages, which show on every product, category or post, have no title and description of their own: each product, category and post keeps its own. A hero there shows its heading, but the page's main heading stays the name of the product, the category or the post. The **Search** page has no title and description either, because search engines do not list it.
 
 Each field is written per language. Switch the editor to another language of your store to write that language's text. A field you leave empty there uses the Greek text, which the field shows greyed out. Greek is the language every page is written in first, whatever your store's main language.
 
@@ -607,7 +631,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 - **Stock can take a little while to show.** A change to a product's name, price or category reaches your pages within moments, and so does a product selling out or coming back in stock. A sale, a cancellation or a return that only lowers or raises the stock count, and leaves the product in stock, does not refresh a page straight away, so a card can show an old "Only 3 left" for a while. The checkout always checks the real stock.
 - **A section for a feature you have switched off stays hidden on your store.** It remains on your page until you switch the feature on again, when it appears once more, and you can keep editing and publishing the rest of the page. When you select it in the editor, a note explains that its feature is off. The Owner and the Administrator can **Remove** it from there, or use the button that turns the feature on in the store settings.
 - **A link to a section of the store that is switched off is not shown.** With the blog switched off, a button linking to the blog (or to one of its articles) disappears from your sections instead of leading to a page that does not exist. In a section that has its own "see all" button (the product, post and offer lists), the button goes back to that automatic destination instead. The same goes for the product catalogue, offers, gift cards, loyalty and the other features. The link comes back when the feature does. A link to another site is never removed this way.
-- **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product or article, and have no address of their own.
+- **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Category page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product, category or article, and have no address of their own.
 - **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only what you set under **What it does** on its **See all button** changes that.
 - **Plain text pages are separate.** The terms, the privacy and cookie policies, the return policy, the FAQ and shipping information are written in [Pages](/admin/content/pages), not here.
 - **Words on buttons and labels are separate too.** They are changed in [Storefront texts](/admin/content/storefront-texts).
