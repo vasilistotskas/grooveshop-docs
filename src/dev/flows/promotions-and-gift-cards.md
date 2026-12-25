@@ -27,9 +27,8 @@ flowchart TD
   Gate -- "yes" --> Cand["collect_candidates: automatic + attached codes"]
   Cand --> Elig["check_eligibility per candidate"]
   Elig --> Amt["benefit amount / BXGY / gift / free shipping"]
-  Amt --> Stack["resolve_stacking"]
-  Stack --> Clamp["clamp to items total"]
-  Clamp --> Result["CartDiscountResult"]
+  Amt --> Settle["settle: who holds each line"]
+  Settle --> Result["CartDiscountResult"]
 
   Result --> Preview["cart read + checkout quote"]
   Result --> Create["order create with lock"]
@@ -115,7 +114,7 @@ gateway reports them as `discount_code_invalid`
 
 **A code is accepted only when it changes the outcome.** Every way a code
 could be attached for nothing is a refusal, decided once in
-`PromotionEngine.classify` (`src/promotion/engine/evaluation.py`, and the clamp step of `evaluate`) and mirrored
+`PromotionEngine.classify` (`src/promotion/engine/evaluation.py`, and `settle` in `src/promotion/engine/stacking.py`) and mirrored
 by the picker:
 
 | Situation | Reason |
@@ -123,7 +122,7 @@ by the picker:
 | Nothing in the cart is in the code's scope (after exclusions), checked by `check_eligibility` before any minimum | `not_applicable` |
 | A buy-X-get-Y short of its group, or a reward-pool offer whose reward is not in the cart (`bxgy_shortfall`) | `minimum_not_met` |
 | Worth nothing for any other reason, e.g. a reward-pool offer whose rewards cannot be bought (`worthless_code_reason`) | `not_applicable` |
-| A monetary code the clamp leaves with 0, because earlier promotions already took the items total | `combination_disallowed` |
+| A monetary code the cart costs no less with than without | `combination_disallowed` |
 | A free-shipping code on a cart an automatic promotion already ships free | `combination_disallowed` |
 | A gift code whose gift is inactive or out of stock | `gift_unavailable` |
 
@@ -144,15 +143,23 @@ follows too).
 
 ### Stacking and priority
 
-`resolve_stacking` (`src/promotion/engine/stacking.py`) is short and total:
+`settle` (`src/promotion/engine/stacking.py`) weighs the promotions a cart
+earns against each other **line by line**, over the pure split of
+`src/promotion/engine/lines.py`. The rule and its table of carts, each a test,
+are in Django's `docs/promotions.md`; in short:
 
-- Stackable promotions combine, ordered by `priority` then primary key
-  (lower priority applies first).
-- Non-stackable promotions apply **alone**.
-- The best single non-stackable competes against the **sum** of the
-  stackables, and whichever discounts more wins.
-- Every loser that came from a code is reported as
-  `combination_disallowed`.
+- A line is held by one non-stackable promotion, or by all the stackable ones
+  that cover it together, whichever way the shopper pays least. Promotions on
+  different products do not compete.
+- No line gets less than its best line-level discount (a percentage without a
+  ceiling, a buy-X-get-Y, or the stackable percentages together), which is all a
+  product page shows. So a page never shows less than a cart charges.
+- A fixed amount, or a ceiling the cart reaches, is given once per order and
+  split over the lines it holds. A non-stackable one off the whole order never
+  stands beside another order-wide discount.
+- Stackable promotions apply by `priority`, then primary key. Of two
+  non-stackable ones worth the same, the one without a code holds the line.
+- A code the cart costs no less with is reported as `combination_disallowed`.
 
 Free shipping never takes part: it has no amount to conflict over, so
 `stackable` is ignored and it always combines (a free-shipping *code* is
@@ -161,9 +168,6 @@ Free gifts are likewise non-monetary. A gift is an entitlement only while
 the lowest-pk active gift product has the stock to hand over
 (`gift_entitlement`); a sold-out gift pauses the offer silently, and only
 "no active gift at all" is logged, as a misconfiguration.
-
-After stacking, the chosen entries are clamped so the running discount never
-exceeds the items total; a code the clamp leaves with 0 is refused.
 
 ### Recording
 
@@ -206,7 +210,7 @@ An **automatic** promotion short of exactly one minimum is reported as a
 **A teaser is a promise, so the engine checks it.** `_teaser_holds` rebuilds
 the cart as it would be after following the teaser (`items_after_teaser`:
 units onto the cheapest counted line, or one unit of the cheapest reward)
-and runs the full classification, stacking and clamp over it. Only a teaser
+and runs the full classification and `settle` over it. Only a teaser
 whose promotion is then granted is shown. That removed "-5% from 3 items" on
 two cables, where the third cable unlocks a non-stackable "2+1" that wins
 (demo store, 2026-10-10), and it also hides a gift teaser while the gift is
@@ -397,15 +401,15 @@ as it stands:
 | `applied` | It is the code already on the cart |
 
 The verdicts come from the same helpers `classify` uses (`bxgy_shortfall`,
-`worthless_code_reason`, `gift_entitlement`), and `_stacked_total` counts
-a code the clamp leaves with 0 as a loser, so every refusal in the table
-above reads the same here as at `apply`.
+`worthless_code_reason`, `gift_entitlement`), and `settle_codes` weighs each
+code against the cart without one, worked out once, so every refusal in the
+table above reads the same here as at `apply`.
 
 Two subtleties, both load-bearing:
 
-- **`apply` raises on `COMBINATION_DISALLOWED` too.** A non-stackable coupon
-  that loses the stacking comparison to the automatic offers is rejected by
-  `resolve_stacking`, and `CouponService.apply` raises on *any* rejection —
+- **`apply` raises on `COMBINATION_DISALLOWED` too.** A coupon the
+  cart costs no less with than with the automatic offers alone is rejected by
+  `settle`, and `CouponService.apply` raises on *any* rejection —
   so such a row must be `eligible: false`, not an enabled button that
   answers 400. (`blocking_rejections` excludes the same reason, but that is
   about aborting order creation, not about accepting a code.)
@@ -413,7 +417,7 @@ Two subtleties, both load-bearing:
   the cart's current total, because applying a coupon *replaces* the
   attached one (one coupon per cart in v1).
 
-Cost: ONE `collect_candidates` pass, then the pure stacking/clamp maths
+Cost: ONE `collect_candidates` pass, then the pure split over the lines
 re-run per candidate — not an `evaluate()` per code, which would have made
 the checkout page pay ~15 queries for every code the store publishes.
 `tests/unit/promotion/test_coupon_picker.py` pins both the apply-parity
@@ -577,9 +581,13 @@ What is recorded:
 
 What counts as a reduction:
 - a product markdown (`discount_percent > 0`), or
-- an automatic promotion scoped to products or categories, a percentage or fixed
-  amount, with no minimum quantity or subtotal, no first-order rule and no
+- an automatic percentage, on products, categories or the whole order, with no
+  ceiling, no minimum quantity or subtotal, no first-order rule and no
   per-customer limit (`price_reducing_promotions`).
+
+A fixed amount, or a percentage with a ceiling, is given once per order: with a
+second piece in the cart the unit costs more than the page would say, so it
+records nothing.
 
 Conditional promotions, buy-X-get-Y, gifts, free shipping and code promotions are
 deals on a basket, not a price the product is offered at, and record nothing. The
@@ -860,7 +868,7 @@ whose plan enables it, and Django still gates the data.
 
 - **Preview and charge agree to the cent.** Every surface calls the same
   `evaluate`, and order create recomputes under a lock.
-- **Money is never created.** The discount is clamped to the items total;
+- **Money is never created.** No line gets more off than it costs;
   a gift card's plan is clamped to the amount due and its balance.
 - **The gift-card ledger is append-only.** Never update or delete a
   transaction; write an `ADJUST`.
@@ -929,8 +937,8 @@ whose plan enables it, and Django still gates the data.
   only, and no other card is touched.
 - **A coupon silently does nothing.** Check `is_active` on both the code and
   the promotion, `is_live` (the schedule window), the assignment fields for a
-  personal coupon, and then stacking — a code that lost to a better automatic
-  promotion is reported as `combination_disallowed` and is deliberately
+  personal coupon, and then stacking — a code the cart costs no less with is
+  reported as `combination_disallowed` and is deliberately
   non-blocking.
 - **409 `total_changed` at order create.** Something repriced between the
   quote and the order: a promotion's window closed, a usage limit filled, a
@@ -971,9 +979,10 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/managers/promotion.py` | `publicly_listable`, `publishable_code_q` — the ONE advertisability rule |
 | `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine`: `evaluate`, `classify`, `single_unit_discount`, `is_enabled` |
 | `grooveshop-django-api/src/promotion/engine/eligibility.py` | `collect_candidates`, `check_eligibility` |
-| `grooveshop-django-api/src/promotion/engine/benefits.py` | `benefit_amount`, `gift_entitlement`, `gift_pairs` |
-| `grooveshop-django-api/src/promotion/engine/stacking.py` | `resolve_stacking`, `clamp` |
-| `grooveshop-django-api/src/promotion/engine/bxgy.py` | `bxgy_amount`, `bxgy_discounted_units` |
+| `grooveshop-django-api/src/promotion/engine/benefits.py` | `claim_for`, `gift_entitlement`, `gift_pairs` |
+| `grooveshop-django-api/src/promotion/engine/stacking.py` | `settle`, `settle_codes` |
+| `grooveshop-django-api/src/promotion/engine/lines.py` | `LineClaim`, `settle_lines`: who holds each line, and the split of an amount given once |
+| `grooveshop-django-api/src/promotion/engine/bxgy.py` | `bxgy_wants`, `bxgy_discounted_units` |
 | `grooveshop-django-api/src/promotion/engine/scope.py` | `matching_items`, category scope expansion |
 | `grooveshop-django-api/src/promotion/engine/teasers.py` | `teaser_cost`, `items_after_teaser`, `minimum_near_miss`, `bxgy_shortfall`, `worthless_code_reason` |
 | `grooveshop-django-api/src/promotion/engine/redemptions.py` | `record_redemptions` |
