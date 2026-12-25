@@ -124,6 +124,8 @@ A section or block is a default-exported `defineBlock({...})` in
   hidden part draws nothing. `Band.vue`, `BandBold.vue` and
   `BandMagazine.vue` take the drawn button, keeping the band's own look
   (`app/utils/bandButton.ts`) while the merchant chooses no colour or style.
+  The text link of the bold and magazine looks stays one only while size and
+  icon are left out too; any of the four draws it as a button.
 - **The content bands' buttons** are static `button` parts too:
   - `cta_banner` (version 3 to 4): `buttonText`/`buttonLink` moved into
     `primaryButton` (`app/blocks/cta_banner.block.ts`).

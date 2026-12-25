@@ -164,7 +164,7 @@ Every page has its own **Page settings**: how it appears in search results and, 
 | **Search engine title** | The title on the browser tab and in search results. Empty: the title the page sets itself. | 70 characters |
 | **Search engine description** | The text under the title in search results, and when the page is shared. Empty: the description the page sets itself. | 300 characters |
 | **Keywords** | Kept with the page but not put on it, because search engines ignore keywords. | 255 characters |
-| **Main heading (h1)** | Home page only. The page's main heading, used unless a section on the page supplies it: a **Hero banner** or a **Hero with picture and search** that has a heading (the two heading lines together), or a **Hero carousel** whose first slide has a heading. A hero with no heading leaves the page its own title, and a heading in any other section does not count. Empty: the store's name. | 120 characters |
+| **Main heading (h1)** | Home page only. The page's main heading, used unless a section on the page supplies it: a **Hero banner** or a **Hero with picture and search** that has a heading (the two heading lines together; a **Hero banner** with the **Card** layout only as the first section), or a **Hero carousel** whose first slide has a heading. A hero with no heading leaves the page its own title, and a heading in any other section does not count. Empty: the store's name. | 120 characters |
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
@@ -303,7 +303,7 @@ In the last three layouts:
 
 - **Image shade**, **Alignment** and **Text colours** set to **Light** do nothing. **Text colours** set to **Dark** draws the whole section in your theme's dark colours.
 - Of **Decoration**, only **Orbs** does anything, and only on **Picture in a ring**, as three dots on the ring.
-- The figures you add to the section stand in a row under the text, in the **Default** layout too.
+- The figures you add to the section stand in a row between the text and the buttons. In the **Default** layout they stand under the buttons.
 - The **Main button** takes an arrow while you choose neither its **Colour** nor its **Style**. On a **Card** it is then a text link.
 - With no picture to show (none chosen, the chosen one deleted, or the **Image** part hidden), **Picture in a ring** and **Card** look like **Large type only**.
 - A **Card** hero that is not the first section of its page does not give the page its **Main heading (h1)**.
@@ -381,7 +381,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 | Part | Settings | What they replace and how they work |
 |---|---|---|
 | **Image** | **Image**, **Decorative image** | Replace the old picture and decorative settings. **Image with text** does not offer **Image on phones** or **Link** on its **Image** part: it shows the one picture on every screen and never turns it into a link. |
-| **Main button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Needs both **Label** and **Link** to show a button. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting. |
+| **Main button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Needs both **Label** and **Link** to show a button. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; in the **Magazine** style, choosing a **Colour** or a **Style** also takes the button's arrow away. |
 
 - **Hide from shoppers**, above a part's settings, takes that picture or button away. A part cannot be moved or removed.
 - Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so the button disappears.
@@ -489,13 +489,15 @@ A store with its own design that draws the **Blog post list** its own way does n
 
 ## Choose a coloured background
 
-Some sections offer more under **Background** than **Basic** and **Muted**, in any style:
+Some sections offer a coloured choice under **Background** beside **Default** and **Muted**, in any style:
 
 | Choice | Sections | What it paints |
 |---|---|---|
 | **Soft tint** | **Image with text**, **Image gallery** | A light wash of your primary colour. |
-| **Primary colour** | **Feature grid** | A tint of your primary colour. |
-| **Dark** | **Our story** | Your theme's dark colours, in light and dark mode alike. |
+| **Primary colour** | **Feature grid**, **Pull quote**, **Partners** | A tint of your primary colour. |
+| **Dark** | **Our story**, **Contact** | Your theme's dark colours, in light and dark mode alike. |
+
+**Pull quote**, **Partners** and **Contact** also offer **Basic**, the page's own background, because their **Default** is already a coloured one.
 
 ## Draw a band light or dark
 
