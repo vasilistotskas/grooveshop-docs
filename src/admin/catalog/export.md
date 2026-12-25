@@ -118,7 +118,7 @@ If you stopped the import, **Download what was not applied** has the new product
 | `1` or `0` in `active` | In the store, or hidden. |
 
 - **`price`** is without VAT, **`price_gross`** with VAT. Change one of them. The page shows both for each product.
-- **`stock_exported`** is the stock when you exported. If you did not change `stock`, it is left alone, so the sales since then stay counted. Without this column every `stock` in the file is set as it is written, also the old ones, and the sales since the export are lost from it. That is right only for a fresh count.
+- **`stock_exported`** is the stock when you exported. If you did not change `stock`, it is left alone, so the sales since then stay counted. A file without this column, such as a fresh count, sets every `stock` as it is written, whatever was sold since. The page then warns you, says for how many products, and shows **Stock today** beside each.
 - A price drop or a product back in stock sends the same alerts as when you change it by hand. The page says how many products can send one.
 
 ### Things to know
