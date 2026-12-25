@@ -81,7 +81,7 @@ The scope table is `STAFF_SCOPE_PERMISSIONS` (`src/agent/staff.py`). The role co
 ### A page's working part
 
 The contact form, the feedback form and the withdrawal are sections their pages
-hold exactly once and shown ([Page builder](/flows/page-builder)).
+hold exactly once and shown ([Page builder, a page's working part](/flows/page-builder#_10-a-page-s-working-part)).
 The gateway says which section that is and leaves the rule to Django:
 
 - `get_page`, `list_blocks` and `get_block` show the block's `anchorOf`, the
@@ -91,7 +91,9 @@ The gateway says which section that is and leaves the rule to Django:
   catalogue without it shows nothing.
 - No tool refuses first. Django's `anchor_missing`, `anchor_hidden` and
   `anchor_repeated` come back with its reason and a hint saying what to do
-  instead (`internal/adminmcp/server.go`, `invalidDocumentHint`).
+  instead (`internal/adminmcp/server.go`, `invalidDocumentHint`). A page stored
+  with it hidden or twice refuses every change until a person puts it right in
+  the editor, and the hint says to tell them and not to try again.
 - The anchor may be placed on `template:contact` and `page:contact` alike
   (`internal/adminmcp/builder_placement.go`, `placementAllowed`).
 - The editor assistant's copy never reaches Django, so its prompt states the
