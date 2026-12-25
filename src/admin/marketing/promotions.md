@@ -53,8 +53,9 @@ The promotion shows on the storefront within about ten seconds.
 
 ### A coupon-code campaign
 
-1. Create the promotion as above, but with **Trigger** set to **Coupon code**. Save.
+1. Create the promotion as above, but with **Trigger** set to **Coupon code**, and leave **Active** unticked. Save.
 2. Click **Generate codes** at the top right for many single-use codes, or add one easy code (for example `SUMMER10`) under [Coupon codes](/admin/marketing/coupon-codes).
+3. Open the promotion, tick **Active** and save. Without an active code it cannot be switched on.
 
 ### Buy 2, get 1 free
 
@@ -92,6 +93,7 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 
 - **Two switches.** Promotions work only if your plan includes them and `PROMOTIONS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, the menu shows an **Off** badge and you can prepare promotions without shoppers seeing them.
 - **New promotions start inactive.** Nothing applies until you tick **Active**.
+- **A promotion is switched on only when it is complete.** One for specific products or categories names at least one, a free gift names exactly one gift product, and a coupon promotion has an active code. You can save it without them while it is off. The bulk action that switches promotions on leaves the incomplete ones off and says how many.
 - **The storefront updates on its own.** Saving, the bulk activate or deactivate actions, changes to coupon codes, and a promotion starting or ending on its dates all refresh the offers within about ten seconds. You do not need to clear the cache.
 - **How they combine.** Promotions with **Stackable** ticked add up, applied in **Priority** order (lower number first). A promotion that is not stackable applies alone, and only if it gives at least as much as all the stackable ones together.
 - **Free shipping** does not open a new destination: the shipping option must already be available for the order's country and weight.
