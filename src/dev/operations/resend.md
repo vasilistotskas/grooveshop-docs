@@ -10,9 +10,7 @@ Transactional mail can leave over SMTP or over Resend's HTTP API
 (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/patches/backend-config-patch.yaml`);
 staging sends over SMTP into Mailpit. The HTTP API returns a message id and
 carries hidden tags, which is what delivery events are matched on; SMTP returns
-neither. A newsletter campaign posts up to 100 messages in one
-`POST /emails/batch` (`src/emails/resend.py`), under one `Idempotency-Key` per
-batch, and goes one message at a time over SMTP. The code wins over this page.
+neither. The code wins over this page.
 
 Source: `src/emails/transport.py`, `src/emails/resend.py`, `src/emails/sender.py`
 (`own_sender`), `src/tenant/credentials.py` (`tenant_resend_api_key`),

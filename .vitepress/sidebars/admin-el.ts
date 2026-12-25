@@ -57,7 +57,6 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Ομάδες πελατών & τιμοκατάλογοι', link: '/el/admin/customers/groups-and-price-lists' },
       { text: 'Loyalty', link: '/el/admin/customers/loyalty' },
       { text: 'Συνδρομές newsletter', link: '/el/admin/customers/subscriptions' },
-      { text: 'Καμπάνιες newsletter', link: '/el/admin/customers/campaigns' },
       { text: 'Εξαγωγή δεδομένων (GDPR)', link: '/el/admin/customers/data-exports' },
     ],
   },

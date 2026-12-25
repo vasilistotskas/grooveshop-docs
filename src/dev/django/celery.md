@@ -233,8 +233,6 @@ non-suspended store), or every store including suspended ones
 | `cleanup-expired-stock-reservations` | `tenant.tasks.fanout_cleanup_expired_stock_reservations` | every store | hourly | `order.tasks.cleanup_expired_stock_reservations` |
 | `purge-expired-tenant-archives` | `tenant.tasks.purge_expired_tenant_archives` | `public` | daily 03:00 | `TenantArchive` rows live in `public` because their schemas were dropped |
 | `process-tenant-billing` | `tenant.tasks.process_tenant_billing` | `public` | daily 06:00 † | Billing terms and dunning are public `Tenant` rows |
-| `queue-due-campaigns` | `tenant.tasks.fanout_queue_due_campaigns` | every store, suspended too (a run there pauses the campaign and sends nothing) | every minute | `newsletter.tasks.queue_due_campaigns`: queues the run of a campaign whose time has come or whose message or worker was lost. Each run is `newsletter.tasks.send_campaign_batch`, which sends one batch and queues the next |
-| `purge-expired-campaign-recipients` | `tenant.tasks.fanout_purge_expired_campaign_recipients` | every store, suspended too | daily 04:00 † | `newsletter.tasks.purge_expired_campaign_recipients` |
 | `process-loyalty-points-expiration` | `tenant.tasks.fanout_process_points_expiration` | every store | daily 03:00 † | `loyalty.tasks.process_points_expiration` |
 | `expire-gift-cards` | `tenant.tasks.fanout_expire_gift_cards` | every store | daily 03:00 † | `giftcard.tasks.expire_gift_cards` |
 | `deliver-scheduled-gift-cards` | `tenant.tasks.fanout_deliver_scheduled_gift_cards` | every store | daily 06:00 † | `giftcard.tasks.deliver_scheduled_gift_cards`: every card due and not sent (`GiftCardQuerySet.due_for_delivery`) |

@@ -61,7 +61,6 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Customer groups & price lists', link: '/admin/customers/groups-and-price-lists' },
       { text: 'Loyalty', link: '/admin/customers/loyalty' },
       { text: 'Newsletter subscriptions', link: '/admin/customers/subscriptions' },
-      { text: 'Newsletter campaigns', link: '/admin/customers/campaigns' },
       { text: 'Data export (GDPR)', link: '/admin/customers/data-exports' },
     ],
   },

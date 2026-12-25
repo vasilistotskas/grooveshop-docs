@@ -20,7 +20,7 @@ A form with tabs. Some fields are read-only: the platform team sets those, such 
 | **Branding** | Name, description, language, logos and social links. |
 | **Features** | Nothing. It shows which features your plan includes. |
 | **Marketing** | The site verification codes for Google, **Bing site verification** and Pinterest, and the IDs for Google Analytics, Google Ads, Meta, TikTok and Microsoft Clarity. Clarity records how visitors use the store once they accept analytics cookies. On checkout and account pages it records the actions but masks the content. Before you enter its project ID, add Clarity to your cookie and privacy pages. |
-| **Email & Security** | **Contact Email**, **From Email**, **Newsletter From Email** and **TOTP Issuer**. |
+| **Email & Security** | **Contact Email**, **From Email** and **TOTP Issuer**. |
 | **Payments** | Your Viva Wallet and Stripe credentials. |
 | **Shipping** | Your ACS and BoxNow credentials. |
 | **Invoicing & myDATA** | Your AADE myDATA credentials. |
@@ -105,7 +105,6 @@ The store's chat assistant, and the page builder's AI tools as they arrive, run 
 - **Language.** The **Default Locale** is the language of the emails the platform sends to you, for example about a new review. It must be one of the store's languages. Those are listed under **Available Locales** on the same tab; only the platform team can change them.
 - **Description in other languages.** The **Store Description** is in the default language. For another language fill in **Store Description (other languages)**, for example `{"en": "Handmade jewellery from Thessaloniki"}`.
 - **Sender email.** The **From Email** (e.g. orders@your-domain.com) takes effect only after the platform team confirms it. Until then emails go out from the platform's address with your store's name.
-- **Newsletter sender.** **Newsletter From Email** gives your [newsletter campaigns](/admin/customers/campaigns) an address of their own, on the same domain as **From Email**. Empty means **From Email**.
 - **TOTP Issuer.** The name your customers see in the code app on their phone. Empty means the store name.
 - **Google Ads.** Enter the **Google Ads Conversion ID** first (`AW-` followed by digits). Without it, saving refuses the conversion labels.
 - **Something read-only you want changed**, such as the currency, the languages or the plan: ask the platform team.
