@@ -43,7 +43,7 @@ One row for each subscriber on each topic. A subscriber is a customer with an ac
 | **Active** | Receives the topic's emails. |
 | **Pending Confirmation** | Signed up but has not clicked the confirmation link yet. |
 | **Unsubscribed** | Opted out. The **Dates** column shows when. |
-| **Bounced** | The confirmation email could not be delivered: the recipient's mail server refused the address for good. Nothing more is sent to it; a new sign-up with that address starts over. A [newsletter campaign](/admin/customers/campaigns) that came back because the address does not exist sets it too. |
+| **Bounced** | The confirmation email could not be delivered: the recipient's mail server refused the address for good. A [newsletter campaign](/admin/customers/campaigns) that came back because the address does not exist sets it too. Nothing more is sent to the address, not even the confirmation email of a new sign-up. If the address works after all, [remove it from the suppression list](/admin/settings/emails#remove-an-address) first, then the customer signs up again. |
 
 The **Source** column shows where the subscription came from: **Newsletter form**, **Account** (the customer signed up from their account) or **Signup** (signed up automatically when they opened an account). Filter by **Status**, **Source**, **Subscriber** (account or **Guest (email only)**) and **Topic**.
 
