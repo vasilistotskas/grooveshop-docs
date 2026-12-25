@@ -973,11 +973,13 @@ store that saved none has it, the anchor alone (`standardPageDocument`,
 sections through `withPageAnchor`: the first anchor the store placed stays in
 its place, a second is dropped, and with none it goes at the end. That covers a
 page the store never built or saved before it had an anchor, and sections that
-could not be read. Each design draws the anchor with its own component
-(`app/utils/componentRegistry.ts`, `contact_form@webside`). The anchor has no
-error boundary of its own: without it there is no page. It draws the page's
-`h1` unless a section with a heading stands above it; with one below it, it
-draws an `h2` (`anchorHeading`, `shared/pageSections.ts`). An Opening hours
+could not be read. A design draws the anchor with its own component where it
+has one (`contact_form@webside` in `app/utils/componentRegistry.ts`), else with
+the default. The anchor has no error boundary of its own: without it there is no
+page. It draws the page's `h1` unless a section that owns the heading stands
+above it; with one below it, it draws an `h2` (`anchorHeading`,
+`shared/pageSections.ts`). A `hero_banner` with the `card` layout owns it only
+as the page's first section (`ownsHeading`, the same file). An Opening hours
 section on the contact page takes the hours card out of the form's side.
 
 **Django refuses a page without it** (`grooveshop-django-api/src/builder/anchors.py`,
@@ -993,9 +995,10 @@ section on the contact page takes the hours card out of the form's side.
 The rule covers `template:contact` and `page:contact` alike, since both are
 drawn on the contact page. A catalogue without `anchorOf` gives no page an
 anchor, so Django's release is the one that goes live first. Pages stored before
-keep drawing with the anchor at the end. `manage.py persist_block_upgrades`
-stores it in them (`--dry-run` names each page that would gain it); it is run by
-hand, once the storefront release has proved itself. The editor's half is in
+keep drawing with the anchor at the end.
+`manage.py persist_block_upgrades --tenant <schema>` (or `--all-tenants`; it
+refuses to run without one of them) stores it in them, and `--dry-run` names
+each page that would gain it. It is run by hand, once the storefront release has proved itself. The editor's half is in
 [The editor, a page's anchor](/flows/page-builder-editor#_20-a-page-s-anchor).
 
 ## Invariants
