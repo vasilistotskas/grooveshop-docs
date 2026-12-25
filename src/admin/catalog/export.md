@@ -94,7 +94,7 @@ When you upload the file you choose what it may create: brands, tags and attribu
 
 ### Put an import back
 
-No button takes an import back, and importing your old export again does not do it either. For 7 days after the import, its page gives you **Download the values from before**: a file with only what the import changed. Import it to put those values back. You see every change first, and a warning for a product that had sales since. A name that was empty before stays, and the file says so.
+No button takes an import back, and importing your old export again does not do it either. For 7 days after the import, its page gives you **Download the values from before**: a file with only what the import changed. Import it to put those values back. You see every change first, and a warning for a product that had sales since. A name that was empty before stays, and so do a few codes that look like a spreadsheet mistake; the file names them. An earlier price that was crossed out beside a discount may not come back.
 
 If the import was stopped or some products failed, **Download what was not applied** gives you a file to go on with.
 
@@ -118,7 +118,7 @@ If the import was stopped or some products failed, **Download what was not appli
 - Up to 20,000 products and 20 MB in a file. One import at a time.
 - Pictures are not imported yet; the page names the columns it leaves out.
 - If someone changes a product after the check, their change stays and the row says **Changed meanwhile**.
-- Prices of a file from another store of yours can match by code. The page warns you when an Excel file was exported from another store.
+- The codes in a file from another store of yours can match products here. The page warns you when an Excel file was exported from another store.
 - Cost prices are read only when an owner uploads the file.
 - Excel can damage codes: it drops zeros at the start, shortens long numbers and turns some values into dates. The check tells you, also when you have both `123` and `00123`. Formatting the column as text avoids it.
 
