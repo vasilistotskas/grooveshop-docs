@@ -132,7 +132,7 @@ On these three pages the form is a section of the page: **Contact form** (with y
 - **A hero with a heading above the form** gives the page its heading, and the form then shows no title of its own.
 - **An Opening hours section on the Contact page** takes the opening hours out from beside the form, so they are not shown twice.
 - **Pages nobody has edited are there too.** **Contact**, **Feedback** and **Withdrawal** are in the page list at the top, and open as your store shows them now: the form alone. Opening one changes nothing. Your first change saves the page, and visitors see it once you publish. **Feedback** is not listed while the feedback page is switched off.
-- **Pages you saved earlier** open with the form below your sections, where visitors already see it. There is nothing to publish until you change something.
+- **Pages you saved earlier** open with the form below your sections, where visitors already see it. Adding the form there creates nothing new to publish: changes you had saved and not yet published still wait for you.
 
 To go back to the page as your store's design has it:
 
