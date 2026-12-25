@@ -1,11 +1,11 @@
 ---
-title: Export products
-description: Download your products to an Excel or CSV file, with their texts, prices, stock, categories, attributes and pictures.
+title: Export and import
+description: Download your products to an Excel or CSV file, and change many at once by importing a file.
 ---
 
-# Export products
+# Export and import
 
-Take your products out to a file: to check prices and stock in a spreadsheet, to send your catalogue to a partner, or to keep a copy.
+Take your products out to a file: to check prices and stock in a spreadsheet, to send your catalogue to a partner, or to keep a copy. You can also [import a file](#import-from-a-file) to change many products at once.
 
 <span class="sidebar-path">Catalog → Products</span> starts an export. <span class="sidebar-path">Catalog → Catalogue files</span> lists the files made so far.
 
@@ -51,6 +51,55 @@ It does not have related products, Loyalty points, views, likes and reviews, who
 - The file shows your products as they were when it was made. **Stock at the export** (`stock_exported`) repeats the stock of that moment.
 - Do not change the first row: it names the columns.
 - If a file could not be made, its page says so. Export the products again.
+
+## Import from a file
+
+Change many products at once: a supplier's price list, a stock count, texts you wrote in a spreadsheet. Owners and Admins import; Staff cannot.
+
+**Nothing changes until you apply it.** You first see every change the file would make.
+
+### Import
+
+1. Export the products, or make a file whose first row has the names of the columns (`sku`, `price`, `stock` and so on). Keep only the columns you want to change, and `sku` or `external_reference`.
+2. In <span class="sidebar-path">Catalog → Products</span> click **Import from file**, choose the file and click **Check the file**.
+3. Look at the page that opens: the errors come first, then each change as before → after.
+4. Click **Change N products**. If some rows have errors, correct the file and upload it again, or tick **Skip the N rows with errors**.
+
+You can leave the page while the import runs. **Stop** ends it after the product it is at; what was changed stays changed.
+
+### Correct the errors
+
+**Download the rows with errors** gives you only those rows, with a first column that says what is wrong in each. The other rows are not in it, so apply them first (**Skip the N rows with errors**). Then correct the file and import it: the first column is ignored.
+
+### Put an import back
+
+No button takes an import back, and importing your old export again does not do it either. For 7 days after the import, its page gives you **Download the values from before**: a file with only what the import changed. Import it to put those values back. You see every change first, and a warning for a product that had sales since. A name that was empty before stays, and the file says so.
+
+If the import was stopped or some products failed, **Download what was not applied** gives you a file to go on with.
+
+### What a cell means
+
+| In the cell | What happens |
+|---|---|
+| Nothing | Nothing changes. |
+| `#CLEAR` | The field is emptied, if it may be empty. |
+| `12,50` or `12.50` | The same price. |
+| `1.234,50` or `1.250` | An error in a price: write 1234,50 or 1250. |
+| `2.000` in a stock | An error: write 2000 or 2. |
+| `1` or `0` in `active` | In the store, or hidden. |
+
+- **`price`** is without VAT, **`price_gross`** with VAT. Change one of them. The page shows both for each product.
+- **`stock_exported`** is the stock when you exported. If you did not change `stock`, it is left alone, so the sales since then stay counted.
+- A price drop or a product back in stock sends the same alerts as when you change it by hand. The page says how many products can send one.
+
+### Things to know
+
+- Up to 20,000 products and 20 MB in a file. One import at a time.
+- This changes products you have. New products, categories, brands, attributes, tags and pictures are not imported yet; the page names the columns it leaves out.
+- If someone changes a product after the check, their change stays and the row says **Changed meanwhile**.
+- Prices of a file from another store of yours can match by code. The page warns you when an Excel file was exported from another store.
+- Cost prices are read only when an owner uploads the file.
+- Excel can damage codes: it drops zeros at the start, shortens long numbers and turns some values into dates. The check tells you, also when you have both `123` and `00123`. Formatting the column as text avoids it.
 
 ## Related
 
