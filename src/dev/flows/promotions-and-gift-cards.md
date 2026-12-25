@@ -817,9 +817,9 @@ accepted as PDFs (`src/giftcard/receipt_documents.py`). The terms are
 `GiftCardPurchase.terms_version`, recorded from the `legalDocuments` of
 `POST /api/v1/giftcard/purchase`, checked as an order's are
 (`OrderLegalAcceptanceService.accept`): a version no longer in force, or a
-text the store cannot show, is refused before anything is written. The field
-is optional until the storefront that sends it is live, and a purchase that
-names none records none and its receipt says nothing of terms. A statement
+text the store cannot show, is refused before anything is written, and so is a
+purchase without the field (400). A purchase made while the field was optional has
+no terms, and its receipt says nothing of them. A statement
 closes as soon as nothing is owed. `GET /api/v1/settings/public` answers
 `withdrawalTakesGiftCards`, true while gift cards are on or the store has a
 paid purchase, so the withdrawal page keeps asking after the switch is off.

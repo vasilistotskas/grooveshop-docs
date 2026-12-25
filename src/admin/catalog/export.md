@@ -60,7 +60,7 @@ Change many products at once: a supplier's price list, a stock count, texts you 
 
 ### Import
 
-1. Export the products, or make a file whose first row has the names of the columns (`sku`, `price`, `stock` and so on). Keep only the columns you want to change, and `sku` or `external_reference`. **If you keep `stock` from an export, keep `stock_exported` too**: it is how the sales made since the export stay counted.
+1. Export the products, or make a file whose first row has the names of the columns (`sku`, `price`, `stock` and so on). Keep only the columns you want to change, and `sku` or `external_reference`. **Keep `stock` and `stock_exported` together, or leave out both**: with both, a stock you leave as it was keeps the sales made since the export.
 2. In <span class="sidebar-path">Catalog → Products</span> click **Import from file**, choose the file and click **Check the file**.
 3. Look at the page that opens: the errors come first, then each change as before → after.
 4. Click **Change N products**. If some rows have errors, correct the file and upload it again, or tick **Skip the N rows with errors**.
@@ -71,7 +71,7 @@ You can leave the page while the import runs. **Stop** ends it after the product
 
 A code your store does not have is a new product. Its row needs a name in your store's language, a price and a VAT rate you have. Without a `sku` it needs an `external_reference`, so that the same file finds it again.
 
-New products and new categories stay **hidden**, unless you turn on **Show new products in the store** when you upload the file. The button that applies the import counts the new and the changed products, for example **Create 3 products · Change 12 products**.
+New products and new categories stay **hidden**, unless you turn on **Show new products in the store** when you upload the file. Even then, a product with `0` in `active` stays hidden. The button that applies the import counts the new and the changed products, for example **Create 3 products · Change 12 products**.
 
 ### Categories, brands, attributes and tags
 
@@ -118,7 +118,7 @@ If you stopped the import, **Download what was not applied** has the new product
 | `1` or `0` in `active` | In the store, or hidden. |
 
 - **`price`** is without VAT, **`price_gross`** with VAT. Change one of them. The page shows both for each product.
-- **`stock_exported`** is the stock when you exported. If you did not change `stock`, it is left alone, so the sales since then stay counted. A file without this column, such as a fresh count, sets every `stock` as it is written, whatever was sold since. The page then warns you, says for how many products, and shows **Stock today** beside each.
+- **`stock_exported`** is the stock when you exported. A `stock` you leave as it was is not touched, so the sales since then stay counted. One you change is set to your number, whatever was sold since: export 10, sell 3, write 15, and the stock becomes 15. A file without this column, such as a stock count, sets every stock to its own number, and the page tells you for how many products. Before you apply, each stock that changes has the stock of today beside it.
 - A price drop or a product back in stock sends the same alerts as when you change it by hand. The page says how many products can send one.
 
 ### Things to know
