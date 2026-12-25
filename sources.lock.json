@@ -1,7 +1,7 @@
 {
   "django": {
-    "commit": "f03e07c6b28078bc03fcf3112d37ff97b9657848",
-    "tree": "96e0e5aa4a13a62aa880e6d4fcfe36b695b2d25c"
+    "commit": "694f8fd91d85627d98b6ecad6d10caf0aacfa467",
+    "tree": "ce7e20a2cb736158d48d309a8bb96114ba6d252d"
   },
   "media": {
     "commit": "f4a3b85e5d2e21f408f2b1cce684d204fbecfb9e",
