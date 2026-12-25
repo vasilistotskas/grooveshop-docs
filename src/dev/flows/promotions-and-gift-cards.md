@@ -698,19 +698,9 @@ code may be mailed: never a card that is blocked, expired or empty, that has no
 recipient, or whose payment is in an open dispute. The delivery task, the daily
 sweep, the admin's resend and the expiry reminder all go through it.
 `due_for_delivery` is a mailable card not sent yet whose `deliver_at` has come,
-or that was bought without one, and whose address has not refused it
-`MAX_DELIVERY_REFUSALS` (3) times in a row. A card staff issued without a date is
-never due: they send it with the resend. A delivery that sent nothing (gift cards were off,
+or that was bought without one. A card staff issued without a date is never due:
+they send it with the resend. A delivery that sent nothing (gift cards were off,
 the mail failed, the task was lost) is made again by the daily sweep.
-
-**An address that refuses the mail** is counted in `src/giftcard/delivery.py`, once
-per attempt: an SMTP refusal, a permanent bounce or an address on the provider's
-list that Resend reports after it took the mail (`EmailType.on_refusal`, which also
-clears `delivered_at`), or the store's own suppression list. The attempt is
-`GiftCard.delivery_ref`, the uuid of its `EmailLog` row. At the third in a row, or
-at the first for a card no sweep sends, staff get `team.giftcard_not_delivered`. A
-corrected address or the resend starts the count again. Gift cards that are off
-and a mail server that is down are not counted.
 
 A delivery date is at least one day before the card expires
 (`GiftCardService.validate_delivery_date`), since the sweep is daily and an
@@ -762,7 +752,7 @@ only once they reach the price; a part refund leaves the buyer the value
 still owned. A lost dispute reverses it at once
 (`GiftCardService.lose_dispute`), and a Viva Refund Claimed type (the
 cardholder's bank taking the money back) counts as one, whatever amount it
-names; an open dispute voids nothing and puts the cards on hold (below). Reversing voids every card of the
+names; an open dispute voids nothing. Reversing voids every card of the
 purchase, spent or not. What was already spent, or paid back by staff, is
 recorded as `unrecovered_amount` and mailed to the store. Each Viva refund
 counts once: its `VivaWebhookEvent` row, unique per transaction and event
@@ -795,21 +785,6 @@ store's schema whenever `GIFT_CARDS_ENABLED` or `Tenant.gift_cards_enabled`
 really changes, and `expire_cards` syncs first too, which opens a span for a
 store that was already off before spans were recorded. The cards due meanwhile
 then go out with the next delivery sweep.
-
-### A card on hold
-
-While the purchase's `dispute_status` is open its cards are on hold
-(`GiftCard.is_on_hold`, no flag of its own). The quote and order creation refuse
-the code with `gift_card_on_hold`, and `POST /api/v1/giftcard/check` answers
-`isRedeemable: false` with that `reason` and a `detail` to show. The hold is named
-only when it alone keeps the card from paying: a blocked, expired or empty card
-stays `gift_card_not_redeemable`. `GET /giftcard/mine` says `onHold`.
-
-A held card does not expire, and a win moves its expiry on by the time since
-`GiftCardPurchase.disputed_at`. Order creation locks the card before it reads the
-hold, and opening a dispute writes the hold before it locks the card, so an order
-under way is either refused or counted as spent. An order already placed stands.
-What was spent is in the dispute's email and on the purchase's admin page.
 
 ### Withdrawing from a purchase
 
@@ -1031,7 +1006,6 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | `getOfferNearMisses`: the teasers less the free-shipping ones |
 | `grooveshop-django-api/src/giftcard/models.py` | `GiftCard`, `GiftCardTransaction`, `GiftCardPurchase` (`refunded_amount`, `unrecovered_amount`), `GiftCardWithdrawal`, `GiftCardPause` |
 | `grooveshop-django-api/src/giftcard/managers.py` | `GiftCardQuerySet`: `mailable`, `due_for_delivery` |
-| `grooveshop-django-api/src/giftcard/delivery.py` | An address that refuses a card's email: the attempts, the count, the staff email |
 | `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, `lose_dispute`, expiry, `sync_pause` |
 | `grooveshop-django-api/src/giftcard/withdrawals.py` | `GiftCardWithdrawalService` and `owed_amount`: withdrawing from a purchase |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
