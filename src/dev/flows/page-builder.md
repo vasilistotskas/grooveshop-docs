@@ -873,6 +873,20 @@ The innermost class wins because each declares the scheme on its own element.
 `test/helpers/themeCascade.ts` computes what an element inside a forced band
 gets from the real stylesheets, and `schemes.spec.ts` pins it.
 
+**Text on the store's colours.** `themeCss` (`shared/theme/compile.ts`) picks the
+text on a solid action colour or accent per design and scheme, so no component
+writes `text-white` or `text-inverted` on one:
+
+- `actionPair`: `--ui-on-primary` is the design's own inverted text wherever it
+  reads at 4.5:1, else `readableTextOn` the colour.
+- `accentPair`: `--ui-on-secondary` is the design's own ink on its own accent, and
+  `readableTextOn` an accent the store picked.
+- `--ui-primary-hover` and `--ui-secondary-hover` (`hoverOf`) are the design's own
+  step wherever the text still reads on it and the change shows, else the colour
+  moves away from its text, or toward it where there is no room left.
+- `--ui-knob-on-primary` and `--ui-knob-on-secondary`, a radio's dot and a switch's
+  thumb, are the page's surface where it shows at 3:1, else the colour's text.
+
 **Design parts.** A shared component can draw one piece of itself in the store's
 own design. `resolvePart(key, tenantSchema)` (`app/utils/variantRegistry.ts`)
 returns a `DesignPart` (`component` and a `props` function from the part's input,

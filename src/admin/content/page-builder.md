@@ -124,6 +124,8 @@ Among the warnings about the accent colour, **Contrast** lists **Accent on the m
 
 **Button colour** can keep its own colour or, with **Follows the primary colour** on, change along with the primary colour.
 
+**The text on your colours takes care of itself.** On the button colour and on the accent, the text turns white or dark by itself, whichever reads: pick a light yellow and the words on it become dark, on buttons, labels, tabs, steps and the assistant too. Under the pointer the colour changes a little, always so that the text still reads; a very dark button gets a little lighter. Text that already read well stays as it was.
+
 ## The Contact, Feedback and Withdrawal pages
 
 On these three pages the form is a section of the page: **Contact form** (with your contact details and opening hours beside it), **Feedback form** or **Withdrawal form**. The outline marks it with a lock.
