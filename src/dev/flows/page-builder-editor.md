@@ -693,7 +693,7 @@ Every change goes through the editor store, so it is undone, saved and drawn in
 the preview like any other. The panel lists the contrast each pair of the store's
 design must keep (`themeContrastRulesFor`), with a Fix on every rule that fails
 (`fixContrast`, which never makes a move that leaves a rule that stops the publish
-worse off). On Groove Volt the neutral colour paints borders and badges, not
+failing further than before). On Groove Volt the neutral colour paints borders and badges, not
 text, so only the action and accent colours and the bands' grounds have rules. The theme is published
 from the Publish dialog like any other document (see Publishing): it is listed last
 and picked when it has unpublished or unsaved changes. Its versions are read and
@@ -704,8 +704,9 @@ and `accent-muted-dark` (3:1, large text, WCAG SC 1.4.3), labelled "Accent on th
 muted ground, light / dark" in the panel and the Publish dialog (`RULE_TEXTS` in
 `shared/builder/documentRoots.ts`). A band draws the
 accent as large text there: the newsletter band's accent heading and the showcase
-hero's accent line. They hold in both groups of designs; the muted ground is a
-design token on Groove Volt (`VOLT_MUTED_BACKGROUND`) and, for a store with its own
+hero's accent line. They hold in both groups of designs; the muted ground is
+the store's own where it sets one, else its design's: a design token on Groove Volt
+(`VOLT_MUTED_BACKGROUND`) and, for a store with its own
 templates, white in the light scheme and the store's neutral 900 in the dark
 (`MUTED_BACKGROUND`), both in `shared/builder/documentRoots.ts`. The text paints
 `--ui-secondary-text`, never closer to the ground than the accent, so a rule

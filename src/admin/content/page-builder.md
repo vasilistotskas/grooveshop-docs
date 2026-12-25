@@ -132,8 +132,8 @@ In the theme panel, under **Colours**, each scheme (**Light** and **Dark**) has 
 
 | Colour | Where it shows |
 |---|---|
-| **Muted ground of sections** | Every section with **Muted** under **Background**, and the base of the **Soft tint**. |
-| **Dark ground of sections** | Every section with **Dark** under **Background**. Its text is always light. |
+| **Muted ground of sections** | Every section with **Muted** under **Background**, and the base of the **Soft tint**. Also, unless you choose another background, **Newsletter sign-up**, **Figures**, **Hero with picture and search** (not in the **Bold** style) and a **Hero banner** with no picture or in the **Card** and **Large type only** layouts. |
+| **Dark ground of sections** | Every section with **Dark** under **Background**, and **Pull quote** and **Partners** left on **Default**. The text on it is always light. |
 
 Until you change them they are your design's own.
 
@@ -143,8 +143,10 @@ Until you change them they are your design's own.
 
 To go back, turn **The design's own** on.
 
+The colour under **Light** is for visitors in light mode, the one under **Dark** for those in dark mode. For the same dark ground in both, set it in both.
+
 - **The text has to read.** When the text of a section does not stand out enough from the ground, the publish stops and names the pair, for example **Text on the muted ground, light**. **Fix** moves the ground just enough. For secondary text you get only a warning; where the ground has no room to change, its **Fix** changes the secondary text.
-- **Same colours as light** copies the dark ground but not the muted one: a light ground there would lie under light text.
+- **Same colours as light** copies the dark ground to the dark scheme, but not the muted one: a light muted ground there would lie under light text.
 - **High contrast** in the store's accessibility menu shows black grounds, whatever you pick.
 
 ## The Contact, Feedback and Withdrawal pages
@@ -646,7 +648,7 @@ Three sections say who you are:
 | **Partners** | A small **Label** and the names of your partners or brands in a row. Add one **Partner** per name, with an **External link** if the name should lead somewhere. | Dark |
 | **Contact** | Your phone as a large headline with your email, address and opening hours, your own heading and text, and a button to the contact page. The details come from your store's settings; a detail you have not filled in is left out. | A tint of your primary colour |
 
-**Background** changes the colour behind a section. **Dark** uses your theme's dark colours, in light and in dark mode alike.
+**Background** changes the colour behind a section. **Dark** uses your theme's dark colours, or the [dark ground you set](#your-own-grounds-for-sections), in light and in dark mode.
 
 ## Give a section the bold look
 
@@ -699,7 +701,7 @@ Some sections offer a coloured choice under **Background** beside **Default** an
 |---|---|---|
 | **Soft tint** | **Image with text**, **Image gallery** | A light wash of your primary colour. |
 | **Primary colour** | **Feature grid**, **Pull quote**, **Partners** | A tint of your primary colour. |
-| **Dark** | **Our story**, **Contact** | Your theme's dark colours, in light and dark mode alike. |
+| **Dark** | **Our story**, **Contact** | Your theme's dark colours, or the dark ground you set, in light and dark mode. |
 
 You can give **Muted** and **Dark** a colour of your own: see [Your own grounds for sections](#your-own-grounds-for-sections).
 

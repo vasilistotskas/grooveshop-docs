@@ -188,13 +188,14 @@ A section or block is a default-exported `defineBlock({...})` in
   them (its paper, dark greens, ink and apricot); a design that sets none is
   painted with its page's tokens, and `app/assets/css/accessibility.css`
   overrides them all in high contrast. They paint the bands only: the page
-  behind them, and a `muted` band in its plain look, keep `--ui-bg-muted`.
+  behind them, and a `muted` band in its plain look, keep `--ui-bg-muted`, unless
+  the store sets a ground of its own (next).
 - **A store's own grounds.** The theme may set two colours per scheme, `ground` (the
   muted ground) and `ink` (the dark one), its only optional keys
   (`shared/theme/settings.ts`). `shared/theme/compile.ts` writes them as
   `--ds-theme-ground`, by the scheme of the part, and `--ds-theme-ink`, by the
   page's, since a band on ink is itself a part forced dark. They go over a design's
-  `--ds-band-*`, and a plain `muted` band takes the ground too (`BAND_MUTED`,
+  `--ds-band-ground` and `--ds-band-ink`, and a plain `muted` band takes the ground too (`BAND_MUTED`,
   `app/utils/bandGround.ts`). Unset, nothing is written and a band keeps what its
   design paints.
 - **The heroes' buttons, pictures and search** are static parts too:
