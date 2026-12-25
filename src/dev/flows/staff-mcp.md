@@ -78,6 +78,26 @@ The builder rows are checked by `AgentBuilderAccess` (`src/agent/staff_auth.py`)
 
 The scope table is `STAFF_SCOPE_PERMISSIONS` (`src/agent/staff.py`). The role columns follow `src/tenant/role_scopes.py`, because the check is the same one the admin makes. Every read tool is annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`. Lists are capped at `STAFF_AGENT_LIST_LIMIT`. Reports default to the last `STAFF_AGENT_REPORT_DEFAULT_DAYS` days.
 
+### A page's working part
+
+The contact form, the feedback form and the withdrawal are sections their pages
+hold exactly once and shown ([Page builder, a page's working part](/flows/page-builder#_10-a-page-s-working-part)).
+The gateway says which section that is and leaves the rule to Django:
+
+- `get_page`, `list_blocks` and `get_block` show the block's `anchorOf`, the
+  pages it is the working part of, and the tools' descriptions say it can be
+  moved, never hidden, removed or added again (`internal/adminmcp/builder_catalogue.go`,
+  `internal/adminmcp/builder_tools.go`, `internal/adminmcp/server.go`). A
+  catalogue without it shows nothing.
+- No tool refuses first. Django's `anchor_missing`, `anchor_hidden` and
+  `anchor_repeated` come back with its reason and a hint saying what to do
+  instead (`internal/adminmcp/server.go`, `invalidDocumentHint`).
+- The anchor may be placed on `template:contact` and `page:contact` alike
+  (`internal/adminmcp/builder_placement.go`, `placementAllowed`).
+- The editor assistant's copy never reaches Django, so its prompt states the
+  rule (`internal/builderassistant/prompt.go`) and the editor drops a proposed
+  change that breaks it.
+
 ## The draft view (MCP Apps)
 
 An app that runs MCP Apps (extension `io.modelcontextprotocol/ui`, spec 2026-01-26) shows each page tool's result in a view the gateway serves: the draft page through its share-preview link, with **Keep** and **Undo**. Every other client ignores the tools' `_meta` and reads the same results and preview link as text: the stateless server cannot see a client's `initialize` capabilities, so the tools always carry it, as the spec's text-only fallback allows.

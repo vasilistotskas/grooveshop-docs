@@ -112,7 +112,8 @@ accepts, and each `order` / `blockOrder` naming every node of its map exactly
 once. Every node is brought to its block's current version (`upgradeDraft`,
 `app/utils/builderWorkingCopy.ts`), the only version Django accepts in a save.
 A copy that fails either is not opened (`unreadable`), so it can never be
-saved back mangled. The editor also shows `notFound` (with a way back to the home page)
+saved back mangled. A page with an anchor is completed as it is opened, and one
+nobody has saved is listed too ([A page's anchor](#_20-a-page-s-anchor)). The editor also shows `notFound` (with a way back to the home page)
 and `error` (with a retry).
 
 ### 5. The outline
@@ -143,7 +144,7 @@ static part (`builderStaticSlot`) offers only hide and show: it is moved,
 copied and removed with its section, and a duplicated section's parts take the
 ids derived from the copy's (`duplicateNode`). A new section from the library
 arrives with its parts, each from its block's default preset
-(`builderPresetNode`).
+(`builderPresetNode`). A page's [anchor](#_20-a-page-s-anchor) offers only moving.
 
 A row of the outline is also dragged by its handle (its icon, which turns into
 a grip on hover and always shows one on a touch screen) to a new place among
@@ -230,7 +231,8 @@ the library store's target (`useBuilderLibraryStore`: a document and a
 ### 8. Settings
 
 The settings pane (`Builder/Inspector`, the right sidebar; a drawer below the
-`lg` breakpoint) shows a form for the selected node (`Builder/SettingsForm`).
+`lg` breakpoint, measured in rem like the styles, so the drawer never opens
+where the pane is shown, which would hide the editor from a screen reader) shows a form for the selected node (`Builder/SettingsForm`).
 The form is not written per block: `builderSettingsFields(definition, design, part)`
 (`app/utils/builderSettingsFields.ts`) reads the block's settings schema as the
 catalogue publishes it (`blockSettingsJsonSchema`, `shared/builder/jsonSchema.ts`,
@@ -442,11 +444,13 @@ document, at its own address with `?builder-canvas` (`builderDocumentPath`:
 a template at its page type's route, a page the store made at its slug), so
 every design draws the preview with its own components and chrome. The two
 blog post templates (`template:blog-post`,
-`template:blog-post-middle`) have no address of their own
-(`builderDocumentOnBlogPosts`): the canvas previews them on the store's newest
-published post (`useBuilderPreviewPost`, `/api/blog/posts` with `pageSize: 1`
-and `ordering: '-publishedAt'`, then `blogPostPath`), and says so when the store
-has no post, or when its posts did not load, with a retry.
+`template:blog-post-middle`) have no address of their own: the page of every
+record of a kind draws them (`builderDocumentRecord`), so the canvas previews
+them on the store's newest one (`useBuilderPreviewRecord`; for a post
+`/api/blog/posts` with `pageSize: 1` and `ordering: '-publishedAt'`, then
+`blogPostPath`), and says so when the store has none, or when the list did not
+load, with a retry. A link in the preview to another record of that kind keeps
+the template open and draws it on that one.
 
 The middle bands appear only when `splitBlogArticle` can split the post. It
 uses the first top-level `<div data-builder-slot="blog-post-middle">` marker.
@@ -611,7 +615,8 @@ The address is `/_builder/preview/<token>?page=<slug>`
   `useBuilderCanvasPreview` (the seam `useBuilderPage` and `useNavigation`
   read) and mounts the body the store serves that page with
   (`builderShareBody`: a page type's own body, `brand-page` for the brand
-  pages, `custom-page` for a page the store made, and the post body on the
+  pages, `template-page` for a page with an [anchor](#_20-a-page-s-anchor),
+  `custom-page` for a page the store made, and the post body on the
   store's newest published post, given its `postId`, for both blog post
   templates). Every design uses the same split rule as the canvas for the
   middle bands. The same two notices apply when there is no post or the
@@ -727,7 +732,8 @@ accepts is one the database does. A page drawn `below-content` (the
 bands inside it, `useBuilderPage('blog-post', { placement: 'below-content' })` and
 `useBuilderPage('blog-post-middle', …)` in `app/components/Storefront/BlogPost.vue`
 and its webside and ekfyseosfyteias twins) emits no head tags at all, so its `seoTitle` and `seoDescription` never override the
-article's own: the panel still offers them.
+article's own, and the panel does not offer the three search fields on a
+template the page of every record draws.
 
 **The panel.** The outline's "Page settings" button (`Builder/Outline.vue`)
 calls `openPanel('page')`, kept in the address as `?panel=page`
@@ -737,7 +743,8 @@ calls `openPanel('page')`, kept in the address as `?panel=page`
 (`app/utils/builderPageSettings.ts`) lists the root's translatable string
 properties in schema order with their `maxLength`; it leaves `heading` out
 unless the document is in `BUILDER_HEADING_DOCUMENTS` (`shared/constants/builder.ts`,
-today `template:home`). A field up to `BUILDER_TEXTAREA_MIN_LENGTH` is one line,
+today `template:home`), and the search fields out where `builderDocumentRecord`
+names a kind. A field up to `BUILDER_TEXTAREA_MIN_LENGTH` is one line,
 a longer one a growing text area, each with a `length/max` counter. Labels and
 help come from `documentSettings` in `app/builder/labels/{el,en}.json`
 (`useBuilderLabels().documentSettingLabel` / `documentSettingHelp`). A
@@ -792,6 +799,34 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 **Keep.** The kept changes are fixed when Keep is pressed, with the idea they come from (choosing another idea is ignored meanwhile). `useBuilderAutosaveStore().keepFromAssistant` first settles the person's pending saves; if one has not gone through (a failed save, a conflict, a signed-out session) it applies nothing and leaves that save's retry in place, and the panel says "Nothing was kept". Otherwise `applyBuilderAssistantChanges` applies the changes to the copy the person holds now, through `store.change` (so undo works), and the document is saved at once with `assistant: true`; the mark stays on that save through its retries, and is never added by a Keep that changed nothing. The apply keeps one parent for every id: placements go parent first (an added node alone, its children being their own additions, and its static parts with it, each with its own settings, visibility and translations as proposed but without the nodes inside it, which arrive through their own kept changes; a moved one by `relocateNode` in `app/utils/builderWorkingCopy.ts`, with its whole subtree and its translations, never into its own subtree), an id the copy already holds is never added, settings and visibility apply only to nodes the copy holds, removals come last (so a node moved out of a removed parent is not lost), and each parent that gained nodes or whose order is kept is arranged as the proposal lists it. Only a change that took effect is done with: a move that could not take effect stays on offer. `test/unit/app/utils/builderAssistant.spec.ts` tries EVERY subset of the offered changes on small fixtures and requires a sound document (one parent per id, orders naming what they hold, no translation of a missing node, the storefront's own `parseDocument` taking it with no skips), nothing shown that was not kept, and Keep all equal to the proposal. Django keeps the draft it replaces as a version and records the new one as kept from the assistant, shown in the history as "AI via the assistant".
 
 **Out of date.** The result turns **Out of date** when the node asked about (with its children and translations), or the whole document when none was selected, differs from what the assistant read (`builderAssistantSnapshot`): its Keep buttons go and "Try again on the current version" asks again. An edit elsewhere does not. Nothing is locked; the section shows a soft "working" marker while the stream runs.
+
+### 20. A page's anchor
+
+The contact, feedback and withdrawal pages hold one section they cannot be
+without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+editor's rules are in `app/utils/builderAnchor.ts`.
+
+- **A page saved before it had one** opens with it added after its sections,
+  under the id Django would give it (`withBuilderAnchor`), and so does a copy
+  kept in the browser. Nothing is saved or offered to publish for that alone;
+  it is saved before a publish, a schedule, a share link or a named save asks
+  Django to judge the draft (`completed`, `settle` in
+  `app/stores/builderAutosave.ts`).
+- **A page nobody has saved** is in the page switcher anyway
+  (`builderUnsavedPages`), opened as the store draws it; the first save creates
+  it. It is left out when the store does not serve the page (feedback switched
+  off) or has its own `page:` document under that name.
+- **It only moves.** The outline marks it with a lock, the toolbar and the
+  settings pane say why, and hide, duplicate and remove are not offered. A
+  hidden one can be shown and a second one removed, which is how a document
+  Django refuses is put right (`builderAnchorRule`). The library never offers
+  an `anchorOf` block, and the assistant's proposals never offer to hide,
+  remove, repeat or nest it (`app/utils/builderAssistant.ts`).
+- **Start again from the standard page** (page settings, roles that edit) puts
+  the standard page in the draft as one change: the sections added, their
+  translations and the search texts leave it, and undo brings them back.
+- **Django's `anchor_` refusals** are shown at the section, in the editor's own
+  words.
 
 ## Invariants
 
@@ -884,7 +919,9 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/OutlineTree.vue` | One document's rows, dragged to reorder |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/NodeActions.vue` | The selection's toolbar |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Canvas.vue` | The preview frame, widths, link following |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPreviewPost.ts` | The post the blog post templates are previewed on, in the canvas and a share link |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPreviewRecord.ts` | The record a template of every record is previewed on, in the canvas and a share link |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderAnchor.ts` | A page's anchor in the editor: the standard page, the missing anchor, what may be done to it |
+| `grooveshop-storefront-ui-node-nuxt/shared/utils/pageAnchor.ts` | `withPageAnchor`, `standardPageDocument`, `freeNodeId` |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/bridge.ts` | The framed page's half of the preview |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |
