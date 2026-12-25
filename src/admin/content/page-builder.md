@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, About, Contact, Feedback and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections, and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -40,7 +40,7 @@ Some sections have more than one place for a picture:
 - **Image on phones** is the crop phones and tablets see. Leave it empty and they see the same picture. Some store designs do not use it.
 - **Images**, on the **Hero carousel**, holds several pictures, added one at a time and shown in that order. **Images on phones** goes by position: its first picture stands in for the first of **Images**.
 
-**Decorative image** is for a picture that adds nothing a screen reader user needs. Set it to **On**, and the picture is left out for them. Leaving the alt text empty does not do this: a hero, a slide or a picture beside text with no alt text is described by its heading instead (in some store designs, a picture beside text is described by its caption).
+**Decorative image** is for a picture that adds nothing a screen reader user needs. Set it to **On**, and the picture is left out for them. Leaving the alt text empty does not do this: a hero, a slide or a picture beside text with no alt text is described by its heading instead (an **Image with text** in the **Magazine** style is described by its **Note**, the picture's caption, when it has one).
 
 ## When a colleague edits at the same time
 
@@ -124,6 +124,24 @@ Among the warnings about the accent colour, **Contrast** lists **Accent on the m
 
 **Button colour** can keep its own colour or, with **Follows the primary colour** on, change along with the primary colour.
 
+## The Contact, Feedback and Withdrawal pages
+
+On these three pages the form is a section of the page: **Contact form** (with your contact details and opening hours beside it), **Feedback form** or **Withdrawal form**. The outline marks it with a lock.
+
+- **You can move it, and add sections above or below it.** It can't be hidden, copied or removed, because it is what the page is for. The lock on the section's toolbar (**Why it can't be removed**) and the note in its settings (**The page needs it**) say so. The assistant and connected AI apps are held to the same rule.
+- **A hero with a heading above the form** gives the page its heading, and the form then shows no title of its own. A **Hero banner** with the **Card** layout counts only as the first section of the page; further down, the form keeps its title.
+- **An Opening hours section on the Contact page** takes the opening hours out from beside the form, so they are not shown twice.
+- **Pages nobody has edited are there too.** **Contact**, **Feedback** and **Withdrawal** are in the page list at the top, and open as your store shows them now: the form alone. Opening one changes nothing. Your first change saves the page, and visitors see it once you publish. A **Feedback** page you have never saved is not listed while the feedback page is switched off.
+- **Pages you saved earlier** open with the form below your sections, where visitors already see it. Adding the form there creates nothing new to publish: changes you had saved and not yet published still wait for you.
+
+To go back to the page as your store's design has it:
+
+1. Open the page and click **Page settings: title and description in search** in the outline.
+2. Press **Start again from the standard page**, then **Start again**.
+3. Publish when you want visitors to see it.
+
+The sections you added, their translations and the texts for search engines leave the draft. Visitors see no change until you publish, and undo brings everything back. The button is off when the page is already the standard one. Only the Owner and the Administrator see it.
+
 ## Make a page of your own
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
@@ -146,11 +164,11 @@ Every page has its own **Page settings**: how it appears in search results and, 
 | **Search engine title** | The title on the browser tab and in search results. Empty: the title the page sets itself. | 70 characters |
 | **Search engine description** | The text under the title in search results, and when the page is shared. Empty: the description the page sets itself. | 300 characters |
 | **Keywords** | Kept with the page but not put on it, because search engines ignore keywords. | 255 characters |
-| **Main heading (h1)** | Home page only. The page's main heading, used unless a section on the page supplies it: a **Hero banner** or a **Hero with picture and search** that has a heading (the two heading lines together), or a **Hero carousel** whose first slide has a heading. A hero with no heading leaves the page its own title, and a heading in any other section does not count. Empty: the store's name. | 120 characters |
+| **Main heading (h1)** | Home page only. The page's main heading, used unless a section on the page supplies it: a **Hero banner** or a **Hero with picture and search** that has a heading (the two heading lines together; a **Hero banner** with the **Card** layout only as the first section), or a **Hero carousel** whose first slide has a heading. A hero with no heading leaves the page its own title, and a heading in any other section does not count. Empty: the store's name. | 120 characters |
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
-On the **Blog post** and **Inside a blog post** pages, which add sections to every post, these settings do nothing: each post keeps its own title and description.
+The **Blog post** and **Inside a blog post** pages, which add sections to every post, have no page settings of their own: each post keeps its own title and description.
 
 Each field is written per language. Switch the editor to another language of your store to write that language's text. A field you leave empty there uses the Greek text, which the field shows greyed out. Greek is the language every page is written in first, whatever your store's main language.
 
@@ -223,7 +241,7 @@ A **Blog post grid** section has the setting **Layout on a phone**. It takes two
 | Choice | What a phone shows |
 |---|---|
 | **Default** | A row to swipe: the articles as cards in a row that the visitor swipes sideways. |
-| **List** | The articles one under another as compact rows: a small picture on the left, and beside it the category and the reading time ("Tips · 4 min read") with the article's title under them. The whole row is one link. |
+| **List** | In the usual and **Bold** styles, the articles one under another as compact rows: a small picture on the left, and beside it the category and the reading time ("Tips · 4 min read") with the article's title under them. The whole row is one link. In the **Magazine** style, the same cards one under another. |
 
 On larger screens the section looks the same whichever you choose. It applies to the **Blog post grid** only, not to the **Blog post list** or the **Blog post carousel**.
 
@@ -270,6 +288,26 @@ What does not show:
 - **The product** is left out when it was deleted. A product that is sold out stays, marked **Sold out**, and offers a back-in-stock alert instead of the buy button when product alerts are on.
 - **The whole section** disappears when nothing is left to show.
 
+## Lay out a Hero banner
+
+A **Hero banner** has a **Layout** setting. Open **Content → Edit storefront**, click the section, choose a **Layout** and publish.
+
+| Layout | What it draws |
+|---|---|
+| **Default** | The text over the picture. |
+| **Picture in a ring** | The picture in a dashed ring beside the text, on a tint of your primary colour. **Letter in the background** draws one letter very large and faint behind the text. |
+| **Card** | The text on a card over the lower edge of the picture. |
+| **Large type only** | The text alone, with no picture. |
+
+In the last three layouts:
+
+- **Image shade**, **Alignment** and **Text colours** set to **Light** do nothing. **Text colours** set to **Dark** draws the whole section in your theme's dark colours.
+- Of **Decoration**, only **Orbs** does anything, and only on **Picture in a ring**, as three dots on the ring.
+- The figures you add to the section stand in a row between the text and the buttons. In the **Default** layout they stand under the buttons.
+- The **Main button** takes an arrow while you choose neither its **Colour** nor its **Style**. On a **Card** it is then a text link.
+- With no picture to show (none chosen, the chosen one deleted, or the **Image** part hidden), **Picture in a ring** and **Card** look like **Large type only**.
+- A **Card** hero that is not the first section of its page does not give the page its **Main heading (h1)**.
+
 ## Buttons and pictures on a Hero banner or Hero carousel
 
 **Hero banner** and each **Slide** inside a **Hero carousel** draw their two buttons and picture as parts, listed under the **Hero banner** or under each **Slide** in the outline.
@@ -310,6 +348,13 @@ The **Search** section holds its **Search field** as a part, and the **Questions
 - **Pages saved before keep their buttons.** Existing button texts and links in every language move into these parts automatically, with nothing for you to do.
 - **Call to action** also has an **Extras** part where you can add up to six extra elements under the text; see [Add extra elements to a hero or Call to action](#add-extra-elements-to-a-hero-or-call-to-action).
 
+## Seals and a row to swipe on a Feature grid
+
+| Setting | What it does |
+|---|---|
+| **Mark on each cell** | A round seal in place of each cell's icon, holding the **First letter** of its title or its **Number** in the list (α΄, β΄, γ΄ on Greek pages). **Default**: the icon. |
+| **Layout on a phone** | **Row to swipe**: on a phone the cells run in one row that the visitor swipes sideways. **Default**: one under another. Larger screens look the same either way. |
+
 ## Add extra elements to a hero or Call to action
 
 **Hero with picture and search** and **Call to action** have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
@@ -336,7 +381,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 | Part | Settings | What they replace and how they work |
 |---|---|---|
 | **Image** | **Image**, **Decorative image** | Replace the old picture and decorative settings. **Image with text** does not offer **Image on phones** or **Link** on its **Image** part: it shows the one picture on every screen and never turns it into a link. |
-| **Main button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Needs both **Label** and **Link** to show a button. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting, and in a design that draws it as a text link with an arrow, choosing any of those four switches it to a button. |
+| **Main button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Needs both **Label** and **Link** to show a button. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; in the **Magazine** style, choosing a **Colour** or a **Style** also takes the button's arrow away. |
 
 - **Hide from shoppers**, above a part's settings, takes that picture or button away. A part cannot be moved or removed.
 - Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so the button disappears.
@@ -405,11 +450,11 @@ Five sections can be drawn in a heavier look: **Hero with picture and search**, 
 2. Set **Style** to **Bold**. **Default** keeps the look the section always had.
 3. Publish.
 
-A section that sets none of the settings below looks as before. All are optional. A design that draws the **Blog post grid** its own way may not offer them on that section.
+A section that sets none of the settings below looks as before. All are optional.
 
 | Setting | Sections | What it does |
 |---|---|---|
-| **Style** | The five above | **Bold**, or **Default** for the usual look. **Blog categories** with **Layout** left at **Default** (a sliding row) keep their usual look whatever **Style** says. |
+| **Style** | The five above | **Bold**, or **Default** for the usual look. A **Blog post grid** also takes [**Magazine**](#give-a-section-the-magazine-style). **Blog categories** with **Layout** left at **Default** (a sliding row) keep their usual look whatever **Style** says. |
 | **Eyebrow** | **Hero with picture and search**, **Product grid**, **Blog categories**, **Blog post grid** | A small line above the heading, in the accent colour in the **Bold** style (in the hero, always). |
 | **How many on a phone** | **Product grid**, **Blog post grid** | A phone shows only the first ones. Empty: all of them. Larger screens are unchanged. |
 | **Category tile** | **Product grid** | A last tile in the grid listing the shop's categories and how many products each holds, on a computer. You choose the categories like any list under **What it lists**. Empty: no tile. |
@@ -421,11 +466,44 @@ A section that sets none of the settings below looks as before. All are optional
 
 **The button text on a phone.** In the **Bold** style a **Product grid** puts its button under the products on a phone, and a **Blog post grid** keeps it beside the heading. Without a **Label** on its **See all button**, in the **Bold** style a **Product grid** reads “See all products” on a phone and “All products” on a desk, and a **Blog post grid** reads “All” on a phone and “All posts” on a desk; the usual look shows “All products” and “All posts” on every screen. With a **Label**, every screen shows it. In the **Bold** style the **Blog categories** tiles show no button on a phone.
 
+## Give a section the Magazine style
+
+Seven sections can be drawn in the **Magazine** style: large headings, more space and, on most of them, rounded or dashed frames.
+
+1. Open **Content → Edit storefront** and click the section in the outline.
+2. Set **Style** to **Magazine**. **Default** keeps the look the section had.
+3. Publish.
+
+| Section | What **Magazine** changes |
+|---|---|
+| **Feature grid** | Rounded cards. **Decoration** does nothing. |
+| **Image with text** | The **Note** becomes the picture's caption, and the **Bullet points** become rows between dashed lines. In a bullet point such as “Duration: 45 minutes”, the part before the colon stands beside the rest. **Decoration** does nothing. |
+| **Our story** | Dashed lines between the milestones. |
+| **Image gallery** | Rounded pictures, one across on a phone. |
+| **Call to action** | The text and button in a dashed box. |
+| **Blog post grid**, **Blog post list** | Cards that name the season, month and year of each article. |
+
+On the **Feature grid** and the two article sections, the **See all button** is an underlined text link with an arrow while you choose none of its **Colour**, **Style**, **Size** and **Icon**.
+
+A store with its own design that draws the **Blog post list** its own way does not offer **Style** on it.
+
+## Choose a coloured background
+
+Some sections offer a coloured choice under **Background** beside **Default** and **Muted**, in any style:
+
+| Choice | Sections | What it paints |
+|---|---|---|
+| **Soft tint** | **Image with text**, **Image gallery** | A light wash of your primary colour. |
+| **Primary colour** | **Feature grid**, **Pull quote**, **Partners** | A tint of your primary colour. |
+| **Dark** | **Our story**, **Contact** | Your theme's dark colours, in light and dark mode alike. |
+
+**Pull quote**, **Partners** and **Contact** also offer **Basic**, the page's own background, because their **Default** is already a coloured one.
+
 ## Draw a band light or dark
 
 **Colour scheme** forces a section into the **Light** or the **Dark** colours of your theme, whichever mode the visitor's page is in. The choices are **Default**, **Light** and **Dark**. **Default** leaves the setting empty, and the section then follows the page.
 
-It is a setting of **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel** and **Hero with picture and search**. The colours are the ones you set under **Theme: colours, corners, fonts**, light or dark. Some designs do not offer it on the **Blog post grid** or the **Blog post list**.
+It is a setting of **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel** and **Hero with picture and search**. The colours are the ones you set under **Theme: colours, corners, fonts**, light or dark. Some designs do not offer it on the **Blog post list**.
 
 ## The header, the phone menu and the tab bar
 
