@@ -34,7 +34,7 @@ The promotion page has four tabs:
 | Benefit type | What it does |
 |---|---|
 | **Percentage off** | A percentage off the products the promotion covers. |
-| **Fixed amount off** | An amount off, shared across the products it covers. |
+| **Fixed amount off** | An amount off, given once per order and shared across the products it covers. |
 | **Free shipping** | Sets shipping to zero. Always combines with other promotions. |
 | **Buy X get Y discounted** | For example "buy 2, get 1 free": for every 3 eligible products in the cart, the cheapest one is discounted. |
 | **Free gift item** | Adds a gift product to the order at no charge. |
@@ -95,7 +95,12 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 - **New promotions start inactive.** Nothing applies until you tick **Active**.
 - **A promotion is switched on only when it is complete.** One for specific products or categories names at least one, a free gift names exactly one gift product, and a coupon promotion has an active code. You can save it without them while it is off. The bulk action that switches promotions on leaves the incomplete ones off and says how many.
 - **The storefront updates on its own.** Saving, the bulk activate or deactivate actions, changes to coupon codes, and a promotion starting or ending on its dates all refresh the offers within about ten seconds. You do not need to clear the cache.
-- **How they combine.** Promotions with **Stackable** ticked add up, applied in **Priority** order (lower number first). A promotion that is not stackable applies alone, and only if it gives at least as much as all the stackable ones together.
+- **How they combine.** Each product in the cart gets what saves the customer most: one promotion that is not **Stackable**, or all the stackable ones that cover it, added up in **Priority** order (lower number first). So "20% off mugs" and "50% off lamps" are both given in one cart, each on its own product, even when neither is stackable. Between two that save the same, the lower **Priority** number wins.
+- **An amount off is given once per order**: a **Fixed amount off**, or a percentage with a **Maximum Discount Amount**. It goes to products that no better promotion holds. Of the amounts off the whole order that are not stackable, an order gets one.
+- **What the product page shows.** An automatic percentage on products or categories, with no conditions, shows in the product's price. A **Fixed amount off**, or a percentage with a **Maximum Discount Amount**, does not, because an order gets it once.
+- **A minimum counts the whole cart**, the products another promotion holds included.
+- **A coupon code is used only when the order costs less with it.** Otherwise the customer is told that it does not combine with the other offers.
+- **Free shipping and a free gift** are always given beside the rest.
 - **Free shipping** does not open a new destination: the shipping option must already be available for the order's country and weight.
 - **An automatic free-shipping promotion with a minimum** appears in the cart's free-shipping line, not as a separate "add X more" message. When its minimum is closer than your couriers' **Free Shipping Threshold**, the line counts down to the promotion's minimum instead, so the customer never sees two different amounts. The line shows a progress bar for a promotion's minimum amount and for its minimum quantity of products, as it does for a courier's **Free Shipping Threshold**. See [Shipping providers](/admin/settings/shipping-providers).
 - **Gift out of stock.** If the gift product is not available, the order goes through without the gift.

@@ -29,7 +29,7 @@ it. The code wins over this page; the per-app map is
   `previews`, `presence`, `features`, `public`), `src/product/admin/`
   (one module per admin, plus `stock_history`),
   `src/promotion/engine/` (`evaluation` holds `PromotionEngine`; `eligibility`, `benefits`,
-  `stacking`, `bxgy`, `scope`, `teasers`, `redemptions`, `results`), with `coupons`,
+  `lines`, `stacking`, `bxgy`, `scope`, `teasers`, `redemptions`, `results`), with `coupons`,
   `product_offers` and `coupon_picker` beside it.
 - **`order` is one Django app split into subpackages**: `accounting`,
   `checkout` (`quote.py`: `OrderQuoteService`, with the quote's parts beside it in `shipping_quote.py`, `pay_way_quote.py` and `quote_types.py`), `communications`, `enum`,

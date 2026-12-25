@@ -819,9 +819,9 @@ deleting a `Vat` row leaves existing orders' documents alone.
 
 Every line also stores the part of the order's discount it carries
 (`src/order/models/item.py: OrderItem.discount_allocation`). A promotion lands
-on the lines it covers, not on every line: the engine splits each applied
-promotion over the cart lines in its scope
-(`src/promotion/engine/stacking.py: clamp`, reported as
+on the lines it covers, not on every line: the engine decides which
+promotions hold each cart line and what each takes off it
+(`src/promotion/engine/stacking.py: settle`, reported as
 `CartDiscountResult.line_discounts`), both checkout paths freeze that on the
 order lines (`src/order/checkout/order_fields.py: CheckoutOrderFields._snapshot_line_discounts`), and
 the loyalty redemption, being order-wide, is spread over the value left on
