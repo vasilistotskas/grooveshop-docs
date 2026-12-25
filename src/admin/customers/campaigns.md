@@ -1,6 +1,6 @@
 ---
 title: Newsletter campaigns
-description: Write a newsletter in every language, see it and test it, send it to your confirmed subscribers, and pause, continue or cancel it.
+description: Write a newsletter in every language, see it and test it, send it to your confirmed subscribers now or at a time you pick, and see what it brought.
 ---
 
 # Newsletter campaigns
@@ -13,7 +13,7 @@ A campaign is one newsletter: its text in each language, the products it shows, 
 
 Only people who are subscribed to the campaign's topic now, and who clicked the confirmation link where the topic asks for one. Someone who stopped all marketing emails, or whose address does not accept mail, gets nothing. One email address gets one message, even when a customer signed up both as a visitor and with an account.
 
-This is checked again right before each group of emails leaves, so whoever unsubscribes before their turn does not get it. People who subscribe after you press Send are not in that campaign.
+This is checked again right before each group of emails leaves, so whoever unsubscribes before their turn does not get it. People who subscribe after its sending starts are not in that campaign.
 
 ## Tasks
 
@@ -42,6 +42,20 @@ The owner and administrators can send. Staff can write, preview and test.
 
 A campaign that is being sent can no longer be edited. If a colleague changes it while you have the page open, you are asked to look at it again.
 
+### Schedule it
+
+1. Open the campaign and click **Send**.
+2. Under **Or schedule it** pick the date and the time, and click **Schedule the sending**.
+
+The time is your store's time, shown on the page, at least 5 minutes from now. The page also lists other campaigns that are being sent or planned, and on how many days each goes out, because one campaign is sent at a time.
+
+- The campaign goes to whoever is subscribed when it starts, with the prices of that moment.
+- Until then it cannot be edited. To change it, or to call it off, press **Back to draft**.
+- The daily limit holds here too. A large campaign that starts in the evening goes on the next morning after 10:00.
+- It starts within a minute or two of its time.
+
+**When it cannot start.** Everything the Send page checks is checked again at that moment. If something is missing (your legal details, your sending domain, subscribers), or if the newsletter is switched off, nobody gets it: the campaign becomes a draft again, and you get an email and a note on the dashboard with the reason and what to do. If another campaign is still being sent, it waits up to an hour for it. It is never sent later than that, because a message such as "only today" may no longer be true.
+
 ### Pause, continue or cancel
 
 - **Pause** stops it before the next group. Emails that have left cannot be called back.
@@ -51,17 +65,34 @@ A campaign that is being sent can no longer be edited. If a colleague changes it
 
 One campaign is sent at a time.
 
-## What the campaign's page shows
+## What it brought
 
-| Recipients | What it means |
+The campaign's page counts what happened, and the campaign list shows the date, **Sent**, **Delivered** and **Orders** of each one.
+
+| Line | What it means |
 |---|---|
-| **Waiting** | Their turn has not come, or the email provider has not answered yet. |
+| **Recipients** | Everybody it was meant for when it started. |
+| **Waiting for their turn** | It has not been sent to them yet, or the email provider has not answered. |
 | **Sent** | The email provider took it. |
-| **Skipped** | They unsubscribed, stopped marketing emails or cannot get mail, or you cancelled. |
-| **Failed** | The email provider refused this message. |
-| **Outcome unknown** | The provider never answered. It is not sent again, so that nobody gets it twice. |
+| **Delivered** | The recipient's mail server took it. It can still have landed in spam. |
 | **Bounced** | The address does not exist. The subscription becomes **Bounced**. |
-| **Marked as spam** | The subscription ends, and no marketing email goes to them again. |
+| **Marked as spam** | The subscription ends. |
+| **Unsubscribed** | They used the unsubscribe link of this campaign. |
+| **Skipped** | They were not written to, and why: unsubscribed meanwhile, stopped marketing emails, or you cancelled. |
+| **Failed** | The email provider refused this message. |
+| **Outcome unknown** | The provider never answered. We do not send it again, so that nobody gets it twice. |
+| **Orders** | Orders placed in a visit that began from a link of this newsletter, once they are paid or delivered. An order that is cancelled or returned leaves the count. |
+| **Value of their products** | With VAT, after discounts, without shipping. A refund of part of an order is not taken off. |
+
+**Waiting for their turn**, **Skipped**, **Failed** and **Outcome unknown** show only when there is something to count. The two lines about orders show to whoever may see orders.
+
+**Show the orders** opens the order list for this campaign. It also shows the unpaid and cancelled ones, so it can hold more than the count.
+
+The real number of orders is probably higher: somebody who reads the newsletter and comes back the next day on their own is not counted.
+
+### Why there is no open rate and no click rate
+
+To know who opened an email, or who clicked, each message must carry something that reports back from the reader's own device. Greek and European law asks for each reader's separate consent for that, and a subscription to a newsletter is not that consent. The links of your newsletter carry the campaign's name, the same for everybody, and are read only when an order is placed.
 
 ## Things to know
 
@@ -69,7 +100,8 @@ One campaign is sent at a time.
 - **The daily limit.** The setting `NEWSLETTER_DAILY_LIMIT` is 50 emails a day from the start, so that a newsletter never uses up the emails your orders need. A larger campaign goes on each morning after 10:00. Set 0 for no limit only if your email plan has none.
 - **Sender address.** In your store profile, **Newsletter From Email** gives newsletters an address of their own, for example `news@your-shop.gr`, on the same domain as **From Email**.
 - **It can pause itself.** Too many addresses that do not exist, or a second spam complaint in a campaign of ordinary size, pauses it, because the email provider can close an account over them. So do the provider refusing your sending setup or many of your messages, a month's emails being used up at the provider, the newsletter being switched off, the topic being closed, or a legal detail of your store being emptied. The campaign's page says why, and so do your dashboard and an email to your team, with what to do. It never starts again by itself.
-- **We do not measure opens and clicks.** That would need each reader's separate consent.
+- **We do not measure opens and clicks**: [why](#why-there-is-no-open-rate-and-no-click-rate).
+- **Pause** is for a campaign that has started. To stop a scheduled one, press **Back to draft**.
 - The list of who got a campaign is deleted together with the email log (`EMAIL_LOG_RETENTION_DAYS`, counted from the end of the sending).
 
 ## Related
