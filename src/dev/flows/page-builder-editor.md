@@ -815,7 +815,10 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 - **A page nobody has saved** is in the page switcher anyway
   (`builderUnsavedPages`), opened as the store draws it; the first save creates
   it. It is left out when the store does not serve the page (feedback, or the
-  catalogue for the product page, switched off) or has its own `page:` document under that name.
+  catalogue for the product page, switched off) or has its own `page:` document under that name. Such a document
+  is an old one: Django refuses a new page named after a page type
+  (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
+  would be read in place of the template.
 - **It only moves.** The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A
   hidden one can be shown and a second one removed, which is how a document
