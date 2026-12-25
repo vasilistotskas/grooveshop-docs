@@ -143,6 +143,15 @@ A section or block is a default-exported `defineBlock({...})` in
     `text` (`app/blocks/features_grid.block.ts`). Its `limits.maxBlocks` rose
     from 12 to 14 because the two static parts count among its blocks alongside
     the twelve `feature_item` cards.
+  - A `feature_item` (`app/blocks/feature_item.block.ts`) is a card: it takes an
+    `image`, a link (`to`) and up to six elements as its own children
+    (`itemList: 'elements'`; no `image` element), because the card is the second of
+    a document's three levels and could not hold an `element_group`. A linked card
+    is one link in its title laid over the card
+    (`app/components/PageSection/CardTitle.vue`); its controls stand above that link
+    (`app/components/PageSection/CardElements.vue`). `layout: 'uneven'` on the grid
+    packs the cards in `UPageColumns`, and `framed` does not apply. All of it is
+    optional, so no version moved.
   - `app/components/PageSection/CtaBanner.vue`,
     `app/components/PageSection/FeaturesGrid.vue` and
     `app/components/PageSection/LoyaltyHero.vue` read each part through
@@ -229,8 +238,10 @@ A section or block is a default-exported `defineBlock({...})` in
   into the `image` part (`image@1`), and `ctaText` and `ctaLink` (with
   `ctaText`'s translations) moved into `primaryButton` (`button@1`), matched by
   `media_text` step 4 in Django's `src/builder/block_upgrades.py`.
-  `limits.maxBlocks` is 12 (ten `bullet` and `spec_card` children plus the two
-  static parts). Its `editor.partSettings.image` restricts the `image` slot to
+  `limits.maxBlocks` is 14 (twelve `bullet`, `spec_card` and `button` children plus
+  the two static parts). The optional settings `imageBelow` (the picture under the
+  text) and `imageFit: 'whole'` (all of the picture, uncropped), the further buttons
+  (`buttons`) and a bullet's own `title` and `icon` moved no version. Its `editor.partSettings.image` restricts the `image` slot to
   `['image', 'decorative']`, since neither look draws a phone picture or a
   picture link. `app/components/PageSection/MediaText.vue` reads the parts
   through `useImageElement` and `useButtonElement` and marks them with
@@ -1029,14 +1040,14 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 ### 10. A page's working part
 
 The contact form, the feedback form, the withdrawal, the product itself, the
-list of products and the search results are sections of their pages, each its
-page's **anchor**: a stored page holds it exactly once, at the
+list of products, the search results, and the blog's lists, author and article are
+sections of their pages, each its page's **anchor**: a stored page holds it exactly once, at the
 top level and shown. It can be moved among the page's sections and nothing else.
 
 **Declared once in the storefront.** `STATIC_LAYOUT_ROUTES`
 (`shared/utils/staticLayoutRoutes.ts`) names the anchor of `contact`,
-`feedback`, `withdrawal`, `product`, `products`, `products-category` and
-`search`; the block says the same with `anchorOf`
+`feedback`, `withdrawal`, `product`, `products`, `products-category`, `search`,
+`blog`, `blog-category`, `blog-categories`, `blog-author` and `blog-post`; the block says the same with `anchorOf`
 (`app/blocks/contact_form.block.ts` and its twins). The catalogue publishes
 `anchorOf` per block and `templateDefaults`: the document of each such page as a
 store that saved none has it (`standardPageDocument`,
@@ -1047,8 +1058,11 @@ sections `standardPageTypes` names, in the order of the store's design.
 `Storefront/TemplatePage.vue`, in the design's `page_frame`.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
 sections through `withPageAnchor`: the first anchor the store placed stays in
-its place, a second is dropped, and with none it goes at the end, or first on the
-product page (`anchorOpensPage`). That covers a
+its place, a second is dropped, and with none it goes at the end, or first on a page marked
+`anchorFirst` in `STATIC_LAYOUT_ROUTES` (the product and the blog post;
+`anchorOpensPage`). The catalogue lists those pages as `templatesAnchorFirst`, which
+Django's `with_anchor` (`src/builder/anchors.py`) reads, so the page a store sees and
+the document Django stores agree. That covers a
 page the store never built or saved before it had an anchor, and sections that
 could not be read. A design draws the anchor with its own component where it
 has one (`contact_form@webside` in `app/utils/componentRegistry.ts`), else with
@@ -1123,7 +1137,33 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
 - `test/nuxt/components/Storefront/ListingTemplates.spec.ts` holds a page saved
   unchanged to the markup of one never saved.
 
-**One `h1` on a page.** A product's or a category's name or an article's title is
+**The blog's pages.** `blog` and `blog-category` share the anchor `blog_listing`;
+`blog-categories` has `blog_category_list`, `blog-author` has `blog_author` and
+`blog-post` has `article`.
+
+| Template | Address | `h1` | Search-engine copy | Rendered pages purged |
+|---|---|---|---|---|
+| `blog` | `/blog` | a hero above, else the list's title | the template's settings, else the design's texts | `/blog` |
+| `blog-category` | none (`record: 'blogCategory'`) | the category's name, always | the category's own | every category of the blog (`RECORD_ROUTES`) |
+| `blog-categories` | `/blog/categories` | a hero above, else the page's title | the template's settings, else the design's texts | `/blog/categories` |
+| `blog-author` | none (`record: 'blogAuthor'`) | the author's name, always | the author's own | every author |
+| `blog-post` | none (`record: 'blogPost'`) | the post's title, always | the post's own | every post |
+
+- **The first four draw their anchor themselves.** Each design keeps the page's
+  data, texts and markup in one file. `AnchoredPage.vue` hands its default slot
+  (`providePageDrawing`, `app/composables/usePageDrawing.ts`) to the section that
+  stands for the anchor on a saved page (`PageDrawing`, in
+  `app/components/Storefront/SavedPage.vue`). The slot is given the heading to draw
+  and whether a section stands above or below it.
+- **A post is different.** Its sections stand inside the article's own frame:
+  `useSectionsAroundAnchor` (`app/composables/usePageAnchor.ts`) cuts the page into
+  what is above and below the article, and `app/components/PageSection/Stack.vue`
+  draws each part.
+- `blog-post-middle` has no anchor: it stands inside the article's text. So the
+  editor lists it only once it is stored (`builderUnsavedPages`,
+  `app/utils/builderAnchor.ts`).
+
+**One `h1` on a page.** A product's, a category's or an author's name or an article's title is
 the page's `h1` wherever the store's sections stand: the page calls
 `provideRecordHeading`, and a hero there draws an `h2` (`useHeroHeading`, both in
 `app/composables/usePageSectionPlacement.ts`). On any other page the first hero
@@ -1150,6 +1190,26 @@ keep drawing with the anchor at the end.
 refuses to run without one of them) stores it in them, and `--dry-run` names
 each page that would gain it. It is run by hand, once the storefront release has proved itself. The editor's half is in
 [The editor, a page's anchor](/flows/page-builder-editor#_20-a-page-s-anchor).
+
+### 11. A page made from a ready design
+
+"New page" (`app/components/Builder/NewPage.vue`) starts empty or from a design in
+`app/builder/pages/<name>.json`, `{ document, i18n, notes }`, read by
+`builderPageDesigns` (`app/utils/builderPageDesigns.ts`) in the editor alone. A new
+design is a file and its name in both label files (`pageDesigns.<name>`).
+
+- `builderPageFromDesign` leaves out the sections whose store feature is off, which
+  Django would refuse, keeps the languages the store serves, and gives every node a
+  fresh id.
+- The page is made with one draft save (`createPage`,
+  `app/stores/builderEditor.ts`), as an empty one is. Django has no part of its own
+  in it.
+- `notes` names the texts that are notes to the merchant. `builderPageNotes` finds
+  the ones still on a page, by block, setting and words, and
+  `app/components/Builder/Publish.vue` lists them without stopping the publish. A
+  hidden node does not count.
+- `test/unit/server/utils/builderSeeds.spec.ts` holds each design to the real blocks
+  of every design of store.
 
 ## Invariants
 

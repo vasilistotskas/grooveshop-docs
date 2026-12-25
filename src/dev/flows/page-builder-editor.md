@@ -444,12 +444,13 @@ The middle pane (`Builder/Canvas`) frames the store's real page for the open
 document, at its own address with `?builder-canvas` (`builderDocumentPath`:
 a template at its page type's route, a page the store made at its slug), so
 every design draws the preview with its own components and chrome. The product
-template (`template:product`), the category template (`template:products-category`)
-and the two blog post templates (`template:blog-post`, `template:blog-post-middle`) have no address of their own: the page of every
+template (`template:product`), the category templates (`template:products-category`,
+`template:blog-category`), the author template (`template:blog-author`) and the two
+blog post templates (`template:blog-post`, `template:blog-post-middle`) have no address of their own: the page of every
 record of a kind draws them (`builderDocumentRecord`), so the canvas previews
 them on the store's newest one (`useBuilderPreviewRecord`; for a post
 `/api/blog/posts` with `pageSize: 1` and `ordering: '-publishedAt'`, then
-`blogPostPath`; for a category the newest that has products), and says so when the store has none, or when the list did not
+`blogPostPath`; for a category the newest that has products, for a blog category or an author the newest with posts), and says so when the store has none, or when the list did not
 load, with a retry. A link in the preview to another record of that kind keeps
 the template open and draws it on that one.
 
@@ -609,8 +610,11 @@ since the link freezes what Django holds. The answer carries the token **once**
 and lists the open links (`GET preview-links`, no token) with a Revoke action.
 Only roles that edit see it.
 
-The address is `/_builder/preview/<token>?page=<slug>`
-(`builderSharePath`; the language prefix is the editor's):
+The link is `/_builder/preview/<token>?page=<slug>` (`builderSharePath`; the
+language prefix is the editor's). Opened, it moves to
+`/_builder/preview/<token>/<slug>`, because the lists and the search keep their own
+state in the query (`?page=2`, filters, `?query=`) and would replace the link's page
+(`app/pages/_builder-preview/[token].vue`):
 
 - `GET /api/builder/shared/<token>?page=<slug>` is **public**: the token is the
   only credential and no staff session is read. It asks Django's
@@ -624,7 +628,8 @@ The address is `/_builder/preview/<token>?page=<slug>`
   pages, `template-page` for a page with an [anchor](#_20-a-page-s-anchor),
   `custom-page` for a page the store made; for the product page the product body
   on the store's newest product, for the category page the category body on its
-  newest category with products, and for both blog post templates the post body
+  newest category with products, for the blog category and author pages their bodies
+  on the newest with posts, and for both blog post templates the post body
   on its newest published post, each given the record's id). A link to the
   search page carries the same `query` as the canvas. Every design uses the same split rule as the canvas for the
   middle bands. The same two notices apply when there is no such record or
@@ -743,7 +748,10 @@ twins) is read with `useBuilderSections`, which writes no head tags at all, so i
 `seoTitle` and `seoDescription` never override the record's own, and the panel does not offer the three search fields on a
 template the page of every record draws.
 
-**The panel.** The outline's "Page settings" button (`Builder/Outline.vue`)
+**The panel.** What a page's settings hold is `builderPageSettingsHold`
+(`app/utils/builderPageSettings.ts`): its texts, the way back to the standard page and
+the deletion of a page the store made. The outline shows its button when there are
+texts or a standard page, and names it by which. That "Page settings" button (`Builder/Outline.vue`)
 calls `openPanel('page')`, kept in the address as `?panel=page`
 (`useBuilderEditorView`), and `Builder/Inspector.vue` shows
 `Builder/PageSettings.vue` in place of a node's settings, with the
@@ -810,20 +818,22 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 
 ### 20. A page's anchor
 
-The contact, feedback, withdrawal, product, products, category and search pages
-hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+The contact, feedback, withdrawal, product, products, category and search pages and
+the blog's five (`blog`, `blog-category`, `blog-categories`, `blog-author`,
+`blog-post`) hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
 - **A page saved before it had one** opens with it added after its sections (first,
-  on the product page), under the id Django would give it (`withBuilderAnchor`), and so does a copy
+  on the product page and the blog post), under the id Django would give it (`withBuilderAnchor`), and so does a copy
   kept in the browser. Nothing is saved or offered to publish for that alone;
   it is saved before a publish, a schedule, a share link or a named save asks
   Django to judge the draft (`completed`, `settle` in
   `app/stores/builderAutosave.ts`).
 - **A page nobody has saved** is in the page switcher anyway
   (`builderUnsavedPages`), opened as the store draws it; the first save creates
-  it. It is left out when the store does not serve the page (feedback, or the
-  catalogue for the product, products, category and search pages, switched off) or has its own `page:` document under that name. Such a document
+  it. It is left out when the store does not serve the page (feedback, the
+  catalogue for the product, products, category and search pages, or the blog for its
+  own, switched off) or has its own `page:` document under that name. Such a document
   is an old one: Django refuses a new page named after a page type
   (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
   would be read in place of the template.
@@ -835,11 +845,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   remove, repeat or nest it (`app/utils/builderAssistant.ts`).
 - **Start again from the standard page** (page settings, roles that edit) puts
   the standard page of the store's design in the draft as one change: the sections added, their
-  translations and the search texts leave it, and undo brings them back. The
-  product page cannot reach it yet: its outline has no "Page settings" button, which
-  `app/components/Builder/Outline.vue` shows only for a page with a search text or a
-  heading to edit
-  ([storefront#858](https://github.com/vasilistotskas/grooveshop-storefront-ui-node-nuxt/issues/858)).
+  translations and the search texts leave it, and undo brings them back.
 - **Django's `anchor_` refusals** are shown at the section, in the editor's own
   words.
 - **A section, or the product's open slot, that fails on the preview** says so in
