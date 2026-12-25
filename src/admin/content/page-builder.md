@@ -113,7 +113,7 @@ Your store's look is its theme, and you change it in the editor.
 
 1. Open **Content → Edit storefront**.
 2. In the outline, click **Theme: colours, corners, fonts**.
-3. Change the **Colours**, for the light and the dark scheme. **Same colours as light** copies the light colours to the dark scheme.
+3. Change the **Colours**, for the light and the dark scheme. **Same colours as light** copies the light colours to the dark scheme, all but the [muted ground of sections](#your-own-grounds-for-sections).
 4. Under **Shape and fonts**, set the **Corners**, the **Page width** and the fonts.
 5. Check **Contrast**: it shows how far each colour stands out from its background. **Fix** corrects a colour for you. A pair marked **Blocks publishing** has to be fixed before the theme can be published.
 6. Click **Publish** in the top bar. The dialog **Publish to the store** lists **What to publish**: the page, its menus and, last, **Theme: colours, corners, fonts**. The theme is ticked when it has changes that are not published yet, and cannot be ticked when it has none (**No changes**). Click **Publish now**, or choose **At a set time** under **When** and click **Schedule**. The new look shows on every page, and your emails use the new primary colour.
@@ -125,6 +125,27 @@ Among the warnings about the accent colour, **Contrast** lists **Accent on the m
 **Button colour** can keep its own colour or, with **Follows the primary colour** on, change along with the primary colour.
 
 **The text on your colours takes care of itself.** On the button colour and on the accent, the text turns white or dark by itself, whichever reads: pick a light yellow and the words on it become dark, on buttons, labels, tabs, steps and the assistant too. Under the pointer the colour changes a little, always so that the text still reads; a very dark button gets a little lighter. Text that already read well stays as it was.
+
+### Your own grounds for sections
+
+In the theme panel, under **Colours**, each scheme (**Light** and **Dark**) has two more colours:
+
+| Colour | Where it shows |
+|---|---|
+| **Muted ground of sections** | Every section with **Muted** under **Background**, and the base of the **Soft tint**. |
+| **Dark ground of sections** | Every section with **Dark** under **Background**. Its text is always light. |
+
+Until you change them they are your design's own.
+
+1. Turn **The design's own** off under the colour.
+2. Pick the colour. The preview shows it at once.
+3. Publish the theme.
+
+To go back, turn **The design's own** on.
+
+- **The text has to read.** When the text of a section does not stand out enough from the ground, the publish stops and names the pair, for example **Text on the muted ground, light**. **Fix** moves the ground just enough. For secondary text you get only a warning; where the ground has no room to change, its **Fix** changes the secondary text.
+- **Same colours as light** copies the dark ground but not the muted one: a light ground there would lie under light text.
+- **High contrast** in the store's accessibility menu shows black grounds, whatever you pick.
 
 ## The Contact, Feedback and Withdrawal pages
 
@@ -649,6 +670,8 @@ Some sections offer a coloured choice under **Background** beside **Default** an
 | **Soft tint** | **Image with text**, **Image gallery** | A light wash of your primary colour. |
 | **Primary colour** | **Feature grid**, **Pull quote**, **Partners** | A tint of your primary colour. |
 | **Dark** | **Our story**, **Contact** | Your theme's dark colours, in light and dark mode alike. |
+
+You can give **Muted** and **Dark** a colour of your own: see [Your own grounds for sections](#your-own-grounds-for-sections).
 
 **Pull quote**, **Partners** and **Contact** also offer **Basic**, the page's own background, because their **Default** is already a coloured one.
 
