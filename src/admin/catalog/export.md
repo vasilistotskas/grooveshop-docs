@@ -67,27 +67,6 @@ Change many products at once: a supplier's price list, a stock count, texts you 
 
 You can leave the page while the import runs. **Stop** ends it after the product it is at; what was changed stays changed.
 
-### Create new products
-
-A code your store does not have is a new product. Its row needs a name in your store's language, a price and a VAT rate you have. Without a `sku` it needs an `external_reference`, so that the same file finds it again.
-
-New products and new categories stay **hidden**, unless you turn on **Show new products in the store** when you upload the file.
-
-### Categories, brands, attributes and tags
-
-| Column | What to write |
-|---|---|
-| `category` | The whole path: `Home > Kitchen`. |
-| `brand` | The brand's name, in capitals or not. |
-| `tags` | All the product's tags: `new \| gift`. A tag you leave out is removed. |
-| `attributes` | `Colour: Red \| Blue; Size: M`. Attributes you do not name stay as they are. |
-| `variant_group` | The same name in the row of each variation, or the number of a group you have: `#12`. |
-| `variant_group_name_en` | The title of the group that shoppers see. |
-
-When you upload the file you choose what it may create: brands, tags and attribute values (on), categories and attributes (off). Before you apply it, the page lists **every new name once**, with how many rows use it and whether it is close to one you have. Look there for typing errors.
-
-**Two with the same name?** The row is an error that gives their numbers. Write the number in place of the name, for example `#12`.
-
 ### Correct the errors
 
 **Download the rows with errors** gives you only those rows, with a first column that says what is wrong in each. The other rows are not in it, so apply them first (**Skip the N rows with errors**). Then correct the file and import it: the first column is ignored.
@@ -116,7 +95,7 @@ If the import was stopped or some products failed, **Download what was not appli
 ### Things to know
 
 - Up to 20,000 products and 20 MB in a file. One import at a time.
-- Pictures are not imported yet; the page names the columns it leaves out.
+- This changes products you have. New products, categories, brands, attributes, tags and pictures are not imported yet; the page names the columns it leaves out.
 - If someone changes a product after the check, their change stays and the row says **Changed meanwhile**.
 - Prices of a file from another store of yours can match by code. The page warns you when an Excel file was exported from another store.
 - Cost prices are read only when an owner uploads the file.
