@@ -88,6 +88,7 @@ The refund is kept with the statement. Once the statement's refunds have paid fo
 
 ## Things to know
 
+- **Gift card purchases** are withdrawn from on the same form. Their statements are listed separately, see [Gift cards](/admin/marketing/gift-cards#a-buyer-withdraws-from-a-card-purchase).
 - **Always on.** The withdrawal form has no feature switch and does not depend on your store's plan or on customer accounts being turned on.
 - **Rejected and Refunded are final, with one exception.** Once a statement is **Rejected** or **Refunded**, you cannot change its status. If the payment provider reports a refund failed after it completed (Stripe can, days later), a statement that refund paid goes back to **Accepted**, so you can refund it again. A statement your team marked as refunded stays **Refunded**.
 - **Statements cannot be edited or deleted.** They are the legal record of what the customer sent and when. Every status change is noted in the order's history, and the statement's **History** records which staff member made it.

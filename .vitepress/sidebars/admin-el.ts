@@ -34,7 +34,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     text: 'Κατάλογος',
     items: [
       { text: 'Προϊόντα', link: '/el/admin/catalog/products' },
-      { text: 'Εξαγωγή προϊόντων', link: '/el/admin/catalog/export' },
+      { text: 'Εξαγωγή και εισαγωγή', link: '/el/admin/catalog/export' },
       { text: 'Κατηγορίες', link: '/el/admin/catalog/categories' },
       { text: 'Μάρκες', link: '/el/admin/catalog/brands' },
       { text: 'Κατασκευαστές', link: '/el/admin/catalog/manufacturers' },
@@ -57,6 +57,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Ομάδες πελατών & τιμοκατάλογοι', link: '/el/admin/customers/groups-and-price-lists' },
       { text: 'Loyalty', link: '/el/admin/customers/loyalty' },
       { text: 'Συνδρομές newsletter', link: '/el/admin/customers/subscriptions' },
+      { text: 'Καμπάνιες newsletter', link: '/el/admin/customers/campaigns' },
       { text: 'Εξαγωγή δεδομένων (GDPR)', link: '/el/admin/customers/data-exports' },
     ],
   },

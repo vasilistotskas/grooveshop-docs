@@ -38,7 +38,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
     text: 'Catalog',
     items: [
       { text: 'Products', link: '/admin/catalog/products' },
-      { text: 'Export products', link: '/admin/catalog/export' },
+      { text: 'Export and import', link: '/admin/catalog/export' },
       { text: 'Categories', link: '/admin/catalog/categories' },
       { text: 'Brands', link: '/admin/catalog/brands' },
       { text: 'Manufacturers', link: '/admin/catalog/manufacturers' },
@@ -61,6 +61,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Customer groups & price lists', link: '/admin/customers/groups-and-price-lists' },
       { text: 'Loyalty', link: '/admin/customers/loyalty' },
       { text: 'Newsletter subscriptions', link: '/admin/customers/subscriptions' },
+      { text: 'Newsletter campaigns', link: '/admin/customers/campaigns' },
       { text: 'Data export (GDPR)', link: '/admin/customers/data-exports' },
     ],
   },
