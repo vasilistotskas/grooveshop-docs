@@ -33,7 +33,7 @@ copied into prose.
 kubectl --context grooveshop apply -f manifests/app-root.yaml -n argocd          # first-time bootstrap
 kubectl --context grooveshop port-forward svc/argocd-server -n argocd 8080:443   # Argo CD for the CLI (ClusterIP only)
 argocd app sync app-grooveshop-staging                      # staging is manual-sync
-./scripts/staging-refresh.sh --dry-run                      # would the refresh go through? changes nothing
+./scripts/staging-refresh.sh --dry-run                      # would the refresh go through? staging keeps its database; never beside another run
 ./scripts/staging-refresh.sh                                # clone prod into staging
 cd untracked/secrets && ./seal.sh [staging]                 # seal plaintext secrets into the overlay
 kubectl --context grooveshop get deploy -n grooveshop -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'   # what is RUNNING

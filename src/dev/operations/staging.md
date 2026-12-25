@@ -67,7 +67,7 @@ its own through `manage.py shell` when production content reaches staging again.
 ## Refreshing from production
 
 ```bash
-./scripts/staging-refresh.sh --dry-run   # would it go through? changes nothing on staging
+./scripts/staging-refresh.sh --dry-run   # would it go through? staging keeps its database; never beside another run
 ./scripts/staging-refresh.sh             # prompts unless --yes
 ```
 
@@ -294,9 +294,10 @@ PreSync hook runs the same steps as production. Watch it with
 
 - **Storefront loads a blank page**: a build-asset path is behind
   basic-auth again; check the assets Ingress.
-- **`tenant/resolve` 404 after a refresh**: the host has a route and no
-  `TenantDomain` row; compare `REWRITES` with `overlays/staging/tenants/`. The
-  rewrite itself cannot have been skipped: it runs before the swap.
+- **`tenant/resolve` 404 after a refresh**: either the host has a route and no
+  `TenantDomain` row (compare `REWRITES` with `overlays/staging/tenants/`), or its
+  tenant came from production with `is_active=False`. The rewrite itself cannot
+  have been skipped: it runs before the swap.
 - **A staging checkout charged a real card**: a `*_live_mode` switch was
   on. The anonymiser forces every one off and the arming script refuses to run
   while one is on, which means the database did not go through a refresh.
