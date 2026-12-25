@@ -93,7 +93,7 @@ A customer invites a friend with a link. When the friend's first order is **Comp
 
 - On their loyalty page, **Invite a friend**: what each side gets, their code and link with copy and share buttons, how many friends earned them points and how many points. They never see who the friends are.
 - A friend who opens the link and goes to sign up sees a line saying they were invited. The store remembers the invitation in that browser for 30 days, until anyone signs in there. The first link wins, and a signed-in customer's click counts for nothing.
-- The friend must **sign up** through the invitation and confirm their email address before ordering. They should confirm in the **same browser**: confirming in another one, for example in the mail app on their phone, loses the invitation, unless they opened the link there too.
+- The friend must **sign up** through the invitation before ordering. The invitation counts when they enter the code emailed to them at sign-up, which is when their account is made.
 
 ### See what happened
 

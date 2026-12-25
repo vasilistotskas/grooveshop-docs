@@ -54,7 +54,7 @@ It does not have related products, Loyalty points, views, likes and reviews, who
 
 ## Import from a file
 
-Change many products at once: a supplier's price list, a stock count, texts you wrote in a spreadsheet. Owners and Admins import; Staff cannot.
+Change many products at once: a supplier's price list, a stock count, texts you wrote in a spreadsheet. A shop that ran on WooCommerce can [bring its products](/admin/catalog/woocommerce) with the file WooCommerce exports. Owners and Admins import; Staff cannot.
 
 **Nothing changes until you apply it.** You first see every change the file would make.
 
@@ -90,6 +90,44 @@ When you upload the file you choose what it may create: brands, tags and attribu
 
 Write new names in your store's language. One file creates up to 10,000 brands, tags, categories, attributes and values.
 
+### Bring pictures from a file
+
+Write the web addresses of the pictures in the column `images`, with `|` between them. **The first is the main picture.** What each picture shows goes in `image_alt_en` and `image_alt_el`, in the same order: it is what a screen reader reads.
+
+| images | image_alt_en |
+|---|---|
+| `https://supplier.example/mug-front.jpg \| https://supplier.example/mug-side.jpg` | `Red mug \| Red mug from the side` |
+
+The preview shows the pictures each product has now and those it will have, and the sites they come from. Nothing is fetched before you apply the import. The products change first and their pictures come after them. You can leave the page. One store fetches pictures at a time, so yours can wait for their turn.
+
+At the upload you choose:
+
+- **Replace the pictures of a product.** Off: the pictures of the file are added to those the product has, and the first of the file becomes the main one. On: the old ones go, but only once all the new ones of the product are stored.
+- **Fetch the pictures again.** Turn it on when a picture was changed at the same address. Otherwise a picture the product already has from that address is not fetched.
+
+Leave the cell empty to change nothing.
+
+### A picture that did not come
+
+One picture that fails stops nothing else. The tab **Pictures that failed** says why, beside each product:
+
+| Message | What to do |
+|---|---|
+| The address answered 404. | There is nothing at the address. Open it in your browser and correct it. |
+| There is no picture at this address. | It is a page, not a picture. Copy the address of the picture itself. |
+| This address cannot be opened. | The site does not exist, or is not open to everyone. |
+| The address did not answer. Try again later. | The site was down or busy. Try the picture again. |
+| The address took too long to answer. | The same. |
+
+**Try the missing pictures again** fetches only those. It is there for 7 days, also after you stop an import, unless you undo it.
+
+Good to know:
+
+- A row takes up to 10 new pictures, and a file up to 20,000. An import downloads up to 2 GB of pictures; bring the rest with another file.
+- JPEG, PNG, WebP and AVIF. A very large photo is made smaller, and the place where it was taken is removed from it.
+- Pictures of your own store that you exported are not fetched again.
+- Use only pictures you have the right to show.
+
 ### Correct the errors
 
 **Download the rows with errors** gives you only those rows, with a first column that says what is wrong in each. The other rows are not in it, so apply them first (**Skip the N rows with errors**). Then correct the file and import it: the first column is ignored.
@@ -104,6 +142,7 @@ Something went wrong with a file? For **7 days** after you apply an import, also
 | Changed the stock | The stock goes back by what the import added or took away. **Sales since then stay counted.** If someone set the stock again in the meantime, it stays. |
 | Created a product | It is removed. If it was ordered, or has a review, a picture or anything else, or someone changed it, it is hidden instead. If one of your pages shows it, it stays as it is, and the warning names the page. |
 | Created a category, brand, tag, attribute or variant group | It is removed, if nothing uses it any more and nobody changed it. |
+| Added or replaced pictures | The new ones go and the old ones come back. A picture that someone worked on since, for example its text, stays. |
 | Gave a variant group a new title | The old title comes back, unless someone changed it since. |
 
 Example: you had 8 mugs, the file set the stock to 20 and you sold 3, so you have 17. After the undo you have 5.
@@ -141,7 +180,7 @@ If the import was stopped or some products failed, **Download what was not appli
 
 - Up to 20,000 products and 20 MB in a file. One import at a time.
 - **The file waits for its turn.** One file is checked at a time. You have nothing to do: the check starts by itself, usually within a few minutes.
-- Pictures are not imported yet; the page names the columns it leaves out.
+- The page names the columns it does not know and leaves out.
 - If someone changes a product after the check, their change stays and the row says **Changed meanwhile**.
 - The codes in a file from another store of yours can match products here. The page warns you when an Excel file was exported from another store.
 - Cost prices are read only when an owner uploads the file.
@@ -151,3 +190,4 @@ If the import was stopped or some products failed, **Download what was not appli
 
 - [Products](/admin/catalog/products)
 - [Categories](/admin/catalog/categories)
+- [Move from WooCommerce](/admin/catalog/woocommerce)

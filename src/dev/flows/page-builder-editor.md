@@ -445,12 +445,13 @@ document, at its own address with `?builder-canvas` (`builderDocumentPath`:
 a template at its page type's route, a page the store made at its slug), so
 every design draws the preview with its own components and chrome. The product
 template (`template:product`), the category templates (`template:products-category`,
-`template:blog-category`), the author template (`template:blog-author`) and the two
-blog post templates (`template:blog-post`, `template:blog-post-middle`) have no address of their own: the page of every
+`template:blog-category`), the author template (`template:blog-author`), the two
+blog post templates (`template:blog-post`, `template:blog-post-middle`) and the
+template of the store's texts (`template:content-page`) have no address of their own: the page of every
 record of a kind draws them (`builderDocumentRecord`), so the canvas previews
 them on the store's newest one (`useBuilderPreviewRecord`; for a post
 `/api/blog/posts` with `pageSize: 1` and `ordering: '-publishedAt'`, then
-`blogPostPath`; for a category the newest that has products, for a blog category or an author the newest with posts), and says so when the store has none, or when the list did not
+`blogPostPath`; for a category the newest that has products, for a blog category or an author the newest with posts, for a text the newest content page), and says so when the store has none, or when the list did not
 load, with a retry. A link in the preview to another record of that kind keeps
 the template open and draws it on that one.
 
@@ -458,6 +459,11 @@ The search page (`template:search`, `builderDocumentAnswersSearch`) is loaded at
 `/search?query=<word>`: the first word of more than two letters in the newest
 product's name (`builderPreviewWord`), so there are results to show. When the
 products cannot be read, it opens without a search.
+
+The message (`template:message`) is loaded at `/newsletter/confirm/preview` and the 404
+(`template:not-found`) at `/not-found`, which the catch-all refuses
+(`builderDocumentOutlet`). Opening a mail's address does nothing by itself: only its
+button does.
 
 The middle bands appear only when `splitBlogArticle` can split the post. It
 uses the first top-level `<div data-builder-slot="blog-post-middle">` marker.
@@ -630,7 +636,9 @@ state in the query (`?page=2`, filters, `?query=`) and would replace the link's 
   on the store's newest product, for the category page the category body on its
   newest category with products, for the blog category and author pages their bodies
   on the newest with posts, and for both blog post templates the post body
-  on its newest published post, each given the record's id). A link to the
+  on its newest published post, each given the record's id, and for the texts the
+  body of the newest one, by its slug; the message is shown as the newsletter's, and
+  the 404 without a second header and footer, `ErrorScreen`'s `bare`). A link to the
   search page carries the same `query` as the canvas. Every design uses the same split rule as the canvas for the
   middle bands. The same two notices apply when there is no such record or
   its list did not load. A body that declares
@@ -735,7 +743,7 @@ validates a draft's `settings` against the same schema:
 | Key | Max | What reads it |
 |---|---|---|
 | `seoTitle` | 70 | `<title>` and `og:title` (`useBuilderPage`, `tagPriority: 'high'`, so it beats the page's own `useSeoMeta`) |
-| `seoDescription` | 300 | `description` and `og:description`, the same way |
+| `seoDescription` | 300 | `description` and `og:description`, the same way. Empty: the text of the page's sections (`sectionsText`, `shared/pageSections.ts`), at low priority, so what the page's body writes wins (the home page's is the store's general description) |
 | `seoKeywords` | 255 | nothing: stored, never emitted (search engines ignore keywords) |
 | `heading` | `BUILDER_PAGE_HEADING_MAX_LENGTH` (120) | the h1 a body draws where it would otherwise draw the store's name |
 
@@ -800,6 +808,10 @@ h1 is `sr-only`: read by search engines and screen readers, never seen, since
 the hero sections own the visible top of the page. A store with no `heading`
 keeps its name as the h1, as before.
 
+A page the store made (`app/components/Storefront/CustomPage.vue` and its webside twin)
+draws an `sr-only` h1 too when no section owns one: its `seoTitle`, else its first
+section heading (`sectionsTitle`), else the store's name.
+
 ### 19. The AI assistant
 
 The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the same component in the narrow screen's drawer). Entries: the top bar's labelled button (icon only below `xl`, with an avatar while it works), the section toolbar's "Ask the assistant", and Ctrl/Cmd+K (`defineShortcuts` in `Builder/Editor.vue`). The store's own search shortcut has no owner on the canvas surface (`useSearchShortcut`), and the canvas bridge forwards the key as its `assistant` message, so the assistant opens wherever the focus is. STAFF are offered none of it.
@@ -820,11 +832,12 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 
 The contact, feedback, withdrawal, product, products, category and search pages and
 the blog's five (`blog`, `blog-category`, `blog-categories`, `blog-author`,
-`blog-post`) hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+`blog-post`), and `offers`, `gift-cards`, `loyalty-program`, `content-page`, `message`
+and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
 - **A page saved before it had one** opens with it added after its sections (first,
-  on the product page and the blog post), under the id Django would give it (`withBuilderAnchor`), and so does a copy
+  on the pages marked `anchorFirst`), under the id Django would give it (`withBuilderAnchor`), and so does a copy
   kept in the browser. Nothing is saved or offered to publish for that alone;
   it is saved before a publish, a schedule, a share link or a named save asks
   Django to judge the draft (`completed`, `settle` in
@@ -832,12 +845,13 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 - **A page nobody has saved** is in the page switcher anyway
   (`builderUnsavedPages`), opened as the store draws it; the first save creates
   it. It is left out when the store does not serve the page (feedback, the
-  catalogue for the product, products, category and search pages, or the blog for its
-  own, switched off) or has its own `page:` document under that name. Such a document
+  catalogue for the product, products, category and search pages, the blog for its
+  own, or the offers, gift cards or loyalty for theirs, switched off) or has its own `page:` document under that name. Such a document
   is an old one: Django refuses a new page named after a page type
   (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
   would be read in place of the template.
-- **It only moves.** The outline marks it with a lock, the toolbar and the
+- **It only moves**, and a message not even that: it stays first
+  (`withLeadingAnchor`). The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A
   hidden one can be shown and a second one removed, which is how a document
   Django refuses is put right (`builderAnchorRule`). The library never offers
