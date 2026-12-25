@@ -221,6 +221,28 @@ The cart exposes the list as `promotionNearMiss` with `remainingAmount`,
 ones, which the cart's free-shipping progress already tells (below; the cart
 store's `getOfferNearMisses`).
 
+### The checkout's offer
+
+`POST /cart/quote` answers `checkoutOffer` (`src/order/checkout/offer.py:
+CheckoutOfferService.for_quote`), `null` while `CHECKOUT_OFFER_ENABLED` is off:
+a near miss of one reward product, priced by the quote's own engine on the cart
+plus one unit. `offerPrice` is what `itemsSubtotal - discountTotal` rises by in
+the next quote; `price` is what one unit costs this shopper alone in a cart. The
+near misses are taken by `priority`, then age, without those out of stock, and
+at most `MAX_OFFERS_PRICED` (3) are priced, since each runs the engine twice on
+every quote. One gives way to the next when `offerPrice` is not below `price`,
+when adding it makes a coupon block the order, or when the chosen delivery
+refuses the bigger parcel. A coupon that blocks the order already means no
+offer, and a promotion with a limit per customer is left out until an account or
+an email is known.
+
+The storefront draws it with `app/components/Checkout/Offer.vue` in every design
+and adds it, on the shopper's press only, with `useCheckoutSubmit`'s `addOffer`,
+through `POST /cart/item`. An add and an order never overlap, and the offer is
+gone once an order exists or while an order request's outcome is unknown. Stock
+is held at the order's submit for the whole cart, so the added line needs no
+hold of its own.
+
 ### Free shipping: one distance
 
 A cart can reach free shipping two ways, and checkout
@@ -669,8 +691,21 @@ retail-receipt pipeline behind them, all wrong for a multi-purpose voucher.
 
 `complete_purchase` is webhook-driven and idempotent through its status
 guard. It flips the purchase to `PAID`, mints the card through `issue`,
-queues the buyer's receipt, and queues delivery **only when there is no
-`deliver_at` or it has already passed**.
+queues the buyer's receipt, and queues delivery **only when the card is due**.
+
+Two querysets of `src/giftcard/managers.py` hold the rules. `mailable` is whose
+code may be mailed: never a card that is blocked, expired or empty, that has no
+recipient, or whose payment is in an open dispute. The delivery task, the daily
+sweep, the admin's resend and the expiry reminder all go through it.
+`due_for_delivery` is a mailable card not sent yet whose `deliver_at` has come,
+or that was bought without one. A card staff issued without a date is never due:
+they send it with the resend. A delivery that sent nothing (gift cards were off,
+the mail failed, the task was lost) is made again by the daily sweep.
+
+A delivery date is at least one day before the card expires
+(`GiftCardService.validate_delivery_date`), since the sweep is daily and an
+expired card is never sent. The purchase API answers 400
+`gift_card_delivery_after_expiry`, and the admin form refuses the save.
 
 A card is mailed once however its delivery is queued: the purchase, the
 daily sweep, and every copy of their tasks (a retry, a message delivered
@@ -702,20 +737,27 @@ up. Full-only returns exactly provider share plus redemption, the order's
 total, over the order's life. The provider refund only ever covers the
 provider-charged remainder.
 
-A refund of a gift-card **purchase** is a Viva 1797 against the purchase
+A refund of a gift-card **purchase** reaches the store from the provider: a
+Viva 1797 against the purchase
 (`src/order/webhooks/viva/gift_cards.py: _process_gift_card_purchase_event`),
 verified by the same `_verify_viva_reversal` as an order refund but bound
-to the purchase's own order code, since that code is visible to the buyer.
-A Refund Claimed type (the cardholder's bank taking the money back) voids
-the card at once, whatever amount it names.
-The card is the whole purchase, so each verified refund is added to
-`GiftCardPurchase.refunded_amount` and the card is voided
-(`GiftCardService.handle_purchase_reversal`) only once the refunds reach
-the purchase amount; a part refund leaves the value the buyer still owns.
-Each refund counts once: its `VivaWebhookEvent` row, unique per
-transaction and event type, is written in the same transaction, so a
-parallel duplicate rolls its increment back. A card whose balance was
-already spent is not voided; the handler logs an ERROR for ops.
+to the purchase's own order code, since that code is visible to the buyer;
+or Stripe's `charge.refunded` for the purchase's intent
+(`src/order/webhooks/stripe/refunds.py`), which reads the refunds as Stripe
+holds them now. The card is the whole purchase, so refunds add up on
+`GiftCardPurchase.refunded_amount`
+(`GiftCardService.record_provider_refunds`; `add_provider_refund` for Viva,
+which reports each refund once and lists none) and the payment is reversed
+only once they reach the price; a part refund leaves the buyer the value
+still owned. A lost dispute reverses it at once
+(`GiftCardService.lose_dispute`), and a Viva Refund Claimed type (the
+cardholder's bank taking the money back) counts as one, whatever amount it
+names; an open dispute voids nothing. Reversing voids every card of the
+purchase, spent or not. What was already spent, or paid back by staff, is
+recorded as `unrecovered_amount` and mailed to the store. Each Viva refund
+counts once: its `VivaWebhookEvent` row, unique per transaction and event
+type, is written in the same transaction, so a parallel duplicate rolls its
+increment back.
 
 Three daily sweeps run, each reached through a per-tenant fanout wrapper
 rather than scheduled directly — beat fires in the public schema, where the
@@ -740,8 +782,46 @@ its length for every `ACTIVE` card whose expiry is after the span began.
 `src/tenant/switches.py: on_switch_change` queues `sync_gift_card_pause` in the
 store's schema whenever `GIFT_CARDS_ENABLED` or `Tenant.gift_cards_enabled`
 really changes, and `expire_cards` syncs first too, which opens a span for a
-store that was already off before spans were recorded. Scheduled cards then
-go out with the next delivery sweep.
+store that was already off before spans were recorded. The cards due meanwhile
+then go out with the next delivery sweep.
+
+### Withdrawing from a purchase
+
+Buying a card is a distance contract, so the withdrawal function takes the
+purchase. `src/giftcard/withdrawals.py` is the only writer of
+`GiftCardWithdrawal`; the two public endpoints are
+`POST /api/v1/giftcard/withdrawal/lookup` and
+`POST /api/v1/giftcard/withdrawal` (`src/giftcard/views.py`). They have no
+feature switch and share the order lookup's throttle budget. A guest names
+the purchase by its number and the buyer's email; a purchase made signed in
+is opened by that account alone. The period is `max(14, RETURN_WINDOW_DAYS)`
+as recorded on the purchase when it was made, counted from the payment and
+ending on the next working day.
+
+Submitting blocks the card under its row lock, records the statement and
+mails the buyer and the store. It pays nothing back: staff refund in the
+provider's dashboard, and the refund webhooks close the statement once
+nothing is owed (`GiftCardWithdrawalService.recheck`). What is owed is one
+function, `owed_amount`: the price less what orders used, less what was
+already refunded or removed by staff. Value that returns to the blocked card
+later opens a closed statement again. The store's admin page can reject a
+statement or record a refund made outside the provider
+(`src/giftcard/admin.py: GiftCardWithdrawalAdmin`). The rules and the
+event-by-event table are in the Django repo's `docs/order/withdrawal.md`.
+
+The buyer learns of the right from the receipt (the contract's durable
+record): the purchase number, the terms of withdrawal, how to use the online
+form and the seller in its body, with the model withdrawal form and the terms
+accepted as PDFs (`src/giftcard/receipt_documents.py`). The terms are
+`GiftCardPurchase.terms_version`, recorded from the `legalDocuments` of
+`POST /api/v1/giftcard/purchase`, checked as an order's are
+(`OrderLegalAcceptanceService.accept`): a version no longer in force, or a
+text the store cannot show, is refused before anything is written. The field
+is optional until the storefront that sends it is live, and a purchase that
+names none records none and its receipt says nothing of terms. A statement
+closes as soon as nothing is owed. `GET /api/v1/settings/public` answers
+`withdrawalTakesGiftCards`, true while gift cards are on or the store has a
+paid purchase, since the right outlives the switch.
 
 ### The gates
 
@@ -862,10 +942,11 @@ whose plan enables it, and Django still gates the data.
   redemption comes back with the refund that makes the order REFUNDED, or
   with a cancel. A card that needs value back before then gets a manual
   `ADJUST`.
-- **A refunded gift-card purchase left the card spendable.** Either the
+- **A refunded gift-card purchase left the card spendable.** The
   refunds so far are below the purchase amount (`refunded_amount` on the
-  purchase says how much came back), or the card had already been spent,
-  which the 1797 handler logs at ERROR and leaves to a person.
+  purchase says how much came back). Once they reach it every card of the
+  purchase is voided; what was already spent stays spent, is recorded as
+  `unrecovered_amount` and is mailed to the store.
 - **A gift card in the wrong currency blocks checkout.** By design — the
   error names the card. There is no conversion path.
 
@@ -914,6 +995,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/cart/views/cart.py` | `apply_coupon`, `remove_coupon`, `list_coupons`, `quote` |
 | `grooveshop-django-api/src/giftcard/throttles.py` | `GiftCardCheckThrottle`, `GiftCardCodeThrottle`, `gift_card_code_throttles` |
 | `grooveshop-django-api/src/order/checkout/service.py` | Where order creation runs the locked evaluation, `record_redemptions` and `clear_after_order` |
+| `grooveshop-django-api/src/order/checkout/offer.py` | `CheckoutOfferService`: the one product the checkout offers |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.quote` |
 | `grooveshop-django-api/src/order/checkout/quote_types.py`, `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `threshold_value`, `FreeShippingProgress` (`quote_types.py`), `ShippingQuote.free_shipping_progress` (`shipping_quote.py`) |
 | `grooveshop-django-api/src/shipping/policy.py` | `free_threshold_rates`, `initial_country_code` |
@@ -921,8 +1003,10 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/components/Shipping/FreeShippingNotice.vue` | The default free-shipping line and meter |
 | `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Shipping/FreeShippingNotice.vue` | Webside's free-shipping line |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | `getOfferNearMisses`: the teasers less the free-shipping ones |
-| `grooveshop-django-api/src/giftcard/models.py` | `GiftCard`, `GiftCardTransaction`, `GiftCardPurchase` (`refunded_amount`), `GiftCardPause` |
-| `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `handle_purchase_reversal`, expiry, `sync_pause` |
+| `grooveshop-django-api/src/giftcard/models.py` | `GiftCard`, `GiftCardTransaction`, `GiftCardPurchase` (`refunded_amount`, `unrecovered_amount`), `GiftCardWithdrawal`, `GiftCardPause` |
+| `grooveshop-django-api/src/giftcard/managers.py` | `GiftCardQuerySet`: `mailable`, `due_for_delivery` |
+| `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, `lose_dispute`, expiry, `sync_pause` |
+| `grooveshop-django-api/src/giftcard/withdrawals.py` | `GiftCardWithdrawalService` and `owed_amount`: withdrawing from a purchase |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
 | `grooveshop-django-api/src/order/webhooks/viva/gift_cards.py` | `_process_gift_card_purchase_event`: purchase refunds accumulated, card voided at the purchase amount |

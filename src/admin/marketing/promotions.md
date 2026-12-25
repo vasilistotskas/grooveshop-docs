@@ -62,6 +62,23 @@ The promotion shows on the storefront within about ten seconds.
 2. On the **Benefit Details** tab: **Buy Quantity** 2, **Get Quantity** 1, **Get Discount Percent** 100 (100 means free, 50 means half price).
 3. Leave **Reward Products** empty if the free item comes from the same products; otherwise pick them.
 
+### Offer one more product at the checkout
+
+The order summary can offer the customer one product at the price of a promotion you already run, for example a case with a phone.
+
+1. Make a promotion with **Benefit Type** set to **Buy X get Y discounted** and **Trigger** set to **Automatic**. Under **Reward Products** choose **one** product.
+2. Open <span class="sidebar-path">Settings → Store Settings</span>, type `CHECKOUT_OFFER_ENABLED` in the search and open it. It is off by default.
+3. Tick **Value (Boolean)** and click **Save**. `PROMOTIONS_ENABLED` must be on too.
+
+To stop showing it, untick the same box. The promotion goes on working in the cart.
+
+When the cart holds X and not Y, the summary shows Y with two prices: what it adds to this order, and what it costs on its own. It is never added by itself: the customer presses **Add**.
+
+- **With several such promotions**, one shows: the one with the lowest **Priority** number, and the older of two with the same number. If it cannot be offered to this customer, the next one is tried, up to three in that order. Those whose Y is out of stock are passed over and do not count.
+- **Y is not offered** when it does not fit the chosen delivery, when it would not cost less than on its own, or when the cart has a coupon that cannot be used with the order.
+- **A promotion with a Per-customer Usage Limit** shows to a guest only once they have typed their email.
+- **The name of the promotion is not shown there**, and no "-50%": the law treats this as an offer tied to the order, not as a price reduction.
+
 ### Stop a promotion right away
 
 1. Tick its row in the list and choose **Deactivate selected promotions**.

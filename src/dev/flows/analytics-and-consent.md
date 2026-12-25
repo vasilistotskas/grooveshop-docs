@@ -253,8 +253,8 @@ category, is not reloaded.
 
 `setupClarityConsent` loads the store's project (`Tenant.clarity_project_id`)
 once the shopper grants `analytics_storage`, through the same load trigger. It
-differs from the pixels in three ways, from Microsoft's documentation and from
-measuring it on webside:
+differs from the pixels in four ways, from Microsoft's documentation, its client
+code and measuring it on webside:
 
 - **The decision is sent as `consentv2`.** Clarity has required a consent signal
   for visits from the EEA, the UK and Switzerland since 31 October 2025. The
@@ -272,9 +272,16 @@ measuring it on webside:
   Balanced mode hides inputs, numbers and email addresses and uploads other
   text, a name or a street address included. `data-clarity-mask` masks an
   element and all it contains in the browser, so the content is never uploaded.
-  It is on the checkout layout, the account shell, the checkout success page and
-  the signed-in identity in the account menus, in every design.
-  `test/unit/source-rules/clarity-masks-private-surfaces.spec.ts` holds the list.
+  It is on the checkout layout, the account shell, the checkout success page,
+  the signed-in identity in the account menus, in every design, and a post's
+  quiz. `test/unit/source-rules/clarity-masks-private-surfaces.spec.ts` holds
+  the list.
+- **A page can ask not to be recorded.** A mask hides words, not which option is
+  chosen or where a press lands, so the page of a post with a quiz holds the
+  recording (`useRecordingHold`, called by `useBlogPostPage`). While it is held
+  Clarity is stopped with `clarity('stop')`, and started again once the page is
+  gone, so the rest of the visit is recorded. Consent withdrawn while it is
+  stopped erases `_clck` and `_clsk` from the page itself.
 
 Beyond loading and consent, the storefront tells Clarity two things so that a
 recording can be found by what the shopper did, through `useClarity`. Both are
@@ -314,11 +321,14 @@ on webside (30 days to 2026-11-01). The store's own events, with their
 Conversions API event ids, are unaffected. Only the clicks Meta infers by
 itself (`SubscribedButtonClick`) stop.
 
-TikTok's equivalent cannot be turned off from code. Its `AutoClick` and
-`AutoConfig` plugins arrive enabled in the pixel's own configuration, set in
-TikTok Events Manager. Their `window` click listener cost 201–387 ms of each
-tap on the same profile, and was the longest script in 14 of those 140
-reports.
+`setupTikTokPixelConsent` opts the TikTok pixel out the same way, by setting
+`window.ttq._o[pixelId] = { autoConfig: false }`: the second argument of
+`ttq.load`, which the registry does not take and leaves empty. Once a store
+turns automatic events on in TikTok Events Manager, each tap on a button would
+otherwise send the button's text, value and place, a quiz's answer included.
+The events the store sends itself are unaffected. Measured before the opt-out,
+the pixel's `window` click listener cost 201–387 ms of each tap on the same
+profile, and was the longest script in 14 of those 140 reports.
 
 ### The `trigger: 'manual'` re-arm rule
 
@@ -757,6 +767,7 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/personalization-storage.client.ts` | Removes it without consent |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/embed-facade.client.ts` | Loads an embedded player when its button is pressed |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useMetaPixel.ts` | Meta events, `event_id` minting, the manual-trigger rule |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useRecordingHold.ts` | A page that asks not to be recorded |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useTikTokPixel.ts` | TikTok events and `CompletePayment` |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useGA4.ts` | GA4 recommended events |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useOpenAIPixel.ts` | ChatGPT Ads conversion pixel |
