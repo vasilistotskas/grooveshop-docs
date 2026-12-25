@@ -454,8 +454,9 @@ and a group carry none, and Django refuses a `settings` key on them. The overlay
 names the root settings by the reserved node id `@document`. `templates` lists
 the page types the storefront's static routes render (`STATIC_LAYOUT_ROUTES`,
 sorted): a layout of one is the document `template:<pageType>`, any other the
-custom page `page:<pageType>`; a block's `templates` restriction names these. Both
-are part of the hash.
+custom page `page:<pageType>`; a block's `templates` restriction names these.
+`templateAccepts` lists, for a page type that takes only some sections (`message`),
+which ones. All are part of the hash.
 
 `accepts` is the current version alone. Django holds one schema per type, so it
 cannot validate an older version; an older node is upgraded on read and by the
@@ -1061,14 +1062,16 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 ### 10. A page's working part
 
 The contact form, the feedback form, the withdrawal, the product itself, the
-list of products, the search results, and the blog's lists, author and article are
-sections of their pages, each its page's **anchor**: a stored page holds it exactly once, at the
+list of products, the search results, the blog's lists, author and article, the
+offers, the purchase of a gift card, the loyalty programme, a text of the store, a
+message and the 404 are sections of their pages, each its page's **anchor**: a stored page holds it exactly once, at the
 top level and shown. It can be moved among the page's sections and nothing else.
 
 **Declared once in the storefront.** `STATIC_LAYOUT_ROUTES`
 (`shared/utils/staticLayoutRoutes.ts`) names the anchor of `contact`,
 `feedback`, `withdrawal`, `product`, `products`, `products-category`, `search`,
-`blog`, `blog-category`, `blog-categories`, `blog-author` and `blog-post`; the block says the same with `anchorOf`
+`blog`, `blog-category`, `blog-categories`, `blog-author`, `blog-post`, `offers`,
+`gift-cards`, `loyalty-program`, `content-page`, `message` and `not-found`; the block says the same with `anchorOf`
 (`app/blocks/contact_form.block.ts` and its twins). The catalogue publishes
 `anchorOf` per block and `templateDefaults`: the document of each such page as a
 store that saved none has it (`standardPageDocument`,
@@ -1080,8 +1083,8 @@ sections `standardPageTypes` names, in the order of the store's design.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
 sections through `withPageAnchor`: the first anchor the store placed stays in
 its place, a second is dropped, and with none it goes at the end, or first on a page marked
-`anchorFirst` in `STATIC_LAYOUT_ROUTES` (the product and the blog post;
-`anchorOpensPage`). The catalogue lists those pages as `templatesAnchorFirst`, which
+`anchorFirst` in `STATIC_LAYOUT_ROUTES` (the product, the blog post, a text, a message and
+the 404; `anchorOpensPage`). The catalogue lists those pages as `templatesAnchorFirst`, which
 Django's `with_anchor` (`src/builder/anchors.py`) reads, so the page a store sees and
 the document Django stores agree. That covers a
 page the store never built or saved before it had an anchor, and sections that
@@ -1139,9 +1142,9 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
 
 | Template | Address | `h1` | Search-engine copy | Rendered pages purged |
 |---|---|---|---|---|
-| `products` | `/products` | a hero above, else the list's title | the template's settings, else the design's texts | `/products` |
+| `products` | `/products` | a hero with a heading, else the list's title | the template's settings, else the design's texts | `/products` |
 | `products-category` | none (`record: 'category'`) | the category's name, always | the category's own | every category page (`RECORD_ROUTES`) |
-| `search` | `/search` | a hero above, else the search's title | none (`answersSearch`), `noindex` | never kept |
+| `search` | `/search` | a hero with a heading, else the search's title | none (`answersSearch`), `noindex` | never kept |
 
 - Each design keeps its page files (`app/components/Storefront/ProductsIndex.vue`,
   `ProductsCategory.vue`, `SearchPage.vue` beside it, and webside's twins). They
@@ -1164,9 +1167,9 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
 
 | Template | Address | `h1` | Search-engine copy | Rendered pages purged |
 |---|---|---|---|---|
-| `blog` | `/blog` | a hero above, else the list's title | the template's settings, else the design's texts | `/blog` |
+| `blog` | `/blog` | a hero with a heading, else the list's title | the template's settings, else the design's texts | `/blog` |
 | `blog-category` | none (`record: 'blogCategory'`) | the category's name, always | the category's own | every category of the blog (`RECORD_ROUTES`) |
-| `blog-categories` | `/blog/categories` | a hero above, else the page's title | the template's settings, else the design's texts | `/blog/categories` |
+| `blog-categories` | `/blog/categories` | a hero with a heading, else the page's title | the template's settings, else the design's texts | `/blog/categories` |
 | `blog-author` | none (`record: 'blogAuthor'`) | the author's name, always | the author's own | every author |
 | `blog-post` | none (`record: 'blogPost'`) | the post's title, always | the post's own | every post |
 
@@ -1184,8 +1187,45 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
   editor lists it only once it is stored (`builderUnsavedPages`,
   `app/utils/builderAnchor.ts`).
 
-**One `h1` on a page.** A product's, a category's or an author's name or an article's title is
-the page's `h1` wherever the store's sections stand: the page calls
+**Offers, gift cards, loyalty and the store's texts.** `offers`, `gift-cards` and
+`loyalty-program` draw their anchor themselves, as the blog's pages do
+(`offers_listing`, `gift_card_purchase`, `loyalty_programme`). `content-page` is the
+template of every content page: `app/components/Storefront/Legal.vue` (the four legal
+routes) and `app/components/Storefront/Info.vue` (`/info/<slug>`), with webside's
+twins. Its anchor, `content_text`, holds the title, the text and, on the legal
+pages, the date of the last change. It has no setting, so no edit can hide a text the law asks for.
+`gift_card_purchase` holds what a buyer pays for, the terms, the right of withdrawal
+and the button that pays, for the same reason.
+
+**Templates no link can name.** `message` and `not-found` have a `preview` in
+`STATIC_LAYOUT_ROUTES` in place of a `path`: an address the editor shows them at.
+They are in no sitemap and no cache, a purge of them drops nothing
+(`builderDocumentOutlet`), and they have no search-engine copy.
+
+- `message` is drawn by `app/components/Storefront/MessagePage.vue` around the body of
+  the address the visitor is on (`newsletter/confirm`, `alerts/confirm`,
+  `email/unsubscribe`, `gift-cards/success`), which knows nothing of the sections. The
+  body is always first, whatever the stored order (`anchorLeads`).
+- The page of a message takes only the sections in `accepts`, because its address
+  holds a key: none that loads another site, asks for something or sells, and a video
+  in a text stays a link. The catalogue serves the list as `templateAccepts`, the
+  editor's library offers no other (`shared/builder/placement.ts`), and Django refuses
+  one with `section_not_accepted`.
+- `not-found` is drawn by each design's `ErrorScreen.vue`, for a 404 alone. Any other
+  error reads nothing of the store. The server waits for the sections; a browser that
+  is already on the store does not, so the message is there at once.
+
+| Template | Address | `h1` | Search-engine copy | Rendered pages purged |
+|---|---|---|---|---|
+| `offers`, `loyalty-program` | `/offers`, `/loyalty-program` | a hero with a heading, else the page's title | the template's settings, else the design's texts | the page |
+| `gift-cards` | `/gift-cards` | the same | the same, `noindex` | the page |
+| `content-page` | none (`record: 'contentPage'`) | the text's title, always | the text's own | `/info/<slug>` and the four legal pages (`RECORD_ROUTES`) |
+| `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |
+| `not-found` | none (`preview`) | the 404's, always | none (a 404) | nothing |
+
+**One `h1` on a page.** On a page that no fixed address names (a product, a category,
+an author, an article, a text, a message, the 404) the `h1` is the name, title or
+message, wherever the store's sections stand: the page calls
 `provideRecordHeading`, and a hero there draws an `h2` (`useHeroHeading`, both in
 `app/composables/usePageSectionPlacement.ts`). On any other page the first hero
 with a heading has the `h1` and the ones after it an `h2` (`headingSection`,

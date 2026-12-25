@@ -29,7 +29,7 @@ flowchart LR
 |---|---|---|
 | Customer API | Knox token in `Authorization: Bearer …`. Seven-day TTL, auto-refreshed after a day of age, capped at thirty days from creation regardless of the expiry field; ten tokens per user | `src/settings/auth.py: REST_KNOX`, `src/core/api/tokens.py: BoundedTokenAuthentication` |
 | Customer login, signup, MFA | django-allauth headless (`/_allauth/app/v1/…`), proxied by Nuxt. Social sign-in is Google and Facebook: the storefront runs the provider's OAuth itself (`server/routes/auth/google.get.ts`, `facebook.get.ts`) and hands allauth the token (`provider/token`), so it offers only the providers whose allauth flows include `provider_token` (`usableSocialProviders`, `shared/utils/socialProviders.ts`) and that the store's `SOCIAL_LOGIN_PROVIDERS` setting lists; the storefront's `/auth/<provider>` answers 404 for any other before starting a flow. TOTP, recovery codes, WebAuthn and passkeys; the session token strategy mints the Knox token | `src/settings/auth.py: HEADLESS_*`, `MFA_*`, `SOCIALACCOUNT_PROVIDERS`; `src/tenant/allauth_adapter.py`; `src/core/api/tokens.py: SessionTokenStrategy`; Nuxt `server/api/_allauth/**`, `server/utils/socialProvider.ts`, `shared/utils/socialProviders.ts` |
-| Customer session in the storefront | `nuxt-auth-utils` sealed cookie holding the allauth session token and the Knox access token | `nuxt.config.ts: runtimeConfig.session`, `shared/auth.d.ts` |
+| Customer session in the storefront | `nuxt-auth-utils` sealed cookie holding the allauth session token and the Knox access token. Every write goes through one file: a sign-in, a sign-out or new tokens end the session's generation, and a late answer of an ended one writes nothing | `nuxt.config.ts: runtimeConfig.session`, `shared/auth.d.ts`, `server/utils/userSession.ts` |
 | WebSocket | A single-use ticket minted by `POST /api/v1/websocket/ticket` (valid sixty seconds, passed as `?ticket=`) and consumed atomically from Redis with GETDEL in the connecting tenant's schema; Knox tokens and cookies are not accepted on the socket, and a user with no live Knox token is refused at both minting and connect | `src/notification/views/websocket.py`, `src/core/middleware/channels.py` |
 | Admin session | Django session auth. The admin login form calls `PlatformStaffBackend.authenticate_staff`, which resolves against the **public** schema only and requires `is_staff`; the backend's ordinary `authenticate()` returns `None` so the storefront login can never produce a platform identity. A platform superuser then needs a second factor in the same form: an authenticator (TOTP) or recovery code checked with allauth's own helpers, or, with no authenticator yet, enrolment in place (secret, a first code, ten recovery codes shown once). Five wrong codes refuse further tries for fifteen minutes; `manage.py reset_staff_mfa <email>` removes a lost authenticator. Store roles (Owner, Admin, Staff) sign in with a password only. A forgotten staff password is reset from the login page with Django's `PasswordResetView` / `PasswordResetConfirmView` pinned to the public schema: one task per request finds the eligible accounts (no enumeration), budgets per client address (429) and per target address (silently dropped), the email in the store's `default_locale`, a one-use token valid `PASSWORD_RESET_TIMEOUT` (3600 s); the reset signs nobody in, leaves authenticators alone and ends the account's staff API tokens | `src/tenant/auth_backends.py`, `src/admin/forms.py`, `src/admin/staff_mfa.py`, `src/admin/password_reset.py`, `src/tenant/management/commands/reset_staff_mfa.py`, `src/settings/auth.py: STAFF_PASSWORD_RESET` |
 | Store-scoped API for operators | `StaffBearer` tokens (`PlatformStaffToken`, a Knox subclass in the shared-only `tenant` app) minted on the platform host at `/api/v1/platform/auth/login`; the authenticator engages only on its own keyword so it composes with the customer authenticator. The login asks the same second factor as the admin of every user `requires_mfa` covers (a platform superuser) in a `code` field, checked by the same helper with the same five-try lockout (`401 mfa_code_required` / `mfa_wrong_code`, `429 mfa_locked`); it never enrols, so a superuser with no authenticator gets `403 mfa_enrolment_required` until they have signed in to the admin once | `src/tenant/staff_api.py`, `src/tenant/api_tokens.py`, `src/admin/staff_mfa.py`, `docs/api-staff-identity.md` |
@@ -41,6 +41,30 @@ Rate limiting on the auth endpoints is Django-side as well:
 `src/core/client_ip.py: client_ip_or_peer` (the edge-proven visitor, else the
 peer Traefik saw), never on a bare `X-Real-IP`, and allauth's own limits apply
 to dynamic client registration.
+
+### Codes mailed to a customer
+
+Beside allauth's attempts per code, an address has a daily limit on wrong codes and
+one on the mails of sign-ups (`src/user/code_attempts.py`; the numbers are in
+`src/settings/auth.py`). The answer past one is a 429 that is the same for an address
+with an account and one without, and no code is mailed. A password, a passkey, a
+provider and a password reset go on working. The storefront says so with
+`app/components/Auth/DailyLimit.vue`.
+
+To lift the limits of one address before the day ends, for a customer who asks, run
+this in a backend pod, for the store they shop at:
+
+```bash
+python manage.py clear_address_limits customer@example.com --tenant <schema>
+```
+
+It clears every count of the address
+(`src/user/management/commands/clear_address_limits.py`) and names those that had one.
+A sign-up has no account yet, so this is a command and not an action on the customer's
+page. The reference is `docs/allauth-schema.md` in the Django repository.
+
+A sign-up's account is made only when its code is entered: until then it is an entry in
+Redis (`src/user/kept_signup.py`), so the address of a sign-up is always a proven one.
 
 ### Staff sign-in attempts
 

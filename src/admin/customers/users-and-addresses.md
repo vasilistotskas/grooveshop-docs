@@ -78,9 +78,13 @@ Your customers can protect their account from the **Security** page of their acc
 | Passkey | Sign-in without a password, using the device's fingerprint or PIN. It works only on your store's address. |
 | Email sign-in code | The customer asks for a six-digit code by email instead of typing a password. The code is valid for 5 minutes. |
 
-Every new account confirms its email with a six-digit code before it can be used.
+With an email address, a new account is made when the customer enters the six-digit code emailed at sign-up. Until then there is no account: whoever closed that page without entering it signs up again. A sign-up through a service that has already checked the address, such as Google, needs no code.
 
-If a customer signed up, never confirmed the email or signed in, and later signs in with an emailed code, the password they chose at signup is removed: the code proves only who reads the mailbox. They set a new one with "Forgot password?" on the store's sign-in page.
+When an email and password are refused, the sign-in page asks whether the customer left a sign-up halfway, and leads to a new sign-up or a password reset. It says the same for every email, so it does not reveal who has an account.
+
+**There is a daily limit on the codes of an email.** After many wrong codes, or many sign-ups with the same email, codes for it stop until the next day, and the page says so. A customer who has an account signs in with their password or another way meanwhile, and "Forgot password?" works. If they cannot wait, see [When to contact support](/admin/help/contact-support).
+
+If an older account never confirmed its email or signed in, and the customer signs in with an emailed code, the password they chose at signup is removed: the code proves only who reads the mailbox. They set a new one with "Forgot password?" on the store's sign-in page.
 
 You change the name customers see in their authenticator app in the **TOTP Issuer** field, under <span class="sidebar-path">Settings → Store Profile</span>. Left blank, the store name is used.
 

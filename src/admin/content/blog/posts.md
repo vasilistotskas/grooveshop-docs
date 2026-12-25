@@ -84,7 +84,7 @@ A YouTube video follows YouTube's rules, wherever it is in your texts (articles,
 - Every other video plays in the page, with a line under it linking YouTube's Terms of Service and Google's Privacy Policy.
 - The list of recipients that your privacy policy fills in by itself names **Google (YouTube)** while any of your texts has a YouTube video, and the platform's terms of use have a paragraph on YouTube videos. If your policy or terms are your own text without these, add them yourself: see [Review a legal text update](/admin/content/pages#review-a-legal-text-update-from-the-platform).
 
-An article with a YouTube video tells search engines the video's title, length and picture by itself, shortly after you save (not for a private video, a live broadcast or premiere that has not ended, or a video that may not be played on other sites). It helps them understand the page and does not secure a place in video results.
+An article with a YouTube video tells search engines the video's title, length and picture by itself, shortly after you save (not for a private video, a live broadcast or premiere that has not ended, or a video that may not be played on other sites). It helps them understand the page and does not secure a place in video results. A video without a description on YouTube is described by its title and the article's description.
 
 ### Take a post down
 Untick **Is Published** and save, or select posts and choose **Unpublish selected posts**. The post's page then shows "Not found".

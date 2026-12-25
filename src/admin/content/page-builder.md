@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages) and of the [blog's pages](#the-blog-s-pages) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message always stays first), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -245,6 +245,34 @@ Until you publish a change, customers see each page as your store's design has i
 
 For sections in the middle of every post, see [Put sections inside every blog post](#put-sections-inside-every-blog-post).
 
+## Offers, gift cards, your texts and the messages
+
+These pages are in the page list at the top too. **Offers**, **Gift cards** and **Loyalty programme** are not listed while the feature is switched off and you have never saved the page.
+
+| Page | Where customers see it | Its main section |
+|---|---|---|
+| **Offers** | The page with the offers that run now. | **Offers list** |
+| **Gift cards** | The page that sells gift cards. | **Gift card purchase** |
+| **Loyalty programme** | The page that explains the points. | **Loyalty programme** |
+| **Text page** | Every text of yours: the terms of use, the privacy policy, the returns, the cookies and any other [page](/admin/content/pages). | **Text of the page** |
+| **Message page** | The pages an email opens (confirm the newsletter, confirm a product alert, unsubscribe) and the result of a gift card payment. | **Message** |
+| **Page not found** | Any address of your store that does not exist. | **Page not found** |
+
+To add your own sections:
+
+1. Open **Content → Edit storefront** and choose the page from the list at the top. **Text page** opens on your newest text; follow a link in the preview to see it on another. **Message page** opens on the message of the newsletter.
+2. Add sections, as on any page.
+3. Publish. A change to the **Text page**, the **Message page** or **Page not found** shows on all of those pages at once.
+
+- **Your texts are safe.** The title and the text are one section with a lock and no settings. On the terms, privacy, cookies and returns pages the date of the last change is part of it too. You can move it, but nothing in the page editor hides, changes or removes it. You still write the text under <span class="sidebar-path">Content → Pages</span>.
+- **Gift cards.** The amount, the recipient, the terms, the right of withdrawal and the button that pays are one section, so they always show together.
+- **Messages.** The message and its button always come first, and you add sections below them. Only some are offered: **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer** and **Divider**.
+- **Page not found** is for addresses that do not exist. When something goes wrong in the store itself, customers see a plain page without your sections.
+- **The heading.** On **Offers**, **Gift cards** and **Loyalty programme**, a hero with a heading above the main section (a **Hero banner** with the **Card** layout only as the first section) becomes the page's main heading. The other three keep their own.
+- **Titles for search engines.** **Offers**, **Gift cards** and **Loyalty programme** have them in their [page settings](#set-a-page-s-title-and-description-for-search-engines). Each text keeps its own. Search engines do not list the gift cards page, the messages or a page that is not found.
+
+Until you publish a change, customers see each page as your store's design has it. **Start again from the standard page**, in the page settings, brings that back.
+
 ## Make a page of your own
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
@@ -288,17 +316,19 @@ Every page has its own **Page settings**: how it appears in search results and, 
 | Field | What it does | Up to |
 |---|---|---|
 | **Search engine title** | The title on the browser tab and in search results. Empty: the title the page sets itself. | 70 characters |
-| **Search engine description** | The text under the title in search results, and when the page is shared. Empty: the description the page sets itself. | 300 characters |
+| **Search engine description** | The text under the title in search results, and when the page is shared. Empty: the description your store's design gives the page. Where it gives none, as on a page you made, the text of its sections. The home page shows your store's general description. | 300 characters |
 | **Keywords** | Kept with the page but not put on it, because search engines ignore keywords. | 255 characters |
 | **Main heading (h1)** | Home page only. The page's main heading, used unless a section on the page supplies it: a **Hero banner** or a **Hero with picture and search** that has a heading (the two heading lines together; a **Hero banner** with the **Card** layout only as the first section), or a **Hero carousel** whose first slide has a heading. A hero with no heading leaves the page its own title, and a heading in any other section does not count. Empty: the store's name. | 120 characters |
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
-The **Product page**, **Category page**, **Blog category page**, **Author page**, **Blog post** and **Inside a blog post** pages, which show on every product, category, author or post, have no title and description of their own: each product, category, author and post keeps its own. A hero there shows its heading, but the page's main heading stays the name of the product, the category, the author or the post. The **Search** page has no title and description either, because search engines do not list it.
+The **Product page**, **Category page**, **Blog category page**, **Author page**, **Blog post** and **Inside a blog post** pages, which show on every product, category, author or post, have no title and description of their own: each product, category, author and post keeps its own. A hero there shows its heading, but the page's main heading stays the name of the product, the category, the author or the post. The **Text page** has none either: each text keeps its own. Nor do the **Search** page, the **Message page** and **Page not found**, because search engines do not list them.
 
 Each field is written per language. Switch the editor to another language of your store to write that language's text. A field you leave empty there uses the Greek text, which the field shows greyed out. Greek is the language every page is written in first, whatever your store's main language.
 
 The **Main heading (h1)** is not shown on the page, in either store design: the sections at the top of the home page are what visitors see. When it is used, search engines and screen readers read it as the page's main heading; when a section supplies the heading, they read that section's instead.
+
+A page you made yourself always has a main heading too. When none of its sections gives one, search engines and screen readers read the page's **Search engine title**; if that is empty, the first heading of its sections, or else your store's name.
 
 ## Put sections inside every blog post
 
@@ -732,7 +762,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 - **Stock can take a little while to show.** A change to a product's name, price or category reaches your pages within moments, and so does a product selling out or coming back in stock. A sale, a cancellation or a return that only lowers or raises the stock count, and leaves the product in stock, does not refresh a page straight away, so a card can show an old "Only 3 left" for a while. The checkout always checks the real stock.
 - **A section for a feature you have switched off stays hidden on your store.** It remains on your page until you switch the feature on again, when it appears once more, and you can keep editing and publishing the rest of the page. When you select it in the editor, a note explains that its feature is off. The Owner and the Administrator can **Remove** it from there, or use the button that turns the feature on in the store settings.
 - **A link to a section of the store that is switched off is not shown.** With the blog switched off, a button linking to the blog (or to one of its articles) disappears from your sections instead of leading to a page that does not exist. In a section that has its own "see all" button (the product, post and offer lists), the button goes back to that automatic destination instead. The same goes for the product catalogue, offers, gift cards, loyalty and the other features. The link comes back when the feature does. A link to another site is never removed this way.
-- **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Category page**, **Blog category page**, **Author page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product, category, author or article, and have no address of their own.
+- **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Category page**, **Blog category page**, **Author page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product, category, author or article, and have no address of their own. Neither are the **Text page**, the **Message page** and **Page not found**. A link to one of your texts is.
 - **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only what you set under **What it does** on its **See all button** changes that.
 - **Plain text pages are separate.** The terms, the privacy and cookie policies, the return policy, the FAQ and shipping information are written in [Pages](/admin/content/pages), not here.
 - **Words on buttons and labels are separate too.** They are changed in [Storefront texts](/admin/content/storefront-texts).

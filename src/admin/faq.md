@@ -149,7 +149,7 @@ BoxNow updates the store automatically, and the store also asks every fifteen mi
 
 ### A customer does not receive the confirmation code, or lost the phone with their codes
 
-Only the platform team can sort these out. See [When to contact support](/admin/help/contact-support).
+See [When to contact support](/admin/help/contact-support): it says what the customer can try first, and what only the platform team can do.
 
 ### A customer asked for a copy of their data
 

@@ -21,12 +21,39 @@ This is checked again right before each group of emails leaves, so whoever unsub
 
 1. Click **Add** and give it a **Name**. Only your team sees it.
 2. Choose the **Topic**. You can choose an active topic of the categories **Newsletter**, **Marketing Campaigns**, **Promotional** or **Product Updates**.
-3. Write the **Subject**, the **Preview text** (the line a mail program shows after the subject) and the **Body**, in every language tab. To send, the campaign needs a subject and body in your store's main language. A subscriber who reads a language you did not write gets the main one.
-4. If you want a button, fill in **Button text** and **Button link**.
-5. Under **Campaign products** add up to 12 products. The email shows each one's photo, name and price at the moment it is sent.
-6. Save.
+3. Write the **Subject** and the **Preview text** (the line a mail program shows after the subject), in every language tab.
+4. Build the message from [blocks](#build-the-message-from-blocks).
+5. Save.
 
-An image needs alternative text, and a video cannot go into an email: link to it instead.
+To send, the campaign needs a subject and every text of its blocks in your store's main language.
+
+### Build the message from blocks
+
+Under **Blocks**, press the name of the block you want beside **Add a block**, and fill it in. **Preview, before you save** draws the email beside the blocks as you write.
+
+A new campaign can also **Start from** **News**, **New products** or **An offer**: the short texts are written, and you fill in the rest.
+
+| Block | What it shows |
+|---|---|
+| **Heading** | A title above a part. |
+| **Text** | Text with links, lists and pictures. Each picture needs alternative text. |
+| **Picture** | A picture across the email. It can lead to a page. |
+| **Button** | A link that stands out. |
+| **Products** | Up to 12 products with their photo, name and price, one under the other or two in a row. |
+| **Coupon** | One of your offers: its name, its code, its last day, its conditions and a link to your offers page. |
+| **Line** | A thin line between two parts. |
+
+- **Order.** Move a block with its arrows, or drag it.
+- **Languages.** The blocks are the same in every language, and you write their texts on each language's tab. Nobody gets a half-written campaign: when a text is missing in a language, whoever reads it gets the campaign in your store's main language. The **Send** page says what is missing.
+- **Pictures.** Under **What it shows** write what the picture shows and any words that are in it. Many mail programs hide pictures until the reader allows them, and then only this text is seen. An SVG picture is not accepted.
+- **Videos** cannot go into an email: link to them instead.
+- **Prices.** Each email shows the prices of the moment it leaves, with the date. An earlier price shows only where the store may show one too. A product that is not for sale is left out; a sold-out one still shows.
+- **Coupons.** You can pick an offer that is on and has a code anyone may use. It has to be valid on every day the campaign goes out, or the campaign cannot be sent. If it stops being valid while the campaign is being sent, the campaign is paused and you are told.
+- **Two people at once.** If somebody else saved the campaign after you opened it, your save is refused, so that their work is not lost. Copy what you wrote, open the campaign again and write it there.
+
+::: warning Discounts you write yourself
+When you write "-20%" in a text or a picture, the discount must be measured from the product's lowest price of the last 30 days. The **Products** block does this for you.
+:::
 
 ### Send it to a part of the topic
 
@@ -95,7 +122,7 @@ The time is your store's time, shown on the page, at least 5 minutes from now. T
 - **Pause** stops it before the next group. Emails that have left cannot be called back.
 - **Continue** goes on with those who have not got it. Nobody gets it twice.
 - **Cancel** ends it for good.
-- **Duplicate** makes a new draft with the same topic, **Who gets it** choices, texts, button and products. When you send it, it goes to whoever is subscribed and meets those choices then, whoever got the first one included.
+- **Duplicate** makes a new draft with the same topic, **Who gets it** choices, texts and blocks. When you send it, it goes to whoever is subscribed and meets those choices then, whoever got the first one included.
 
 One campaign is sent at a time.
 
@@ -133,7 +160,7 @@ To know who opened an email, or who clicked, each message must carry something t
 - **You need a sending domain of your own, and complete legal details.** Without them you can write and test, not send. Ask us to set up the domain. The page names the details that are missing: every newsletter must say who sends it.
 - **The daily limit.** The setting `NEWSLETTER_DAILY_LIMIT` is 50 emails a day from the start, so that a newsletter never uses up the emails your orders need. A larger campaign goes on each morning after 10:00. Set 0 for no limit only if your email plan has none.
 - **Sender address.** In your store profile, **Newsletter From Email** gives newsletters an address of their own, for example `news@your-shop.gr`, on the same domain as **From Email**.
-- **It can pause itself.** Too many addresses that do not exist, or a second spam complaint in a campaign of ordinary size, pauses it, because the email provider can close an account over them. So do the provider refusing your sending setup or many of your messages, a month's emails being used up at the provider, the newsletter being switched off, the topic being closed, or a legal detail of your store being emptied. The campaign's page says why, and so do your dashboard and an email to your team, with what to do. It never starts again by itself.
+- **It can pause itself.** Too many addresses that do not exist, or a second spam complaint in a campaign of ordinary size, pauses it, because the email provider can close an account over them. So do the provider refusing your sending setup or many of your messages, a month's emails being used up at the provider, the newsletter being switched off, the topic being closed, a coupon it shows that can no longer be used, or a legal detail of your store being emptied. The campaign's page says why, and so do your dashboard and an email to your team, with what to do. It never starts again by itself.
 - **We do not measure opens and clicks**: [why](#why-there-is-no-open-rate-and-no-click-rate).
 - **Pause** is for a campaign that has started. To stop a scheduled one, press **Back to draft**.
 - The list of who got a campaign is deleted together with the email log (`EMAIL_LOG_RETENTION_DAYS`, counted from the end of the sending).
