@@ -1050,7 +1050,7 @@ builder route holds one answer per store and language for all of them.
   design's `StandardPage.vue` (`app/components/Storefront/Product/StandardPage.vue`,
   `app/components/variants/webside/Storefront/Product/StandardPage.vue`). Only a
   saved page loads the renderer and the section registry
-  (`app/components/Storefront/Product/SavedPage.vue`), about 8 kB of script more.
+  (`app/components/Storefront/SavedPage.vue`), about 8 kB of script more.
 - Each design's `product_main` file also exports the page body and the other
   sections, so a product page stays one lazy file.
 
