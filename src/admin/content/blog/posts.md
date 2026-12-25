@@ -66,7 +66,7 @@ A quiz is one to five questions at the end of the article. Readers answer them t
 4. In **Explanation**, say why it is right. It is optional.
 5. Drag the questions into the order you want and save.
 
-A question not written in the reader's language is shown in your store's main language or, failing that, in one it has, as the store's other texts are. A post without questions shows nothing. The readers' answers are not sent to the store, so you cannot see them. To reward readers with Loyalty points, see [Points for blog quizzes](/admin/customers/loyalty#points-for-blog-quizzes).
+A question not written in the reader's language is shown in your store's main language or, failing that, in one it has, as the store's other texts are. A post without questions shows nothing. The readers' answers are not sent to the store, so you cannot see them. If your store uses Microsoft Clarity, the page of a post with a quiz is not recorded; the rest of the visit is. To reward readers with Loyalty points, see [Points for blog quizzes](/admin/customers/loyalty#points-for-blog-quizzes).
 
 ### Add questions and answers
 1. In the **Body**, put the cursor where the questions should go and choose **Insert → Accordion**.
