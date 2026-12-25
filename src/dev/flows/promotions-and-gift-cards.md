@@ -765,7 +765,8 @@ gift-card tables are empty. The beat entries point at
 `tenant.tasks.fanout_deliver_scheduled_gift_cards`,
 `fanout_send_gift_card_expiry_reminders` and `fanout_expire_gift_cards`,
 which dispatch `giftcard.tasks.deliver_scheduled_gift_cards`,
-`send_gift_card_expiry_reminders` (each card warned exactly once via
+`send_gift_card_expiry_reminders` (only a card already delivered, since the
+reminder carries its code; each warned exactly once via
 `expiry_reminder_sent_at`; `GIFT_CARD_EXPIRY_REMINDER_DAYS` of 0 disables)
 and `expire_gift_cards` per schema. Expiry runs at 03:00 Athens, the other
 two at 06:00. All three do nothing while `GiftCardService.is_enabled()` is
