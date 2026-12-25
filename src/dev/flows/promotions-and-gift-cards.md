@@ -378,6 +378,11 @@ so they do not suppress a `REWARD` claim. `FREE_GIFT` mirrors
 to hand over), so a promotion with two gifts never promises the one nobody
 would receive, and a sold-out gift is not advertised.
 
+An offer the product's price already holds (`PromotionEngine.single_unit_promotions`)
+is left out, so "-10%" beside a price that has it is not read as a second
+discount; `/offers` still lists it. Until the price record follows a promotion that
+just started, the offer stays in the list.
+
 Rows sort most-specific-first (`PRODUCT`, `REWARD`, `CATEGORY`, `ORDER`) and
 are capped at `MAX_PRODUCT_OFFERS`. The panel is
 `app/components/Product/Offers.vue`; it renders the specific relations open
@@ -406,9 +411,9 @@ as it stands:
 | `applied` | It is the code already on the cart |
 
 The verdicts come from the same helpers `classify` uses (`bxgy_shortfall`,
-`worthless_code_reason`, `gift_entitlement`), and `_settled_total` runs
-`settle` itself, so every refusal in the table above reads the same here as at
-`apply`.
+`worthless_code_reason`, `gift_entitlement`), and `settle_codes` weighs each
+code against the cart without one, worked out once, so every refusal in the
+table above reads the same here as at `apply`.
 
 Two subtleties, both load-bearing:
 
@@ -478,8 +483,8 @@ builds on, because only some promotions put a price offer on a product:
   setting). With promotions off, the cart grants nothing, so nothing is
   advertised.
 
-Every surface reads this one expression, so the filter a shopper clicks and the
-badge a card shows cannot disagree:
+Every API surface reads this one expression, so a filter and an answer cannot
+disagree:
 
 - **Product list and detail.** `offerKind` comes from the
   `ProductQuerySet.with_offer_kind()` annotation
@@ -499,12 +504,14 @@ badge a card shows cannot disagree:
   endpoint through `app/components/Products/List.vue` →
   `server/api/products/search.get.ts`. The mega-menu's **On offer** button
   links to `/offers`, not to this filter.
-- **Badge.** `app/components/Product/Card.vue` shows "−N%" for `MARKDOWN` and
-  the translated "Offer" for `PROMOTION`. Sold out still takes precedence. A
-  promotion has no single percentage to name, so it shows a word.
-  `app/components/Search/Modal.vue` and `app/components/Product/Images.vue`
-  (the product page gallery) apply the same rule, so a product badged in a
-  listing is never bare on its own page.
+- **Badge.** `app/components/Product/Card.vue` shows "−N%" for an announced
+  reduction only (`announcedDiscountPercent`, through
+  `app/composables/useShopperPrice.ts`), an order-wide one included. It does not
+  read `offerKind`. Sold out takes precedence.
+- **Discounted products.** The `discounted` order of a product section asks for
+  `minAnnouncedDiscountPercent=1` and `onOffer=true`
+  (`server/utils/builderData/queries.ts`), so an order-wide percentage does not fill
+  it with the whole catalogue.
 
 #### Keeping the index in step
 
@@ -527,6 +534,12 @@ What each signal records:
   and its products are resolved later.
 - A change that destroys the old scope (delete, `pre_remove`, `pre_clear`)
   records the **product ids** at once, while those rows still exist.
+- A promotion on the whole order that is deleted, or moved to products or
+  categories, marks the **whole catalogue**: its old scope was every product.
+
+When a mark is the whole catalogue, or a promotion on the whole order
+(`src/promotion/offers.py: any_order_wide`), the task re-records every product's price
+in batches and reindexes the ones that moved (`refresh_catalogue`).
 
 **The window sweep** is the beat entry `reindex-offer-window-changes`
 (`src/settings/schedule.py`, every 5 minutes). It runs
@@ -585,7 +598,7 @@ What is recorded:
 
 What counts as a reduction:
 - a product markdown (`discount_percent > 0`), or
-- an automatic promotion scoped to products or categories, a percentage without a
+- an automatic percentage off products, categories or the whole order, without a
   ceiling, with no minimum quantity or subtotal, no first-order rule and no
   per-customer limit (`price_reducing_promotions`).
 
@@ -1019,10 +1032,10 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/models/redemption.py` | `PromotionRedemption`, the usage ledger |
 | `grooveshop-django-api/src/promotion/enum.py` | Trigger, benefit, scope, rejection vocabulary |
 | `grooveshop-django-api/src/promotion/managers/promotion.py` | `publicly_listable`, `publishable_code_q` — the ONE advertisability rule |
-| `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine`: `evaluate`, `classify`, `single_unit_discount`, `is_enabled` |
+| `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine`: `evaluate`, `classify`, `single_unit_promotions`, `single_unit_discount`, `is_enabled` |
 | `grooveshop-django-api/src/promotion/engine/eligibility.py` | `collect_candidates`, `check_eligibility` |
 | `grooveshop-django-api/src/promotion/engine/benefits.py` | `claim_for`, `gift_entitlement`, `gift_pairs` |
-| `grooveshop-django-api/src/promotion/engine/stacking.py` | `settle`: the promotions that hold a line, and the codes refused |
+| `grooveshop-django-api/src/promotion/engine/stacking.py` | `settle`, `settle_codes`: the promotions that hold a line, and the codes refused |
 | `grooveshop-django-api/src/promotion/engine/lines.py` | `LineClaim`, `settle_lines` |
 | `grooveshop-django-api/docs/promotions.md` | The rule, and the table of cases the tests read |
 | `grooveshop-django-api/src/promotion/engine/bxgy.py` | `bxgy_wants`, `bxgy_discounted_units` |
@@ -1033,7 +1046,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/coupons.py` | `CouponService`, `CouponError` |
 | `grooveshop-django-api/src/promotion/product_offers.py` | `ProductPromotionService` |
 | `grooveshop-django-api/src/promotion/coupon_picker.py` | `CouponPickerService` |
-| `grooveshop-django-api/src/promotion/offers.py` | `offer_kind_expression`, `live_offer_promotions`, `price_reducing_promotions`, `scope_product_ids` — the ONE on-offer rule |
+| `grooveshop-django-api/src/promotion/offers.py` | `offer_kind_expression`, `live_offer_promotions`, `price_reducing_promotions`, `any_order_wide`, `scope_product_ids` — the ONE on-offer rule |
 | `grooveshop-django-api/src/promotion/offer_sync.py` | Coalesced refresh queue (price records, then `on_offer` reindex) and the window sweep |
 | `grooveshop-django-api/src/promotion/signals.py` | Promotion, scope and usage-limit changes that queue the reindex |
 | `grooveshop-django-api/src/promotion/tasks.py` | `reindex_offer_products_task`, `reindex_offer_window_changes_task` |
