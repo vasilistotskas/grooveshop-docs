@@ -69,6 +69,12 @@ The correction is recorded as an **Adjust** movement with your name. Movements a
 1. Search by the recipient's or the account's email.
 2. Open the card, check the **Recipient Email** and click **Resend delivery email**.
 
+### What a buyer sees before paying
+
+Beside the pay button the purchase page links your terms of use and privacy policy, and says how long the buyer can withdraw, that the card is blocked when they do and the value not used is refunded, and where to do it. If one of the two texts changes while they are on the page, no payment starts: the changed text is linked above the notice, and the next press accepts it. If your store has no text to show for one of them, no card can be bought.
+
+On your withdrawal page, while gift cards are on or once one has been bought, the buyer first chooses between an order and a gift card purchase.
+
 ### What the buyer's receipt says
 
 The receipt a buyer gets by email states the purchase number, which the withdrawal form asks for, their right of withdrawal, how to use it online and your business as the seller. It carries the model withdrawal form as a PDF and, when the purchase page showed your terms of use, those terms as they accepted them. A guest withdraws with the purchase number and the receipt's email address. A buyer who was signed in signs in and leaves the email empty.
