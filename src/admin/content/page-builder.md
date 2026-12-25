@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, About, Contact, Feedback and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections, and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -124,6 +124,24 @@ Among the warnings about the accent colour, **Contrast** lists **Accent on the m
 
 **Button colour** can keep its own colour or, with **Follows the primary colour** on, change along with the primary colour.
 
+## The Contact, Feedback and Withdrawal pages
+
+On these three pages the form is a section of the page: **Contact form** (with your contact details and opening hours beside it), **Feedback form** or **Withdrawal form**. The outline marks it with a lock.
+
+- **You can move it, and add sections above or below it.** It can't be hidden, copied or removed, because it is what the page is for. The lock on the section's toolbar (**Why it can't be removed**) and the note in its settings (**The page needs it**) say so. The assistant and connected AI apps are held to the same rule.
+- **A hero with a heading above the form** gives the page its heading, and the form then shows no title of its own.
+- **An Opening hours section on the Contact page** takes the opening hours out from beside the form, so they are not shown twice.
+- **Pages nobody has edited are there too.** **Contact**, **Feedback** and **Withdrawal** are in the page list at the top, and open as your store shows them now: the form alone. Opening one changes nothing. Your first change saves the page, and visitors see it once you publish. **Feedback** is not listed while the feedback page is switched off.
+- **Pages you saved earlier** open with the form below your sections, where visitors already see it. Adding the form there creates nothing new to publish: changes you had saved and not yet published still wait for you.
+
+To go back to the page as your store's design has it:
+
+1. Open the page and click **Page settings: title and description in search** in the outline.
+2. Press **Start again from the standard page**, then **Start again**.
+3. Publish when you want visitors to see it.
+
+The sections you added, their translations and the texts for search engines leave the draft. Visitors see no change until you publish, and undo brings everything back. The button is off when the page is already the standard one. Only the Owner and the Administrator see it.
+
 ## Make a page of your own
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
@@ -150,7 +168,7 @@ Every page has its own **Page settings**: how it appears in search results and, 
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
-On the **Blog post** and **Inside a blog post** pages, which add sections to every post, these settings do nothing: each post keeps its own title and description.
+The **Blog post** and **Inside a blog post** pages, which add sections to every post, have no page settings of their own: each post keeps its own title and description.
 
 Each field is written per language. Switch the editor to another language of your store to write that language's text. A field you leave empty there uses the Greek text, which the field shows greyed out. Greek is the language every page is written in first, whatever your store's main language.
 

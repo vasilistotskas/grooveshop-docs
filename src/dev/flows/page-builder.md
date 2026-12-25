@@ -953,6 +953,51 @@ shows and the gallery is on whichever one the viewer closes on, jumping rather
 than sliding since it is under the viewer. Webside's gallery derives the index
 from `selectedImageId` (`selectedIndex`) and does the same.
 
+### 10. A page's working part
+
+The contact form, the feedback form and the withdrawal are sections of their
+pages, each its page's **anchor**: a stored page holds it exactly once, at the
+top level and shown. It can be moved among the page's sections and nothing else.
+
+**Declared once in the storefront.** `STATIC_LAYOUT_ROUTES`
+(`shared/utils/staticLayoutRoutes.ts`) names the anchor of `contact`,
+`feedback` and `withdrawal`; the block says the same with `anchorOf`
+(`app/blocks/contact_form.block.ts` and its twins). The catalogue publishes
+`anchorOf` per block and `templateDefaults`: the document of each such page as a
+store that saved none has it, the anchor alone (`standardPageDocument`,
+`shared/utils/pageAnchor.ts`).
+
+**The page draws it whatever was saved.** The three routes mount one body,
+`Storefront/TemplatePage.vue`, in the design's `page_frame`.
+`providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
+sections through `withPageAnchor`: the first anchor the store placed stays in
+its place, a second is dropped, and with none it goes at the end. That covers a
+page the store never built or saved before it had an anchor, and sections that
+could not be read. Each design draws the anchor with its own component
+(`app/utils/componentRegistry.ts`, `contact_form@webside`). The anchor has no
+error boundary of its own: without it there is no page. It draws the page's
+`h1` unless a section with a heading stands above it; with one below it, it
+draws an `h2` (`anchorHeading`, `shared/pageSections.ts`). An Opening hours
+section on the contact page takes the hours card out of the form's side.
+
+**Django refuses a page without it** (`grooveshop-django-api/src/builder/anchors.py`,
+`src/builder/services/review.py`; the whole table is in
+`grooveshop-django-api/docs/builder/documents.md`, "A page's anchor"):
+
+| Path | What happens to a page without its anchor |
+|---|---|
+| Save, named save, publish, schedule, share link, live preview | refused: `anchor_missing`, `anchor_hidden`, `anchor_repeated` |
+| Restoring a version, discarding a draft, the draft frozen before an AI's change | a missing anchor is added |
+| Publishing an older version, a due schedule, a rollback that would change the page | refused, `anchor_missing` |
+
+The rule covers `template:contact` and `page:contact` alike, since both are
+drawn on the contact page. A catalogue without `anchorOf` gives no page an
+anchor, so Django's release is the one that goes live first. Pages stored before
+keep drawing with the anchor at the end. `manage.py persist_block_upgrades`
+stores it in them (`--dry-run` names each page that would gain it); it is run by
+hand, once the storefront release has proved itself. The editor's half is in
+[The editor, a page's anchor](/flows/page-builder-editor#_20-a-page-s-anchor).
+
 ## Invariants
 
 - A definition holds data, never a component; the server bundle carries no
