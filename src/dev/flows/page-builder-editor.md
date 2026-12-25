@@ -827,7 +827,11 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   remove, repeat or nest it (`app/utils/builderAssistant.ts`).
 - **Start again from the standard page** (page settings, roles that edit) puts
   the standard page of the store's design in the draft as one change: the sections added, their
-  translations and the search texts leave it, and undo brings them back.
+  translations and the search texts leave it, and undo brings them back. The
+  product page cannot reach it yet: its outline has no "Page settings" button, which
+  `app/components/Builder/Outline.vue` shows only for a page with a search text or a
+  heading to edit
+  ([storefront#858](https://github.com/vasilistotskas/grooveshop-storefront-ui-node-nuxt/issues/858)).
 - **Django's `anchor_` refusals** are shown at the section, in the editor's own
   words.
 - **A section, or the product's open slot, that fails on the preview** says so in

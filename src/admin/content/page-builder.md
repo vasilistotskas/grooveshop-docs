@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the **Product** section of the [Product page](#the-product-page) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -146,7 +146,7 @@ The sections you added, their translations and the texts for search engines leav
 
 ## The Product page
 
-The **Product page** holds what shows around every product. A change to it reaches all your products at once, so there is no separate page per product. It is in the page list at the top while your store has its catalogue on.
+The **Product page** holds what shows around every product. A change to it reaches all your products at once, so there is no separate page per product. It is in the page list at the top. One you have never saved is not listed while your store's catalogue is switched off.
 
 It starts with three sections, in the order your store's design has them:
 
@@ -171,7 +171,7 @@ To put something small next to the buy button, such as a **Badge** with “Gift 
 - **In a store with its own design**, a sold-out product may show its replacements beside the price. Those stay when you remove **Related products**.
 - **A picture at the top of a section above Product** pushes the product down on every product page. Keep what you put there short.
 
-Until you save a change, customers see the page as your store's design has it. **Start again from the standard page**, in the page settings, brings that back, as on the [Contact page](#the-contact-feedback-and-withdrawal-pages).
+Until you publish a change, customers see the page as your store's design has it.
 
 ## Make a page of your own
 
