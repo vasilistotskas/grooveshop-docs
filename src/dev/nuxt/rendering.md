@@ -199,7 +199,7 @@ floating over a picture keeps its size and takes a 44px hit area from an `::afte
 that no `overflow-hidden` ancestor clips.
 
 - `test/unit/source-rules/product-page-targets.spec.ts`: the product page and
-  gallery of both designs (`Storefront/ProductDetail.vue`,
+  gallery of both designs (`Storefront/Product/Main.vue`,
   `variants/webside/Storefront/ProductDetail.vue`, `Product/Images.vue` and
   its webside twin).
 - `test/unit/source-rules/default-design-phone-targets.spec.ts`: the default

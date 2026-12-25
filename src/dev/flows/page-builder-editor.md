@@ -442,9 +442,9 @@ dashboard.
 The middle pane (`Builder/Canvas`) frames the store's real page for the open
 document, at its own address with `?builder-canvas` (`builderDocumentPath`:
 a template at its page type's route, a page the store made at its slug), so
-every design draws the preview with its own components and chrome. The two
-blog post templates (`template:blog-post`,
-`template:blog-post-middle`) have no address of their own: the page of every
+every design draws the preview with its own components and chrome. The product
+template (`template:product`) and the two blog post templates
+(`template:blog-post`, `template:blog-post-middle`) have no address of their own: the page of every
 record of a kind draws them (`builderDocumentRecord`), so the canvas previews
 them on the store's newest one (`useBuilderPreviewRecord`; for a post
 `/api/blog/posts` with `pageSize: 1` and `ordering: '-publishedAt'`, then
@@ -616,11 +616,11 @@ The address is `/_builder/preview/<token>?page=<slug>`
   read) and mounts the body the store serves that page with
   (`builderShareBody`: a page type's own body, `brand-page` for the brand
   pages, `template-page` for a page with an [anchor](#_20-a-page-s-anchor),
-  `custom-page` for a page the store made, and the post body on the
-  store's newest published post, given its `postId`, for both blog post
-  templates). Every design uses the same split rule as the canvas for the
-  middle bands. The same two notices apply when there is no post or the
-  posts did not load. A body that declares
+  `custom-page` for a page the store made; for the product page the product body
+  on the store's newest product, and for both blog post templates the post body
+  on its newest published post, each given the record's id). Every design uses the same split rule as the canvas for the
+  middle bands. The same two notices apply when there is no such record or
+  its list did not load. A body that declares
   its entity's own address (`useDocumentLocales`) does not redirect there on a
   share link: the link's address is its own, and a 301 would leave for the
   live page and stay in the reviewer's browser cache. The path is set with `definePageMeta` and the directory starts with an
@@ -727,12 +727,12 @@ validates a draft's `settings` against the same schema:
 | `heading` | `BUILDER_PAGE_HEADING_MAX_LENGTH` (120) | the h1 a body draws where it would otherwise draw the store's name |
 
 The SEO limits are the model's (`SeoTranslationModel`), so a save the editor
-accepts is one the database does. A page drawn `below-content` (the
-`template:blog-post` bands under the article and the `template:blog-post-middle`
-bands inside it, `useBuilderPage('blog-post', { placement: 'below-content' })` and
-`useBuilderPage('blog-post-middle', …)` in `app/components/Storefront/BlogPost.vue`
-and its webside and ekfyseosfyteias twins) emits no head tags at all, so its `seoTitle` and `seoDescription` never override the
-article's own, and the panel does not offer the three search fields on a
+accepts is one the database does. A template of a record's page
+(`template:product` in `app/components/Storefront/ProductDetail.vue`;
+`template:blog-post` and `template:blog-post-middle` in
+`app/components/Storefront/BlogPost.vue` and its webside and ekfyseosfyteias
+twins) is read with `useBuilderSections`, which writes no head tags at all, so its
+`seoTitle` and `seoDescription` never override the record's own, and the panel does not offer the three search fields on a
 template the page of every record draws.
 
 **The panel.** The outline's "Page settings" button (`Builder/Outline.vue`)
@@ -802,20 +802,20 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 
 ### 20. A page's anchor
 
-The contact, feedback and withdrawal pages hold one section they cannot be
-without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+The contact, feedback, withdrawal and product pages hold one section they cannot
+be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
-- **A page saved before it had one** opens with it added after its sections,
-  under the id Django would give it (`withBuilderAnchor`), and so does a copy
+- **A page saved before it had one** opens with it added after its sections (first,
+  on the product page), under the id Django would give it (`withBuilderAnchor`), and so does a copy
   kept in the browser. Nothing is saved or offered to publish for that alone;
   it is saved before a publish, a schedule, a share link or a named save asks
   Django to judge the draft (`completed`, `settle` in
   `app/stores/builderAutosave.ts`).
 - **A page nobody has saved** is in the page switcher anyway
   (`builderUnsavedPages`), opened as the store draws it; the first save creates
-  it. It is left out when the store does not serve the page (feedback switched
-  off) or has its own `page:` document under that name.
+  it. It is left out when the store does not serve the page (feedback, or the
+  catalogue for the product page, switched off) or has its own `page:` document under that name.
 - **It only moves.** The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A
   hidden one can be shown and a second one removed, which is how a document
@@ -823,10 +823,13 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   an `anchorOf` block, and the assistant's proposals never offer to hide,
   remove, repeat or nest it (`app/utils/builderAssistant.ts`).
 - **Start again from the standard page** (page settings, roles that edit) puts
-  the standard page in the draft as one change: the sections added, their
+  the standard page of the store's design in the draft as one change: the sections added, their
   translations and the search texts leave it, and undo brings them back.
 - **Django's `anchor_` refusals** are shown at the section, in the editor's own
   words.
+- **A section, or the product's open slot, that fails on the preview** says so in
+  its place (`app/components/PageSection/FailedNote.vue`), where a click still picks
+  it, and is drawn again on its next change.
 
 ## Invariants
 
@@ -921,7 +924,8 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Canvas.vue` | The preview frame, widths, link following |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPreviewRecord.ts` | The record a template of every record is previewed on, in the canvas and a share link |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderAnchor.ts` | A page's anchor in the editor: the standard page, the missing anchor, what may be done to it |
-| `grooveshop-storefront-ui-node-nuxt/shared/utils/pageAnchor.ts` | `withPageAnchor`, `standardPageDocument`, `freeNodeId` |
+| `grooveshop-storefront-ui-node-nuxt/shared/utils/pageAnchor.ts` | `withPageAnchor`, `freeNodeId` |
+| `grooveshop-storefront-ui-node-nuxt/shared/utils/standardPage.ts` | `standardPageDocument`, `standardNode` |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/bridge.ts` | The framed page's half of the preview |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |

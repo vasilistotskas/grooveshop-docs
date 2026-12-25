@@ -751,8 +751,10 @@ Pages and menus come from the store's published release.
   `{ page: null }`, cached because it is data. Any other failure, a 5xx included,
   propagates and is never cached, so a page that cannot be fetched is not taken for
   one that does not exist. `useBuilderPage(pageKey)` (`app/composables/useBuilderPage.ts`)
-  is the one composable the page bodies use; its payload key carries the page and
-  the language. On a client navigation the data rides the route's `_payload.json`;
+  is what a page that leads its route uses, with its SEO copy. A page whose own
+  record gives the head (a product, an article) reads the sections alone, through
+  `useBuilderSections(pageKey)` (`app/composables/useBuilderSections.ts`), which the first
+  is made of. The payload key carries the page and the language. On a client navigation the data rides the route's `_payload.json`;
   without one the client calls the route above.
 - **The menus.** `GET /api/builder/navigation` (`builderChrome`) reads
   `builder/published` and the published content page slugs, and answers the menus
@@ -957,23 +959,25 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 
 ### 10. A page's working part
 
-The contact form, the feedback form and the withdrawal are sections of their
-pages, each its page's **anchor**: a stored page holds it exactly once, at the
+The contact form, the feedback form, the withdrawal and the product itself are
+sections of their pages, each its page's **anchor**: a stored page holds it exactly once, at the
 top level and shown. It can be moved among the page's sections and nothing else.
 
 **Declared once in the storefront.** `STATIC_LAYOUT_ROUTES`
 (`shared/utils/staticLayoutRoutes.ts`) names the anchor of `contact`,
-`feedback` and `withdrawal`; the block says the same with `anchorOf`
+`feedback`, `withdrawal` and `product`; the block says the same with `anchorOf`
 (`app/blocks/contact_form.block.ts` and its twins). The catalogue publishes
 `anchorOf` per block and `templateDefaults`: the document of each such page as a
-store that saved none has it, the anchor alone (`standardPageDocument`,
-`shared/utils/pageAnchor.ts`).
+store that saved none has it (`standardPageDocument`,
+`shared/utils/standardPage.ts`): the anchor alone, and for the product page the
+sections `standardPageTypes` names, in the order of the store's design.
 
-**The page draws it whatever was saved.** The three routes mount one body,
+**The page draws it whatever was saved.** The three form pages mount one body,
 `Storefront/TemplatePage.vue`, in the design's `page_frame`.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
 sections through `withPageAnchor`: the first anchor the store placed stays in
-its place, a second is dropped, and with none it goes at the end. That covers a
+its place, a second is dropped, and with none it goes at the end, or first on the
+product page (`anchorOpensPage`). That covers a
 page the store never built or saved before it had an anchor, and sections that
 could not be read. A design draws the anchor with its own component where it
 has one (`contact_form@webside` in `app/utils/componentRegistry.ts`), else with
@@ -983,6 +987,50 @@ above it; with one below it, it draws an `h2` (`anchorHeading`,
 `shared/pageSections.ts`). A `hero_banner` with the `card` layout owns it only
 as the page's first section (`ownsHeading`, the same file). An Opening hours
 section on the contact page takes the hours card out of the form's side.
+
+**The product page** (`template:product`) is drawn for every product and has no
+address of its own. `app/components/Storefront/ProductDetail.vue` is its body in
+every design: it loads the product (`useProductDetail`), answers the 404, the 503
+and the redirect to the product's own address, and writes the head and the
+structured data. It reads the store's sections beside the product
+(`app/composables/useBuilderSections.ts`) and never sends the product's id, so the
+builder route holds one answer per store and language for all of them.
+
+| Section | Drawn by | |
+|---|---|---|
+| `product_main` | `app/components/Storefront/Product/Main.vue`, `app/components/variants/webside/Storefront/ProductDetail.vue` | the anchor |
+| `product_reviews` | `app/components/PageSection/ProductReviews.vue` and webside's twin | optional, once, on this page only |
+| `product_suggestions` | `app/components/PageSection/ProductSuggestions.vue` and webside's twin | the same |
+
+- The sections load nothing. They take the product from `useProductPage()`
+  (`app/composables/useProductPage.ts`), which throws on a page without one.
+- **What the law or the sale needs is no setting and no part** of `product_main`,
+  so no document can lose it: name, pictures, price with prior price and VAT,
+  stock, variants, quantity and buy button, description, specifications, safety
+  and the reminder of the legal guarantee. Its one part, `extras`, is an open
+  slot under the promises (`app/components/PageSection/OpenSlot.vue`), in an error
+  boundary of its own: a fault there takes only the slot.
+- `product_reviews` and `product_suggestions` name no store `feature`. With the
+  feature off they draw nothing and the page still saves; turned on later, it
+  shows on the page the store had saved.
+- **The page says of reviews what it shows** (`reviewsShown`). Without the reviews
+  section the structured data has no rating and no review, and the stars link
+  nowhere and carry the sentence on how reviews are checked
+  (`app/components/Product/Reviews/Origin.vue`).
+- **A page never saved, or that cannot be read, is drawn directly** by the
+  design's `StandardPage.vue` (`app/components/Storefront/Product/StandardPage.vue`,
+  `app/components/variants/webside/Storefront/Product/StandardPage.vue`). Only a
+  saved page loads the renderer and the section registry
+  (`app/components/Storefront/Product/SavedPage.vue`), about 8 kB of script more.
+- Each design's `product_main` file also exports the page body and the other
+  sections, so a product page stays one lazy file.
+
+**One `h1` on a record's page.** A product's name or an article's title is the
+page's `h1` wherever the store's sections stand: the page calls
+`provideRecordHeading`, and a hero there draws an `h2` (`useHeroHeading`, both in
+`app/composables/usePageSectionPlacement.ts`). A section below an anchor is
+`below-content` (`app/utils/sectionPlacement.ts`), so a hero there does not fetch
+its picture ahead of the product's.
 
 **Django refuses a page without it** (`grooveshop-django-api/src/builder/anchors.py`,
 `src/builder/services/review.py`; the whole table is in
@@ -1031,6 +1079,9 @@ each page that would gain it. It is run by hand, once the storefront release has
   keeps it out of indexes and the sitemap.
 - Reading the staff session never mints a cookie, and a cookie that holds no
   live session is expired on the spot.
+- No saved document takes the price, the stock, the buy button, the safety details
+  or the legal guarantee off a product page
+  (`test/browser/productPage.spec.ts`, on the production build, in each design).
 
 ## Failure modes
 
@@ -1111,7 +1162,8 @@ each page that would gain it. It is run by hand, once the storefront release has
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderTargets.ts` | The published pages and content pages a link or a menu may name |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/pages/[pageKey].get.ts` | `GET /api/builder/pages/<pageKey>`: a published page, links resolved |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/navigation.get.ts` | `GET /api/builder/navigation`: the menus |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPage.ts` | The page bodies' one data composable |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPage.ts`, `app/composables/useBuilderSections.ts` | A page's sections, with and without its SEO copy |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useProductPage.ts` | The product the sections of the product page draw |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/navigation.ts` | `navigationItems`: the menus the chrome reads, hidden links dropped |
 | `grooveshop-storefront-ui-node-nuxt/shared/types/navigation.ts` | `NavLink`, `NavColumn` |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/server/utils/builderRealBlocks.spec.ts` | The rules every real block keeps |
