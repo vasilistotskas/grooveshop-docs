@@ -54,7 +54,7 @@ An approved review gets a publication date, the one customers see. It shows on t
 - One answer per review, up to 1000 characters.
 - Everybody reads it. An answer with a link, an email address or a phone number is not saved. Leave out anything about the customer's order too: the store cannot check that for you.
 - To change it, click **Answer** again. Shoppers then see that it was edited. **Remove the answer** takes it off the store.
-- **History of the answer**, on the review's page, keeps each text for a year, with who wrote it and when.
+- **History of the answer**, on the review's page, keeps each text for a year, with who wrote it and when. If the review is deleted, its history goes with it.
 
 **Is the customer told?** Only if they ticked the box for it in the review form, when they wrote the review or later: then they get one email and one notification in their account, for the first answer. Changes are not announced. You can switch the email off on <span class="sidebar-path">Settings → Emails</span>, **To customers**, **Answer to a review**.
 
