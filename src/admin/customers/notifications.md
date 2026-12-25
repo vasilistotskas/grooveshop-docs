@@ -37,7 +37,7 @@ Only to customers with an account. Guests get email only.
 | Money is refunded, in full or in part | The refund. |
 | The ACS parcel goes out for delivery | The parcel arrives today. |
 | The BoxNow parcel reaches the locker or is collected | The parcel is at the locker / delivered. |
-| A favourite product drops in price or is back in stock | Price drop / back in stock. |
+| A favourite product drops in price or is back in stock | Price drop or new price / back in stock. |
 | The customer moves up a Loyalty tier | Congratulations on the new tier. |
 | Someone likes their blog comment | Your comment was liked. |
 

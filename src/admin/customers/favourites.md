@@ -41,7 +41,8 @@ The customer removes it themselves, by tapping the heart again or from the **Fav
 ## Things to know
 
 - **What the customer gets:** when the price of a favourite product drops, or when the product is back in stock after selling out, the customer sees a notification under **Notifications** in their account. They get no email for this. For emails there are [Product alerts](/admin/customers/product-alerts).
-- **The price notification** starts when you change the product's own price or discount and its final price goes down.
+- **The price notification** starts when you change the product's own price, discount or VAT rate and the price the customer pays goes down. A promotion that starts or ends sends none.
+- **The price it names** is what the customer pays now, automatic promotions included. It names an old price only when the store may show a struck-through one, and it is the same: the product's **Prior Price**, the lowest of the 30 days before the reduction. Otherwise it names the new price alone, under the title "New Price".
 - **To switch the feature off**, turn off the `FAVOURITES_ENABLED` setting under <span class="sidebar-path">Settings → Store Settings</span>. It is on from the start. While it is off, the hearts and the favourites page leave the store and no notifications are sent. Existing favourites are not deleted.
 - **When a customer deletes their account**, their favourites are deleted too.
 
