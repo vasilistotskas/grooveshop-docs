@@ -47,7 +47,7 @@ whole host is already behind the staging gate
 
 Tenant storefront and API hosts are the production names with a
 `-staging` suffix; the platform hosts are the three listed above. The
-`REWRITES` table in `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` (run as step 7 of
+`REWRITES` table in `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` (run as step 5 of
 the refresh) and the per-tenant Ingress overlays under `overlays/staging/tenants/` must
 agree; a tenant present in one and not the other either fails DNS or 404s at
 `tenant/resolve`. A platform default is never a tenant's hostname.
@@ -55,44 +55,60 @@ agree; a tenant present in one and not the other either fails DNS or 404s at
 The script rewrites every production `TenantDomain` and `django_site` row,
 and the hosts embedded in content (blog and product bodies, notification
 links and messages, the store's logo and favicon URLs), to its staging twin,
-then asserts none is left. A production host it does not know aborts the
-step: add the new tenant's pair to `REWRITES`. It is idempotent, refuses to
-run unless `SYSTEM_ENV` is `staging`, and can be run on its own through
-`manage.py shell` when production content reaches staging again.
+then asserts none is left. A `django_site` row that no store names any more
+becomes `gone-<id>-staging.invalid`. A production host without a twin, on any
+domain, stops it before it writes anything, naming the store, the host and what
+to add to `REWRITES`; the refresh runs that check alone right after the restore
+(`STAGING_HOSTS=check`), so a new store is found in the first minute. The script
+is idempotent, refuses to run unless `SYSTEM_ENV` is `staging`, and can be run on
+its own through `manage.py shell` when production content reaches staging again.
 
 ## Refreshing from production
 
 ```bash
-./scripts/staging-refresh.sh        # prompts unless --yes
+./scripts/staging-refresh.sh --dry-run   # would it go through? changes nothing on staging
+./scripts/staging-refresh.sh             # prompts unless --yes
 ```
 
-`grooveshop-infrastructure/scripts/staging-refresh.sh` passes `--context grooveshop` on every
-`kubectl` call, so the shell's current context does not matter. It runs on
-Linux (it needs `flock`) and takes these steps:
+**Staging keeps its own database until the new one is ready.** Steps 1 to 5 of
+`grooveshop-infrastructure/scripts/staging-refresh.sh` work on a copy beside it, and
+step 6 swaps the copy in. A run that is refused, fails or is killed before the
+swap leaves staging as it was. `--dry-run` stops after step 5 and drops the copy:
+run it by day, so that a refusal is not found on the night of the refresh. Deploy
+nothing to staging while a refresh runs, because the deploy's PreSync hook would
+migrate the database the swap is about to replace.
 
-1. `pg_dump`s production's database in custom format, excluding the
-   schemas and extensions the Zalando operator owns. It then gates on the
-   dump size and on `pg_restore --list` before anything irreversible.
-2. Drops the staging database and creates an empty scratch database,
-   `groovedb_scrub`. A scratch database a killed run left behind is dropped
-   here.
-3. `pg_restore`s the dump into the scratch database.
+The script passes `--context grooveshop` on every `kubectl` call, so the shell's
+current context does not matter. It runs on Linux (it needs `flock`) and takes
+these steps:
+
+1. Checks that staging's database volume has room for a second copy (three times
+   production's database plus `max_wal_size`) and refuses otherwise. Then it
+   `pg_dump`s production's database in custom format, excluding the schemas and
+   extensions the Zalando operator owns, and gates on the dump size and on
+   `pg_restore --list`.
+2. Creates an empty scratch database, `groovedb_scrub`.
+3. `pg_restore`s the dump into the scratch database, checks that every production
+   hostname has a staging twin (see [Hostnames](#hostnames)), and runs
+   `manage.py migrate_schemas` on it: the dump has production's schema, and
+   staging's release is often ahead of it.
 4. Anonymises the scratch database with `manage.py staging_anonymise` (see
-   [Customer data on staging](#customer-data-on-staging)). A failure drops
-   the scratch database and stops the refresh.
-5. Renames the scrubbed scratch database to `groovedb`, the name the staging
-   services use.
-6. Copies the production media across, leaving out customers' avatars.
-   Longhorn does not cross namespaces without explicit CSI configuration, so
-   this is a `tar` stream out of the production backend pod to a local
-   archive, checked with `gzip -t`, then a one-shot busybox pod in the
-   staging namespace that mounts **only** the staging media PVC, wipes it and
-   extracts the archive.
-7. Rewrites every production hostname to its staging twin with
-   `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` and
-   re-provisions the platform control-plane host
-   (`manage.py bootstrap_platform`), without which the backend startup probe
-   never passes.
+   [Customer data on staging](#customer-data-on-staging)).
+5. Rewrites every production hostname in the scratch database to its staging twin
+   with `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py`, provisions the
+   platform control-plane host (`manage.py bootstrap_platform`), without which
+   the backend startup probe never passes, and records staging's release as the
+   one that serves (`manage.py record_serving_migrations`), which the next
+   deploy's `migration_preflight` reads. Then it archives production's media,
+   leaving out customers' avatars, and checks the archive with `gzip -t`.
+6. **Swaps.** In one transaction `groovedb`, the name the staging services use,
+   becomes `groovedb_old` and `groovedb_scrub` becomes `groovedb`. It accepts
+   only the database this run anonymised. Then it drops the old one and restarts
+   the backend.
+7. Loads the media: a one-shot busybox pod in the staging namespace that mounts
+   **only** the staging media PVC wipes it and extracts the archive, once more
+   from the start if the upload breaks. Longhorn does not cross namespaces
+   without explicit CSI configuration, hence the archive.
 8. Runs `manage.py meilisearch_sync_all_indexes --all-tenants` to rebuild
    the search indexes from the restored rows.
 9. Runs `manage.py seed_demo_store --schema demo` to refresh the demo
@@ -108,17 +124,24 @@ Linux (it needs `flock`) and takes these steps:
     and refuses to run against a non-staging primary domain or while any
     `*_live_mode` switch is on.
 
-After step 10 the script runs `clear_cache --all`, which walks every active
-tenant schema itself, and rolls out `celery-beat` (so it drops the
-production-only schedule rows the restore carried) and the frontend (so the
-Nuxt pods drop any half-warm tenant-resolve state from before the database
-was swapped underneath them).
+After step 10 the script fills the YouTube video tables, whose rows the dump
+leaves out (`manage.py refresh_youtube_videos --all-tenants`), runs
+`clear_cache --all`, which walks every active tenant schema itself, and rolls out
+`celery-beat` (so it drops the production-only schedule rows the restore carried)
+and the frontend (so the Nuxt pods drop any half-warm tenant-resolve state from
+before the database was swapped underneath them).
 
-Wall time is a few tens of minutes, growing with the data volume. It
-**wipes staging**: anything created there since the last refresh is gone,
-and a failed run leaves staging with no database until the next one
-succeeds. It is for making a dry-run realistic, not a precondition for a
-sync.
+Steps 3 to 5 run `manage.py` in the `celery-worker` pod with `DB_NAME` set to the
+scratch database, not in the backend. On a staging whose database does not know
+its hostname the backend's startup probe fails and the kubelet restarts that
+container every 160 seconds, too soon for the anonymiser to finish. So a refresh
+also works from a staging with an empty database, or with none.
+
+A run takes about 17 minutes (25 December 2026, one repeated media upload
+included), growing with the data volume; the anonymiser and the two media
+transfers take most of it. A completed one **wipes staging**: anything created
+there since the last refresh is gone. It is for making a dry-run realistic, not a
+precondition for a sync.
 
 ### Temporary files and a killed run
 
@@ -128,33 +151,31 @@ exit trap removes it, and SIGHUP, SIGINT or SIGTERM end the run through that
 trap, never as "done".
 
 A hard kill (SIGKILL, an out-of-memory kill) skips the trap. The next
-confirmed run in the same temporary root cleans up after it: it removes this
+run in the same temporary root, a dry one too, cleans up after it: it removes this
 user's unlocked refresh directories, deletes the media pod (labelled
 `app.kubernetes.io/name=staging-refresh-media`, with the run's directory name
 in `staging-refresh-run`) of every run whose directory is gone or unlocked,
-and drops the scratch database in step 2. A live run holds a lock on its
-directory throughout, so its pod is never touched. Run one refresh at a time,
-always with the same `$TMPDIR`: a run started with another one has its pod
-judged by a directory this run cannot see.
+and drops the databases it left (`groovedb_scrub`, `groovedb_old`) before
+anything else. A live run holds a lock on its directory throughout, so its pod is
+never touched. Run one refresh or dry run at a time: a second one drops the first
+one's scratch database, and the first then stops. Always use the same `$TMPDIR`:
+a run started with another one has its pod judged by a directory this run cannot
+see.
 
-### When a step fails
+### When a run stops
 
-Steps 1 to 5 stop the run at the failing command, and the failing command's
-own exit code (or 129, 130 or 143 on SIGHUP, SIGINT or SIGTERM) is the
-script's, with no `INCOMPLETE` line. Once the swap is done, a media or
-hostname failure (steps 6 and 7) stops the run as well, and a signal during
-steps 6 or 7 records the interrupted step too; both end with exit 3 and
-`INCOMPLETE (n): <step>` in place of the failing command's own exit code.
-Steps 8 to 10, the cache purge and both rollouts record their failure and
-carry on, ending with exit 3 and `INCOMPLETE (n): <step>` naming each failed
-step. A signal during steps 8 to 10, the cache purge or the rollouts does not
-record the interrupted step: if no earlier step (or cleanup) already failed,
-the script prints no `INCOMPLETE` line (and no "done" line) and exits with
-the signal's code (129, 130 or 143), not 3. The swap stays in effect, and any
-failure in steps 6 or 7 — or any signal after step 5 — stops the script before
-the remaining steps run, without listing those skipped steps in `INCOMPLETE`.
-Before using staging to validate a release, run the failed or interrupted step
-and every remaining step in order, or re-run the refresh.
+Its last lines say what state staging is in, how to go on, and
+`INCOMPLETE (n): <step>`. A signal does the same for the step it interrupted.
+
+| Stopped | Exit status | Staging | Go on with |
+|---|---|---|---|
+| Before the swap (steps 1 to 6), or in a dry run | The failing command's, 128 + the signal, or 1 when only the cleanup failed; never 3 | As it was | Fix the cause, run it again |
+| In the swap, and the database server does not answer afterwards | 3 | Serves its old database or the new one, never a mix | Run it again once the server answers |
+| At the backend restart or loading the media (steps 6 and 7) | 3 | Serves the new database; the later steps did not run | Fix the cause, run it again |
+| Steps 8 to 10, the video lookup, the cache purge or the two last restarts | 3, after running the others | Serves the new database without the parts named | The commands it prints, in their order, or run it again |
+
+A run always starts clean, after a hard kill too: it never continues a previous
+one. Resolve the listed failures before using staging to validate a release.
 
 ## Customer data on staging
 
@@ -178,12 +199,12 @@ refresh: register a new one, or use the demo store's sign-in strip.
 It cannot be skipped or leave a copy behind:
 
 - **The restore never touches the live name.** The dump goes into the scratch
-  database, and the only way to `groovedb` is the rename in step 5, after the
+  database, and the only way to `groovedb` is the rename in step 6, after the
   anonymiser has succeeded. The exit trap drops the scratch database and
   removes the temporary directory on any failure or signal; after a hard kill
   `groovedb_scrub` and that run's unlocked `staging-refresh.*` directory in
-  `$TMPDIR` (default `/tmp`, holding the raw dump and, from step 6 on, the
-  media archive) stay behind until the next confirmed run cleans them up, so
+  `$TMPDIR` (default `/tmp`, holding the raw dump and, from the end of step 5 on,
+  the media archive) stay behind until the next run cleans them up, so
   drop the scratch database (`DROP DATABASE groovedb_scrub WITH (FORCE)`) and
   remove that unlocked directory by hand if you abandon the run.
 - **The command fails closed.** After the rewrite it reads the whole database
@@ -272,28 +293,25 @@ PreSync hook runs the same steps as production. Watch it with
 
 - **Storefront loads a blank page**: a build-asset path is behind
   basic-auth again; check the assets Ingress.
-- **`tenant/resolve` 404 after a refresh**: hostname rewrite did not run
-  or the tenant overlay is missing; compare `REWRITES` with
-  `overlays/staging/tenants/`.
+- **`tenant/resolve` 404 after a refresh**: the host has a route and no
+  `TenantDomain` row; compare `REWRITES` with `overlays/staging/tenants/`. The
+  rewrite itself cannot have been skipped: it runs before the swap.
 - **A staging checkout charged a real card**: a `*_live_mode` switch was
   on. The anonymiser forces every one off and the arming script refuses to run
   while one is on, which means the database did not go through a refresh.
-- **Refresh failed in step 1 to 5**: the script exits with the failing
-  command's own code. `pg_restore` exiting non-zero on operator-owned objects
-  is the known cause for step 3; the exclude flags in step 1 exist for it. An
-  anonymiser failure (step 4) leaves staging with no database: fix the cause
-  and run the script again.
-- **Refresh exited 3 with `INCOMPLETE (n): <step>` (or was signalled after step 5)**:
-  the swap happened, so staging now holds the new database. Re-running only the
-  named steps is enough only when the script ran to the end and only steps 8 to
-  10, the cache purge or the rollouts failed (the script prints the re-run
-  command for the demo seed and feature arming steps, while the Meilisearch
-  step prints only that staging search is empty until re-run). A failure in step
-  6 or 7 — or any signal after step 5 — stops the script immediately, so the
-  later steps (hostname rewrite and platform bootstrap, Meilisearch indexing,
-  demo seed, feature arming, cache purge and both rollouts) never ran and are
-  not listed; finish the failed or interrupted step and every remaining step in
-  order, or re-run the refresh, before trusting staging.
+- **The refresh stopped before the swap**: staging still serves the database it
+  had, so nothing is urgent. The usual causes are too little room on the database
+  volume (step 1; the message says how much is needed), `pg_restore` exiting
+  non-zero on operator-owned objects (step 3; the exclude flags in step 1 exist
+  for it), a production host without a staging twin (step 3) and a refusal of the
+  anonymiser (step 4).
+- **The refresh was killed while anonymising**: steps 3 to 5 share the
+  `celery-worker` container's memory limit with the worker. If they outgrow it,
+  raise it in
+  `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/celery-worker-deployment-patch.yaml`.
+- **Refresh exited 3**: staging serves the new database, or the script could not
+  ask which one it serves. The last lines name what is unfinished and the
+  commands to go on with (see [When a run stops](#when-a-run-stops)).
 
 ## Source
 
@@ -308,7 +326,7 @@ PreSync hook runs the same steps as production. Watch it with
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/mailpit.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml` | Mailpit |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/tenants/` | Per-tenant Ingress overlays |
 | `grooveshop-infrastructure/scripts/staging-refresh.sh` | Refresh script |
-| `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` | Hostname rewrite and its `REWRITES` table, step 7 |
+| `grooveshop-infrastructure/scripts/staging-rewrite-hosts.py` | Hostname check and rewrite and their `REWRITES` table, steps 3 and 5 |
 | `grooveshop-infrastructure/scripts/staging-arm-features.py` | Feature arming and sandbox credentials, step 10 |
 | `grooveshop-django-api/src/devtools/anonymise/` | The anonymiser, step 4 |
 | `grooveshop-django-api/docs/staging-anonymise.md` | What the anonymiser covers and how it fails closed |

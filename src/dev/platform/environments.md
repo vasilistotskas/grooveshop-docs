@@ -95,9 +95,10 @@ order-event push the other way.
 
 `grooveshop-infrastructure/scripts/staging-refresh.sh` in the infrastructure repo dumps
 production's database into a scratch database, anonymises every customer
-identity and clears every production credential, swaps it into place, copies
-production media (without customers' avatars), rewrites production hostnames to
-their staging twins, rebuilds the search indexes, re-seeds the demo tenant and
+identity and clears every production credential, rewrites production hostnames to
+their staging twins, and only then swaps it into place, so a refused run leaves
+staging as it was. After the swap it loads production's media (without customers'
+avatars), rebuilds the search indexes, re-seeds the demo tenant and
 arms every feature on the clone (`grooveshop-infrastructure/scripts/staging-arm-features.py`). Two consequences to remember every
 time:
 
