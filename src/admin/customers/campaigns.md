@@ -36,7 +36,7 @@ A new campaign can also **Start from** **News**, **New products** or **An offer*
 | Block | What it shows |
 |---|---|
 | **Heading** | A title above a part. |
-| **Text** | Text with links, lists and pictures. |
+| **Text** | Text with links, lists and pictures. Each picture needs alternative text. |
 | **Picture** | A picture across the email. It can lead to a page. |
 | **Button** | A link that stands out. |
 | **Products** | Up to 12 products with their photo, name and price, one under the other or two in a row. |

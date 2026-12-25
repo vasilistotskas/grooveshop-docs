@@ -743,7 +743,7 @@ validates a draft's `settings` against the same schema:
 | Key | Max | What reads it |
 |---|---|---|
 | `seoTitle` | 70 | `<title>` and `og:title` (`useBuilderPage`, `tagPriority: 'high'`, so it beats the page's own `useSeoMeta`) |
-| `seoDescription` | 300 | `description` and `og:description`, the same way. Empty: the text of the page's sections (`sectionsText`, `shared/pageSections.ts`), at low priority, so what the page's body writes wins (the home page's is the store's general description) |
+| `seoDescription` | 300 | `description` and `og:description`, the same way. Empty: what the page's body writes (Offers, Contact and the lists have a text of the design's, the home page the store's general description), else the text of its sections (`sectionsText`, `shared/pageSections.ts`), which is sent at low priority |
 | `seoKeywords` | 255 | nothing: stored, never emitted (search engines ignore keywords) |
 | `heading` | `BUILDER_PAGE_HEADING_MAX_LENGTH` (120) | the h1 a body draws where it would otherwise draw the store's name |
 

@@ -1123,9 +1123,9 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
 
 | Template | Address | `h1` | Search-engine copy | Rendered pages purged |
 |---|---|---|---|---|
-| `products` | `/products` | a hero above, else the list's title | the template's settings, else the design's texts | `/products` |
+| `products` | `/products` | a hero with a heading, else the list's title | the template's settings, else the design's texts | `/products` |
 | `products-category` | none (`record: 'category'`) | the category's name, always | the category's own | every category page (`RECORD_ROUTES`) |
-| `search` | `/search` | a hero above, else the search's title | none (`answersSearch`), `noindex` | never kept |
+| `search` | `/search` | a hero with a heading, else the search's title | none (`answersSearch`), `noindex` | never kept |
 
 - Each design keeps its page files (`app/components/Storefront/ProductsIndex.vue`,
   `ProductsCategory.vue`, `SearchPage.vue` beside it, and webside's twins). They
@@ -1148,9 +1148,9 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
 
 | Template | Address | `h1` | Search-engine copy | Rendered pages purged |
 |---|---|---|---|---|
-| `blog` | `/blog` | a hero above, else the list's title | the template's settings, else the design's texts | `/blog` |
+| `blog` | `/blog` | a hero with a heading, else the list's title | the template's settings, else the design's texts | `/blog` |
 | `blog-category` | none (`record: 'blogCategory'`) | the category's name, always | the category's own | every category of the blog (`RECORD_ROUTES`) |
-| `blog-categories` | `/blog/categories` | a hero above, else the page's title | the template's settings, else the design's texts | `/blog/categories` |
+| `blog-categories` | `/blog/categories` | a hero with a heading, else the page's title | the template's settings, else the design's texts | `/blog/categories` |
 | `blog-author` | none (`record: 'blogAuthor'`) | the author's name, always | the author's own | every author |
 | `blog-post` | none (`record: 'blogPost'`) | the post's title, always | the post's own | every post |
 
@@ -1173,8 +1173,8 @@ search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
 (`offers_listing`, `gift_card_purchase`, `loyalty_programme`). `content-page` is the
 template of every content page: `app/components/Storefront/Legal.vue` (the four legal
 routes) and `app/components/Storefront/Info.vue` (`/info/<slug>`), with webside's
-twins. Its anchor, `content_text`, holds the title, the text and the date of the last
-change and has no setting, so no edit can hide a text the law asks for.
+twins. Its anchor, `content_text`, holds the title, the text and, on the legal
+pages, the date of the last change. It has no setting, so no edit can hide a text the law asks for.
 `gift_card_purchase` holds what a buyer pays for, the terms, the right of withdrawal
 and the button that pays, for the same reason.
 
@@ -1198,7 +1198,7 @@ They are in no sitemap and no cache, a purge of them drops nothing
 
 | Template | Address | `h1` | Search-engine copy | Rendered pages purged |
 |---|---|---|---|---|
-| `offers`, `loyalty-program` | `/offers`, `/loyalty-program` | a hero above, else the page's title | the template's settings, else the design's texts | the page |
+| `offers`, `loyalty-program` | `/offers`, `/loyalty-program` | a hero with a heading, else the page's title | the template's settings, else the design's texts | the page |
 | `gift-cards` | `/gift-cards` | the same | the same, `noindex` | the page |
 | `content-page` | none (`record: 'contentPage'`) | the text's title, always | the text's own | `/info/<slug>` and the four legal pages (`RECORD_ROUTES`) |
 | `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |

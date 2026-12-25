@@ -60,7 +60,7 @@ Upload a newer export whenever you like: the products are found again, and you s
 | Pictures | The first 10 of each product |
 | Not published | Hidden |
 
-**What does not come over:** grouped products, products that link to another site, virtual and downloadable products, upsells, purchase notes, shipping classes, reviews, customers and orders. The page names every column it leaves out.
+**What does not come over:** grouped products, products that link to another site, virtual and downloadable products, upsells, cross-sells, purchase notes, shipping classes, reviews, customers and orders. The page names the columns it leaves out.
 
 ## Things to know
 

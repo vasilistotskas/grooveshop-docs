@@ -119,12 +119,12 @@ One picture that fails stops nothing else. The tab **Pictures that failed** says
 | The address did not answer. Try again later. | The site was down or busy. Try the picture again. |
 | The address took too long to answer. | The same. |
 
-**Try the missing pictures again** fetches only those. It is there for 7 days, also after you stop an import, unless you undo it.
+**Try the missing pictures again** fetches only those. It is there for 7 days, also when you stopped the import while its pictures were coming, unless you undo it. If you stopped it before all its products were done, it is not there: import the file again.
 
 Good to know:
 
 - A row takes up to 10 new pictures, and a file up to 20,000. An import downloads up to 2 GB of pictures; bring the rest with another file.
-- JPEG, PNG, WebP and AVIF. A very large photo is made smaller, and the place where it was taken is removed from it.
+- JPEG, PNG, WebP and AVIF. A very large photo is made smaller. The place where a photo was taken is removed from it.
 - Pictures of your own store that you exported are not fetched again.
 - Use only pictures you have the right to show.
 

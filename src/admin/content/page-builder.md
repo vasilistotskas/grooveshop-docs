@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards and texts](#offers-gift-cards-your-texts-and-the-messages) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message always stays first), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -243,7 +243,7 @@ To add your own sections:
 2. Add sections, as on any page.
 3. Publish. A change to the **Text page**, the **Message page** or **Page not found** shows on all of those pages at once.
 
-- **Your texts are safe.** The title, the text and the date of its last change are one section with a lock and no settings. You can move it, but nothing in the page editor hides, changes or removes it. You still write the text under <span class="sidebar-path">Content → Pages</span>.
+- **Your texts are safe.** The title and the text are one section with a lock and no settings. On the terms, privacy, cookies and returns pages the date of the last change is part of it too. You can move it, but nothing in the page editor hides, changes or removes it. You still write the text under <span class="sidebar-path">Content → Pages</span>.
 - **Gift cards.** The amount, the recipient, the terms, the right of withdrawal and the button that pays are one section, so they always show together.
 - **Messages.** The message and its button always come first, and you add sections below them. Only some are offered: **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer** and **Divider**.
 - **Page not found** is for addresses that do not exist. When something goes wrong in the store itself, customers see a plain page without your sections.
@@ -295,7 +295,7 @@ Every page has its own **Page settings**: how it appears in search results and, 
 | Field | What it does | Up to |
 |---|---|---|
 | **Search engine title** | The title on the browser tab and in search results. Empty: the title the page sets itself. | 70 characters |
-| **Search engine description** | The text under the title in search results, and when the page is shared. Empty: the page's own text, from its sections. The home page then shows your store's general description. | 300 characters |
+| **Search engine description** | The text under the title in search results, and when the page is shared. Empty: the description your store's design gives the page. Where it gives none, as on a page you made, the text of its sections. The home page shows your store's general description. | 300 characters |
 | **Keywords** | Kept with the page but not put on it, because search engines ignore keywords. | 255 characters |
 | **Main heading (h1)** | Home page only. The page's main heading, used unless a section on the page supplies it: a **Hero banner** or a **Hero with picture and search** that has a heading (the two heading lines together; a **Hero banner** with the **Card** layout only as the first section), or a **Hero carousel** whose first slide has a heading. A hero with no heading leaves the page its own title, and a heading in any other section does not count. Empty: the store's name. | 120 characters |
 
@@ -307,7 +307,7 @@ Each field is written per language. Switch the editor to another language of you
 
 The **Main heading (h1)** is not shown on the page, in either store design: the sections at the top of the home page are what visitors see. When it is used, search engines and screen readers read it as the page's main heading; when a section supplies the heading, they read that section's instead.
 
-A page you made yourself always has a main heading too. When none of its sections gives one, search engines and screen readers read the page's **Search engine title**.
+A page you made yourself always has a main heading too. When none of its sections gives one, search engines and screen readers read the page's **Search engine title**; if that is empty, the first heading of its sections, or else your store's name.
 
 ## Put sections inside every blog post
 
