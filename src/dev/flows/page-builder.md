@@ -145,8 +145,8 @@ A section or block is a default-exported `defineBlock({...})` in
     the twelve `feature_item` cards.
   - A `feature_item` (`app/blocks/feature_item.block.ts`) is a card: it takes an
     `image`, a link (`to`) and up to six elements as its own children
-    (`itemList: 'elements'`; no `image` element), because the card is the second of
-    a document's three levels and could not hold an `element_group`. A linked card
+    (`itemList: 'elements'`; no `image` element): it has one place for them, so
+    an `element_group` would be a level that says nothing. A linked card
     is one link in its title laid over the card
     (`app/components/PageSection/CardTitle.vue`); its controls stand above that link
     (`app/components/PageSection/CardElements.vue`). `layout: 'uneven'` on the grid
@@ -416,7 +416,9 @@ of publishing a gap.
     "limits": {}, "children": {"allowed": []}, "kinds": ["section"]
   }],
   "documentKinds": { "page": { "schema": {}, "translatable": ["/seoTitle"], "linkRefs": [] }, "template": { "...": "..." } },
-  "templates": ["about", "blog", "…"] }
+  "templates": ["about", "blog", "…"],
+  "$defs": { "s3305a5ae": { "type": "string", "enum": ["…"] } },
+  "childGroups": {} }
 ```
 
 with `groups`, `templates`, `feature` and `deprecated` of a block only when set, and
@@ -428,6 +430,15 @@ immutable per build. `?schema=` names the store's design and is validated, but
 every design offers every block today. With no block defined it is
 `{ "hash", "blocks": [] }`, which Django answers by refusing every save: there
 is no fallback.
+
+The body is in a **short form** (`shared/builder/shortCatalogue.ts`): what repeats
+is written once. A shape that settings of several blocks share stands in `$defs`,
+and `{"$ref": "#/$defs/<name>"}` in a block's `schema` stands for it. A list of
+block types can have a name in `childGroups`, and `@<name>` in a block's
+`children.allowed` stands for all of them. Django and the agent gateway write it
+out in full as they read it, and refuse a name that stands for nothing, so a
+change of the form ships in both of them before the storefront serves it. The
+hash is of what the blocks are, not of how they are written.
 
 `documentKinds` says what a kind of document carries at its root: a page's and a
 template's SEO copy (`seoTitle` 70, `seoDescription` 300, `seoKeywords` 255, all
@@ -447,8 +458,9 @@ editor on load, and is always saved at the current version.
 
 A document is `{ settings?, sections: { id: node }, order: [id] }`; a node is
 `{ type: "name@version", disabled?, settings, blocks?, blockOrder? }`, ids are
-`[A-Za-z0-9_-]{1,64}`, and nesting is capped at three levels
-(`shared/constants/builder.ts`).
+`[A-Za-z0-9_-]{1,64}`, and nesting is capped at eight levels
+(`BUILDER_MAX_NODE_DEPTH` in `shared/constants/builder.ts`, Django's
+`BUILDER_MAX_DEPTH`).
 
 `shared/builder/upgrade.ts: upgradeNode` applies `upgrade[n]` from the node's
 version up to the current one. It is pure (each step gets a copy), usable by
