@@ -263,7 +263,8 @@ sections and child blocks:
   `test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade
   or a theme change moves a prop an element maps, so the element gets a
   reviewed version and upgrade step instead of pages that no longer render as
-  saved.
+  saved. Its `action` is the platform's own and no prop of `UButton`
+  (`own` in the allowlist): see "What a button does" below.
 - `image` (`app/blocks/image.block.ts`, `app/composables/useImageElement.ts`,
   `app/utils/builderImage.ts`): a platform element holding `image` and
   `mobileImage` (`builderField.ref('media', { onMissing: 'empty' })`), an
@@ -315,6 +316,45 @@ sections and child blocks:
   design that draws them (in `hero_showcase` under the buttons, in `cta_banner`
   under the copy, in the magazine look's box too); a section whose only
   content is its slot is a band.
+
+**What a button does.** A button holds a link (`to`) or an `action`
+(`builderField.action`, `shared/builder/fields.ts`), never both; the schema and
+the catalogue both say so, so Django refuses a save that breaks it.
+
+| `action.kind` | Its one target | Store features it needs | Component that runs it |
+|---|---|---|---|
+| `addToCart` | `product` | `cart`, `catalogue` | `PageSection/Action/AddToCart.vue` |
+| `addToFavourites` | `product` | `favourites`, `catalogue` | `PageSection/Action/AddToFavourites.vue` |
+| `copyCode` | `promotion` | `promotions` | `PageSection/Action/CopyCode.vue` |
+
+- The kinds are a closed list (`BUILDER_ACTION_TARGETS`,
+  `BUILDER_ACTION_FEATURES`, `shared/constants/builder.ts`). A new kind needs no
+  new version of the block, since no saved button changes.
+  `test/fixtures/builder/action-cases.json` pins what is valid, in the storefront
+  and in Django.
+- Every section draws its button with `PageSection/Button`
+  (`app/components/PageSection/Button.vue`), the only place that binds one to
+  `UButton` (`test/unit/source-rules/section-buttons-are-bound-once.spec.ts`).
+  The action's component draws nothing: it gives the label, the click and the
+  state, and loads only on a page that has one.
+- Add to cart is `useProductAddToCart`
+  (`app/composables/useProductAddToCart.ts`), shared with every buy button. Add
+  to favourites is the heart's `useProductFavouriteToggle`; a guest gets the
+  design's own `sign_in` part (`app/utils/variantRegistry.ts`).
+- With nothing to act on (a product or an offer that is gone, an offer with no
+  public code) `useButtonElement` returns nothing: the button is not drawn, the
+  section stays, and the section's own default link does not take its place
+  (`readyButtonAction`, `app/utils/buttonAction.ts`).
+- With a feature off, the resolver takes the target out before it reads
+  (`withoutDisabledActions`, `shared/builder/actions.ts`), so Django is asked
+  nothing.
+- An offer is stored by its id, never by its code. The reference kind is
+  `promotion`: Django publishes a page only while the offer is live and has a code
+  any shopper may be told (`PromotionQuerySet.with_public_code`,
+  `grooveshop-django-api/src/promotion/managers/promotion.py`). The page reads
+  the code from the public offers list. `src/builder/data_purge.py` purges the
+  pages that name an offer when the offer or its codes change, and when it starts,
+  ends or reaches its usage limit.
 
 **Drawing an element.** `PageSection/Element`
 (`app/components/PageSection/Element.vue`) takes `type`, the `part` as
