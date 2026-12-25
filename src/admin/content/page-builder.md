@@ -228,7 +228,7 @@ For sections in the middle of every post, see [Put sections inside every blog po
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
 2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
-3. Under **Start from**, leave **Empty page**, or pick a [ready design](#start-from-a-ready-design).
+3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design).
 4. Press **Create**. The page opens as a draft: add its sections like on any page, or change the ones the design brought.
 5. It shows on the store once you publish it. Until then only you and your colleagues see it, in the editor.
 
@@ -236,7 +236,7 @@ To delete one of your own pages, open it, open its page settings and press **Del
 
 ### Start from a ready design
 
-In **New page**, **Start from** offers **Empty page**, which is chosen to begin with, and four designs:
+In **New page**, **Start from** offers **An empty page**, which is chosen to begin with, and four designs:
 
 | Design | What is on it |
 |---|---|

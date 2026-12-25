@@ -94,17 +94,33 @@ Write new names in your store's language. One file creates up to 10,000 brands, 
 
 **Download the rows with errors** gives you only those rows, with a first column that says what is wrong in each. The other rows are not in it, so apply them first (**Skip the N rows with errors**). Then correct the file and import it: the first column is ignored.
 
-### Put an import back
+### Undo an import
 
-No button takes an import back, and importing your old export again does not do it either. For 7 days after the import, its page gives you **Download the values from before**: a file with only what the import changed. Import it to put those values back. You see every change first, and a warning for a product that had sales since. A name that was empty before stays, and so do a few codes that look like a spreadsheet mistake; the file names them. An earlier price that was crossed out beside a discount may not come back.
+Something went wrong with a file? For **7 days** after you apply an import, also one you stopped half way, its page has the button **See what an undo would change**. Nothing changes yet: you first see every product, with its value now and the one it gets back. **Change ... products** or **Remove ... products** at the bottom does it.
 
-If the import was stopped or some products failed, **Download what was not applied** gives you a file to go on with.
+| What the import did | What the undo does |
+|---|---|
+| Changed a value | It goes back, unless someone changed it after the import. |
+| Changed the stock | The stock goes back by what the import added or took away. **Sales since then stay counted.** If someone set the stock again in the meantime, it stays. |
+| Created a product | It is removed. If it was ordered, or has a review, a picture or anything else, or someone changed it, it is hidden instead. If one of your pages shows it, it stays as it is, and the warning names the page. |
+| Created a category, brand, tag, attribute or variant group | It is removed, if nothing uses it any more and nobody changed it. |
+| Gave a variant group a new title | The old title comes back, unless someone changed it since. |
 
-### Take back an import that created products
+Example: you had 8 mugs, the file set the stock to 20 and you sold 3, so you have 17. After the undo you have 5.
 
-What an import creates stays: the products, the categories and the other names, and a new title of a variant group. Hide, delete or change them by hand. **Download the values from before** puts back only the products you had, with their category, brand, tags, attributes, group and highlights.
+What stays as it is has a warning with the reason. Good to know:
 
-If you stopped the import, **Download what was not applied** has the new products it did not get to. Import it to go on: variations join the group that was made.
+- Prices go back from now on. The days with the wrong price stay in the price history, so the earlier price beside a discount can differ from what it was.
+- Customers get no email about prices or stock that go back.
+- An undo cannot be undone. Correct the file and import it again.
+- You can stop an undo. Start a new one from the import's page for the rest.
+- If the import changed cost prices, only an owner can undo it.
+
+Want back only some of it? **Download the values from before**, keep the rows you want and import the file. It has only what the import changed on products you already had. A name that was empty before stays, and so do a few codes that look like a spreadsheet mistake; the file names them.
+
+### Go on with an import that stopped
+
+If the import was stopped or some products failed, **Download what was not applied** gives you a file to go on with. It also has the new products the import did not get to: import it, and variations join the group that was made.
 
 ### What a cell means
 
@@ -124,6 +140,7 @@ If you stopped the import, **Download what was not applied** has the new product
 ### Things to know
 
 - Up to 20,000 products and 20 MB in a file. One import at a time.
+- **The file waits for its turn.** One file is checked at a time. You have nothing to do: the check starts by itself, usually within a few minutes.
 - Pictures are not imported yet; the page names the columns it leaves out.
 - If someone changes a product after the check, their change stays and the row says **Changed meanwhile**.
 - The codes in a file from another store of yours can match products here. The page warns you when an Excel file was exported from another store.

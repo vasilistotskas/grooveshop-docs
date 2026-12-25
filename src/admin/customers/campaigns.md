@@ -11,7 +11,7 @@ A campaign is one newsletter: its text in each language, the products it shows, 
 
 ## Who gets it
 
-Only people who are subscribed to the campaign's topic now, and who clicked the confirmation link where the topic asks for one. Someone who stopped all marketing emails, or whose address does not accept mail, gets nothing. One email address gets one message, even when a customer signed up both as a visitor and with an account.
+Only people who are subscribed to the campaign's topic now, or [the part of them you choose](#send-it-to-a-part-of-the-topic), and who clicked the confirmation link where the topic asks for one. Someone who stopped all marketing emails, or whose address does not accept mail, gets nothing. One email address gets one message, even when a customer signed up both as a visitor and with an account.
 
 This is checked again right before each group of emails leaves, so whoever unsubscribes before their turn does not get it. People who subscribe after its sending starts are not in that campaign.
 
@@ -27,6 +27,40 @@ This is checked again right before each group of emails leaves, so whoever unsub
 6. Save.
 
 An image needs alternative text, and a video cannot go into an email: link to it instead.
+
+### Send it to a part of the topic
+
+A campaign goes to all subscribers of its topic. Under **Who gets it** on its page you can narrow that:
+
+| Field | Who gets it |
+|---|---|
+| **Language they read** | Those who read this language |
+| **Purchases** | Those who have bought from the store, or those who never have |
+| **Last purchase on or after** | Those who bought on this day or since |
+| **Last purchase before** | Those who have bought, but not since this day |
+| **Bought from the category** | Those who bought something from it or from one of its subcategories |
+
+Each field you fill leaves out whoever does not meet it, so a reader has to meet them all. **Has never bought from the store** does not go with a last purchase or a category. Nobody outside the topic ever gets it.
+
+A purchase is an order that was paid or delivered, and neither canceled nor returned. Orders without an account count too, by their email address.
+
+Whoever ticked "I do not want emails about similar products and offers", at the checkout or when they created their account, is not chosen by their purchases: they are left out of every choice on purchases, also of those who never bought. They still get the campaigns that go to the whole topic or by language.
+
+After you save, the page and the **Send** page show how many meet each choice and how many meet them all. If nobody does, the campaign cannot be sent. A scheduled campaign counts them again when it starts.
+
+If a category you chose is deleted later, the campaign says so and is not sent until you choose another one, or none.
+
+::: warning Sensitive categories
+Do not choose a category that reveals somebody's health (medicines, for example), sex life or sexual orientation, religion or beliefs, political opinions, racial or ethnic origin, trade union membership, or genetic or biometric data. The law asks for their explicit consent for that (GDPR, article 9).
+:::
+
+::: tip Before the first campaign chosen by purchases
+Tell your subscribers first: in your next newsletter to the whole topic, write one sentence, for example "From now on we may send some newsletters only to those they concern, by their purchases from our store. If you do not want that, see our privacy policy", with a link to the policy.
+
+The platform's privacy policy says that a newsletter may go to some of its subscribers only, chosen by their language and purchases, and how to object. If your policy is your own text, add the paragraph first: see [Review a legal text update from the platform](/admin/content/pages#review-a-legal-text-update-from-the-platform).
+:::
+
+Examples: *a welcome offer* – Purchases: never. *We miss you* – Last purchase before: six months ago. *New headphones* – Bought from the category: Audio.
 
 ### See it and test it
 
@@ -54,7 +88,7 @@ The time is your store's time, shown on the page, at least 5 minutes from now. T
 - The daily limit holds here too. A large campaign that starts in the evening goes on the next morning after 10:00.
 - It starts within a minute or two of its time.
 
-**When it cannot start.** Everything the Send page checks is checked again at that moment. If something is missing (your legal details, your sending domain, subscribers), or if the newsletter is switched off, nobody gets it: the campaign becomes a draft again, and you get an email and a note on the dashboard with the reason and what to do. If another campaign is still being sent, it waits up to an hour for it. It is never sent later than that, because a message such as "only today" may no longer be true.
+**When it cannot start.** Everything the Send page checks is checked again at that moment. If something is missing (your legal details, your sending domain, subscribers who meet your choices), or if the newsletter is switched off, nobody gets it: the campaign becomes a draft again, and you get an email and a note on the dashboard with the reason and what to do. If another campaign is still being sent, it waits up to an hour for it. It is never sent later than that, because a message such as "only today" may no longer be true.
 
 ### Pause, continue or cancel
 
