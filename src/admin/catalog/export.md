@@ -88,6 +88,8 @@ When you upload the file you choose what it may create: brands, tags and attribu
 
 **Two with the same name?** The row is an error that gives their numbers. Write the number in place of the name, for example `#12`.
 
+Write new names in your store's language. One file creates up to 10,000 brands, tags, categories, attributes and values.
+
 ### Correct the errors
 
 **Download the rows with errors** gives you only those rows, with a first column that says what is wrong in each. The other rows are not in it, so apply them first (**Skip the N rows with errors**). Then correct the file and import it: the first column is ignored.
@@ -97,6 +99,12 @@ When you upload the file you choose what it may create: brands, tags and attribu
 No button takes an import back, and importing your old export again does not do it either. For 7 days after the import, its page gives you **Download the values from before**: a file with only what the import changed. Import it to put those values back. You see every change first, and a warning for a product that had sales since. A name that was empty before stays, and so do a few codes that look like a spreadsheet mistake; the file names them. An earlier price that was crossed out beside a discount may not come back.
 
 If the import was stopped or some products failed, **Download what was not applied** gives you a file to go on with.
+
+### Take back an import that created products
+
+What an import creates stays: the products, the categories and the other names, and a new title of a variant group. Hide, delete or change them by hand. **Download the values from before** puts back only the products you had, with their category, brand, tags, attributes, group and highlights.
+
+If you stopped the import, **Download what was not applied** has the new products it did not get to. Import it to go on: variations join the group that was made.
 
 ### What a cell means
 
