@@ -103,12 +103,12 @@ When `text` or `shortText` in the visitor's language names a value the store doe
 
 ### Tell search engines about new and changed pages
 
-Search engines such as Bing, Yandex and Naver learn about a changed product or blog post by visiting your store, which can take days. Switch this on and the store tells them itself.
+Search engines such as Bing, Yandex and Naver learn about a changed page by visiting your store, which can take days. Switch this on and the store tells them itself.
 
 1. Open the setting `INDEXNOW_ENABLED`.
 2. Tick **Value (Boolean)** and click **Save**.
 
-From then on the store collects the products and blog posts that were added, changed or taken off the store, and every half hour sends the search engines one message with their addresses, in every language the store is available in. Only products that are **Active** and blog posts that are published are announced; a draft is never mentioned. A product or post you remove from the store is announced too, so the search engines drop it sooner. Nothing else is needed from you. Google does not take part in this, and a search engine may still decide not to visit a page. The setting is off until you switch it on. A scheduled post is announced in the first message after it goes live on the store, which happens within about a minute of its date.
+From then on the store collects the pages that were added, changed, renamed or taken off the store: products, blog posts, product and blog categories, and the pages you build in the page builder. Every half hour it sends the search engines one message with their addresses, in every language the store is available in. Only pages your customers can open are announced: products that are **Active**, blog posts and pages that are published, and product categories that are active together with every category above them; a draft is never mentioned. A page you remove from the store is announced too, so the search engines drop it sooner, and a page you rename is announced under both its old and its new address. Nothing else is needed from you. Google does not take part in this, and a search engine may still decide not to visit a page. The setting is off until you switch it on. A scheduled post is announced in the first message after it goes live on the store, which happens within about a minute of its date.
 
 ### Open links to other sites in a new tab
 
@@ -298,7 +298,7 @@ See [Messages & feedback](/admin/customers/messages-and-feedback).
 | Setting | What it does | Default |
 |---|---|---|
 | `SEARCH_MAX_LIMIT` | The most results one search returns. Leave it as it is. | 100 |
-| `INDEXNOW_ENABLED` | The store tells search engines (Bing, Yandex, Naver and others, not Google) about new, changed and removed products and blog posts. See the task above. | off |
+| `INDEXNOW_ENABLED` | The store tells search engines (Bing, Yandex, Naver and others, not Google) about new, changed and removed products, blog posts, categories and page builder pages. See the task above. | off |
 
 ### Admin History
 
