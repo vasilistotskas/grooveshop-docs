@@ -44,7 +44,8 @@ If you untick it later, customers cannot request new alerts. Alerts already requ
 ## Things to know
 
 - **What counts as a price drop:** the price the customer pays for the product, with its discount, VAT and any automatic promotion that applies without conditions. The alert starts when you change the price, discount or VAT rate on the product. A promotion that starts does not start it.
-- **What the email says:** the new price and the customer's target. It adds the lowest price of the 30 days before the reduction when the store may show a struck-through price for the product.
+- **What the email says:** the new price and the customer's target. It adds the lowest price of the 30 days before the reduction when the store may show a struck-through price for the product, and says when an offer is in the price.
+- **While the product is not on sale, no alert is sent.** Alerts wait and go out when it returns to sale, if they are due then.
 - **To switch all alerts off**, turn off the `PRODUCT_ALERTS_ENABLED` setting under <span class="sidebar-path">Settings → Store Settings</span>. It is on from the start. While it is off, the buttons leave the store and no email is sent.
 - **Email language:** a customer with an account gets it in the language they chose. A visitor gets it in the language they were browsing in when they asked, or the store's default language if that is not one the store serves.
 - **[Favourites](/admin/customers/favourites) are a different thing.** A customer with a product in their favourites sees a notification in their account, not an email.
