@@ -264,18 +264,20 @@ A section or block is a default-exported `defineBlock({...})` in
 sections and child blocks:
 
 - `button` (`app/blocks/button.block.ts`, `app/composables/useButtonElement.ts`):
-  drafted from Nuxt UI's `UButton` (`label`, `to`, `color`, `variant`, `size`,
-  `icon`). `scripts/builder/draft-element.ts <type>` drafts a Nuxt UI element
-  from the component's prop types, read with the TypeScript compiler over
-  Nuxt's generated app tsconfig, so a `choice` prop's values (`color`,
-  `variant`, `size`, `orientation`) are the ones this build's theme types, and
-  from the allowlist `scripts/builder/elements.ts` (never `as`, `ui`, `class`,
-  events or raw HTML). The draft is reviewed and committed like any block, and
-  `test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade
-  or a theme change moves a prop an element maps, so the element gets a
-  reviewed version and upgrade step instead of pages that no longer render as
-  saved. Its `action` is the platform's own and no prop of `UButton`
-  (`own` in the allowlist): see "What a button does" below.
+  settings of Nuxt UI's `UButton` (`label`, `to`, `color`, `variant`, `size`,
+  `icon`). What every component of Nuxt UI is to the builder, and what each of
+  its properties, slots and events becomes or why it stays out, is decided in
+  `scripts/builder/nuxt-ui/classify.ts`. `node scripts/builder/nuxt-ui/table.ts`
+  writes it to `table.txt` beside it, from the installed package's types read
+  with the TypeScript compiler over Nuxt's generated app tsconfig, so a
+  choice's values (`color`, `variant`, `size`, `orientation`) are the ones this
+  build's theme types. It stops on a component or property without a decision,
+  and on a decision about one that is gone.
+  `test/unit/app/builder/nuxt-ui-table.spec.ts` fails until the committed table
+  is the installed package's, so a Nuxt UI upgrade or a theme change shows what
+  it brings as the table's diff, and it holds each element block to the table.
+  The button's `action` is the platform's own and no prop of `UButton`: see
+  "What a button does" below.
 - `image` (`app/blocks/image.block.ts`, `app/composables/useImageElement.ts`,
   `app/utils/builderImage.ts`): a platform element holding `image` and
   `mobileImage` (`builderField.ref('media', { onMissing: 'empty' })`), an
@@ -1333,8 +1335,8 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/ElementGroup.vue`, `app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Badge.vue`, `app/components/PageSection/Element/Separator.vue`, `app/components/PageSection/Element/Alert.vue`, `app/components/PageSection/Element/Avatar.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue` | Open-slot and element components |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry` (six element types) and its reachability as roots of every design |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
-| `grooveshop-storefront-ui-node-nuxt/scripts/builder/draft-element.ts`, `scripts/builder/elements.ts` | Drafting an element from a Nuxt UI component, and the allowlist |
-| `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/element-drift.spec.ts` | Fails when a Nuxt UI upgrade or a theme change moves a prop an element maps |
+| `grooveshop-storefront-ui-node-nuxt/scripts/builder/nuxt-ui/classify.ts`, `scripts/builder/nuxt-ui/read.ts`, `scripts/builder/nuxt-ui/table.ts` | What every Nuxt UI component and property is to the builder: the decisions, the reader of the installed package, and the table they make |
+| `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts` | Fails until the committed table is the installed package's, and holds the element blocks to it |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkPointers.ts` | `linkPointers`: the link settings of a schema, as `linkRefs` |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkSettings.ts` | `mapLinkSettings`: rewrite the link settings of a node |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/entityPaths.ts` | The routes of the records a link names |
