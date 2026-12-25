@@ -71,7 +71,7 @@ You can leave the page while the import runs. **Stop** ends it after the product
 
 A code your store does not have is a new product. Its row needs a name in your store's language, a price and a VAT rate you have. Without a `sku` it needs an `external_reference`, so that the same file finds it again.
 
-New products and new categories stay **hidden**, unless you turn on **Show new products in the store** when you upload the file.
+New products and new categories stay **hidden**, unless you turn on **Show new products in the store** when you upload the file. The button that applies the import then counts both, for example **Create 3 products · Change 12 products**.
 
 ### Categories, brands, attributes and tags
 
