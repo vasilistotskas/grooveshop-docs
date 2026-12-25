@@ -7,7 +7,7 @@ description: Ask Claude, ChatGPT or another AI app about your store's orders, sa
 
 You and your team can connect your own AI app (Claude, ChatGPT and others that support connectors) to your store. You then ask it questions in plain words: "which orders are still waiting to ship?", "how did sales go last month compared to the month before?", "which products are about to run out?".
 
-The app **looks**, and it can also **prepare work for you**. What customers do not see yet, such as a draft post or a product that is not on sale, it saves at once. What customers would see or be told about, it only **proposes**: nothing changes until a person approves it in the admin ([Changes the app proposes](#changes-the-app-proposes)). It never publishes a page or a post, never cancels or refunds an order and never deletes a page, a post, a product or an order.
+The app **looks**, and it can also **prepare work for you**. What customers do not see yet, such as a draft post, it saves at once. What customers would see or be told about, it only **proposes**: nothing changes until a person approves it in the admin ([Changes the app proposes](#changes-the-app-proposes)). It never publishes a page or a post, never cancels or refunds an order and never deletes a page, a post, a product or an order.
 
 It is **off until your store turns it on**, because what the app reads goes to the company behind it.
 
@@ -29,7 +29,7 @@ Each person sees and does only what their [role](/admin/getting-started/roles-an
 | Your pages, their drafts, the store's brand voice and the media library | yes | yes | yes |
 | Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
 | Write and edit blog posts | yes | yes | yes |
-| Add and edit products, categories and tags | yes | yes | yes |
+| Add and edit categories and tags | yes | yes | yes |
 | Approve or reject product reviews | yes | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
@@ -60,25 +60,20 @@ After an Undo, press **Show preview** again to see the restored draft. An app th
 
 ## What it can prepare for your store
 
-Ask in plain words, for example "add these five products, not on sale yet" or "approve the reviews that wait and have no personal details in them". The first column happens at once, because customers see none of it. The second waits for a person.
+Ask in plain words, for example "add a hidden category for gift boxes" or "approve the reviews that wait and have no personal details in them". The first column happens at once, because customers see none of it. The second waits for a person.
 
 | | At once | Waits for approval |
 |---|---|---|
 | **Categories** | Create a category, hidden, also under another one | Change its name, description, footer text or SEO texts; show it or hide it |
 | **Tags** | | Create a tag; change its label |
 | **Reviews** | | Approve or reject a review |
-| **Products** | Create a product that is not on sale, and change one that is not on sale | Change the texts, category or tags of a product on sale; change a price or the stock; put a product on sale or take it off |
 
 - **Only what the proposal names changes.** A text it does not mention stays exactly as it is.
 - **Showing or hiding a category.** Hiding one takes its subcategories off the store too, but not its products: they stay on sale and customers still find them. Showing one publishes its texts, so the proposal's page lists them all, with every link in them. If a text changes in the meantime, the approval is refused.
 - **Reviews.** The proposal's page shows the rating and the customer's words, so you decide after reading them. If the customer edits the review in the meantime, the approval is refused. Reject a review for what it contains, never because it is negative.
-- **Prices.** The app gives the price before VAT and the price the customer pays, and both are refused unless they match. Not every final price exists: with 24% VAT and no discount, no price before VAT makes exactly €10.00 (8.06 makes 9.99 and 8.07 makes 10.01). The product's own discount stays.
-- **Stock.** The app proposes how many units there are, not how many to add. If a sale happens before you approve, the approval is refused, so an old count never overwrites the sale. The product's stock history says **Stock set through an AI app** and who approved it.
-- **Putting a product on sale** publishes everything the app wrote on it, so the proposal's page lists its texts, price, VAT, stock, category, brand, tags, codes and photos. If any of them changes in the meantime, the approval is refused.
-- **Who is told.** Customers who saved the product or set an alert on it can be told of a lower price, or that it is back in stock, while it is on sale. The proposal's page says so.
 - **It never touches** the cost price, wholesale price lists or loyalty points, and it never deletes a category, a tag, a review, a product, a promotion or an order.
 
-A category, tag or product action needs the catalog turned on for your store, and a review action the product reviews.
+A category or tag action needs the catalog turned on for your store, and a review action the product reviews.
 
 ## Changes the app proposes
 
