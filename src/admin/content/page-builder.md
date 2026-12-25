@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the **Product** section of the [Product page](#the-product-page) can only be moved), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -144,6 +144,35 @@ To go back to the page as your store's design has it:
 
 The sections you added, their translations and the texts for search engines leave the draft. Visitors see no change until you publish, and undo brings everything back. The button is off when the page is already the standard one. Only the Owner and the Administrator see it.
 
+## The Product page
+
+The **Product page** holds what shows around every product. A change to it reaches all your products at once, so there is no separate page per product. It is in the page list at the top. One you have never saved is not listed while your store's catalogue is switched off.
+
+It starts with three sections, in the order your store's design has them:
+
+| Section | What it shows | What you can do |
+|---|---|---|
+| **Product** | The photographs, name, price, stock, options, quantity and buy button, your shopping promises, the description, the specifications, and the manufacturer and safety details. | Move it. It has a lock: it can't be hidden, copied or removed. |
+| **The product's reviews** | The average rating, the reviews and the button to write one. | Move, hide or remove it. |
+| **Related products** | Products suggested beside the one the customer is looking at. | Move, hide or remove it. |
+
+To add your own sections:
+
+1. Open **Content → Edit storefront** and choose **Product page** from the list at the top. The preview shows it on your newest product. Follow a link in the preview to another product to see it there.
+2. Add sections above or below **Product**, as on any page.
+3. Publish. Every product shows the change.
+
+To put something small next to the buy button, such as a **Badge** with “Gift wrapping available”, open **Product** in the outline and add it to **Extras**. It shows under your shopping promises. What each element takes is in [Add extra elements](#add-extra-elements-to-a-hero-or-call-to-action).
+
+- **The price, the stock, the buy button and the safety details always stay.** No change you save here can take them off a product.
+- **Without the reviews section**, the stars next to the product's name stay. The sentence about how you check reviews moves beside them, and search engines no longer get the product's rating from the page.
+- **Reviews and related products follow your store's settings.** While one of them is switched off in the store, its section shows nothing. Leave the section on the page and it shows again when you switch it back on.
+- **Each of the three goes on the page once**, and the last two can be added only here.
+- **In a store with its own design**, a sold-out product may show its replacements beside the price. Those stay when you remove **Related products**.
+- **A picture at the top of a section above Product** pushes the product down on every product page. Keep what you put there short.
+
+Until you publish a change, customers see the page as your store's design has it.
+
 ## Make a page of your own
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
@@ -170,7 +199,7 @@ Every page has its own **Page settings**: how it appears in search results and, 
 
 4. Publish. Like any other change, the settings reach visitors only when the page is published.
 
-The **Blog post** and **Inside a blog post** pages, which add sections to every post, have no page settings of their own: each post keeps its own title and description.
+The **Product page**, **Blog post** and **Inside a blog post** pages, which show on every product or post, have no title and description of their own: each product and post keeps its own. A hero there shows its heading, but the page's main heading stays the name of the product or the post.
 
 Each field is written per language. Switch the editor to another language of your store to write that language's text. A field you leave empty there uses the Greek text, which the field shows greyed out. Greek is the language every page is written in first, whatever your store's main language.
 
@@ -360,7 +389,7 @@ The **Search** section holds its **Search field** as a part, and the **Questions
 
 ## Add extra elements to a hero or Call to action
 
-**Hero with picture and search** and **Call to action** have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
+**Hero with picture and search**, **Call to action** and **Product** on the [Product page](#the-product-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
 
 What each element takes:
 
@@ -557,7 +586,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 - **Stock can take a little while to show.** A change to a product's name, price or category reaches your pages within moments, and so does a product selling out or coming back in stock. A sale, a cancellation or a return that only lowers or raises the stock count, and leaves the product in stock, does not refresh a page straight away, so a card can show an old "Only 3 left" for a while. The checkout always checks the real stock.
 - **A section for a feature you have switched off stays hidden on your store.** It remains on your page until you switch the feature on again, when it appears once more, and you can keep editing and publishing the rest of the page. When you select it in the editor, a note explains that its feature is off. The Owner and the Administrator can **Remove** it from there, or use the button that turns the feature on in the store settings.
 - **A link to a section of the store that is switched off is not shown.** With the blog switched off, a button linking to the blog (or to one of its articles) disappears from your sections instead of leading to a page that does not exist. In a section that has its own "see all" button (the product, post and offer lists), the button goes back to that automatic destination instead. The same goes for the product catalogue, offers, gift cards, loyalty and the other features. The link comes back when the feature does. A link to another site is never removed this way.
-- **A link goes to a page with an address.** When you pick a page for a link, the **Blog post** and **Inside a blog post** pages are not offered: their sections show on every article, and they have no address of their own.
+- **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product or article, and have no address of their own.
 - **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only a **Link** you set on its **See all button** sends it somewhere else.
 - **Plain text pages are separate.** The terms, the privacy and cookie policies, the return policy, the FAQ and shipping information are written in [Pages](/admin/content/pages), not here.
 - **Words on buttons and labels are separate too.** They are changed in [Storefront texts](/admin/content/storefront-texts).

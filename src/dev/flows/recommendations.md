@@ -234,7 +234,8 @@ exists for this store", the plan rank is "how smart it is allowed to be".
 
 On the storefront a strip is gated where it is mounted, not in route
 middleware, on the one `productSuggestions` store feature Django folds from
-both tiers: `app/components/Storefront/ProductDetail.vue`,
+both tiers: `app/components/PageSection/ProductSuggestions.vue` (the product
+page's section, [a page's working part](/flows/page-builder#_10-a-page-s-working-part)),
 `app/components/Storefront/Cart.vue` and `app/components/Cart/Drawer.vue`
 each read `useStoreFeature('productSuggestions')`.
 
