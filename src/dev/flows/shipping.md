@@ -377,7 +377,7 @@ yet:
 
 1. The country is `initial_country_code()`, the one checkout preselects.
 2. `PromotionEngine.evaluate_single_unit(product)` runs the cart's own
-   classification, stacking and clamp over a one-line cart priced at
+   classification and split over lines for a one-line cart priced at
    `final_price`, with the live automatic promotions only (no code; a
    `first_order_only` promotion is left out, as for any anonymous cart).
 3. The order value is `threshold_value` of that price

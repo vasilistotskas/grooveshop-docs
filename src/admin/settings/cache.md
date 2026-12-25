@@ -24,7 +24,7 @@ The **Cache Management** page shows one card for each area of the storefront, in
 | **Shipping options** | shipping prices, providers, the lists of lockers and ACS stations. |
 | **Regions & Countries** | the country and region lists of the checkout address. |
 | **Loyalty** | loyalty tiers and rules as the customer sees them. |
-| **Promotions** | promotions, the offers page and the offer badge on products. |
+| **Promotions** | promotions, the offers page, and the offers and prices shown on products. |
 | **Product recommendations** | the recommended products the storefront shows. |
 | **Blog** | blog posts, categories, tags and authors. |
 | **Content pages** | content pages (policies, FAQ, information pages) and the pages that show or link them. |

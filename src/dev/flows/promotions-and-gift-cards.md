@@ -1,6 +1,6 @@
 ---
 title: Promotions & gift cards
-description: "Coupon and automatic promotion rules, stacking, the on-offer badge and search filter, the gift-card ledger, refund-to-card, the two-tier gates, and the manual cache purge the offers page needs."
+description: "Coupon and automatic promotion rules, which one a cart line gets, the on-offer flag and search filter, the gift-card ledger, refund-to-card, the two-tier gates, and the manual cache purge the offers page needs."
 ---
 
 # Promotions and gift cards
@@ -26,10 +26,9 @@ flowchart TD
   Gate -- "no" --> Empty["empty result"]
   Gate -- "yes" --> Cand["collect_candidates: automatic + attached codes"]
   Cand --> Elig["check_eligibility per candidate"]
-  Elig --> Amt["benefit amount / BXGY / gift / free shipping"]
-  Amt --> Stack["resolve_stacking"]
-  Stack --> Clamp["clamp to items total"]
-  Clamp --> Result["CartDiscountResult"]
+  Elig --> Amt["claim per line / BXGY / gift / free shipping"]
+  Amt --> Settle["settle: who holds each line"]
+  Settle --> Result["CartDiscountResult"]
 
   Result --> Preview["cart read + checkout quote"]
   Result --> Create["order create with lock"]
@@ -115,15 +114,15 @@ gateway reports them as `discount_code_invalid`
 
 **A code is accepted only when it changes the outcome.** Every way a code
 could be attached for nothing is a refusal, decided once in
-`PromotionEngine.classify` (`src/promotion/engine/evaluation.py`, and the clamp step of `evaluate`) and mirrored
-by the picker:
+`PromotionEngine.classify` (`src/promotion/engine/evaluation.py`) and in `settle`
+(`src/promotion/engine/stacking.py`), and mirrored by the picker:
 
 | Situation | Reason |
 |---|---|
 | Nothing in the cart is in the code's scope (after exclusions), checked by `check_eligibility` before any minimum | `not_applicable` |
 | A buy-X-get-Y short of its group, or a reward-pool offer whose reward is not in the cart (`bxgy_shortfall`) | `minimum_not_met` |
 | Worth nothing for any other reason, e.g. a reward-pool offer whose rewards cannot be bought (`worthless_code_reason`) | `not_applicable` |
-| A monetary code the clamp leaves with 0, because earlier promotions already took the items total | `combination_disallowed` |
+| A monetary code that holds no line, or that the cart is no cheaper with | `combination_disallowed` |
 | A free-shipping code on a cart an automatic promotion already ships free | `combination_disallowed` |
 | A gift code whose gift is inactive or out of stock | `gift_unavailable` |
 
@@ -142,28 +141,39 @@ was removed after applying, so it discounted nothing) and
 must not hold the paid goods hostage, the rule `_inject_promotion_gifts`
 follows too).
 
-### Stacking and priority
+### Which promotion a line gets
 
-`resolve_stacking` (`src/promotion/engine/stacking.py`) is short and total:
+Promotions compete for each **line** of the cart, not for the whole cart. The rule
+and its cases are in `grooveshop-django-api/docs/promotions.md`; the tests read the
+amounts from that table.
 
-- Stackable promotions combine, ordered by `priority` then primary key
-  (lower priority applies first).
-- Non-stackable promotions apply **alone**.
-- The best single non-stackable competes against the **sum** of the
-  stackables, and whichever discounts more wins.
-- Every loser that came from a code is reported as
-  `combination_disallowed`.
+- A line is held by one promotion that does not combine (`stackable` off), or by
+  all the combining ones that cover it together, whichever way the shopper pays
+  least. "20% off A" and "50% off B" are both given.
+- `claim_for` (`src/promotion/engine/benefits.py`) says what a promotion would take
+  off each line (`LineClaim`). A percentage is worked out for one unit and rounded to
+  the cent, so a line costs its quantity times the price on the page.
+- `settle_lines` (`src/promotion/engine/lines.py`, pure) decides who holds each line.
+  No line gets less than its best line-level discount: a percentage without a
+  ceiling, a buy-X-get-Y, or the combining percentages together.
+- A fixed amount, or a promotion whose `max_discount_amount` the cart reaches, is
+  given **once** and split over the lines it holds. One off the whole order never
+  stands beside another order-wide discount that one of the two does not combine
+  with.
+- Of two worth the same, one that does not combine comes before the combining ones,
+  one without a code before a code, then the lower `priority`, then the older.
+- A condition counts lines whoever holds them: `min_subtotal` over the whole cart,
+  `min_quantity` over the eligible units only (`src/promotion/engine/eligibility.py`).
+- `settle` (`src/promotion/engine/stacking.py`) settles the cart with and without
+  its code, and uses the code only when the cart costs less with it. A code that is
+  not used is `combination_disallowed`, which does not block the order.
 
-Free shipping never takes part: it has no amount to conflict over, so
-`stackable` is ignored and it always combines (a free-shipping *code* is
-refused when an automatic promotion already waives shipping, see above).
-Free gifts are likewise non-monetary. A gift is an entitlement only while
-the lowest-pk active gift product has the stock to hand over
+Free shipping and a free gift hold no line, so they are given beside whatever wins
+and `stackable` is ignored for them (a free-shipping *code* is
+refused when an automatic promotion already waives shipping, see above). A gift is an
+entitlement only while the lowest-pk active gift product has the stock to hand over
 (`gift_entitlement`); a sold-out gift pauses the offer silently, and only
 "no active gift at all" is logged, as a misconfiguration.
-
-After stacking, the chosen entries are clamped so the running discount never
-exceeds the items total; a code the clamp leaves with 0 is refused.
 
 ### Recording
 
@@ -206,9 +216,9 @@ An **automatic** promotion short of exactly one minimum is reported as a
 **A teaser is a promise, so the engine checks it.** `_teaser_holds` rebuilds
 the cart as it would be after following the teaser (`items_after_teaser`:
 units onto the cheapest counted line, or one unit of the cheapest reward)
-and runs the full classification, stacking and clamp over it. Only a teaser
-whose promotion is then granted is shown. That removed "-5% from 3 items" on
-two cables, where the third cable unlocks a non-stackable "2+1" that wins
+and runs the full classification and split over its lines. Only a teaser
+whose promotion then holds a line is shown. That removed "-5% from 3 items" on
+two cables, where the third cable unlocks a "2+1" worth more
 (demo store, 2026-10-10), and it also hides a gift teaser while the gift is
 sold out and a reward-pool teaser that is short on both sides.
 
@@ -369,6 +379,11 @@ so they do not suppress a `REWARD` claim. `FREE_GIFT` mirrors
 to hand over), so a promotion with two gifts never promises the one nobody
 would receive, and a sold-out gift is not advertised.
 
+An offer the product's price already holds (`PromotionEngine.single_unit_promotions`)
+is left out, so "-10%" beside a price that has it is not read as a second
+discount; `/offers` still lists it. Until the price record follows a promotion that
+just started, the offer stays in the list.
+
 Rows sort most-specific-first (`PRODUCT`, `REWARD`, `CATEGORY`, `ORDER`) and
 are capped at `MAX_PRODUCT_OFFERS`. The panel is
 `app/components/Product/Offers.vue`; it renders the specific relations open
@@ -397,15 +412,14 @@ as it stands:
 | `applied` | It is the code already on the cart |
 
 The verdicts come from the same helpers `classify` uses (`bxgy_shortfall`,
-`worthless_code_reason`, `gift_entitlement`), and `_stacked_total` counts
-a code the clamp leaves with 0 as a loser, so every refusal in the table
-above reads the same here as at `apply`.
+`worthless_code_reason`, `gift_entitlement`), and `settle_codes` weighs each
+code against the cart without one, worked out once, so every refusal in the
+table above reads the same here as at `apply`.
 
 Two subtleties, both load-bearing:
 
-- **`apply` raises on `COMBINATION_DISALLOWED` too.** A non-stackable coupon
-  that loses the stacking comparison to the automatic offers is rejected by
-  `resolve_stacking`, and `CouponService.apply` raises on *any* rejection —
+- **`apply` raises on `COMBINATION_DISALLOWED` too.** A coupon the cart is no
+  cheaper with is refused by `settle`, and `CouponService.apply` raises on *any* rejection —
   so such a row must be `eligible: false`, not an enabled button that
   answers 400. (`blocking_rejections` excludes the same reason, but that is
   about aborting order creation, not about accepting a code.)
@@ -413,7 +427,7 @@ Two subtleties, both load-bearing:
   the cart's current total, because applying a coupon *replaces* the
   attached one (one coupon per cart in v1).
 
-Cost: ONE `collect_candidates` pass, then the pure stacking/clamp maths
+Cost: ONE `collect_candidates` pass, then the pure split over the lines
 re-run per candidate — not an `evaluate()` per code, which would have made
 the checkout page pay ~15 queries for every code the store publishes.
 `tests/unit/promotion/test_coupon_picker.py` pins both the apply-parity
@@ -436,7 +450,7 @@ storefront routes (`/gift-cards`, `/gift-cards/success`, `/feedback`) carry
 `robots: false` and never reach a sitemap at all; removing that noindex from
 one of them means adding it to this table.
 
-### The on-offer flag: catalogue badge and search filter
+### The on-offer flag: API field and search filter
 
 The three surfaces above describe promotions. The catalogue asks a different,
 per-product question: **is this product on offer right now?** One SQL
@@ -470,8 +484,8 @@ builds on, because only some promotions put a price offer on a product:
   setting). With promotions off, the cart grants nothing, so nothing is
   advertised.
 
-Every surface reads this one expression, so the filter a shopper clicks and the
-badge a card shows cannot disagree:
+Every API surface reads this one expression, so a filter and an answer cannot
+disagree:
 
 - **Product list and detail.** `offerKind` comes from the
   `ProductQuerySet.with_offer_kind()` annotation
@@ -491,12 +505,14 @@ badge a card shows cannot disagree:
   endpoint through `app/components/Products/List.vue` →
   `server/api/products/search.get.ts`. The mega-menu's **On offer** button
   links to `/offers`, not to this filter.
-- **Badge.** `app/components/Product/Card.vue` shows "−N%" for `MARKDOWN` and
-  the translated "Offer" for `PROMOTION`. Sold out still takes precedence. A
-  promotion has no single percentage to name, so it shows a word.
-  `app/components/Search/Modal.vue` and `app/components/Product/Images.vue`
-  (the product page gallery) apply the same rule, so a product badged in a
-  listing is never bare on its own page.
+- **Badge.** `app/components/Product/Card.vue` shows "−N%" for an announced
+  reduction only (`announcedDiscountPercent`, through
+  `app/composables/useShopperPrice.ts`), an order-wide one included. It does not
+  read `offerKind`. Sold out takes precedence.
+- **Discounted products.** The `discounted` order of a product section asks for
+  `minAnnouncedDiscountPercent=1` and `onOffer=true`
+  (`server/utils/builderData/queries.ts`), so an order-wide percentage does not fill
+  it with the whole catalogue.
 
 #### Keeping the index in step
 
@@ -519,6 +535,12 @@ What each signal records:
   and its products are resolved later.
 - A change that destroys the old scope (delete, `pre_remove`, `pre_clear`)
   records the **product ids** at once, while those rows still exist.
+- A promotion on the whole order that is deleted, or moved to products or
+  categories, marks the **whole catalogue**: its old scope was every product.
+
+When a mark is the whole catalogue, or a promotion on the whole order
+(`src/promotion/offers.py: any_order_wide`), the task re-records every product's price
+in batches and reindexes the ones that moved (`refresh_catalogue`).
 
 **The window sweep** is the beat entry `reindex-offer-window-changes`
 (`src/settings/schedule.py`, every 5 minutes). It runs
@@ -577,12 +599,14 @@ What is recorded:
 
 What counts as a reduction:
 - a product markdown (`discount_percent > 0`), or
-- an automatic promotion scoped to products or categories, a percentage or fixed
-  amount, with no minimum quantity or subtotal, no first-order rule and no
+- an automatic percentage off products, categories or the whole order, without a
+  ceiling, with no minimum quantity or subtotal, no first-order rule and no
   per-customer limit (`price_reducing_promotions`).
 
 Conditional promotions, buy-X-get-Y, gifts, free shipping and code promotions are
-deals on a basket, not a price the product is offered at, and record nothing. The
+deals on a basket, not a price the product is offered at, and record nothing. So do a
+fixed amount and a percentage with a ceiling: an order gets them once, so a second
+piece would cost more than the page says. The
 unit discount is computed by the cart's own rules over a one-line cart
 (`PromotionEngine.single_unit_discount`), so a listing and the cart agree to the
 cent.
@@ -698,9 +722,23 @@ code may be mailed: never a card that is blocked, expired or empty, that has no
 recipient, or whose payment is in an open dispute. The delivery task, the daily
 sweep, the admin's resend and the expiry reminder all go through it.
 `due_for_delivery` is a mailable card not sent yet whose `deliver_at` has come,
-or that was bought without one. A card staff issued without a date is never due:
-they send it with the resend. A delivery that sent nothing (gift cards were off,
+or that was bought without one, and whose address has not refused it
+`MAX_DELIVERY_REFUSALS` (3) times in a row. A card staff issued without a date is
+never due: they send it with the resend. A delivery that sent nothing (gift cards were off,
 the mail failed, the task was lost) is made again by the daily sweep.
+
+**An address that refuses the mail** is counted in `src/giftcard/delivery.py`, once
+per attempt: an SMTP refusal, a request Resend does not accept (422), a permanent bounce or an address on the provider's
+list that Resend reports after it took the mail (`EmailType.on_refusal`, which also
+clears `delivered_at`), or the store's own suppression list. The attempt is
+`GiftCard.delivery_ref`, the uuid of its `EmailLog` row. At the third in a row, or
+at the first for a card no sweep sends, staff get `team.giftcard_not_delivered`. A
+corrected address or the resend starts the count again. Gift cards that are off
+and a mail server that is down are not counted. A mail the provider took and could
+not send (`email.failed`) is no refusal: the sweep goes on sending the card, and
+staff are told once after three in a row (`GiftCard.delivery_failures`). A card no
+sweep sends (`is_swept`, `src/giftcard/delivery.py`) is reported at the first failure
+and not tried again.
 
 A delivery date is at least one day before the card expires
 (`GiftCardService.validate_delivery_date`), since the sweep is daily and an
@@ -750,9 +788,9 @@ holds them now. The card is the whole purchase, so refunds add up on
 which reports each refund once and lists none) and the payment is reversed
 only once they reach the price; a part refund leaves the buyer the value
 still owned. A lost dispute reverses it at once
-(`GiftCardService.lose_dispute`), and a Viva Refund Claimed type (the
+(`lose_dispute`, `src/giftcard/disputes.py`), and a Viva Refund Claimed type (the
 cardholder's bank taking the money back) counts as one, whatever amount it
-names; an open dispute voids nothing. Reversing voids every card of the
+names; an open dispute voids nothing and puts the cards on hold (below). Reversing voids every card of the
 purchase, spent or not. What was already spent, or paid back by staff, is
 recorded as `unrecovered_amount` and mailed to the store. Each Viva refund
 counts once: its `VivaWebhookEvent` row, unique per transaction and event
@@ -785,6 +823,32 @@ store's schema whenever `GIFT_CARDS_ENABLED` or `Tenant.gift_cards_enabled`
 really changes, and `expire_cards` syncs first too, which opens a span for a
 store that was already off before spans were recorded. The cards due meanwhile
 then go out with the next delivery sweep.
+
+### A card on hold
+
+While the purchase's `dispute_status` is open its cards are on hold
+(`GiftCard.is_on_hold`, no flag of its own). The quote and order creation refuse
+the code with `gift_card_on_hold`, and `POST /api/v1/giftcard/check` answers
+`isRedeemable: false` with that `reason` and a `detail` to show. The hold is named
+only when it alone keeps the card from paying: a blocked, expired or empty card
+stays `gift_card_not_redeemable`. `GET /giftcard/mine` says `onHold`.
+
+A held card does not expire, and a win moves its expiry on by the time since
+`GiftCardPurchase.disputed_at`. Order creation locks the card before it reads the
+hold, and opening a dispute writes the hold before it locks the card, so an order
+under way is either refused or counted as spent. An order already placed stands.
+What was spent is in the dispute's email and on the purchase's admin page.
+
+Each dispute has a row of its own (`GiftCardDispute`), and
+`src/giftcard/disputes.py` is the only writer of the rows and of the purchase's
+`dispute_status`, which sums them up: lost once one is, else open while one is, else
+won. So a payment with two disputes holds its cards until none is open. When the
+provider's report never comes, staff close a dispute from the purchase
+(`close_by_staff`, `order.change_order`): the provider is asked first, and an outcome
+it contradicts is refused (`CONTRADICTS`). A later report still counts. The reason
+staff write (`GiftCardDispute.close_reason`) can name the buyer, so an erasure
+empties it. The table of cases is in
+`grooveshop-django-api/docs/order/withdrawal.md`, §7.6.
 
 ### Withdrawing from a purchase
 
@@ -860,17 +924,20 @@ whose plan enables it, and Django still gates the data.
 
 - **Preview and charge agree to the cent.** Every surface calls the same
   `evaluate`, and order create recomputes under a lock.
-- **Money is never created.** The discount is clamped to the items total;
+- **Money is never created.** No line is discounted below zero;
   a gift card's plan is clamped to the amount due and its balance.
 - **The gift-card ledger is append-only.** Never update or delete a
   transaction; write an `ADJUST`.
 - **One coupon per cart** in v1, enforced in `CouponService.apply`.
-- **The on-offer badge and the on-offer filter agree.** Both read
-  `offer_kind_expression`; never compute "on offer" anywhere else.
+- **The on-offer filter and `offerKind` agree.** Both read
+  `offer_kind_expression`; never compute "on offer" anywhere else. The badge on a
+  card shows the announced reduction, not this flag.
 - **A reduction is announced only with its prior price.** `priorPrice` and
   `announcedDiscountPercent` come from `ProductPriceSpell`; never compute a
   "was" price or a percentage from `price` or `discount_percent`.
-- **Free shipping always combines**; `stackable` does not apply to it.
+- **Free shipping and free gifts always combine**; `stackable` does not apply to them.
+- **A product page never shows less than a cart charges.** Only a discount every cart
+  gives on each unit moves the listed price (`price_reducing_promotions`).
 - **A cart tells one free-shipping distance**, `freeShippingProgress`,
   decided by the rules checkout charges with. A storefront never computes
   one from a threshold, and never shows a free-shipping teaser beside it.
@@ -929,8 +996,8 @@ whose plan enables it, and Django still gates the data.
   only, and no other card is touched.
 - **A coupon silently does nothing.** Check `is_active` on both the code and
   the promotion, `is_live` (the schedule window), the assignment fields for a
-  personal coupon, and then stacking — a code that lost to a better automatic
-  promotion is reported as `combination_disallowed` and is deliberately
+  personal coupon, and then the other promotions: a code the cart is no cheaper
+  with is reported as `combination_disallowed` and is deliberately
   non-blocking.
 - **409 `total_changed` at order create.** Something repriced between the
   quote and the order: a promotion's window closed, a usage limit filled, a
@@ -969,11 +1036,13 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/models/redemption.py` | `PromotionRedemption`, the usage ledger |
 | `grooveshop-django-api/src/promotion/enum.py` | Trigger, benefit, scope, rejection vocabulary |
 | `grooveshop-django-api/src/promotion/managers/promotion.py` | `publicly_listable`, `publishable_code_q` — the ONE advertisability rule |
-| `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine`: `evaluate`, `classify`, `single_unit_discount`, `is_enabled` |
+| `grooveshop-django-api/src/promotion/engine/evaluation.py` | `PromotionEngine`: `evaluate`, `classify`, `single_unit_promotions`, `single_unit_discount`, `is_enabled` |
 | `grooveshop-django-api/src/promotion/engine/eligibility.py` | `collect_candidates`, `check_eligibility` |
-| `grooveshop-django-api/src/promotion/engine/benefits.py` | `benefit_amount`, `gift_entitlement`, `gift_pairs` |
-| `grooveshop-django-api/src/promotion/engine/stacking.py` | `resolve_stacking`, `clamp` |
-| `grooveshop-django-api/src/promotion/engine/bxgy.py` | `bxgy_amount`, `bxgy_discounted_units` |
+| `grooveshop-django-api/src/promotion/engine/benefits.py` | `claim_for`, `gift_entitlement`, `gift_pairs` |
+| `grooveshop-django-api/src/promotion/engine/stacking.py` | `settle`, `settle_codes`: the promotions that hold a line, and the codes refused |
+| `grooveshop-django-api/src/promotion/engine/lines.py` | `LineClaim`, `settle_lines` |
+| `grooveshop-django-api/docs/promotions.md` | The rule, and the table of cases the tests read |
+| `grooveshop-django-api/src/promotion/engine/bxgy.py` | `bxgy_wants`, `bxgy_discounted_units` |
 | `grooveshop-django-api/src/promotion/engine/scope.py` | `matching_items`, category scope expansion |
 | `grooveshop-django-api/src/promotion/engine/teasers.py` | `teaser_cost`, `items_after_teaser`, `minimum_near_miss`, `bxgy_shortfall`, `worthless_code_reason` |
 | `grooveshop-django-api/src/promotion/engine/redemptions.py` | `record_redemptions` |
@@ -981,7 +1050,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/coupons.py` | `CouponService`, `CouponError` |
 | `grooveshop-django-api/src/promotion/product_offers.py` | `ProductPromotionService` |
 | `grooveshop-django-api/src/promotion/coupon_picker.py` | `CouponPickerService` |
-| `grooveshop-django-api/src/promotion/offers.py` | `offer_kind_expression`, `live_offer_promotions`, `price_reducing_promotions`, `scope_product_ids` — the ONE on-offer rule |
+| `grooveshop-django-api/src/promotion/offers.py` | `offer_kind_expression`, `live_offer_promotions`, `price_reducing_promotions`, `any_order_wide`, `scope_product_ids` — the ONE on-offer rule |
 | `grooveshop-django-api/src/promotion/offer_sync.py` | Coalesced refresh queue (price records, then `on_offer` reindex) and the window sweep |
 | `grooveshop-django-api/src/promotion/signals.py` | Promotion, scope and usage-limit changes that queue the reindex |
 | `grooveshop-django-api/src/promotion/tasks.py` | `reindex_offer_products_task`, `reindex_offer_window_changes_task` |
@@ -1006,7 +1075,9 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | `getOfferNearMisses`: the teasers less the free-shipping ones |
 | `grooveshop-django-api/src/giftcard/models.py` | `GiftCard`, `GiftCardTransaction`, `GiftCardPurchase` (`refunded_amount`, `unrecovered_amount`), `GiftCardWithdrawal`, `GiftCardPause` |
 | `grooveshop-django-api/src/giftcard/managers.py` | `GiftCardQuerySet`: `mailable`, `due_for_delivery` |
-| `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, `lose_dispute`, expiry, `sync_pause` |
+| `grooveshop-django-api/src/giftcard/delivery.py` | An address that refuses a card's email: the attempts, the count, the staff email |
+| `grooveshop-django-api/src/giftcard/disputes.py` | A purchase's disputes, the hold they put on its cards, and closing one by hand |
+| `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, expiry, `sync_pause` |
 | `grooveshop-django-api/src/giftcard/withdrawals.py` | `GiftCardWithdrawalService` and `owed_amount`: withdrawing from a purchase |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
@@ -1022,7 +1093,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/composables/usePromotionOffer.ts` | Headline, conditions, expiry, rejection copy — shared by all three surfaces |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Product/Offers.vue` | The product page's offer panel |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/CouponPicker.vue` | The checkout coupon picker |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Product/Card.vue` | The `offerKind` badge |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Product/Card.vue` | The photograph's badge: sold out, announced reduction, new |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Products/Filters/Availability.vue` | The **On offer** filter |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/promotions-enabled.ts` | Two-tier route gate |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/gift-cards-enabled.ts` | Two-tier route gate |

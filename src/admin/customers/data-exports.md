@@ -53,7 +53,7 @@ One file (JSON format) with only the customer's own data:
 - product reviews
 - blog comments and liked blog posts
 - notifications they received
-- newsletter subscriptions
+- newsletter subscriptions, and the newsletter campaigns meant for them: the subject, whether each was sent, and the choices they were picked by
 - product alerts (back in stock, price drop)
 - messages they sent through the contact form from their confirmed email
 - loyalty points and their history, their invitation code and what inviting friends earned them

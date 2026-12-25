@@ -143,6 +143,15 @@ A section or block is a default-exported `defineBlock({...})` in
     `text` (`app/blocks/features_grid.block.ts`). Its `limits.maxBlocks` rose
     from 12 to 14 because the two static parts count among its blocks alongside
     the twelve `feature_item` cards.
+  - A `feature_item` (`app/blocks/feature_item.block.ts`) is a card: it takes an
+    `image`, a link (`to`) and up to six elements as its own children
+    (`itemList: 'elements'`; no `image` element), because the card is the second of
+    a document's three levels and could not hold an `element_group`. A linked card
+    is one link in its title laid over the card
+    (`app/components/PageSection/CardTitle.vue`); its controls stand above that link
+    (`app/components/PageSection/CardElements.vue`). `layout: 'uneven'` on the grid
+    packs the cards in `UPageColumns`, and `framed` does not apply. All of it is
+    optional, so no version moved.
   - `app/components/PageSection/CtaBanner.vue`,
     `app/components/PageSection/FeaturesGrid.vue` and
     `app/components/PageSection/LoyaltyHero.vue` read each part through
@@ -229,8 +238,10 @@ A section or block is a default-exported `defineBlock({...})` in
   into the `image` part (`image@1`), and `ctaText` and `ctaLink` (with
   `ctaText`'s translations) moved into `primaryButton` (`button@1`), matched by
   `media_text` step 4 in Django's `src/builder/block_upgrades.py`.
-  `limits.maxBlocks` is 12 (ten `bullet` and `spec_card` children plus the two
-  static parts). Its `editor.partSettings.image` restricts the `image` slot to
+  `limits.maxBlocks` is 14 (twelve `bullet`, `spec_card` and `button` children plus
+  the two static parts). The optional settings `imageBelow` (the picture under the
+  text) and `imageFit: 'whole'` (all of the picture, uncropped), the further buttons
+  (`buttons`) and a bullet's own `title` and `icon` moved no version. Its `editor.partSettings.image` restricts the `image` slot to
   `['image', 'decorative']`, since neither look draws a phone picture or a
   picture link. `app/components/PageSection/MediaText.vue` reads the parts
   through `useImageElement` and `useButtonElement` and marks them with
@@ -263,7 +274,8 @@ sections and child blocks:
   `test/unit/app/builder/element-drift.spec.ts` fails when a Nuxt UI upgrade
   or a theme change moves a prop an element maps, so the element gets a
   reviewed version and upgrade step instead of pages that no longer render as
-  saved.
+  saved. Its `action` is the platform's own and no prop of `UButton`
+  (`own` in the allowlist): see "What a button does" below.
 - `image` (`app/blocks/image.block.ts`, `app/composables/useImageElement.ts`,
   `app/utils/builderImage.ts`): a platform element holding `image` and
   `mobileImage` (`builderField.ref('media', { onMissing: 'empty' })`), an
@@ -315,6 +327,45 @@ sections and child blocks:
   design that draws them (in `hero_showcase` under the buttons, in `cta_banner`
   under the copy, in the magazine look's box too); a section whose only
   content is its slot is a band.
+
+**What a button does.** A button holds a link (`to`) or an `action`
+(`builderField.action`, `shared/builder/fields.ts`), never both; the schema and
+the catalogue both say so, so Django refuses a save that breaks it.
+
+| `action.kind` | Its one target | Store features it needs | Component that runs it |
+|---|---|---|---|
+| `addToCart` | `product` | `cart`, `catalogue` | `PageSection/Action/AddToCart.vue` |
+| `addToFavourites` | `product` | `favourites`, `catalogue` | `PageSection/Action/AddToFavourites.vue` |
+| `copyCode` | `promotion` | `promotions` | `PageSection/Action/CopyCode.vue` |
+
+- The kinds are a closed list (`BUILDER_ACTION_TARGETS`,
+  `BUILDER_ACTION_FEATURES`, `shared/constants/builder.ts`). A new kind needs no
+  new version of the block, since no saved button changes.
+  `test/fixtures/builder/action-cases.json` pins what is valid, in the storefront
+  and in Django.
+- Every section draws its button with `PageSection/Button`
+  (`app/components/PageSection/Button.vue`), the only place that binds one to
+  `UButton` (`test/unit/source-rules/section-buttons-are-bound-once.spec.ts`).
+  The action's component draws nothing: it gives the label, the click and the
+  state, and loads only on a page that has one.
+- Add to cart is `useProductAddToCart`
+  (`app/composables/useProductAddToCart.ts`), shared with every buy button. Add
+  to favourites is the heart's `useProductFavouriteToggle`; a guest gets the
+  design's own `sign_in` part (`app/utils/variantRegistry.ts`).
+- With nothing to act on (a product or an offer that is gone, an offer with no
+  public code) `useButtonElement` returns nothing: the button is not drawn, the
+  section stays, and the section's own default link does not take its place
+  (`readyButtonAction`, `app/utils/buttonAction.ts`).
+- With a feature off, the resolver takes the target out before it reads
+  (`withoutDisabledActions`, `shared/builder/actions.ts`), so Django is asked
+  nothing.
+- An offer is stored by its id, never by its code. The reference kind is
+  `promotion`: Django publishes a page only while the offer is live and has a code
+  any shopper may be told (`PromotionQuerySet.with_public_code`,
+  `grooveshop-django-api/src/promotion/managers/promotion.py`). The page reads
+  the code from the public offers list. `src/builder/data_purge.py` purges the
+  pages that name an offer when the offer or its codes change, and when it starts,
+  ends or reaches its usage limit.
 
 **Drawing an element.** `PageSection/Element`
 (`app/components/PageSection/Element.vue`) takes `type`, the `part` as
@@ -988,13 +1039,15 @@ from `selectedImageId` (`selectedIndex`) and does the same.
 
 ### 10. A page's working part
 
-The contact form, the feedback form, the withdrawal and the product itself are
+The contact form, the feedback form, the withdrawal, the product itself, the
+list of products, the search results, and the blog's lists, author and article are
 sections of their pages, each its page's **anchor**: a stored page holds it exactly once, at the
 top level and shown. It can be moved among the page's sections and nothing else.
 
 **Declared once in the storefront.** `STATIC_LAYOUT_ROUTES`
 (`shared/utils/staticLayoutRoutes.ts`) names the anchor of `contact`,
-`feedback`, `withdrawal` and `product`; the block says the same with `anchorOf`
+`feedback`, `withdrawal`, `product`, `products`, `products-category`, `search`,
+`blog`, `blog-category`, `blog-categories`, `blog-author` and `blog-post`; the block says the same with `anchorOf`
 (`app/blocks/contact_form.block.ts` and its twins). The catalogue publishes
 `anchorOf` per block and `templateDefaults`: the document of each such page as a
 store that saved none has it (`standardPageDocument`,
@@ -1005,8 +1058,11 @@ sections `standardPageTypes` names, in the order of the store's design.
 `Storefront/TemplatePage.vue`, in the design's `page_frame`.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
 sections through `withPageAnchor`: the first anchor the store placed stays in
-its place, a second is dropped, and with none it goes at the end, or first on the
-product page (`anchorOpensPage`). That covers a
+its place, a second is dropped, and with none it goes at the end, or first on a page marked
+`anchorFirst` in `STATIC_LAYOUT_ROUTES` (the product and the blog post;
+`anchorOpensPage`). The catalogue lists those pages as `templatesAnchorFirst`, which
+Django's `with_anchor` (`src/builder/anchors.py`) reads, so the page a store sees and
+the document Django stores agree. That covers a
 page the store never built or saved before it had an anchor, and sections that
 could not be read. A design draws the anchor with its own component where it
 has one (`contact_form@webside` in `app/utils/componentRegistry.ts`), else with
@@ -1054,10 +1110,65 @@ builder route holds one answer per store and language for all of them.
 - Each design's `product_main` file also exports the page body and the other
   sections, so a product page stays one lazy file.
 
-**One `h1` on a record's page.** A product's name or an article's title is the
-page's `h1` wherever the store's sections stand: the page calls
+**The pages that list products.** `products` and `products-category` share the
+anchor `product_listing`; `search` has `search_results`. The page loads and the
+anchor draws: the texts come from `useListingPage()`
+(`app/composables/useListingPage.ts`), the category from `useListingScope()`, the
+search from `useSearchPage()` (`app/composables/useSearchPage.ts`).
+
+| Template | Address | `h1` | Search-engine copy | Rendered pages purged |
+|---|---|---|---|---|
+| `products` | `/products` | a hero above, else the list's title | the template's settings, else the design's texts | `/products` |
+| `products-category` | none (`record: 'category'`) | the category's name, always | the category's own | every category page (`RECORD_ROUTES`) |
+| `search` | `/search` | a hero above, else the search's title | none (`answersSearch`), `noindex` | never kept |
+
+- Each design keeps its page files (`app/components/Storefront/ProductsIndex.vue`,
+  `ProductsCategory.vue`, `SearchPage.vue` beside it, and webside's twins). They
+  draw through `app/components/Storefront/AnchoredPage.vue`: a page no store
+  saved is the trail and the anchor, with none of the script that draws sections;
+  a saved one is `app/components/Storefront/SavedPage.vue`, the product page's
+  too.
+- The sections are read beside the page's data and never with the category's id,
+  so one cached answer serves every category.
+- **Another page's anchor takes only itself away.** Only a broken document holds
+  one. It is drawn in an error boundary (`useIsPageAnchor`,
+  `app/composables/usePageAnchor.ts`) and fails there, because the page provides
+  nothing for it: it never lists the whole catalogue in place of a category.
+- `test/nuxt/components/Storefront/ListingTemplates.spec.ts` holds a page saved
+  unchanged to the markup of one never saved.
+
+**The blog's pages.** `blog` and `blog-category` share the anchor `blog_listing`;
+`blog-categories` has `blog_category_list`, `blog-author` has `blog_author` and
+`blog-post` has `article`.
+
+| Template | Address | `h1` | Search-engine copy | Rendered pages purged |
+|---|---|---|---|---|
+| `blog` | `/blog` | a hero above, else the list's title | the template's settings, else the design's texts | `/blog` |
+| `blog-category` | none (`record: 'blogCategory'`) | the category's name, always | the category's own | every category of the blog (`RECORD_ROUTES`) |
+| `blog-categories` | `/blog/categories` | a hero above, else the page's title | the template's settings, else the design's texts | `/blog/categories` |
+| `blog-author` | none (`record: 'blogAuthor'`) | the author's name, always | the author's own | every author |
+| `blog-post` | none (`record: 'blogPost'`) | the post's title, always | the post's own | every post |
+
+- **The first four draw their anchor themselves.** Each design keeps the page's
+  data, texts and markup in one file. `AnchoredPage.vue` hands its default slot
+  (`providePageDrawing`, `app/composables/usePageDrawing.ts`) to the section that
+  stands for the anchor on a saved page (`PageDrawing`, in
+  `app/components/Storefront/SavedPage.vue`). The slot is given the heading to draw
+  and whether a section stands above or below it.
+- **A post is different.** Its sections stand inside the article's own frame:
+  `useSectionsAroundAnchor` (`app/composables/usePageAnchor.ts`) cuts the page into
+  what is above and below the article, and `app/components/PageSection/Stack.vue`
+  draws each part.
+- `blog-post-middle` has no anchor: it stands inside the article's text. So the
+  editor lists it only once it is stored (`builderUnsavedPages`,
+  `app/utils/builderAnchor.ts`).
+
+**One `h1` on a page.** A product's, a category's or an author's name or an article's title is
+the page's `h1` wherever the store's sections stand: the page calls
 `provideRecordHeading`, and a hero there draws an `h2` (`useHeroHeading`, both in
-`app/composables/usePageSectionPlacement.ts`). A section below an anchor is
+`app/composables/usePageSectionPlacement.ts`). On any other page the first hero
+with a heading has the `h1` and the ones after it an `h2` (`headingSection`,
+`shared/pageSections.ts`). A section below an anchor is
 `below-content` (`app/utils/sectionPlacement.ts`), so a hero there does not fetch
 its picture ahead of the product's.
 
@@ -1079,6 +1190,26 @@ keep drawing with the anchor at the end.
 refuses to run without one of them) stores it in them, and `--dry-run` names
 each page that would gain it. It is run by hand, once the storefront release has proved itself. The editor's half is in
 [The editor, a page's anchor](/flows/page-builder-editor#_20-a-page-s-anchor).
+
+### 11. A page made from a ready design
+
+"New page" (`app/components/Builder/NewPage.vue`) starts empty or from a design in
+`app/builder/pages/<name>.json`, `{ document, i18n, notes }`, read by
+`builderPageDesigns` (`app/utils/builderPageDesigns.ts`) in the editor alone. A new
+design is a file and its name in both label files (`pageDesigns.<name>`).
+
+- `builderPageFromDesign` leaves out the sections whose store feature is off, which
+  Django would refuse, keeps the languages the store serves, and gives every node a
+  fresh id.
+- The page is made with one draft save (`createPage`,
+  `app/stores/builderEditor.ts`), as an empty one is. Django has no part of its own
+  in it.
+- `notes` names the texts that are notes to the merchant. `builderPageNotes` finds
+  the ones still on a page, by block, setting and words, and
+  `app/components/Builder/Publish.vue` lists them without stopping the publish. A
+  hidden node does not count.
+- `test/unit/server/utils/builderSeeds.spec.ts` holds each design to the real blocks
+  of every design of store.
 
 ## Invariants
 

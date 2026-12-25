@@ -1,6 +1,6 @@
 ---
 title: Reviews
-description: Approving and rejecting product reviews, what customers see, who may write a review and the related settings.
+description: Approving, rejecting and answering product reviews, what customers see, who may write a review and the related settings.
 ---
 
 # Reviews
@@ -46,8 +46,17 @@ An approved review gets a publication date, the one customers see. It shows on t
 - Or correct the **Comment** and save. Your own correction does not send it back for approval.
 - **Delete** erases it for good, and the customer can then write a new review of the same product.
 
-### Reply to a review
-Not possible here: reviews have no replies. Contact the customer by email or phone.
+### Answer a review
+1. Open an approved review and click **Answer** at the top right. A review waiting for approval has no such button: approve it first.
+2. Write the answer and choose its **Language**.
+3. Save. It shows under the review at once, with your store's name and the date. Your own name is never shown.
+
+- One answer per review, up to 1000 characters.
+- Everybody reads it. An answer with a link, an email address or a phone number is not saved. Leave out anything about the customer's order too: the store cannot check that for you.
+- To change it, click **Answer** again. Shoppers then see that it was edited. **Remove the answer** takes it off the store.
+- **History of the answer**, on the review's page, keeps each text for a year, with who wrote it and when. If the review is deleted, its history goes with it.
+
+**Is the customer told?** Only if they ticked the box for it in the review form, when they wrote the review or later: then they get one email and one notification in their account, for the first answer. Changes are not announced. You can switch the email off on <span class="sidebar-path">Settings → Emails</span>, **To customers**, **Answer to a review**.
 
 ### Choose who may write a review
 Open <span class="sidebar-path">Settings → Store Settings</span> and the **Storefront UI** category.
@@ -75,11 +84,11 @@ The delivery email already invites the customer to review what arrived. A few da
 
 ## Things to know
 
-- **When a customer changes their review**: if they change the rating or comment of an approved or rejected review, it goes back to **Waiting for approval**. It leaves the store until you approve it again.
+- **When a customer changes their review**: if they change the rating or comment of an approved or rejected review, it goes back to **Waiting for approval**. It leaves the store until you approve it again. Your answer is hidden with it and shows again when you approve the review: read both before you do.
 - **The email**: each time a review waits for approval, the store's contact and owner emails receive the message "Review waiting for approval", with a link to the review. It is on to start with and can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store). With it off, reviews still show on the Dashboard and in the sidebar.
 - **The average counts only approved reviews.** A product's stars are the average of the approved ratings.
 - **Rules for every review**: one review per customer per product, rated from half a star to 5 stars. These limits apply here too; only the status is yours to set freely.
-- When a customer's account is deleted, their reviews are erased too.
+- When a customer's account is deleted, their reviews are erased too, with your answers and their history.
 
 ## Related
 

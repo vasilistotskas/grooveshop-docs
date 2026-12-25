@@ -305,7 +305,9 @@ documents (`template:home`, `page:<slug>`, `group:header`, `theme`) whose pages
 the storefront maps to its own keys (either blog post template,
 `template:blog-post` or `template:blog-post-middle`, to every post page in
 every language; `template:product` to every product page, and the product lists
-under the same route with them), and sends from `builder_documents` at most
+under the same route with them; `template:products-category` to every category page
+in every language, and neither `/products` nor the product pages;
+`template:blog-category` and `template:blog-author` to every blog category or author page), and sends from `builder_documents` at most
 64 per call; a purge that names them must carry `host`. A `host` scopes the purge to one
 tenant's keys; omit it for a platform-wide purge. `tenantConfig` (default
 `false`) says the purge follows a change to the store's tenant config:

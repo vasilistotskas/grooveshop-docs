@@ -71,6 +71,28 @@ The correction is recorded as an **Adjust** movement with your name. Movements a
 
 The email is not sent, and a message says so, when the card is blocked, expired or empty, has no recipient email, or its payment is in dispute.
 
+### An address refuses the card's email
+
+When the recipient's address refuses the email, the card shows as not delivered and is sent again the next morning. After three refusals in a row the store stops trying and your team gets the email **Gift card not delivered**. Do one of the two:
+
+- Correct the **Recipient Email** on the card and save: it goes out the next morning. For a card you issued without a **Deliver At** date, also click **Resend delivery email**.
+- Click **Resend delivery email**: it goes out at once.
+
+A card you issued without a **Deliver At** date is not sent again by itself, so you are told at the first refusal.
+
+The email can also come when nothing is wrong with the address: your email provider accepted the card's email three times and could not send it, for example because the month's emails were used up. The store then goes on trying every morning. A card without a **Deliver At** date is not tried again, and you are told at the first failure.
+
+### Close a payment dispute that stayed open
+
+Your payment provider tells the store when a dispute ends, and the card is then released or voided by itself. If the dispute has ended and the purchase still shows it open, close it yourself. Whoever may refund an order can do it.
+
+1. Check the dispute in your Viva Wallet or Stripe account. If it is not over and you release the card, you can lose what is spent from it.
+2. Open the purchase in <span class="sidebar-path">Marketing → Gift Cards → Purchases</span> and click **Close the dispute**. The button is there only while a dispute is open.
+3. Choose the **Dispute**. Beside it you read what your payment provider says of it now.
+4. Under **How it ended** choose **In the store's favour: the card can be used again** or **Against the store: the card is voided for good**, and write a **Reason**. Only your team sees it.
+
+What your payment provider contradicts is refused: a win that it shows as lost, or a loss that it shows as won or has no record of. The **Payment disputes** tab of the purchase keeps every dispute, with who closed it and why. With two disputes at once, the card works again when none is open.
+
 ### What a buyer sees before paying
 
 Beside the pay button the purchase page links your terms of use and privacy policy, and says how long the buyer can withdraw, that the card is blocked when they do and the value not used is refunded, and where to do it. If one of the two texts changes while they are on the page, no payment starts: the changed text is linked above the notice, and the next press accepts it. If your store has no text to show for one of them, no card can be bought.
@@ -108,7 +130,9 @@ As soon as the statement is sent, the card is blocked, so it cannot be spent whi
 - **A gift card combines with any promotion.** It is not a coupon and has no conditions.
 - **Refunds.** On a cancellation, the card gets back everything it paid. On a refund, the money the shopper paid with their payment method (a bank card, say) is returned first, and only what is left goes back onto the gift card. If the card expired in the meantime, it gets a new validity so the money can be spent. See [Refunds & disputes](/admin/sales/refunds-and-disputes).
 - **A lost payment dispute** (chargeback) does not give value back to the gift card.
-- **While the payment of a bought card is in dispute**, no email carries its code: not the delivery, the resend or the expiry reminder. If it was not sent yet, it goes out the morning after you win the dispute, or on its delivery date if that is later, as long as gift cards are on. A card the recipient already has can still be spent.
+- **While the payment of a bought card is in dispute, the card is on hold.** The checkout refuses it and says why, no email carries its code, and it does not expire. Its page and the list show **On hold**. An order already placed with it stands.
+  - **You win the dispute,** and no other is open: the card works again, and its expiry moves on by the time it was on hold. If it was not sent yet, it goes out the next morning, or on its delivery date if that is later, as long as gift cards are on.
+  - **You lose it:** the card is voided. What was spent before the dispute is your loss: the email about the dispute says how much, and so does **Used on orders** on the purchase's page (<span class="sidebar-path">Marketing → Gift Cards → Purchases</span>).
 - **Expiry.** Every night expired cards are set to zero. The recipient gets a reminder email 30 days before, once, if the card was sent to them (a card you issued and never sent gets none); change the number of days with `GIFT_CARD_EXPIRY_REMINDER_DAYS` (0 = no reminder). A new card's default validity is `GIFT_CARD_VALIDITY_DAYS` (1825 days).
 - **Buying from the storefront.** A shopper buys a card of €10 to €500 (`GIFT_CARD_MIN_AMOUNT` and `GIFT_CARD_MAX_AMOUNT`) and pays online. It is not an order: no stock, no shipping, and no retail receipt for the tax office. The buyer gets the purchase receipt described above by email, and the recipient gets the card. A delivery date the buyer chooses must also be at least one day before the card expires.
 - **Refunding a card purchase.** If you refund the full amount from your Viva Wallet or Stripe account, the card is cancelled automatically. If the shopper had already spent part of it, you get an email; that email can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store).
