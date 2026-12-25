@@ -143,7 +143,7 @@ Until you change them they are your design's own.
 
 To go back, turn **The design's own** on.
 
-The colour under **Light** is for visitors in light mode, the one under **Dark** for those in dark mode. For the same dark ground in both, set it in both.
+The colour under **Light** is for visitors in light mode, the one under **Dark** for those in dark mode. For the same dark ground in both, set it in both. A section with a [**Colour scheme**](#draw-a-band-light-or-dark) of its own takes the muted ground of that scheme.
 
 - **The text has to read.** When the text of a section does not stand out enough from the ground, the publish stops and names the pair, for example **Text on the muted ground, light**. **Fix** moves the ground just enough. For secondary text you get only a warning; where the ground has no room to change, its **Fix** changes the secondary text.
 - **Same colours as light** copies the dark ground to the dark scheme, but not the muted one: a light muted ground there would lie under light text.

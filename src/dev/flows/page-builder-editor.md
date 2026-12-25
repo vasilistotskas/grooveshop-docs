@@ -718,8 +718,8 @@ The grounds of the bands have four rules per scheme: the text on each stops the
 publish below 4.5:1 (`ground-text-*`, `ink-text-*`), the secondary text warns
 (`ground-muted-text-*`, `ink-muted-text-*`). A colour the theme may leave unset is
 named in a rule as `{ pointer, fallback }`, the fallback being what the design paints
-without it (`themeBandSides`, `contrastSideColor` in
-`shared/builder/contrastRules.ts`); Django reads the same
+without it (`themeBandSides` in `shared/builder/documentRoots.ts`,
+`contrastSideColor` in `shared/builder/contrastRules.ts`); Django reads the same
 (`grooveshop-django-api/src/builder/contrast.py: OptionalColour`). Both run
 `test/fixtures/builder/contrast-cases.json`.
 

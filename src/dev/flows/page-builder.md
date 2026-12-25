@@ -188,8 +188,8 @@ A section or block is a default-exported `defineBlock({...})` in
   them (its paper, dark greens, ink and apricot); a design that sets none is
   painted with its page's tokens, and `app/assets/css/accessibility.css`
   overrides them all in high contrast. They paint the bands only: the page
-  behind them, and a `muted` band in its plain look, keep `--ui-bg-muted`, unless
-  the store sets a ground of its own (next).
+  behind them keeps its own ground, and a `muted` band in its plain look keeps
+  `--ui-bg-muted`, unless the store sets a ground for its bands (next).
 - **A store's own grounds.** The theme may set two colours per scheme, `ground` (the
   muted ground) and `ink` (the dark one), its only optional keys
   (`shared/theme/settings.ts`). `shared/theme/compile.ts` writes them as
@@ -446,7 +446,8 @@ block types can have a name in `childGroups`, and `@<name>` in a block's
 `children.allowed` stands for all of them. Django and the agent gateway write it
 out in full as they read it, and refuse a name that stands for nothing, so a
 change of the form ships in both of them before the storefront serves it. The
-hash is of what the blocks are, not of how they are written.
+hash is of the whole catalogue written out (`documentKinds` and the page types
+too), not of its short form.
 
 `documentKinds` says what a kind of document carries at its root: a page's and a
 template's SEO copy (`seoTitle` 70, `seoDescription` 300, `seoKeywords` 255, all
