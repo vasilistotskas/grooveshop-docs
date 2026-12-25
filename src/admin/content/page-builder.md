@@ -245,7 +245,7 @@ A **Product grid** and a **Blog post grid** also have settings that [Give a sect
 | Setting | What it does |
 |---|---|
 | **Label** | The button's words. Empty: the section's own, such as “All products” or “All posts”. |
-| **Link** | Where it leads. Empty: what the section lists, as described in the next section and under [Good to know](#good-to-know). |
+| **What it does** | The link it opens, or [something it does on the page](#make-a-button-do-something). Empty: it leads to what the section lists, as described in the next section and under [Good to know](#good-to-know). |
 | **Colour**, **Style**, **Size** and **Icon** | How the button is drawn. **Default**: the section's own look; each one you choose replaces only that setting of it. |
 
 **Hide from shoppers**, above its settings, takes the button away; it cannot be moved or removed. Each language has its own label.
@@ -262,7 +262,7 @@ A product list set **By a rule** has a **Stock** choice:
 
 A **Hand-picked** list has no **Stock** choice: it shows exactly what you chose.
 
-- The automatic "see all" button of a **Product carousel**, **Product grid** or **Featured products** section opens the products page. A **Product carousel** in the order **Newest**, **Most viewed** or **Most liked** opens it sorted the same way. Set to **In stock only**, it opens the page already showing only what is in stock. The **Label** of its **See all button** changes only the words. Only a **Link** you set there sends it somewhere else.
+- The automatic "see all" button of a **Product carousel**, **Product grid** or **Featured products** section opens the products page. A **Product carousel** in the order **Newest**, **Most viewed** or **Most liked** opens it sorted the same way. Set to **In stock only**, it opens the page already showing only what is in stock. The **Label** of its **See all button** changes only the words. Only what you set there under **What it does** changes that.
 - When a product sells out, or comes back in stock, the pages that list products are refreshed within moments.
 
 ### Show articles as a list on a phone
@@ -279,6 +279,27 @@ On larger screens the section looks the same whichever you choose. It applies to
 ### Let visitors load more posts
 
 A **Blog post list** can go on past the posts it first shows. Turn on **Load more button**, and publish. Visitors get a button under the posts that adds the next ones of the same list, for as long as it has more.
+
+## Make a button do something
+
+A button of any section can open a link, or do one of these on the page itself:
+
+| **What it does** | What happens |
+|---|---|
+| **Opens a link** | It leads to a page of your store, one of its records or another site. |
+| **Adds a product to the cart** | You pick the product. One piece goes in the cart, as with every buy button. |
+| **Adds a product to the favourites** | You pick the product. A visitor who is not signed in is asked to sign in first. The button shows a heart, filled once the product is saved, and a second click takes the product off the favourites. |
+| **Copies the code of an offer** | You pick the offer. Its code shows on the button, and a click copies it. |
+
+1. Open **Content → Edit storefront**, and click the button on the preview or its name in the outline.
+2. Under **What it does**, choose what it does, then pick the product or the offer. The button changes once you have picked one.
+3. Write its **Label**, or leave it empty for the usual words, such as "Add to cart".
+4. Publish.
+
+- **Sold out.** The button of a product nobody can buy turns grey and says "Unavailable". A shopper whose cart already holds every piece you have reads "Unavailable" too.
+- **Gone.** The button is not shown when its product or offer is gone, or when your store has the cart, the favourites, the product catalogue or the promotions switched off. What the store has switched off is not offered under **What it does** either.
+- **Offers.** You can pick only a live offer with a code that is shown to shoppers. A personal or single-use code never appears on a page.
+- **Publishing** is refused while a button names a product or an offer that is gone. Pick another one, or choose **Opens a link**.
 
 ## Add a hero with a picture and search
 
@@ -304,7 +325,7 @@ The picture, the search field and the two buttons are parts of the hero — **Im
 |---|---|---|
 | **Image** | **Image**, **Image on phones**, **Decorative image**, **Link** | Replace the hero's old picture, decorative and **Picture link** settings. Phones and tablets show **Image on phones** when you set one, and **Image** otherwise; each picture's alt text lives on the picture in the image library, per language. Turn **Decorative image** on when the picture adds nothing a screen reader user needs; while it is off, a picture with no description takes the description of **Image**, and when that has none either, the hero's heading. **Link** makes the picture a link to a page of your store or to another site, only when the picture has a description or the hero has a heading to name it. |
 | **Search field** | **Placeholder** | Replaces the old **Search field text** setting: the question inside the field. Empty: the store's own search wording, such as “Search the shop”. In the **Bold** style the field has its own search button beside it, except on a phone. There is no separate switch for search: use **Hide from shoppers**, above its settings, to hide the search field. |
-| **Main button** and **Second button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | **Label** and **Link** set what the button says and where it leads (a page of your store or another site; a link to another site opens that address). **Default** keeps the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow (the arrow not on a phone). Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** draws the button without that shade and arrow. |
+| **Main button** and **Second button** | **Label**, **What it does**, **Colour**, **Style**, **Size**, **Icon** | **Label** and **What it does** set what the button says and where it leads (a page of your store or another site; a link to another site opens that address). **Default** keeps the hero's own look, the main button filled and the second outlined, both in the accent colour; in the **Bold** style the main button also takes the accent's deep shade and an arrow (the arrow not on a phone). Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** draws the button without that shade and arrow. |
 
 Any part can be hidden from shoppers (**Hide from shoppers** above its settings) but not moved or removed: it is part of the hero. Each language has its own **Label** and **Placeholder**, as every text has. Pages saved before keep their picture, search and buttons: existing settings move into these parts automatically, and a hero whose search was switched off has its **Search field** part hidden. The hero also has an **Extras** part where you can add up to six extra elements under the buttons; see [Add extra elements to a hero or Call to action](#add-extra-elements-to-a-hero-or-call-to-action).
 
@@ -313,7 +334,7 @@ On a phone the parts are stacked in the order heading, subheading, picture, sear
 What does not show:
 
 - **The picture** is left out when none is chosen, the chosen one was deleted, or the **Image** part is hidden.
-- **A button** needs both its label and its link, and is left out while it is hidden. A link to a section of the store that is switched off is not shown (see Good to know), so that button disappears.
+- **A button** that opens a link needs both its label and its link, and a button is left out while it is hidden. A link to a section of the store that is switched off is not shown (see Good to know), so that button disappears.
 - **The main heading** comes from this section only when it has a heading. Without one, the page keeps its own title.
 - **The search field and the product** are left out when the product catalogue is switched off, and the search field is also left out while its part is hidden. **The buy button** is left out when the cart is switched off.
 - **The product** is left out when it was deleted. A product that is sold out stays, marked **Sold out**, and offers a back-in-stock alert instead of the buy button when product alerts are on.
@@ -349,12 +370,12 @@ In the last three layouts:
 
 | Part | Settings | What they replace and how they work |
 |---|---|---|
-| **Main button** and **Second button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Both need **Label** and **Link** to show a button. On a **Slide** with no copy or buttons of its own, the **Link** of its **Main button** still makes the whole slide picture a link. **Default** keeps the section's own button look (on a **Slide**, the main button with an arrow on larger screens); each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting, and choosing a **Colour** or a **Style** drops the look's own touches. |
-| **Image** | **Image**, **Image on phones**, **Decorative image** | Replace the old picture, phone picture and decorative settings. Neither **Hero banner** nor a **Slide** offers a **Link** on its **Image** part: a banner picture is never a link, and a picture-only slide uses its **Main button**'s **Link**. |
+| **Main button** and **Second button** | **Label**, **What it does**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. A button that opens a link shows only with both a **Label** and the link. On a **Slide** with no copy or buttons of its own, the link of its **Main button** still makes the whole slide picture a link. **Default** keeps the section's own button look (on a **Slide**, the main button with an arrow on larger screens); each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting, and choosing a **Colour** or a **Style** drops the look's own touches. |
+| **Image** | **Image**, **Image on phones**, **Decorative image** | Replace the old picture, phone picture and decorative settings. Neither **Hero banner** nor a **Slide** offers a **Link** on its **Image** part: a banner picture is never a link, and a picture-only slide uses its **Main button**'s link. |
 
 - **Hide from shoppers**, above a part's settings, takes that button or picture away. A part cannot be moved or removed.
 - Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so that button disappears.
-- **A Hero carousel is made of slides only**, up to 18, in every store. A **Slide** can be a picture alone, which leads where the **Link** of its **Main button** says, or have a heading, a text, buttons and a product beside its picture. As soon as one slide has words, a button or a product, the carousel is drawn as a card with the words beside the picture.
+- **A Hero carousel is made of slides only**, up to 18, in every store. A **Slide** can be a picture alone, which leads where the link of its **Main button** says, or have a heading, a text, buttons and a product beside its picture. As soon as one slide has words, a button or a product, the carousel is drawn as a card with the words beside the picture.
 - **Carousels that held a list of pictures** became slides by themselves: one slide for each picture, with its picture for phones and the same link. A list that did not show, because the carousel also had visible slides, was left out.
 - **Pages saved before keep their buttons and pictures.** Existing settings and translations move into these parts automatically, with nothing for you to do.
 
@@ -364,15 +385,15 @@ In the last three layouts:
 
 1. Open **Content → Edit storefront** and open the page.
 2. Click the button part under the section in the outline, or click the button on the preview.
-3. Set its **Label**, **Link**, **Colour**, **Style**, **Size** and **Icon**, then publish.
+3. Set its **Label**, **What it does**, **Colour**, **Style**, **Size** and **Icon**, then publish.
 
-| Section | Button parts | When **Label** or **Link** is empty |
+| Section | Button parts | When **Label** or the link is empty |
 |---|---|---|
-| **Call to action** | **Main button** | Needs both **Label** and **Link**; leave either empty and no button is shown. |
-| **Loyalty programme** | **Main button**, **Second button** | Empty **Label** uses “Join free” and “How it works”; empty **Link** leads to the sign-up page and the loyalty programme page. Each setting replaces only its own default. |
-| **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the button inside the closing card) | Both need **Label** and **Link** to draw a button. The **Closing card button**'s **Link** also makes the whole closing card a link, even without a **Label** and so with no button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
+| **Call to action** | **Main button** | Needs both **Label** and a link; leave either empty and no button is shown. |
+| **Loyalty programme** | **Main button**, **Second button** | Empty **Label** uses “Join free” and “How it works”; an empty link leads to the sign-up page and the loyalty programme page. Each setting replaces only its own default. |
+| **Feature grid** | **See all button** (the section's link to the full list), **Closing card button** (the button inside the closing card) | Both need **Label** and a link to draw a button. The **Closing card button**'s link also makes the whole closing card a link, even without a **Label** and so with no button. The closing card's own **Title** and **Text** stay under **Closing card** in the section's settings. |
 
-The **Search** section holds its **Search field** as a part, and the **Questions and answers** section its **Contact link** (the link to the contact page in the line under the heading). The **Contact** section's **Main button** is a part too. Click a part in the outline or on the preview. The **Search field** has one setting, the question inside the field. The **Contact link** and the **Main button** have **Label**, **Link**, **Colour**, **Style**, **Size** and **Icon**. **Hide from shoppers** takes a part away. Hiding the **Contact link** hides the whole line it ends ("Can't find it? Contact us."), including the mention of the shopping assistant. The line is not shown while the section has its own **Subheading**, as before. Pages saved before keep their search field and links as they were.
+The **Search** section holds its **Search field** as a part, and the **Questions and answers** section its **Contact link** (the link to the contact page in the line under the heading). The **Contact** section's **Main button** is a part too. Click a part in the outline or on the preview. The **Search field** has one setting, the question inside the field. The **Contact link** and the **Main button** have **Label**, **What it does**, **Colour**, **Style**, **Size** and **Icon**. **Hide from shoppers** takes a part away. Hiding the **Contact link** hides the whole line it ends ("Can't find it? Contact us."), including the mention of the shopping assistant. The line is not shown while the section has its own **Subheading**, as before. Pages saved before keep their search field and links as they were.
 
 - **Default** keeps the section's own button look. Each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; choosing a **Colour** or a **Style** also drops the look's own touches, such as an arrow.
 - **Hide from shoppers**, above a button's settings, takes the button away (on **Loyalty programme**, even when its fields are empty). A button part cannot be moved or removed.
@@ -394,7 +415,7 @@ The **Search** section holds its **Search field** as a part, and the **Questions
 What each element takes:
 
 - **Badge**: **Label**, **Colour**, **Style**, **Size**, **Icon**, **Icon after the label** (drawn only with a label or an icon).
-- **Button**: **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** (drawn only with both **Label** and **Link**).
+- **Button**: **Label**, **What it does**, **Colour**, **Style**, **Size**, **Icon** (one that opens a link is drawn only with both **Label** and the link).
 - **Separator**: **Label**, **Icon**, **Colour**, **Size**, **Line** (**Solid**, **Dashed** or **Dotted**), **Direction**, **Label position**.
 - **Alert**: **Title**, **Description**, **Icon**, **Colour**, **Style** (drawn only with a title or a description).
 - **Avatar**: **Picture**, **Picture description**, **Icon**, **Text**, **Colour**, **Size** (a missing picture falls back to the icon, the text, then the first letters of the description).
@@ -413,7 +434,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 | Part | Settings | What they replace and how they work |
 |---|---|---|
 | **Image** | **Image**, **Decorative image** | Replace the old picture and decorative settings. **Image with text** does not offer **Image on phones** or **Link** on its **Image** part: it shows the one picture on every screen and never turns it into a link. |
-| **Main button** | **Label**, **Link**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. Needs both **Label** and **Link** to show a button. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; in the **Magazine** style, choosing a **Colour** or a **Style** also takes the button's arrow away. |
+| **Main button** | **Label**, **What it does**, **Colour**, **Style**, **Size**, **Icon** | Replace the old button text and button link settings. A button that opens a link shows only with both a **Label** and the link. **Default** keeps the section's own look; each **Colour**, **Style**, **Size** or **Icon** you choose replaces only that setting; in the **Magazine** style, choosing a **Colour** or a **Style** also takes the button's arrow away. |
 
 - **Hide from shoppers**, above a part's settings, takes that picture or button away. A part cannot be moved or removed.
 - Each language has its own button **Label**; a picture's alt text lives on the picture in the image library, per language. A link to a section of the store that is switched off is not shown (see [Good to know](#good-to-know)), so the button disappears.
@@ -587,7 +608,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 - **A section for a feature you have switched off stays hidden on your store.** It remains on your page until you switch the feature on again, when it appears once more, and you can keep editing and publishing the rest of the page. When you select it in the editor, a note explains that its feature is off. The Owner and the Administrator can **Remove** it from there, or use the button that turns the feature on in the store settings.
 - **A link to a section of the store that is switched off is not shown.** With the blog switched off, a button linking to the blog (or to one of its articles) disappears from your sections instead of leading to a page that does not exist. In a section that has its own "see all" button (the product, post and offer lists), the button goes back to that automatic destination instead. The same goes for the product catalogue, offers, gift cards, loyalty and the other features. The link comes back when the feature does. A link to another site is never removed this way.
 - **A link goes to a page with an address.** When you pick a page for a link, the **Product page**, **Blog post** and **Inside a blog post** pages are not offered: they show on every product or article, and have no address of their own.
-- **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only a **Link** you set on its **See all button** sends it somewhere else.
+- **"See all" on a post list follows its category.** A **Blog post grid** or **Blog post list** set **By a rule** to one **Category** sends its automatic "see all" button to that category. Without a category it goes to the blog, as the **Blog post carousel** always does. Only what you set under **What it does** on its **See all button** changes that.
 - **Plain text pages are separate.** The terms, the privacy and cookie policies, the return policy, the FAQ and shipping information are written in [Pages](/admin/content/pages), not here.
 - **Words on buttons and labels are separate too.** They are changed in [Storefront texts](/admin/content/storefront-texts).
 - **A publish shows on the store within moments.** If it does not, purge **Page builder** on the [Cache](/admin/settings/cache) page.
