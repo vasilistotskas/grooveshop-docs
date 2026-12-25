@@ -221,6 +221,28 @@ The cart exposes the list as `promotionNearMiss` with `remainingAmount`,
 ones, which the cart's free-shipping progress already tells (below; the cart
 store's `getOfferNearMisses`).
 
+### The checkout's offer
+
+`POST /cart/quote` answers `checkoutOffer` (`src/order/checkout/offer.py:
+CheckoutOfferService.for_quote`), `null` while `CHECKOUT_OFFER_ENABLED` is off:
+a near miss of one reward product, priced by the quote's own engine on the cart
+plus one unit. `offerPrice` is what `itemsSubtotal - discountTotal` rises by in
+the next quote; `price` is what one unit costs this shopper alone in a cart. The
+near misses are taken by `priority`, then age, without those out of stock, and
+at most `MAX_OFFERS_PRICED` (3) are priced, since each runs the engine twice on
+every quote. One gives way to the next when `offerPrice` is not below `price`,
+when adding it makes a coupon block the order, or when the chosen delivery
+refuses the bigger parcel. A coupon that blocks the order already means no
+offer, and a promotion with a limit per customer is left out until an account or
+an email is known.
+
+The storefront draws it with `app/components/Checkout/Offer.vue` in every design
+and adds it, on the shopper's press only, with `useCheckoutSubmit`'s `addOffer`,
+through `POST /cart/item`. An add and an order never overlap, and the offer is
+gone once an order exists or while an order request's outcome is unknown. Stock
+is held at the order's submit for the whole cart, so the added line needs no
+hold of its own.
+
 ### Free shipping: one distance
 
 A cart can reach free shipping two ways, and checkout
@@ -973,6 +995,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/cart/views/cart.py` | `apply_coupon`, `remove_coupon`, `list_coupons`, `quote` |
 | `grooveshop-django-api/src/giftcard/throttles.py` | `GiftCardCheckThrottle`, `GiftCardCodeThrottle`, `gift_card_code_throttles` |
 | `grooveshop-django-api/src/order/checkout/service.py` | Where order creation runs the locked evaluation, `record_redemptions` and `clear_after_order` |
+| `grooveshop-django-api/src/order/checkout/offer.py` | `CheckoutOfferService`: the one product the checkout offers |
 | `grooveshop-django-api/src/order/checkout/quote.py` | `OrderQuoteService.quote` |
 | `grooveshop-django-api/src/order/checkout/quote_types.py`, `grooveshop-django-api/src/order/checkout/shipping_quote.py` | `threshold_value`, `FreeShippingProgress` (`quote_types.py`), `ShippingQuote.free_shipping_progress` (`shipping_quote.py`) |
 | `grooveshop-django-api/src/shipping/policy.py` | `free_threshold_rates`, `initial_country_code` |
