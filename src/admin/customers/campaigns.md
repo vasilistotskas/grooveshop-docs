@@ -11,7 +11,7 @@ A campaign is one newsletter: its text in each language, the products it shows, 
 
 ## Who gets it
 
-Only people who are subscribed to the campaign's topic now, or [the part of them you choose](#send-it-to-a-part-of-the-topic), and who clicked the confirmation link where the topic asks for one. Someone who stopped all marketing emails, or whose address does not accept mail, gets nothing. One email address gets one message, even when a customer signed up both as a visitor and with an account.
+Only people who are subscribed to the campaign's topic now, or [the part of them you choose](#send-it-to-a-part-of-the-topic), and who clicked the confirmation link where the topic asks for one. Someone who stopped all marketing emails gets nothing until they [sign up to the topic again](/admin/customers/subscriptions#things-to-know), and neither does an address that does not accept mail. One email address gets one message, even when a customer signed up both as a visitor and with an account.
 
 This is checked again right before each group of emails leaves, so whoever unsubscribes before their turn does not get it. People who subscribe after its sending starts are not in that campaign.
 
