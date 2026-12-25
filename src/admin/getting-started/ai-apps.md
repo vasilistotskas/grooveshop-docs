@@ -32,7 +32,6 @@ Each person sees and does only what their [role](/admin/getting-started/roles-an
 | Add and edit products, categories and tags | yes | yes | yes |
 | Approve or reject product reviews | yes | yes | yes |
 | Move an order forward and add its tracking number | yes | yes | yes |
-| See, create and edit promotions | yes | yes | yes |
 
 Order and customer details never include a customer's street address or phone number. A customer can still type them into a review, an order note or a contact message, and that text reaches the app as written.
 
@@ -71,7 +70,6 @@ Ask in plain words, for example "add these five products, not on sale yet" or "a
 | **Reviews** | | Approve or reject a review |
 | **Products** | Create a product that is not on sale, and change one that is not on sale | Change the texts, category or tags of a product on sale; change a price or the stock; put a product on sale or take it off |
 | **Orders** | | Move an order to processing, shipped, delivered or completed; add a tracking number |
-| **Promotions** | Create a promotion that is off, also with one coupon code, and change one that is off | Switch a promotion on or off |
 
 - **Only what the proposal names changes.** A text it does not mention stays exactly as it is.
 - **Showing or hiding a category.** Hiding one takes its subcategories off the store too, but not its products: they stay on sale and customers still find them. Showing one publishes its texts, so the proposal's page lists them all, with every link in them. If a text changes in the meantime, the approval is refused.
@@ -81,10 +79,9 @@ Ask in plain words, for example "add these five products, not on sale yet" or "a
 - **Putting a product on sale** publishes everything the app wrote on it, so the proposal's page lists its texts, price, VAT, stock, category, brand, tags, codes and photos. If any of them changes in the meantime, the approval is refused.
 - **Who is told.** Customers who saved the product or set an alert on it can be told of a lower price, or that it is back in stock, while it is on sale. The proposal's page says so.
 - **Orders.** The proposal's page says what the customer is emailed and, when the order ships, that its receipt can be issued and sent to myDATA. It also says if an order moving to **Processing** has no payment recorded as received. A tracking number goes in with the courier's name, and moves an order in **Processing** to **Shipped**. It is refused for an order in any other state, and for one that already has a courier voucher from your store. The shipping email goes out once, when the order is shipped and has its tracking number: a number you change after it has gone is not emailed again. Delivery and completion are emailed too. An email your store has turned off is not sent. Cancellations, returns and refunds stay with you, in the admin.
-- **Promotions.** Before you switch one on, the proposal's page lists what it gives, to which products, its conditions, dates and codes. If any of them changes in the meantime, the approval is refused. The page also says when switching on an automatic promotion changes the prices customers see, and names the other promotions switched on in the same period. Bulk codes and codes for one customer stay in the admin.
 - **It never touches** the cost price, wholesale price lists or loyalty points, and it never deletes a category, a tag, a review, a product, a promotion or an order.
 
-A category, tag or product action needs the catalog turned on for your store, a review action the product reviews, and a promotion action the promotions.
+A category, tag or product action needs the catalog turned on for your store, and a review action the product reviews.
 
 ## Changes the app proposes
 
