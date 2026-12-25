@@ -69,6 +69,12 @@ The correction is recorded as an **Adjust** movement with your name. Movements a
 1. Search by the recipient's or the account's email.
 2. Open the card, check the **Recipient Email** and click **Resend delivery email**.
 
+### What the buyer's receipt says
+
+The receipt a buyer gets by email states the purchase number, which the withdrawal form asks for, their right of withdrawal, how to use it online and your business as the seller. It carries the model withdrawal form as a PDF and, when the purchase page showed your terms of use, those terms as they accepted them. A guest withdraws with the purchase number and the receipt's email address. A buyer who was signed in signs in and leaves the email empty.
+
+The receipt is sent even if you have switched gift cards off since the payment.
+
 ### A buyer withdraws from a card purchase
 
 Buying a gift card is a distance contract, so the buyer has a right of withdrawal and uses your store's withdrawal form, as for an order. The period is at least 14 days from the day they paid, or your `RETURN_WINDOW_DAYS` if that was longer on that day; a last day on a Saturday, Sunday or Greek public holiday runs to the end of the next working day. Only the buyer can withdraw, never the recipient: a guest with the purchase number and their email, and a purchase made from an account only from that account. Once nothing is left to refund, there is nothing to withdraw.
