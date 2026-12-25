@@ -65,10 +65,10 @@ One campaign is sent at a time.
 
 ## Things to know
 
-- **You need a sending domain of your own.** Without one you can write and test, not send. Ask us to set it up.
+- **You need a sending domain of your own, and complete legal details.** Without them you can write and test, not send. Ask us to set up the domain. The page names the details that are missing: every newsletter must say who sends it.
 - **The daily limit.** The setting `NEWSLETTER_DAILY_LIMIT` is 50 emails a day from the start, so that a newsletter never uses up the emails your orders need. A larger campaign goes on each morning after 10:00. Set 0 for no limit only if your email plan has none.
 - **Sender address.** In your store profile, **Newsletter From Email** gives newsletters an address of their own, for example `news@your-shop.gr`, on the same domain as **From Email**.
-- **It can pause itself.** Too many addresses that do not exist, or a second spam complaint in a campaign of ordinary size, pauses it, because the email provider can close an account over them. So do the provider refusing your sending setup or many of your messages, a month's emails being used up at the provider, or the newsletter being switched off. The campaign's page says why, and your team gets an email with the reason and what to do. It never starts again by itself.
+- **It can pause itself.** Too many addresses that do not exist, or a second spam complaint in a campaign of ordinary size, pauses it, because the email provider can close an account over them. So do the provider refusing your sending setup or many of your messages, a month's emails being used up at the provider, the newsletter being switched off, the topic being closed, or a legal detail of your store being emptied. The campaign's page says why, and so do your dashboard and an email to your team, with what to do. It never starts again by itself.
 - **We do not measure opens and clicks.** That would need each reader's separate consent.
 - The list of who got a campaign is deleted together with the email log (`EMAIL_LOG_RETENTION_DAYS`, counted from the end of the sending).
 
