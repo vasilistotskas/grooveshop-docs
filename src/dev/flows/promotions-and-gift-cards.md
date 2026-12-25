@@ -799,7 +799,7 @@ is optional until the storefront that sends it is live, and a purchase that
 names none records none and its receipt says nothing of terms. A statement
 closes as soon as nothing is owed. `GET /api/v1/settings/public` answers
 `withdrawalTakesGiftCards`, true while gift cards are on or the store has a
-paid purchase, so the withdrawal page keeps asking after the switch is off.
+paid purchase, since the right outlives the switch.
 
 ### The gates
 
