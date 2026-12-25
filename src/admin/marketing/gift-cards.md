@@ -46,7 +46,7 @@ Every movement of every card is under <span class="sidebar-path">Marketing → G
 2. Leave **Expires At** empty for the default validity (five years), or set a date.
 3. If the customer has an account, pick it in **Issued To** so they see the card in their account.
 4. On the **Delivery** tab fill in **Recipient Email**, name and message. Save; the code is created for you.
-5. To send it now, click **Resend delivery email**. To send it later, set **Deliver At**. Every morning at 06:00 the cards whose time has come go out.
+5. To send it now, click **Resend delivery email**. To send it later, set **Deliver At**. Every morning at 06:00 the cards whose time has come go out. The date must be at least one day before the card expires; otherwise the form says the latest date it takes.
 
 Saving alone does not send an email.
 
@@ -68,6 +68,8 @@ The correction is recorded as an **Adjust** movement with your name. Movements a
 
 1. Search by the recipient's or the account's email.
 2. Open the card, check the **Recipient Email** and click **Resend delivery email**.
+
+The email is not sent, and a message says so, when the card is blocked, expired or empty, has no recipient email, or its payment is in dispute.
 
 ### What a buyer sees before paying
 
@@ -100,14 +102,15 @@ As soon as the statement is sent, the card is blocked, so it cannot be spent whi
 
 ## Things to know
 
-- **Two switches.** Gift cards work only if your plan includes them and `GIFT_CARDS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, shoppers cannot buy or use a card, and cards do not expire. That time is added to every active card's expiry when you turn them back on.
+- **Two switches.** Gift cards work only if your plan includes them and `GIFT_CARDS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, shoppers cannot buy or use a card, and cards do not expire. That time is added to every active card's expiry when you turn them back on. A card that was paid for but could not be sent meanwhile goes out the first morning after that.
 - **The code is all anyone needs.** Whoever has it can pay with the card. Be careful who you send exports of this list to.
 - **At checkout** a shopper can use up to three cards per order. If the cards cover the whole amount, the order counts as paid at once. Otherwise they pay the rest with one of your payment methods.
 - **A gift card combines with any promotion.** It is not a coupon and has no conditions.
 - **Refunds.** On a cancellation, the card gets back everything it paid. On a refund, the money the shopper paid with their payment method (a bank card, say) is returned first, and only what is left goes back onto the gift card. If the card expired in the meantime, it gets a new validity so the money can be spent. See [Refunds & disputes](/admin/sales/refunds-and-disputes).
 - **A lost payment dispute** (chargeback) does not give value back to the gift card.
+- **While the payment of a bought card is in dispute**, no email carries its code: not the delivery, the resend or the expiry reminder. If it was not sent yet, it goes out the morning after you win the dispute, or on its delivery date if that is later. A card the recipient already has can still be spent.
 - **Expiry.** Every night expired cards are set to zero. The recipient gets a reminder email 30 days before, once; change the number of days with `GIFT_CARD_EXPIRY_REMINDER_DAYS` (0 = no reminder). A new card's default validity is `GIFT_CARD_VALIDITY_DAYS` (1825 days).
-- **Buying from the storefront.** A shopper buys a card of €10 to €500 (`GIFT_CARD_MIN_AMOUNT` and `GIFT_CARD_MAX_AMOUNT`) and pays online. It is not an order: no stock, no shipping, no receipt. The buyer gets a confirmation email and the recipient gets the card.
+- **Buying from the storefront.** A shopper buys a card of €10 to €500 (`GIFT_CARD_MIN_AMOUNT` and `GIFT_CARD_MAX_AMOUNT`) and pays online. It is not an order: no stock, no shipping, no receipt. The buyer gets a confirmation email and the recipient gets the card. A delivery date the buyer chooses must also be at least one day before the card expires.
 - **Refunding a card purchase.** If you refund the full amount from your Viva Wallet or Stripe account, the card is cancelled automatically. If the shopper had already spent part of it, you get an email; that email can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store).
 - **myDATA.** Selling a gift card is not reported. When an order is paid with a card, the payment type reported is set by `MYDATA_GIFT_CARD_PAYMENT_TYPE` (3 = cash, the default; 5 = on credit). Ask your accountant before changing it.
 

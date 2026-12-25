@@ -669,8 +669,21 @@ retail-receipt pipeline behind them, all wrong for a multi-purpose voucher.
 
 `complete_purchase` is webhook-driven and idempotent through its status
 guard. It flips the purchase to `PAID`, mints the card through `issue`,
-queues the buyer's receipt, and queues delivery **only when there is no
-`deliver_at` or it has already passed**.
+queues the buyer's receipt, and queues delivery **only when the card is due**.
+
+Two querysets of `src/giftcard/managers.py` hold the rules. `mailable` is whose
+code may be mailed: never a card that is blocked, expired or empty, that has no
+recipient, or whose payment is in an open dispute. The delivery task, the daily
+sweep, the admin's resend and the expiry reminder all go through it.
+`due_for_delivery` is a mailable card not sent yet whose `deliver_at` has come,
+or that was bought without one. A card staff issued without a date is never due:
+they send it with the resend. A delivery that sent nothing (gift cards were off,
+the mail failed, the task was lost) is made again by the daily sweep.
+
+A delivery date is at least one day before the card expires
+(`GiftCardService.validate_delivery_date`), since the sweep is daily and an
+expired card is never sent. The purchase API answers 400
+`gift_card_delivery_after_expiry`, and the admin form refuses the save.
 
 A card is mailed once however its delivery is queued: the purchase, the
 daily sweep, and every copy of their tasks (a retry, a message delivered
@@ -747,8 +760,8 @@ its length for every `ACTIVE` card whose expiry is after the span began.
 `src/tenant/switches.py: on_switch_change` queues `sync_gift_card_pause` in the
 store's schema whenever `GIFT_CARDS_ENABLED` or `Tenant.gift_cards_enabled`
 really changes, and `expire_cards` syncs first too, which opens a span for a
-store that was already off before spans were recorded. Scheduled cards then
-go out with the next delivery sweep.
+store that was already off before spans were recorded. The cards due meanwhile
+then go out with the next delivery sweep.
 
 ### Withdrawing from a purchase
 
@@ -968,6 +981,7 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Shipping/FreeShippingNotice.vue` | Webside's free-shipping line |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | `getOfferNearMisses`: the teasers less the free-shipping ones |
 | `grooveshop-django-api/src/giftcard/models.py` | `GiftCard`, `GiftCardTransaction`, `GiftCardPurchase` (`refunded_amount`, `unrecovered_amount`), `GiftCardWithdrawal`, `GiftCardPause` |
+| `grooveshop-django-api/src/giftcard/managers.py` | `GiftCardQuerySet`: `mailable`, `due_for_delivery` |
 | `grooveshop-django-api/src/giftcard/services.py` | Issue, plan, record, `credit_refund`, `record_provider_refunds`, `lose_dispute`, expiry, `sync_pause` |
 | `grooveshop-django-api/src/giftcard/withdrawals.py` | `GiftCardWithdrawalService` and `owed_amount`: withdrawing from a purchase |
 | `grooveshop-django-api/src/giftcard/signals.py` | Cancel credit-back, and refund credit-back only on REFUNDED |
