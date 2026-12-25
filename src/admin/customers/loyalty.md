@@ -139,7 +139,7 @@ While the programme is on, a signed-in customer with a verified email address ca
 2. In **Store Settings**, set `LOYALTY_QUIZ_POINTS` to the points of a quiz.
 3. In `LOYALTY_QUIZ_DAILY_LIMIT`, set how many quizzes a customer is rewarded for in one day.
 
-A guest who finishes a quiz is told what a customer earns and can sign in there. A customer who gets no points is told why: they already have them, their email is not verified, or they reached the day's limit. Someone who signs up with a second email address can earn again, so keep the points low.
+If either setting is 0, or the programme is off, no points are given and readers see nothing about points. Otherwise, a guest who finishes a quiz is told what a customer earns and can sign in there. A customer who gets no points is told why: they already have them, their email is not verified, or they reached the day's limit. Someone who signs up with a second email address can earn again, so keep the points low.
 
 ## Settings
 

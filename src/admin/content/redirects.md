@@ -23,14 +23,16 @@ A redirect answers **only where your store would show "not found"**. It never hi
 4. Leave **Permanent** on, or switch it off for a temporary move (see below).
 5. Save, then open the old address in your browser to check it.
 
-An old address without a language also works in your store's other languages: `/old` answers `/en/old` too, and leads to the English page. Write `/en/old` to redirect the English address alone.
+An old address without a language also works in your store's other languages: `/old` answers `/en/old` too, and leads to the English page. Write `/en/old` to redirect the English address alone. If you have both `/old` and `/en/old`, the English address follows its own redirect.
 
 ### Permanent (301) or temporary (302)
 
 | | When | What happens |
 |---|---|---|
-| **Permanent** on (301) | The page moved for good. This is the usual choice. | Search engines show the new address in their results. |
-| **Permanent** off (302) | The move is for a while, for example an offer page during a sale. | Search engines keep showing the old address. |
+| **Permanent** on (301) | The page moved for good. This is the usual choice. | Search engines normally come to show the new address in their results. |
+| **Permanent** off (302) | The move is for a while, for example an offer page during a sale. | Search engines normally keep showing the old address. |
+
+Which address a search engine shows is its own decision: the redirect is a strong hint, not an order.
 
 With either kind a browser remembers the answer for up to an hour, so a later change can take that long to reach someone who has just followed the redirect.
 
@@ -66,4 +68,4 @@ When you add a permanent redirect from an address that others already lead to, t
 - A store can have up to 5,000 redirects, counting the ones that are switched off.
 - **Anyone can see the list of your active redirects.** Do not lead one to a page that should stay private.
 - There are no wildcards: each old address is one line. An old address that differs only after the `?`, such as `/?p=123`, cannot be redirected.
-- When your store's languages change, redirects that were fine can start to loop. Whoever saves the change gets a message that names them: change them or switch them off.
+- When your store's languages change, redirects that were fine can start to loop. Whoever saves the change gets a message that says how many and names up to five of them. Change those or switch them off, and check the rest of the list too if there are more.
