@@ -63,7 +63,7 @@ These open only from their own button. Write its **Label**: without one, nothing
 
 ## Things to know
 
-- **Nothing opens by itself** when a page loads. A shopper always presses first.
+- **No window, side panel, pop-up box or button menu opens by itself** when a page loads. A shopper always presses first. Only a **Button that shows more** can start open, with **Open from the start**.
 - A window closes with its **✕**, with the **Esc** key, or with a press beside it. On a phone the back button does not close it: it leaves the page.
 - A link in a window to another place of the same page closes the window and takes the shopper there.
 - A window that does not fit the screen scrolls inside, and so does a pop-up box.

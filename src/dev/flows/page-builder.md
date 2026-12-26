@@ -1388,6 +1388,9 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/utils/phoneLimit.ts`, `app/composables/useBandFlow.ts`, `app/composables/useTabBarCart.ts`, `app/composables/useBlogCategoryTiles.ts` | `phoneHidden`, the band flow, the cart rule, `{count}` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Page/SectionsShell.vue`, `app/components/variants/webside/Page/BandRun.vue`, `app/components/variants/webside/Footer/Legal.vue`, `app/components/variants/webside/Chrome/AnnouncementBar.vue` | Webside's band run, footer legal row and announcement bar |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/en.json`, `app/builder/labels/el.json` | The editor labels and help texts the admin guide quotes |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts`, `test/unit/app/builder/labels.spec.ts`, `test/unit/app/utils/builderLibrary.spec.ts` | The library's groups, and what holds every offered block to a description, words and a group |
+| `grooveshop-storefront-ui-node-nuxt/shared/utils/sectionGroups.ts`, `shared/utils/standardFooter.ts`, `app/components/Chrome/FooterGroup.vue`, `app/components/Chrome/FooterSections.vue` | The footer's working part, its standard columns and the store's sections around it |
+| `grooveshop-django-api/src/builder/data_purge.py` | What a changed record purges, the menus included |
 | `grooveshop-storefront-ui-node-nuxt/shared/constants/builder.ts` | `PRODUCT_STOCK_MODES`, `SECTION_COLOR_SCHEMES`, `DATA_FEATURES`, `DATA_CACHE_SECONDS` |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderData/queries.ts`, `server/utils/builderData/resolve.ts`, `server/utils/builderData/loaders.ts` | A product rule as Django's query; reading records, skipped for a feature that is off; the cached reads |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/productRail.ts` | `productRailStockQuery`: where an in-stock band's "see all" opens |
