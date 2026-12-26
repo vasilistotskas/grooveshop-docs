@@ -14,9 +14,10 @@ The admin opens on your phone at the same address, with the same pages and the s
 | Icon | What it does |
 |---|---|
 | The panel icon at the left | Opens and closes the menu. |
-| **⋯** | Opens the page's own buttons, such as **Start processing** on an order. A page without buttons does not have it. |
-| The megaphone | Opens [What's new](/admin/getting-started/whats-new). A number beside it counts the updates you have not read. |
-| The arrow leaving a box | **View store**: opens your store in a new tab. |
+| **⋯** | Opens the page's own buttons, such as an order's **History**. A page without buttons does not have it. |
+| **+** | Adds a new record, such as a product. It shows only where you can add one. |
+| The megaphone, on the Dashboard and the reports | Opens [What's new](/admin/getting-started/whats-new). A number beside it counts the updates you have not read. |
+| The arrow leaving a box, on the same pages | **View store**: opens your store in a new tab. |
 
 ### A list
 
@@ -27,6 +28,10 @@ An order's card has the date under the number, then **Customer**, **Status** and
 A card does not show every column of the list. For the rest, open the record, or turn the phone on its side: if the screen is then wide enough, you see the whole table and scroll it sideways.
 
 ## Tasks
+
+### Search the whole admin
+
+Open the menu and tap the field at its top. It opens the [command palette](/admin/getting-started/search-and-command-palette), which finds pages and records.
 
 ### Open a record
 
@@ -44,7 +49,7 @@ Tap **Filters**, choose, and tap **Apply Filters**. The [filters](/admin/getting
 
 ### Do something to many records
 
-1. Tick the box at the top right of each card, or **Select all**, above the cards, for every card on the page.
+1. Tick the box at the top right of each card, or **Select all**, above the cards, for every card on the page. To take every record of the list, tap the button in the bar that offers to select them all.
 2. A bar appears at the bottom of the screen. Choose the action there.
 3. Tap **Run**.
 
@@ -74,9 +79,11 @@ A gift card's movements, the orders that used a promotion and the prices of a cu
 - **Save** stays at the bottom of the screen, wherever you are in the form.
 - The other buttons, such as **Save and continue editing** and **Delete**, are at the end of the form.
 - Tabs that do not fit are behind the **⋯** at the end of their row, or the row scrolls sideways.
-- In a form with a tab for each language, the bin icon beside a language deletes that translation, not the record. It shows when there is more than one translation, and it asks you to confirm first. Staff cannot delete.
+- In a form with a tab for each language, the bin icon beside a language deletes that translation, not the record. It shows when there is more than one translation, and it asks you to confirm first. Only an Admin or an Owner can delete.
 
 ### Change a store setting
+
+For Admins and Owners.
 
 1. Open <span class="sidebar-path">Settings → Store Settings</span>. You see the subjects, closed.
 2. Tap a subject to open it, or search for a word.
@@ -85,6 +92,8 @@ A gift card's movements, the orders that used a promotion and the prices of a cu
 This page has no cards, sorting or boxes to tick. See [Store settings](/admin/settings/store-settings).
 
 ### Change the store's profile
+
+For Admins and Owners.
 
 1. Open <span class="sidebar-path">Settings → Store Profile</span>.
 2. Swipe the row of tabs sideways to find the one you want, such as **Payments** or **Shipping**, and tap it.

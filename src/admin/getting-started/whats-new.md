@@ -11,7 +11,7 @@ description: See recent updates that are live in your store, read the full chang
 
 You can open **What's new** from two places:
 
-- **The admin header.** Click **What's new** at the top right of any admin page, next to **View store**. On a phone it is a megaphone icon, without the words.
+- **The admin header.** Click **What's new** at the top right of the **Dashboard**, next to **View store**. Lists and forms do not show it. On a phone it is a megaphone icon, without the words.
 - **The Page Builder.** Click **What's new** at the bottom of the **Page outline** sidebar. It opens your store admin's **What's new** page in a new tab.
 
 When updates have been published since your last visit, a number badge appears next to the button showing how many unread updates are waiting for you. When you have no unread updates, the badge is hidden.

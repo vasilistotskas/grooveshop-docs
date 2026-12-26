@@ -75,7 +75,7 @@ Messages have no "read" mark. The number drops by itself as messages turn a week
 
 ### Top and bottom of the page
 
-- The field at the top of the sidebar filters its entries. **Ctrl+K** (**⌘K** on a Mac) also finds records. See [Search & command palette](/admin/getting-started/search-and-command-palette).
+- The field at the top of the sidebar finds pages and records. So does **Ctrl+K** (**⌘K** on a Mac). See [Search & command palette](/admin/getting-started/search-and-command-palette).
 - Your name at the bottom of the sidebar opens your account: theme (**Light**, **Dark**, **System**), the admin language, **View site** (opens the store), **Change password** and **Log out**.
 - The bottom of every page shows the platform **Version**. Quote it when you report a problem. The **Help & Guides** link to this guide is there too.
 

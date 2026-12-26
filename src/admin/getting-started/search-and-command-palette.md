@@ -1,16 +1,15 @@
 ---
 title: Search & command palette
-description: Find a page or a record fast with the command palette, the sidebar filter, each list's search, the filters and sorting.
+description: Find a page or a record fast with the command palette, each list's search, the filters and sorting.
 ---
 
 # Search & command palette
 
-Four ways to find something in the admin: the command palette, the sidebar filter, each list's search box and the filters.
+Three ways to find something in the admin: the command palette, each list's search box and the filters.
 
 ## What you see
 
-- **Command palette**: opens with **Ctrl+K** (**⌘K** on a Mac) from any page. It finds pages and records.
-- **Sidebar filter**: the field at the top of the sidebar. It finds only sidebar entry names.
+- **Command palette**: opens with **Ctrl+K** (**⌘K** on a Mac) from any page, or from the field at the top of the sidebar. It finds pages and records.
 - **List search**: the field at the top of every list. It searches that list only.
 - **Filters**: the **Filters** button opens a side panel with the list's filters.
 
