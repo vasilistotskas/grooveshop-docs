@@ -181,11 +181,11 @@ A section or block is a default-exported `defineBlock({...})` in
   dark scheme) or `primary` (a tint of its primary colour). Each block's
   `surface` offers the three its component does not draw when it is left out.
   `soft` (a wash of the primary colour) is the fifth ground, for the sections
-  that offer it. A design can give its bands grounds and an accent of its own
-  through optional tokens in its stylesheet: `--ds-band-ground`,
-  `--ds-band-primary`, `--ds-band-ink`, `--ds-band-card`, `--ds-band-accent`
-  and `--ds-on-band-accent`. `app/assets/css/tenants/ekfyseosfyteias.css` sets
-  them (its paper, dark greens, ink and apricot); a design that sets none is
+  that offer it. A design can give its bands a tint, cards and an accent of its
+  own through optional tokens in its stylesheet: `--ds-band-primary`,
+  `--ds-band-card`, `--ds-band-accent`, `--ds-on-band-accent` and
+  `--ds-band-accent-hover`. `app/assets/css/tenants/ekfyseosfyteias.css` sets
+  them (its greens and apricot); a design that sets none is
   painted with its page's tokens, and `app/assets/css/accessibility.css`
   overrides them all in high contrast. They paint the bands only: the page
   behind them keeps its own ground, and a `muted` band in its plain look keeps
@@ -194,10 +194,9 @@ A section or block is a default-exported `defineBlock({...})` in
   muted ground) and `ink` (the dark one), its only optional keys
   (`shared/theme/settings.ts`). `shared/theme/compile.ts` writes them as
   `--ds-theme-ground`, by the scheme of the part, and `--ds-theme-ink`, by the
-  page's, since a band on ink is itself a part forced dark. They go over a design's
-  `--ds-band-ground` and `--ds-band-ink`, and a plain `muted` band takes the ground too (`BAND_MUTED`,
-  `app/utils/bandGround.ts`). Unset, nothing is written and a band keeps what its
-  design paints.
+  page's, since a band on ink is itself a part forced dark. Every band takes them, a plain `muted` one too (`BAND_MUTED`,
+  `app/utils/bandGround.ts`). Unset, nothing is written and a band is painted with
+  the page's own surfaces.
 - **The heroes' buttons, pictures and search** are static parts too:
   - `hero_showcase` (version 2 to 3, `app/blocks/hero_showcase.block.ts`):
     `/image`, `/mobileImage`, `/imageDecorative` and `/imageLink` moved into

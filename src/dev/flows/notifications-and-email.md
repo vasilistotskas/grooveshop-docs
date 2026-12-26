@@ -573,26 +573,29 @@ pair.
 Both channels dedupe, by different mechanisms, and are suppressed
 together.
 
-- **Per-event reservation flags** on `order.metadata` guard each email
-  task: `confirmation_email_sent_at`, `invoice_email_sent`, `shipping_notification_email_sent`, and
-  `status_update_email_sent_<STATUS>` per transition. Tasks reserve
-  before sending and release on permanent failure so an operator can
-  retry.
+- **One rule for the six order emails** (confirmation, status, shipping,
+  refund, receipt, credit document): `src/order/communications/email_claim.py`.
+  Each email has a mark, read and written under the order's row lock: absent,
+  the id of the task that is sending it, or sent. Every try of a task takes the
+  mark, and sends only when nobody had it or it already holds that task's id.
+  A task that did not send and will not retry gives back its own mark, and only
+  its own, so the next task that asks can send. An email the store has turned
+  off is marked sent (not the confirmation), so turning it on sends nothing
+  about the past. A killed worker's message is delivered again under
+  the same id and goes on. Most marks are keys of `order.metadata`, such as
+  `shipping_notification_email_sent` and `status_update_email_sent_<STATUS>`;
+  the confirmation's is `confirmation_email_sent_at` once it is sent.
+- **An email that was given back goes out only when something asks again.** A
+  new tracking number asks for the shipping email. Correcting the order's
+  address asks for nothing.
 - **The refund confirmation is one email per refund, not per order.**
   `handle_order_refunded` queues `send_refund_confirmation_email(refund_id)`
   on commit for each REFUND row of the payment ledger, so an order
-  refunded in parts sends one email per part. The task claims its refund
-  before sending by inserting a `RefundNotification`
-  (`src/order/models/refund_notification.py`, one-to-one with the refund, so
-  the database decides between two workers handed the same refund) and
-  deletes the claim on permanent failure. A refund the ledger already
+  refunded in parts sends one email per part. Its mark is a
+  `RefundNotification` row (`src/order/models/refund_notification.py`), whose
+  `sending_task` is empty once the email is sent. A refund the ledger already
   holds never signals again, so the webhook that reports a refund the
   platform made sends no second email.
-- **The confirmation email additionally holds a Redis execution lock**
-  (`order:confirm_email_lock:<id>`, 90s). The permanent guard is a
-  timestamp written *after* the send; the lock covers the window before
-  it. The old design set a boolean before sending, so an OOM-killed
-  worker blocked the email forever.
 - **Chained transitions** call
   `OrderLifecycleService.suppress_customer_status_notifications`, which
   pre-stamps the email reservation key **and** `suppress_status_ws_<status>`.
@@ -608,10 +611,9 @@ together.
   from two events — `order_status_changed` reaching SHIPPED, and
   `order_shipment_dispatched` when tracking first lands — and sends only
   when `status == SHIPPED`, a tracking number exists **and** a shipping
-  carrier is set. Whichever
-  fires first returns a no-op `True` **without** reserving the flag, so
-  the second one can send. Reserving on the deferral would block the real
-  send permanently.
+  carrier is set. Whether it is due is judged under the order's lock, in the
+  step that takes or gives back the mark. Whichever fires first returns a
+  no-op `True` and leaves the mark to nobody, so the second one can send.
 
 ### Which events emit what
 
@@ -807,15 +809,15 @@ with arguments scrubbed by `_safe_repr`.
 
 Retry policy differs by intent, and no task retries every exception: each
 `autoretry_for` names a transient set from `src/core/retry.py` (see
-[Retry policy](/django/celery#retry-policy)). The five
-**reservation-guarded** customer emails — confirmation,
-refund confirmation, status update, shipping notification and invoice — use
+[Retry policy](/django/celery#retry-policy)). The six customer emails that
+hold a mark (`src/order/communications/email_claim.py`) — confirmation, refund
+confirmation, status update, shipping notification, receipt and credit
+document — use
 `max_retries=3, default_retry_delay=300` (the status update adds backoff and
 jitter), catch broadly and retry through `MonitoredTask.retry`, which stops
 at once on a permanent failure (`core.retry.is_permanent_failure`), and
-release the reservation on permanent failure (the flag, or for the refund
-email its `RefundNotification` claim). The rest do not follow that shape:
-the merchant and dispute emails hold no reservation and use
+give back the mark when no retry follows. The rest do not follow that shape:
+the merchant and dispute emails hold no mark and use
 `autoretry_for=MAIL_TRANSIENT_ERRORS` with backoff and jitter,
 `send_invoice_to_mydata` uses `max_retries=5, default_retry_delay=120`, and
 the two B2B profile emails use `max_retries=5` with `MAIL_TRANSIENT_ERRORS`,
@@ -878,8 +880,8 @@ so a staging refresh cannot email real customers. See
   translation fan-out and the atomic write that triggers delivery.
 - **Email and toast are suppressed together**, through the paired
   metadata flags.
-- **Reserve before send; release on permanent failure.** A deferral that
-  will legitimately re-fire must not reserve.
+- **Take the mark before the send; give it back when nothing was sent and no
+  retry follows.** A deferral that will legitimately re-fire leaves no mark.
 - **Customer-facing mail wraps in `translation.override(get_order_language(order))`;
   merchant and operator mail does not.**
 - **Admin-authored HTML renders `|safe` in `.html` and
@@ -920,9 +922,10 @@ so a staging refresh cannot email real customers. See
   pre-stamped by a chained transition.
 - **Two near-identical emails seconds apart.** A chained transition was
   added without `silent_for_customer` or the suppression helper.
-- **The email never arrives and the flag is set.** The reservation was
-  claimed and the send then failed permanently. The task logs the
-  failure; `_release_*` helpers clear the flag so a resend is possible.
+- **The email never arrives and the mark holds a task's id.** That task is
+  still sending or waiting for its retry, which sends the email by itself. Or
+  it ended in a way that gives nothing back: the hard time limit, or a
+  database that refused the write twice. Then nothing sends that email again.
 - **The subject line is wrong but the template is right.** Every
   non-empty `core.Translation` row overrides the compiled catalogue in
   every pod and worker (`src/core/rosetta_storage.py: apply_db_overlay`), and
@@ -996,7 +999,9 @@ so a staging refresh cannot email real customers. See
 | `grooveshop-django-api/src/emails/sender.py` | `from_address`, `reply_to`, `store_reply_to` |
 | `grooveshop-django-api/src/emails/recipients.py` | `store_operators`, `store_operator_addresses` (the store's own inbox list) |
 | `grooveshop-django-api/src/emails/headers.py` | `build_list_unsubscribe_headers`, `build_transactional_list_headers` |
-| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the invoice and credit ones, their reservation helpers, `_claim_refund_email`, `alert_payment_without_order_task` |
+| `grooveshop-django-api/src/order/tasks/email.py` | The order email tasks but the shipping, invoice and credit ones, `alert_payment_without_order_task` |
+| `grooveshop-django-api/src/order/communications/email_claim.py` | `EmailClaim` and the marks of the six order emails |
+| `grooveshop-django-api/src/order/tasks/shipping_email.py` | The shipping email's task, `shipping_email_settled`, `shipped_email_waits` |
 | `grooveshop-django-api/src/order/tasks/receipts.py`, `grooveshop-django-api/src/order/tasks/credit_receipts.py` | The receipt and credit email tasks (`send_invoice_email` in `receipts.py`, `send_credit_email` in `credit_receipts.py`) |
 | `grooveshop-django-api/src/order/emails/customer.py` | The types and builders (subject, context) of the emails about one order, `shipment_email` for a carrier's own |
 | `grooveshop-django-api/src/order/emails/ops.py` | The staff alerts about a payment or a refund that needs a person |
