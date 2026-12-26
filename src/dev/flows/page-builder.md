@@ -1286,6 +1286,28 @@ footer's"). Without the three keys nothing changes, so Django's release goes fir
   (`grooveshop-django-api/src/builder/data_purge.py`): a footer listing the newest
   posts does it at each post saved.
 
+**The trail over a page.** A page's body draws its breadcrumb inside `PageTrail`
+(`app/components/Page/Trail.vue`), in every design. `usePageTrail`
+(`app/composables/usePageTrail.ts`) says where it goes: at the top, nowhere with the
+page's root setting `hideTrail`, or in the section that shows the `page_trail` element
+(`app/blocks/page_trail.block.ts`, one for each page). The server marks that one element
+(`withPlacedTrail`, `shared/builder/trail.ts`): the first that is not hidden and stands only
+in what always shows what it holds (`SHOWS_WHAT_IT_HOLDS`). A window, a tab, a slide, a chat
+message and the like are not in that set, and `test/unit/shared/builder/trail.spec.ts` makes
+a new holder be decided. With none marked the element changes nothing: the top is as it would
+be without it, so a place that does not show never takes the trail away, and a page never
+has two.
+
+Which pages have one is `pageTakesTrail` (`shared/builder/trail.ts`) with `pageHasTrail`
+(`shared/utils/pageTrail.ts`), by
+page type and design, whether the store saved the page as `template:<type>` or
+`page:<type>`: the server marks and the editor offers the switch by the same rule. The band
+inside an article, the header and the footer have none. In the default design
+the contact, feedback and withdrawal pages (`app/components/Chrome/PageFrame.vue`) draw none at the top
+under a first section that has the page's heading; the element still shows it. The
+structured data (`defineBreadcrumb`: a product, a blog post, a blog category) does not follow
+any of this.
+
 ### 11. A page made from a ready design
 
 "New page" (`app/components/Builder/NewPage.vue`) starts empty or from a design in
@@ -1397,6 +1419,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Page/SectionsShell.vue`, `app/components/variants/webside/Page/BandRun.vue`, `app/components/variants/webside/Footer/Legal.vue`, `app/components/variants/webside/Chrome/AnnouncementBar.vue` | Webside's band run, footer legal row and announcement bar |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/en.json`, `app/builder/labels/el.json` | The editor labels and help texts the admin guide quotes |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts`, `test/unit/app/builder/labels.spec.ts`, `test/unit/app/utils/builderLibrary.spec.ts` | The library's groups, and what holds every offered block to a description, words and a group |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/trail.ts`, `shared/utils/pageTrail.ts`, `app/composables/usePageTrail.ts`, `app/components/Page/Trail.vue`, `app/components/PageSection/Element/PageTrail.vue`, `app/blocks/page_trail.block.ts` | The trail over a page: where it stands and which pages have one |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/sectionGroups.ts`, `shared/utils/standardHeader.ts`, `shared/utils/standardFooter.ts`, `app/components/Chrome/SectionGroup.vue`, `app/components/Chrome/GroupSections.vue` | The working part of the header and of the footer, their standard links and the store's sections around them |
 | `grooveshop-django-api/src/builder/data_purge.py` | What a changed record purges, the menus included |
 | `grooveshop-storefront-ui-node-nuxt/shared/constants/builder.ts` | `PRODUCT_STOCK_MODES`, `SECTION_COLOR_SCHEMES`, `DATA_FEATURES`, `DATA_CACHE_SECONDS` |
