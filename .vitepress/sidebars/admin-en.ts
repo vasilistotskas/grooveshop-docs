@@ -16,6 +16,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Connect your AI app', link: '/admin/getting-started/ai-apps' },
       { text: 'Dashboard', link: '/admin/getting-started/dashboard' },
       { text: 'Search & command palette', link: '/admin/getting-started/search-and-command-palette' },
+      { text: 'On a phone', link: '/admin/getting-started/on-a-phone' },
       { text: "What's new", link: '/admin/getting-started/whats-new' },
     ],
   },

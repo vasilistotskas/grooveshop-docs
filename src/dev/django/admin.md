@@ -80,9 +80,11 @@ against the urlconf serving them.
 Every first-party admin extends `BaseModelAdmin` (or
 `BaseTranslatableAdmin` / `BaseTranslatableTabularInline` for parler
 models); `tests/unit/admin/test_actions_declare_permissions.py` fails for
-one that does not. It sets the shared defaults once — `compressed_fields`,
-`warn_unsaved_form`, `list_fullwidth`, `list_filter_submit`,
-`list_filter_sheet`, `save_on_top`, `list_per_page = 25` — and:
+one that does not. It sets the shared defaults once — `warn_unsaved_form`,
+`list_fullwidth`, `list_filter_submit`, `list_filter_sheet`,
+`list_per_page = 25`, and an empty `card_columns` and `card_subtitle` (what a
+list's row shows on a phone, see [Template overrides](#template-overrides)) —
+and:
 
 - **No default action permission.** Every action names its own in its
   decorator, `permissions=[...]`, because Unfold enforces only the
@@ -466,8 +468,10 @@ language, and Greek typed in Latin letters (`search.transliteration`). Nobody ad
 
 ## Header and footer
 
-`src/core/templates/admin/base_site.html` overrides Unfold's file through two
-blocks Unfold leaves empty: `nav-global-side` renders a **View store**
+`src/core/templates/admin/base_site.html` overrides Unfold's file. It changes
+one block, `responsive` (`minimum-scale` in the viewport, and the names of the
+icon-only buttons from `src/core/templates/admin/button_names.html`), and fills
+two that Unfold leaves empty: `nav-global-side` renders a **View store**
 link to `storefront_url` (set by `MyAdminSite.each_context` from
 `UNFOLD["SITE_URL"]`, `admin.navigation.storefront_url`), and `footer`
 includes `src/core/templates/admin/footer.html` on every non-popup page. The
@@ -490,6 +494,14 @@ edge zone. See [Caches & purging](/operations/caches).
 
 - `src/core/templates/admin/base_site.html`, `footer.html`: the header link
   and the footer (above).
+- `src/core/templates/admin/change_list_results.html` and
+  `src/core/templates/unfold/helpers/change_list_headers.html`: a list's table,
+  which `src/static/css/admin.css` lays out as cards under 640 px.
+  `src/admin/cards.py` decides what a card shows: `card_columns`, or the first
+  four columns, and `card_subtitle`.
+- `src/core/templates/unfold/helpers/tab_items.html`: the strip of tabs and its
+  menu. `tests/unit/admin/test_unfold_copies.py` lists the changed copies of
+  Unfold's templates and fails when an upgrade changes an original.
 - `src/core/templates/admin/index.html`, `platform_index.html` and
   `admin/dashboard/`: the dashboards.
 - `src/core/templates/admin/clear_cache.html`, `platform_billing.html`: custom
@@ -607,6 +619,7 @@ holds lazy strings evaluated after the request has reset the language.
 | `grooveshop-django-api/src/admin/store_settings.py`, `grooveshop-django-api/src/admin/setting_texts.py` | The store settings page, and what each setting is called and says |
 | `grooveshop-django-api/src/admin/environment.py` | Environment label and tab-title prefix |
 | `grooveshop-django-api/src/core/templates/admin/base_site.html`, `src/core/templates/admin/footer.html` | Header link, footer |
+| `grooveshop-django-api/src/admin/cards.py`, `src/static/css/admin.css` | A list's row as a card on a phone |
 | `grooveshop-django-api/src/admin/branding.py` | Logo, icon and favicons per store |
 | `grooveshop-django-api/src/core/json_schema.py` | `JSONSchemaValidator`, `wire_schema` |
 | `grooveshop-django-api/src/tenant/role_scopes.py`, `src/tenant/auth_backends.py` | Role grants, reference data, `core.purge_cache` |

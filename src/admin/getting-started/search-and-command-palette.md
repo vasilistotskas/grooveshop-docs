@@ -46,6 +46,8 @@ Filters, search and sorting go into the page address. Bookmark it to come back t
 
 Click a column heading. Click again to reverse. Click another heading to sort by it first: the column you sorted before becomes the second key. A small number on each sorted heading shows its order.
 
+On a phone there are no headings: use **Sort by**, above the cards. See [On a phone](/admin/getting-started/on-a-phone#sort-a-list).
+
 ## Things to know
 
 - The palette shows only what your role can open and what your store has, just like the sidebar.

@@ -81,6 +81,7 @@ Messages have no "read" mark. The number drops by itself as messages turn a week
 
 ## Things to know
 
+- On a phone, lists become cards and some buttons move. See [On a phone](/admin/getting-started/on-a-phone).
 - Countries, regions, store addresses and the schedule of automatic tasks are managed by the platform team. See [When to contact support](/admin/help/contact-support).
 - The admin language changes only your own view, not the store.
 
