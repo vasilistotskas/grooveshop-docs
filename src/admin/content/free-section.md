@@ -16,7 +16,7 @@ The Owner and the Administrator build and publish. Staff can look but change not
 ## Add a free section
 
 1. Open the page in the editor. In the outline, click the **+** beside **This page**, or the **+** between two sections of the preview.
-2. Under **Layout**, choose **Free section**. It arrives with an empty text and a button that leads to your products.
+2. Pick **Free section**: type "free", or find it under **Layout** (see [Add a section or an element](/admin/content/page-builder#add-a-section-or-an-element)). It arrives with an empty text and a button that leads to your products.
 3. Click the text or the button, in the preview or in the outline, and write your own.
 4. For more, select the section and click **Add an element** under **What it holds**. Choose one; it appears in the preview right away.
 5. [Publish](/admin/content/page-builder) when it is ready. Until then visitors see nothing of it.
@@ -42,7 +42,7 @@ To put things side by side in equal columns, use a **Grid**.
 
 ## The elements
 
-They are in order of what you want to do. In the editor you find each by its name, with or without accents.
+They are in order of what you want to do. In the editor you [find each by a word](/admin/content/page-builder#add-a-section-or-an-element).
 
 Most elements arrive empty, for you to fill in. A few, such as a button or a badge, arrive with words a shopper could read ("See the products", "New"): change them if they do not suit you.
 

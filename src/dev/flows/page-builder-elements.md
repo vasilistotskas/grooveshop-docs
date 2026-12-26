@@ -345,8 +345,10 @@ To offer one more Nuxt UI component:
 1. Add its entry to `OFFERED`, with a `purpose` written from how it looks.
 2. Run `generate.ts` and read the diff. It stops if a setting is of a kind no
    block takes yet.
-3. Add its names, and a starting text only if it may be published as it stands, to both label files, and its drawing for the
-   library to `app/utils/builderSchematics.ts`.
+3. Add its names, its `description` and `words`, and a starting text only if it may be
+   published as it stands, to both label files, its drawing for the library to
+   `app/utils/builderSchematics.ts`, and its group to `BUILDER_ELEMENT_GROUPS`
+   (`app/utils/builderLibrary.ts`).
 4. If it shows only a record of the store, add what fills it to `FILL` in
    `test/browser/store.ts`.
 5. Describe it in the guide's

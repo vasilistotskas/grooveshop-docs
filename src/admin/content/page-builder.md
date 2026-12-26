@@ -25,6 +25,22 @@ In the editor you can:
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
 
+## Add a section or an element
+
+Press a **+** where you want something new: beside a page in the outline, between two sections of the preview, or **Add an element** under **What it holds** of a section or element. A window opens with everything you can add there.
+
+1. Type a word in Greek or English: "photo", «φωτογραφία», "slider". Accents do not matter, nor whether you write one or many.
+2. The closest comes first. Move with the arrow keys and press **Enter**, or click a row. **Esc** closes the window.
+3. It appears in the preview right away.
+
+Each row has a small picture, the name and a line that says what it is. You can also just read down the list:
+
+- **Added last**, at the top, has the last four you added since you opened the editor.
+- **Sections** stand under their categories, such as **Heroes** or **Products**.
+- **Elements** stand under **Text and labels**, **Buttons and links**, **Pictures and icons**, **Layout**, **Lists and steps**, **Windows and menus** and **Numbers and tables**.
+
+What cannot be added at the moment stays in the list, with the reason: the feature it needs is off for your store, the page already has as many as it may, or there is no room for more.
+
 ## Choose a picture
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.

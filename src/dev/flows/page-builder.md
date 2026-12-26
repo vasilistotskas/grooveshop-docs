@@ -58,6 +58,14 @@ flowchart TD
 A section or block is a default-exported `defineBlock({...})` in
 `app/blocks/<type>.block.ts` (`shared/builder/defineBlock.ts`). It carries:
 
+- A block the library offers (one with a picture in `BUILDER_SCHEMATICS`) also
+  needs, in both label files (`app/builder/labels/el.json` and `en.json`),
+  `blocks.<type>.description` (one line, at most 80 characters, ending in a period,
+  its own and not its name) and `blocks.<type>.words` (other words people search by).
+  An element that may stand among others goes in one group of
+  `BUILDER_ELEMENT_GROUPS` (`app/utils/builderLibrary.ts`); a part of one element only
+  goes in none. `test/unit/app/builder/labels.spec.ts` and
+  `test/unit/app/utils/builderLibrary.spec.ts` hold both.
 - `type` (lower snake case), `version` (an integer, bumped by a breaking
   change) and `kinds`: where it may sit, as a `section` of a page or a `block`
   inside another node.
