@@ -49,6 +49,7 @@ What an entry of `OFFERED` may say besides `purpose`:
 | Key | Meaning |
 |---|---|
 | `needs` | The settings without which it draws nothing, or `always`; left out, any text, icon or picture it has |
+| `requires` | The settings it cannot be drawn without, every one of them, whatever else it has: a link's words and where it leads |
 | `only`, `max` | The types it may hold, when not every element, and how many |
 | `main` | The slot its own children go in, when not the default one (an alert's `actions`) |
 | `holds` | It places what it holds itself: `cells` (a grid), or `list` |
@@ -93,7 +94,8 @@ the editor, the outline and the AI tools read them as any other block:
   list of items (the logos) gets a block per item (`page_logo`) through
   `childList`;
 - each further slot that takes elements is a static part of the type
-  `element_slot`: a card's `header` and `footer`;
+  `element_slot`: a card's `footer` (its `#header` is out in `classify.ts`, since Nuxt
+  UI draws it in place of the title and the description);
 - `OWN` holds what only one element has beside its component's settings: a
   button's `action`, and the rule that it holds a link or an action, not both;
 - `editor.more` names the settings the form folds under "More settings", and
@@ -126,11 +128,17 @@ for each part (`root`, `title`, `footer`), a step on each of eleven scales
 `textSize`, `textWeight`, `border`, `shadow`).
 
 `shared/builder/nuxt-ui/style.ts: STYLE_CLASSES` maps a step to one static
-Tailwind class, written out in the file so the build has it. What is saved is
+Tailwind class, written out in the file; `app/assets/css/main.css` names that file as
+a `@source`, since Tailwind does not read `shared/` by itself. What is saved is
 the name of the step, never a class or a value, so it stays inside the design in
 light and dark and a page's stylesheet does not grow with it.
 `styleClasses` (`app/utils/uiElement.ts`) turns the saved steps into the
 component's `ui`.
+
+Every text colour reads on every ground a merchant may choose, in every design and
+mode: `background` offers `default` and `muted` alone, because the muted and the main
+text colour fall under 4.5:1 on the stronger ones. A `width` step never passes the
+room there is.
 
 ### 5. Drawing
 
@@ -151,11 +159,19 @@ built in script, because a component that counts what it holds (`UAvatarGroup`)
 needs its children with no fragment around them.
 
 - **Nothing to show.** `useElementDraws` (`app/composables/useElementDraws.ts`) is
-  the one answer to whether an element draws: by `needs`, by what it holds, or,
+  the one answer to whether an element draws: by `requires`, by `needs`, by what it holds, or,
   for a button, a picture and a text, by their own readers. One that draws
   nothing is left out of the page; in a free section it is a note on the
   editor's canvas (`app/components/PageSection/Element/EmptyNote.vue`), to be
   picked.
+- **No wider than its place.** `ELEMENTS_FIT` (`app/utils/uiElement.ts`) is on
+  everything that holds elements: none passes the room there is, and a word with
+  no place to break breaks, so a phone never scrolls sideways. A button's and a
+  badge's label are cut there (Nuxt UI's own `truncate`). It has no weight
+  (`:where`), so a width the merchant chose stands.
+- **What a merchant leaves half done.** A light and dark picture or avatar with
+  one of the two shows it in both modes, and a person without a name is no link,
+  which would have none to be called by (`ADAPTED`).
 - **Headings.** `provideElementHeading` and `useElementHeading`
   (`app/composables/useElementHeading.ts`) carry the level down: an element's
   title is one level under the heading it stands below.
@@ -237,7 +253,8 @@ To offer one more Nuxt UI component:
 - The three generated files are what the installed package and the decisions
   give; an upgrade that brings a part nobody decided about fails a test.
 - A merchant's style is a step of the design's scales, never a class or a value.
-- An element with nothing to show is never drawn on a visitor's page.
+- An element with nothing to show, or a link that leads nowhere, is never drawn on
+  a visitor's page.
 - A new required part or a new version of an element is a change to saved pages;
   an optional setting or child is not.
 
@@ -270,3 +287,4 @@ To offer one more Nuxt UI component:
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/StyleField.vue`, `app/components/Builder/HeldList.vue` | The style control and "What it holds" in the settings form |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |
 | `grooveshop-storefront-ui-node-nuxt/test/nuxt/components/PageSection/FreeSection.spec.ts`, `test/nuxt/components/Builder/ElementForm.spec.ts`, `test/browser/freeSection.spec.ts` | Drawing, the form, and a section made in the editor in every design |
+| `grooveshop-storefront-ui-node-nuxt/test/browser/freeSectionPage.spec.ts` | The page at its limits in every design: long texts on a phone, one picture for both modes, an upright line, every text colour on every ground, a rule for every style step |

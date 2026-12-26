@@ -51,7 +51,7 @@ There are 25. Search in the list by name, with or without accents.
 | **Text** | A few paragraphs, with headings, lists and links. It is the one you will use most. |
 | **Alert** | A tinted notice with a title, a line and an icon: closed on a holiday, a delay, a deadline. It can hold up to three buttons. |
 | **Badge** | A small label such as "New" or "Last pieces", beside what it describes. |
-| **Link** | A quiet link inside or under a text. For the main step, use a **Button**. |
+| **Link** | A quiet link inside or under a text. It needs words and somewhere to lead. For the main step, use a **Button**. |
 | **Chat message** | One message of a conversation, on the left or the right. A few in a row show a question customers ask and your answer. |
 | **Shimmering text** | A short line with a light passing over it, for something happening now. Once on a page is enough. |
 | **Key** | A key of the keyboard, or a short code, drawn as a small key. For instructions. |
@@ -62,7 +62,7 @@ There are 25. Search in the list by name, with or without accents.
 | Element | What it is good for |
 |---|---|
 | **Image** | A picture from your library, with a version for phones and a link if you want them. |
-| **Picture for light and dark pages** | Two versions of one picture, one for each kind of page. For a drawing or a logo that would not show on one of them. |
+| **Picture for light and dark pages** | Two versions of one picture, one for each kind of page. For a drawing or a logo that would not show on one of them. With only one, that one shows on both. |
 | **Icon** | One icon, in the size you choose. It is decoration: people who use a screen reader do not hear it. |
 | **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. |
 
@@ -70,9 +70,9 @@ There are 25. Search in the list by name, with or without accents.
 
 | Element | What it is good for |
 |---|---|
-| **Person** | A photo with a name and a line beside it, such as what they do in the store. With a link, the whole of it can be clicked. |
+| **Person** | A photo with a name and a line beside it, such as what they do in the store. With a name and a link, the whole of it can be clicked; without a name it is not a link. |
 | **Avatar** | A small round photo, or initials, or an icon. |
-| **Avatar for light and dark pages** | The same with two photos, one for each kind of page. |
+| **Avatar for light and dark pages** | The same with two photos, one for each kind of page. With only one, that one shows on both. |
 | **Avatars together** | Several that overlap. Under **More settings** you say how many are shown, and the rest become a "+3". |
 | **Dot on an element** | A small dot or number on the corner of an icon, an avatar, a badge, a key or a button. |
 
@@ -87,14 +87,14 @@ There are 25. Search in the list by name, with or without accents.
 
 | Element | What it is good for |
 |---|---|
-| **Card** | A frame with a title and a line, and any elements inside. It keeps together what belongs together. |
+| **Card** | A frame with a title and a line, any elements under them, and a bottom part of its own. It keeps together what belongs together. |
 | **Grid** | Equal columns, up to four, a place for each element. For cards or pictures side by side. |
 | **Uneven columns** | Columns that fill from top to bottom, like a noticeboard. For cards or pictures of different heights. |
 | **List of elements** | Elements one under the other, with a line between them if you want it. For people, links or short notices. |
 | **Group of elements** | An invisible box around some elements, to give them a background or some space of their own. |
-| **Separator** | A thin line, with a word or an icon on it if you like. |
+| **Separator** | A thin line, with a word or an icon on it if you like. A vertical one goes between two small elements of a row and is as tall as they are. |
 
-An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do.
+An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do, and a link both its words and its destination.
 
 ## Put elements inside elements
 
@@ -103,7 +103,7 @@ Cards, grids, columns, lists and groups hold any elements, one inside the other:
 1. Click the element that will hold the others, for example the card.
 2. Under **What it holds**, click **Add an element**.
 
-A **Card** also has a **Top** and a **Bottom**. Click one of them under **What it holds** and add elements there, for example a button at the **Bottom**. If you put something in the **Top**, the card's own title and description are not shown.
+A **Card** and a **Message for an empty place** also have a **Bottom**. Click it under **What it holds** and add elements there, for example a button.
 
 A few hold only certain elements:
 
@@ -141,7 +141,7 @@ You can leave all of it alone. A setting left on **Default** follows your store'
 | **Greatest width** | **Narrow**, **Medium**, **Wide**, **All there is** |
 | **Text alignment** | **Left**, **Centre**, **Right** |
 | **Corners** | From **Square** to **Full circle** |
-| **Background** | **The page's**, **Muted**, **Slightly stronger**, **Strong** |
+| **Background** | **The page's** or **Muted** |
 | **Text colour** | **Normal**, **Faint**, **Slightly fainter**, **Strong**, **Main colour** |
 | **Text size**, **Text weight** | From **Extra small** to **Huge**, from **Normal** to **Bold** |
 | **Outline** | **None**, **Thin**, **Thick** |
@@ -149,7 +149,7 @@ You can leave all of it alone. A setting left on **Default** follows your store'
 
 A part you have changed says **(changed)** in the list. To undo one choice, set it back to **Default**.
 
-You choose from ready steps and never type a size or a colour of your own. That way the section keeps matching the rest of your store, also when you change its colours or fonts in the [theme](/admin/content/page-builder#change-the-colours-corners-and-fonts).
+You choose from ready steps and never type a size or a colour of your own. That way the section keeps matching the rest of your store, and every text colour can be read on every background, also when you change the colours or fonts in the [theme](/admin/content/page-builder#change-the-colours-corners-and-fonts).
 
 A **Text**, an **Image**, an **Icon** and a few others have a smaller **Look**, or none, because there is little to change on them.
 
@@ -159,7 +159,7 @@ You do not make a second version for phones. The section arranges itself:
 
 - a **Grid** has one column on a phone and two on a tablet; the columns you choose are those of a computer. **Uneven columns** has one on a phone too;
 - small elements that do not fit in one row go to the next, and so do logos;
-- **Joined buttons** stay in one row. Keep their labels short, because a long one is cut on a narrow screen;
+- no element is ever wider than the screen, so the page does not scroll sideways. Long titles, texts and links go on to the next line, but the words on a **Button** or a **Badge** are cut with "…". Keep them short, above all in **Joined buttons**, which stay in one row;
 - an **Image** can have a version of its own for phones, **Image on phones**.
 
 The buttons above the preview, **Phone**, **Tablet** and **Desktop**, show how it looks on each.
@@ -181,7 +181,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 ## What is not in it yet
 
 - **A row of logos that moves**, and areas that scroll.
-- **Tabs, folding answers, sliders, tables and charts** made of your own elements. For questions and answers there is a ready section, **Questions and answers**, and for slides the **Hero carousel**.
+- **Tabs, folding answers, carousels, tables and charts** made of your own elements. For questions and answers there is a ready section, **Questions and answers**, and for slides the **Hero carousel**.
 - **Forms with fields of your own.** The [Contact page](/admin/content/page-builder#the-contact-feedback-and-withdrawal-pages) and the [newsletter sign-up](/admin/content/page-builder#show-a-newsletter-sign-up) have theirs.
 - **All icons.** You choose from a list of common ones.
 - **Your products, categories and articles.** Add the ready section that lists them above or below the free one.
