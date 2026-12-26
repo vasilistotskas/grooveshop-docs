@@ -265,11 +265,13 @@ A section or block is a default-exported `defineBlock({...})` in
   | `map` | writes a value of `at` under its new name, or takes the setting out (`null`), so the component's default is drawn; a value it does not list stays |
   | `set` | writes `value` where the node has none at `at` |
   | `part` | makes the static part `slot`, of `type`, from the settings it names, which leave the node |
-  | `icon`, `mark`, `navLink`, `productRail`, `blogRail`, `productCategories`, `artworks` | one past change of a few blocks each, which the five above cannot say |
+  | `icon`, `mark`, `navLink`, `productRail`, `productCategories`, `artworks` | one past change of a few blocks each, which the five above cannot say |
 
   A step names a setting by its JSON pointer (`/ctaText`, `/prompt/ctaText`), so a
   key can be taken out of an object setting while the object keeps its other
-  keys. One that finds nothing to work on changes nothing. A `part` step may name
+  keys. A `drop`, `rename` or `map` that finds nothing to work on changes nothing. `set`
+  writes just then, and `part` makes its part even from nothing, unless the node has
+  one there. A `part` step may name
   `shownBy`, a boolean setting that said whether the part was shown: it leaves the
   node, and the part is `disabled: true` unless it held `true`. A language's
   translations follow each setting by themselves, into a part too
@@ -280,7 +282,7 @@ A section or block is a default-exported `defineBlock({...})` in
   So **a new version of a block needs no Django release**; a new kind of step does,
   and Django's goes first. Until it knows the kind, Django reads the catalogue and
   saves pages as usual, and only `persist_block_upgrades` stops, with nothing
-  written. What a store sees while the two services differ is in
+  written in the store it had reached. What a store sees while the two services differ is in
   `grooveshop-django-api/docs/builder/documents.md`.
 
 **Element blocks** are reusable blocks that sit as static parts inside
@@ -584,7 +586,7 @@ delivery, shipping, returns and payment facts) as well as what is typed in.
   puts its cards one under the other instead of the swipe row.
 - **`blog_categories`** is at version 4: an optional `layout` (`tiles`; no key
   is the slider) and `subheading` beside its `title`, and its `seeAllButton`
-  part. The steps of version 1 give a node without `categories` a list of ten,
+  part. The steps of version 1 give a node without `categories` a descriptor for ten (`{ limit: 10 }`),
   those of version 2 take out a stored `layout: 'slider'`, and those of version 3
   move `ctaText`/`ctaLink` into the part. The `tiles` layout is the
   platform's `PageSection/BlogCategoryTiles.vue` in every design.
