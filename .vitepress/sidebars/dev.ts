@@ -67,6 +67,7 @@ export const devSidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Analytics & consent', link: '/flows/analytics-and-consent' },
       { text: 'Store-editable texts', link: '/flows/store-texts' },
       { text: 'Page builder foundation', link: '/flows/page-builder' },
+      { text: 'Page builder elements', link: '/flows/page-builder-elements' },
       { text: 'Page builder: documents and releases', link: '/flows/page-builder-data' },
       { text: 'Page builder editor', link: '/flows/page-builder-editor' },
       { text: "What's new", link: '/flows/whats-new' },

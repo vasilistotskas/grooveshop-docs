@@ -92,7 +92,7 @@ When emails failed in the last 7 days (not delivered, bounced, marked as spam or
 - **Emails to you** go to the store's contact email and the owner's email (set under <span class="sidebar-path">Settings → Store Profile</span>), and are written in the store's default language. Customer emails go out in the customer's language.
 - **Marketing emails can be unsubscribed from.** A customer who unsubscribes, or marks an email as spam, stops getting that kind; see [Newsletter subscriptions](/admin/customers/subscriptions).
 - **To change a text**, contact the platform team: [When to contact support](/admin/help/contact-support).
-- **On a phone**, the page and the log scroll sideways where a table is wider than the screen.
+- **On a phone**, the log and the suppression list show their rows as cards (see [On a phone](/admin/getting-started/on-a-phone)). The **Latest sends** table on an email's page scrolls sideways when it is wider than the screen.
 
 ## Related
 

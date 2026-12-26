@@ -12,6 +12,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Σύνδεση εφαρμογής AI', link: '/el/admin/getting-started/ai-apps' },
       { text: 'Πίνακας ελέγχου', link: '/el/admin/getting-started/dashboard' },
       { text: 'Αναζήτηση & παλέτα εντολών', link: '/el/admin/getting-started/search-and-command-palette' },
+      { text: 'Στο κινητό', link: '/el/admin/getting-started/on-a-phone' },
       { text: 'Τι νέο υπάρχει', link: '/el/admin/getting-started/whats-new' },
     ],
   },
@@ -78,6 +79,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Σελίδες', link: '/el/admin/content/pages' },
       { text: 'Page Builder', link: '/el/admin/content/page-builder' },
+      { text: 'Ελεύθερη ενότητα', link: '/el/admin/content/free-section' },
       { text: 'Κείμενα καταστήματος', link: '/el/admin/content/storefront-texts' },
       { text: 'Ανακατευθύνσεις', link: '/el/admin/content/redirects' },
       {

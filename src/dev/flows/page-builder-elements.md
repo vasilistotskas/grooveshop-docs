@@ -1,0 +1,296 @@
+---
+title: Page builder elements
+description: "The elements a page-builder section holds: how a Nuxt UI component is decided about, offered and generated into a block, how one renderer draws them all, how a merchant's style stays inside the design, and what to do to add one."
+---
+
+# Page builder elements
+
+An **element** is a block that draws one component: a button, a card, a badge.
+Most are Nuxt UI components, and none of those has a block file or a component
+of its own: their blocks are generated from the installed package, and one
+component draws them all. A few are the platform's own, written by hand
+(`image`, `text`, `search`, and the drawing of `button`).
+
+This page covers how an element is offered, generated and drawn, the section
+made only of elements (`free_section`) and the open slot of other sections
+(`element_group`). What a block, a static part and the catalogue are is in
+[Page builder foundation](/flows/page-builder).
+
+## Diagram
+
+```mermaid
+flowchart TD
+  PKG["installed @nuxt/ui<br/>types and theme"] --> READ["read.ts"]
+  DEC["classify.ts<br/>what each component and prop is"] --> GEN["generate.ts"]
+  OFF["offered.ts<br/>which are offered, and how"] --> GEN
+  READ --> GEN
+  GEN --> T["table.txt<br/>every part, with its decision"]
+  GEN --> J["elements.json<br/>the elements offered"]
+  GEN --> U["uiComponents.ts<br/>how the page loads and fills each"]
+  J --> B["nuxt-ui/blocks.ts<br/>ordinary block definitions"]
+  B --> CAT["the catalogue<br/>Django, the editor, the AI tools"]
+  U --> UI["Element/Ui.vue<br/>draws them all"]
+```
+
+## How it works
+
+### 1. What is decided, and what is offered
+
+The files are in `scripts/builder/nuxt-ui/`:
+
+| File | What it holds |
+|---|---|
+| `read.ts` | The facts: every component of the installed package with its props, slots, events and theme parts, read with the TypeScript compiler over Nuxt's generated app tsconfig. The values of a choice (`color`, `variant`, `size`) are therefore the ones this build's theme types |
+| `classify.ts` | The decisions about all of them: a component is an `element`, a `container`, a form `field`, a `working` part fed by the store's data, or `out` with its reason, and each prop, slot and event becomes a kind of setting, a place for elements, or stays out |
+| `offered.ts` | `OFFERED`: the components a merchant is offered today, by name, each with its `purpose` (what the AI tools choose by) and what the table cannot say |
+
+What an entry of `OFFERED` may say besides `purpose`:
+
+| Key | Meaning |
+|---|---|
+| `needs` | The settings without which it draws nothing, or `always`; left out, any text, icon or picture it has |
+| `requires` | The settings it cannot be drawn without, every one of them, whatever else it has: a link's words and where it leads |
+| `only`, `max` | The types it may hold, when not every element, and how many |
+| `main` | The slot its own children go in, when not the default one (an alert's `actions`) |
+| `holds` | It places what it holds itself: `cells` (a grid), or `list` |
+| `wide` | It takes a row of its own; any other is as wide as what it says |
+| `heading` | Its title is a heading, whose level follows from its place |
+| `undrawn` | Theme parts nothing drawn has, so no style is offered on them |
+| `starts`, `arrivesWith` | The settings and the children one added from the library begins with |
+| `later` | Props that wait for a later stage (the logos' `marquee`) |
+| `own` | Settings the platform adds where Nuxt UI has no prop for them (a grid's `columns`) |
+
+### 2. Generating
+
+```bash
+node scripts/builder/nuxt-ui/generate.ts
+```
+
+writes three files, never edited by hand:
+
+- `scripts/builder/nuxt-ui/table.txt`: every component, prop, slot and event
+  with its decision;
+- `shared/builder/nuxt-ui/elements.json`: the elements offered, with their
+  settings, parts and slots;
+- `app/utils/uiComponents.ts`: `UI_COMPONENTS` (one lazy import per element, so a
+  page loads only the ones it has) and `UI_BINDINGS` (how the page fills each).
+
+Run it after a Nuxt UI upgrade, a theme change or a changed decision, and read
+the diff: it is what the change brings. The tool stops, naming them all, on a
+part no decision covers and on a decision about a part that is gone.
+`test/unit/app/builder/nuxt-ui-table.spec.ts` fails until the three files are
+what it writes.
+
+### 3. From data to blocks
+
+`shared/builder/nuxt-ui/blocks.ts` turns `elements.json` into ordinary
+definitions (`nuxtUiBlocks`, through `defineBlock`), so the catalogue, Django,
+the editor, the outline and the AI tools read them as any other block:
+
+- a setting's kind picks its field (`builderField`); every setting is optional,
+  and one left out is the design's own;
+- `translatable` is every text, a group's (`/avatar/text`) included;
+- children are `ELEMENT_TYPES`, or the types of `only`; a component that takes a
+  list of items (the logos) gets a block per item (`page_logo`) through
+  `childList`;
+- each further slot that takes elements is a static part of the type
+  `element_slot`: a card's `footer` (its `#header` is out in `classify.ts`, since Nuxt
+  UI draws it in place of the title and the description);
+- `OWN` holds what only one element has beside its component's settings: a
+  button's `action`, and the rule that it holds a link or an action, not both;
+- `editor.more` names the settings the form folds under "More settings", and
+  `editor.starts` what a block gets when a person adds it, which a section's
+  own part does not.
+
+`modules/builder-blocks/index.ts` adds them to `#builder-blocks` beside the files
+of `app/blocks/`, and `app/utils/builderEditorBlocks.ts` to the editor's set.
+`nuxt.config.ts` names their components to Nuxt UI's `componentDetection`, since
+no template does.
+
+**`ELEMENT_TYPES`** is every generated element with `image` and `text`: all that
+goes where elements go. The served catalogue writes it once, as the group
+`element` of `childGroups`, and blocks say `@element`
+(`server/utils/builderCatalogue.ts`; [the short form](/flows/page-builder#_2-the-catalogue)).
+Django keeps pinned copies of the catalogue in
+`grooveshop-django-api/src/builder/catalogues/`, so a storefront release that
+changes the elements is followed by a re-pin there.
+
+`alert`, `avatar`, `badge`, `button` and `separator` had files of their own
+before. They keep their type and version 1, and the settings saved pages hold,
+so no page is upgraded. For the same reason an alert's buttons are optional
+children and not a static part: Django would refuse a saved alert without one.
+
+### 4. Style
+
+Every generated element with theme parts, and `text`, has a `style` setting:
+for each part (`root`, `title`, `footer`), a step on each of eleven scales
+(`padding`, `gap`, `width`, `textAlign`, `radius`, `background`, `textColor`,
+`textSize`, `textWeight`, `border`, `shadow`).
+
+`shared/builder/nuxt-ui/style.ts: STYLE_CLASSES` maps a step to one static
+Tailwind class, written out in the file; `app/assets/css/main.css` names that file as
+a `@source`, since Tailwind does not read `shared/` by itself. What is saved is
+the name of the step, never a class or a value, so it stays inside the design in
+light and dark and a page's stylesheet does not grow with it.
+`styleClasses` (`app/utils/uiElement.ts`) turns the saved steps into the
+component's `ui`.
+
+Every text colour reads on every ground a merchant may choose, in every design and
+mode: `background` offers `default` and `muted` alone, because the muted and the main
+text colour fall under 4.5:1 on the stronger ones. A `width` step never passes the
+room there is.
+
+### 5. Drawing
+
+`app/components/PageSection/Element.vue` takes `type`, the `part` as
+`sectionProps` gives it, and the `look`: what dresses it where the merchant chose
+nothing. It draws
+
+- the platform's own component, for a type `elementRegistry`
+  (`app/utils/componentRegistry.ts`) names: `button`, `image`, `text`;
+- otherwise `app/components/PageSection/Element/Ui.vue`, the one renderer of
+  every Nuxt UI element.
+
+`Ui.vue` turns the part into props (`uiElementProps`, `app/utils/uiElement.ts`: a
+link becomes its address, a picture its Media Stream URL, a style the `ui`; the few
+components with props of another shape are in `ADAPTED`) and what it holds into
+the component's slots, each element through `PageSection/Element` again. The slots are
+built in script, because a component that counts what it holds (`UAvatarGroup`)
+needs its children with no fragment around them.
+
+- **Nothing to show.** `useElementDraws` (`app/composables/useElementDraws.ts`) is
+  the one answer to whether an element draws: by `requires`, by `needs`, by what it holds, or,
+  for a button, a picture and a text, by their own readers. One that draws
+  nothing is left out of the page; in a free section it is a note on the
+  editor's canvas (`app/components/PageSection/Element/EmptyNote.vue`), to be
+  picked. An alert its visitor closed draws nothing any more
+  (`app/composables/useClosedElements.ts`, kept by the section), so a band of
+  nothing else goes with it.
+- **No wider than its place.** `ELEMENTS_FIT` (`app/utils/uiElement.ts`) is on
+  everything that holds elements: none passes the room there is, and a word with
+  no place to break breaks, so a phone never scrolls sideways. A button element's
+  label takes more lines there (`app/components/PageSection/Element/Button.vue`),
+  while a badge's is cut (Nuxt UI's own `truncate`). It has no weight
+  (`:where`), so a width the merchant chose stands.
+- **The space between.** What a merchant chose for a place that holds elements is
+  the gap of the row they stand in (`elementsGap`, `app/utils/uiElement.ts`), given to
+  `app/components/PageSection/Elements.vue`.
+- **What a merchant leaves half done.** A light and dark picture or avatar with
+  one of the two shows it in both modes, and a person without a name is no link,
+  which would have none to be called by (`ADAPTED`).
+- **Headings.** `provideElementHeading` and `useElementHeading`
+  (`app/composables/useElementHeading.ts`) carry the level down: an element's
+  title is one level under the heading it stands below.
+- **Logos** are drawn by `app/components/PageSection/Element/Logos.vue`, at one
+  height and their own width: Nuxt UI draws each as an avatar, a circle that
+  cuts a wide logo.
+- **The canvas.** Every element, and each place of one, carries its node's mark
+  (`useBuilderMark`), so a click on the preview picks it at any depth.
+- **The text catalogue** reads `elementRegistry` as roots of every design
+  (`modules/text-catalogue/reachability.ts`).
+
+A button in a section still goes through `useButtonElement` and
+`PageSection/Button`; what a merchant sets of it beyond the settings that
+drawing names (`more`: its width, an icon at its end, its style) is put over
+what the section passes.
+
+### 6. The free section
+
+`free_section` (`app/blocks/free_section.block.ts`,
+`app/components/PageSection/FreeSection.vue`) is a band with an optional heading
+row that holds any element. It arrives with a `text` and a `button`.
+
+- `app/components/PageSection/Elements.vue` lays its elements out: small ones in a
+  wrapping row at their own width, the ones `UI_BINDINGS` calls `wide` (and a
+  `text`) on a row of their own. The same component fills the inside of a card
+  and of a group.
+- `FREE_LOOKS` (`app/utils/elementTypes.ts`) dresses them: those of an open slot,
+  but a button is solid in the primary colour.
+- `surface` is `muted` or `ink`; left out, the plain ground of a band. The tints of the primary colour
+  (`soft`, `primary`) are out: any element may stand there, and links and small
+  texts fell under 4.5:1.
+- Nesting stops at the eighth level of the document, the section being the first
+  (`BUILDER_MAX_NODE_DEPTH`, `shared/constants/builder.ts`; Django's
+  `BUILDER_MAX_DEPTH`). The library counts what a block arrives with, so it does
+  not offer one whose own parts would go deeper
+  (`app/utils/builderWorkingCopy.ts`). A node takes at most 50 children.
+- With neither a heading nor an element that draws, it is no band.
+
+### 7. The open slot
+
+`element_group` (`app/blocks/element_group.block.ts`) is a static part whose block
+takes children: `badge`, `button`, `separator`, `alert`, `avatar` and `image`, at
+most six, with no settings of its own. `cta_banner`, `hero_showcase` and the
+product page declare it as `extras`; a `feature_item` takes the same elements but
+`image` as its own children.
+
+`itemList: 'elements'` (`defineBlock`, `sectionProps`; storefront-only, not in the
+catalogue) hands all the children, whatever their type, as one ordered list of
+`{ type, part }`. `app/components/PageSection/ElementGroup.vue` draws them in a
+wrapping row, and nothing while none draws (`useElementGroup`, through
+`useElementDraws`), each dressed by `ELEMENT_GROUP_LOOKS`, or by
+`TINTED_CARD_LOOKS` on a tinted card.
+
+### 8. Names, and adding an element
+
+What a merchant reads is in `app/builder/labels/el.json` and `en.json`:
+
+- `blocks.<type>.label`, and `blocks.<type>.settings.<path>` for a name or help
+  line that is this block's alone. Else the shared `settings.<path>` stands
+  (`builderSettingTextKey`, `app/utils/builderSettingText.ts`);
+- `presets.<type>` for the words a new one arrives with;
+- `styleParts` and `styleScales` for the parts and the steps.
+
+To offer one more Nuxt UI component:
+
+1. Add its entry to `OFFERED`, with a `purpose` written from how it looks.
+2. Run `generate.ts` and read the diff. It stops if a setting is of a kind no
+   block takes yet.
+3. Add its names and starting texts to both label files, and its drawing for the
+   library to `app/utils/builderSchematics.ts`.
+4. If it shows only a record of the store, add what fills it to `FILL` in
+   `test/browser/store.ts`.
+5. Describe it in the guide's
+   <a href="/admin/content/free-section" target="_self">Free section</a> page.
+
+## Invariants
+
+- No Nuxt UI element has a block file or a component of its own.
+- The three generated files are what the installed package and the decisions
+  give; an upgrade that brings a part nobody decided about fails a test.
+- A merchant's style is a step of the design's scales, never a class or a value.
+- An element with nothing to show, or a link that leads nowhere, is never drawn on
+  a visitor's page.
+- A new required part or a new version of an element is a change to saved pages;
+  an optional setting or child is not.
+
+## Failure modes
+
+| Symptom | Cause |
+|---|---|
+| `nuxt-ui-table.spec.ts` fails after an upgrade | The package changed: run `generate.ts`, and decide in `classify.ts` about what it names |
+| The generator stops with "is offered, but the table has no element or container of that name" | `OFFERED` names a component that is gone, or is classed as something else |
+| The generator stops with "which no block takes yet" | The component has a prop of a kind (a list of texts, a date) no field exists for |
+| An element is missing from a published page | It has nothing to show: see its `needs` |
+| A save is refused for an unknown type after a storefront release | Django still judges by the catalogue it had: see [the catalogue](/flows/page-builder#_2-the-catalogue) |
+| An element is unstyled | Its component is not in Nuxt UI's `componentDetection`: it is read from `elements.json`, so run `generate.ts` |
+
+## Source
+
+| File | Role |
+|---|---|
+| `grooveshop-storefront-ui-node-nuxt/scripts/builder/nuxt-ui/read.ts`, `scripts/builder/nuxt-ui/classify.ts`, `scripts/builder/nuxt-ui/table.ts` | The facts of the installed package, the decisions, and the table they make |
+| `grooveshop-storefront-ui-node-nuxt/scripts/builder/nuxt-ui/offered.ts`, `scripts/builder/nuxt-ui/generate.ts` | What is offered, and the generator |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/elements.json`, `app/utils/uiComponents.ts`, `scripts/builder/nuxt-ui/table.txt` | The generated files |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/blocks.ts`, `shared/builder/nuxt-ui/data.ts`, `shared/builder/nuxt-ui/style.ts` | `nuxtUiBlocks`, `ELEMENT_TYPES`, `ELEMENT_SLOT`, `OWN`; the shape of the data; the style scales |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/text.block.ts`, `app/blocks/image.block.ts`, `app/blocks/search.block.ts` | The platform's own elements |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/free_section.block.ts`, `app/components/PageSection/FreeSection.vue`, `app/components/PageSection/Elements.vue` | The free section and how its elements are laid out |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Ui.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue`, `app/components/PageSection/Element/Text.vue`, `app/components/PageSection/Element/Logos.vue`, `app/components/PageSection/Element/EmptyNote.vue` | Drawing one element |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/uiElement.ts`, `app/composables/useElementDraws.ts`, `app/composables/useElementHeading.ts` | Props from a part, whether it draws, its heading level |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/element_group.block.ts`, `app/components/PageSection/ElementGroup.vue`, `app/composables/useElementGroup.ts`, `app/utils/elementTypes.ts` | The open slot, and `ELEMENT_GROUP_LOOKS`, `TINTED_CARD_LOOKS`, `FREE_LOOKS` |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry`, and its reachability as roots of every design |
+| `grooveshop-storefront-ui-node-nuxt/app/builder/labels/el.json`, `app/builder/labels/en.json`, `app/utils/builderSettingText.ts` | What a merchant reads |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/StyleField.vue`, `app/components/Builder/HeldList.vue` | The style control and "What it holds" in the settings form |
+| `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |
+| `grooveshop-storefront-ui-node-nuxt/test/nuxt/components/PageSection/FreeSection.spec.ts`, `test/nuxt/components/Builder/ElementForm.spec.ts`, `test/browser/freeSection.spec.ts` | Drawing, the form, and a section made in the editor in every design |
+| `grooveshop-storefront-ui-node-nuxt/test/browser/freeSectionPage.spec.ts` | The page at its limits in every design: long texts on a phone, one picture for both modes, an upright line, every text colour on every ground, a rule for every style step |

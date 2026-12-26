@@ -190,7 +190,8 @@ the library store's target (`useBuilderLibraryStore`: a document and a
   (`builderPlacementAllowed`, `shared/builder/placement.ts`, a mirror of
   Django's `_placement_allowed`, tested against the same cases,
   `test/fixtures/builder/placement-cases.json`, which Django vendors); inside
-  a node, the block types it allows, while nesting is allowed that deep. Never
+  a node, the block types it allows, while nesting is allowed that deep, the
+  parts and children the block arrives with included. Never
   a deprecated block, and only one with a preset to insert. Shown but refused,
   with the reason on the card: a block whose store feature is off, one the
   document already holds as many of as its `maxPerTemplate`, and anything once
@@ -206,7 +207,9 @@ the library store's target (`useBuilderLibraryStore`: a document and a
   block's `default` preset (`presets` in the catalogue): its settings, its text
   from the labels in the language a draft is written in (`presets.<type>.<preset>`,
   never the editor's language), and its child blocks, each from its own type's
-  default preset, every node under a fresh id. The new node is selected and drawn
+  default preset, every node under a fresh id. A block added on its own also gets
+  its `editor.starts` (a button leads to the products); a section's own part does
+  not, and says nothing until the merchant writes it. The new node is selected and drawn
   in the preview. `test/unit/app/builder/presets.spec.ts` holds every block's
   default preset to what a save accepts. A block that needs an image has none
   until the media picker, and is not offered (`gallery_image`, `hero_slide`).
@@ -246,7 +249,13 @@ buildEditorBlocks`) — for example, `hero_banner`'s and `hero_slide`'s `image`
 slot omits `link` because neither draws the image part's link (a picture-only
 slide still links its whole picture, through its primary button part's `to`). Any setting a design
 or slot omits that still holds a value or has a validation problem stays
-reachable under `undrawn` in `Builder/SettingsForm.vue` so it can be cleared:
+reachable under `undrawn` in `Builder/SettingsForm.vue` so it can be cleared.
+The settings a block names in `editor.more` are folded under "More settings", open
+while one of them has a problem. Between the two groups, `Builder/HeldList` lists what
+the node holds, to open, move and add: the nodes of the outline, so it stores
+nothing of its own. A setting is named, and helped, by the block's own text when it
+has one, else by the one all blocks share (`builderSettingTextKey`,
+`app/utils/builderSettingText.ts`).
 
 | Schema | Control |
 |---|---|
@@ -260,6 +269,7 @@ reachable under `undrawn` in `Builder/SettingsForm.vue` so it can be cleared:
 | a button's action (`builderField.action`) | what it does (`Builder/ActionField`): a link, or one of the kinds the store has the features for, then the product (`Builder/RecordPicker`) or the offer (`Builder/OfferPicker`, the public offers with a code). The link has no field of its own beside it. Nothing is saved until the target is picked, and a link and an action replace each other (`replacedBy`, `Builder/SettingsForm.vue`) |
 | a list of strings | rows that can be added, reordered and removed, up to `maxItems` |
 | an object | a group of its own fields |
+| the style of an element (`styleSetting`, an object keyed by its parts) | the part, then a step of each scale (`Builder/StyleField`); see [Style](/flows/page-builder-elements#_4-style) |
 | rich text | Nuxt UI's editor (`UEditor`, TipTap), writing HTML (`Builder/RichTextField`): bold, italic, underline, strikethrough, headings h2 to h4 (`BUILDER_RICH_TEXT_HEADING_LEVELS`), lists, quote, divider and links to an `https://` address or a store path (`builderRichTextLinkAllowed`); no code and no images. All of it is markup Django's sanitiser keeps, so a save never refuses it (`unsupported_markup`). An emptied field is no text (the editor's own `isEmpty`: no text and no divider). It loads only when a rich text setting is shown (`LazyBuilderRichTextField`), and keeps its own undo while it has focus |
 
 An optional setting offers Default, which takes it out of the node so the
@@ -997,7 +1007,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/LocaleSwitcher.vue` | The language being edited |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderTranslation.ts` | Translations: read, write, merge, count what is missing |
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/features.get.ts` | Which features are on, and where this person turns one on |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/SettingsForm.vue` | A node's settings form and its problems |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/SettingsForm.vue`, `app/components/Builder/HeldList.vue`, `app/components/Builder/StyleField.vue`, `app/utils/builderSettingText.ts` | A node's settings form and its problems, what the node holds, the style of an element, and the names of the settings |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/SettingField.vue` | One setting's control |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/LinkField.vue` | A link setting |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/RichTextField.vue` | A rich text setting |
