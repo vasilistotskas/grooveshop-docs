@@ -923,9 +923,9 @@ so a staging refresh cannot email real customers. See
 - **Two near-identical emails seconds apart.** A chained transition was
   added without `silent_for_customer` or the suppression helper.
 - **The email never arrives and the mark holds a task's id.** That task is
-  still sending or waiting for its retry, or it ended in a way that gives
-  nothing back: the hard time limit, or a database that refused the write
-  twice. Nothing sends that email again by itself.
+  still sending or waiting for its retry, which sends the email by itself. Or
+  it ended in a way that gives nothing back: the hard time limit, or a
+  database that refused the write twice. Then nothing sends that email again.
 - **The subject line is wrong but the template is right.** Every
   non-empty `core.Translation` row overrides the compiled catalogue in
   every pod and worker (`src/core/rosetta_storage.py: apply_db_overlay`), and
