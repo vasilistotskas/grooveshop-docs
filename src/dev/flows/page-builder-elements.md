@@ -166,9 +166,13 @@ needs its children with no fragment around them.
   picked.
 - **No wider than its place.** `ELEMENTS_FIT` (`app/utils/uiElement.ts`) is on
   everything that holds elements: none passes the room there is, and a word with
-  no place to break breaks, so a phone never scrolls sideways. A button's and a
-  badge's label are cut there (Nuxt UI's own `truncate`). It has no weight
+  no place to break breaks, so a phone never scrolls sideways. A button element's
+  label takes more lines there (`app/components/PageSection/Element/Button.vue`),
+  while a badge's is cut (Nuxt UI's own `truncate`). It has no weight
   (`:where`), so a width the merchant chose stands.
+- **The space between.** What a merchant chose for a place that holds elements is
+  the gap of the row they stand in (`elementsGap`, `app/utils/uiElement.ts`), given to
+  `app/components/PageSection/Elements.vue`.
 - **What a merchant leaves half done.** A light and dark picture or avatar with
   one of the two shows it in both modes, and a person without a name is no link,
   which would have none to be called by (`ADAPTED`).

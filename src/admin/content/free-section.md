@@ -159,7 +159,7 @@ You do not make a second version for phones. The section arranges itself:
 
 - a **Grid** has one column on a phone and two on a tablet; the columns you choose are those of a computer. **Uneven columns** has one on a phone too;
 - small elements that do not fit in one row go to the next, and so do logos;
-- no element is ever wider than the screen, so the page does not scroll sideways. Long titles, texts and links go on to the next line, but the words on a **Button** or a **Badge** are cut with "…". Keep them short, above all in **Joined buttons**, which stay in one row;
+- no element is ever wider than the screen, so the page does not scroll sideways. Long titles, texts, links and the words on a **Button** go on to the next line; only the words on a **Badge** are cut with "…". Few words still look best on a button, above all in **Joined buttons**, which stay in one row;
 - an **Image** can have a version of its own for phones, **Image on phones**.
 
 The buttons above the preview, **Phone**, **Tablet** and **Desktop**, show how it looks on each.
