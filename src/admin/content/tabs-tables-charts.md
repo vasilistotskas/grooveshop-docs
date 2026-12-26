@@ -182,4 +182,5 @@ At eight columns or six series, one more is greyed out in the list of elements, 
 ## Related
 
 - [Free section](/admin/content/free-section)
+- [Windows and menus](/admin/content/windows-and-menus)
 - [Page builder](/admin/content/page-builder)

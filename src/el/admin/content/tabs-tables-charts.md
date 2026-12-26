@@ -182,4 +182,5 @@ description: "Τα στοιχεία μιας ελεύθερης ενότητας
 ## Σχετικά
 
 - [Ελεύθερη ενότητα](/el/admin/content/free-section)
+- [Παράθυρα και μενού](/el/admin/content/windows-and-menus)
 - [Page Builder](/el/admin/content/page-builder)

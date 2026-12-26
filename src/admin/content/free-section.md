@@ -42,13 +42,18 @@ To put things side by side in equal columns, use a **Grid**.
 
 ## The elements
 
-Search in the list by name, with or without accents.
+They are in order of what you want to do. In the editor you find each by its name, with or without accents.
 
-### Words
+Most elements arrive empty, for you to fill in. A few, such as a button or a badge, arrive with words a shopper could read ("See the products", "New"): change them if they do not suit you.
+
+An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do, and a link both its words and its destination.
+
+### Say something in words
 
 | Element | What it is good for |
 |---|---|
 | **Text** | A few paragraphs, with headings, lists and links. It is the one you will use most. |
+| **Icon with text** | An icon with a title and a line, beside or under it. With a **Link**, the whole of it can be clicked. A few in a **Grid** show what your store offers. |
 | **Alert** | A tinted notice with a title, a line and an icon: closed on a holiday, a delay, a deadline. It can hold up to three buttons. |
 | **Badge** | A small label such as "New" or "Last pieces", beside what it describes. |
 | **Link** | A quiet link inside or under a text. It needs words and somewhere to lead. For the main step, use a **Button**. |
@@ -57,7 +62,7 @@ Search in the list by name, with or without accents.
 | **Key** | A key of the keyboard, or a short code, drawn as a small key. For instructions. |
 | **Message for an empty place** | An icon, a title and a line in the middle, with buttons under them: "Coming soon". Use it alone in its section. |
 
-### Pictures
+### Show a picture or a logo
 
 | Element | What it is good for |
 |---|---|
@@ -65,8 +70,9 @@ Search in the list by name, with or without accents.
 | **Picture for light and dark pages** | Two versions of one picture, one for each kind of page. For a drawing or a logo that would not show on one of them. With only one, that one shows on both. |
 | **Icon** | One icon, in the size you choose (see [Choose an icon](/admin/content/page-builder#choose-an-icon)). It is decoration: people who use a screen reader do not hear it. |
 | **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. With **Moving row**, under **More settings**, the row moves by itself. |
+| **Carousel**, **Moving row** | Pictures, cards or small elements that change place, by hand or by themselves. See [Tabs, tables and charts](/admin/content/tabs-tables-charts#carousel). |
 
-### People
+### Show people
 
 | Element | What it is good for |
 |---|---|
@@ -76,17 +82,18 @@ Search in the list by name, with or without accents.
 | **Avatars together** | Several that overlap. Under **More settings** you say how many are shown, and the rest become a "+3". |
 | **Dot on an element** | A small dot or number on the corner of an icon, an avatar, a badge, a key or a button. |
 
-### Buttons
+### Lead to the next step
 
 | Element | What it is good for |
 |---|---|
-| **Button** | The next step: it opens a page, adds a product to the cart or the favourites, or copies an offer's code (see [Make a button do something](/admin/content/page-builder#make-a-button-do-something)). A new one leads to your products until you change it. |
+| **Button** | The next step: it opens a page, adds a product to the cart or the favourites, copies an offer's code, or opens a window (see [Make a button do something](/admin/content/page-builder#make-a-button-do-something)). A new one leads to your products until you change it. |
 | **Joined buttons** | Two or three buttons joined into one, for choices of equal weight, such as "Women" and "Men". |
 
-### Layout
+### Put things side by side, or together
 
 | Element | What it is good for |
 |---|---|
+| **Text with elements beside it** | A title, a text and buttons on one side, and any elements on the other: a table, tabs, a picture. For one picture beside a text, the ready section **Image with text** is simpler. |
 | **Card** | A frame with a title and a line, any elements under them, and a bottom part of its own. It keeps together what belongs together. |
 | **Grid** | Equal columns, up to four, a place for each element. For cards or pictures side by side. |
 | **Uneven columns** | Columns that fill from top to bottom, like a noticeboard. For cards or pictures of different heights. |
@@ -94,26 +101,54 @@ Search in the list by name, with or without accents.
 | **Group of elements** | An invisible box around some elements, to give them a background or some space of their own. |
 | **Separator** | A thin line, with a word or an icon on it if you like. A vertical one goes between two small elements of a row and is as tall as they are. |
 
-### Tabs, tables and charts
+A **Text with elements beside it** has two places. What you add under **What it holds** goes on the other side; what you add in **Under the text** goes below the words, for example a button. **The text on the right** changes the sides. On a phone the text always comes first.
+
+### Show more only to those who want it
 
 | Element | What it is good for |
 |---|---|
-| **Tabs**, **Titles that open** | Texts and elements that open when the shopper asks for them. |
+| **Tabs**, **Titles that open** | Texts and elements that open when the shopper asks for them. See [Tabs, tables and charts](/admin/content/tabs-tables-charts). |
+| **Expandable content** | More of the page, under a button. |
+| **Window**, **Side panel** | A size guide, or how delivery works, over the page. |
+| **Pop-up box** | A word explained beside its button. |
+| **Button menu** | A short list of links. |
+
+How the last five open, and how any button can open a window: [Windows and menus](/admin/content/windows-and-menus).
+
+### Show steps, numbers and comparisons
+
+| Element | What it is good for |
+|---|---|
 | **Steps**, **Timeline** | How something is done, or how it goes on in time. |
-| **Carousel**, **Moving row** | Pictures, cards or small elements that change place, by hand or by themselves. |
 | **Table**, **Chart** | A size guide, or numbers drawn as lines, bars or a ring. |
 | **List with levels** | Names that open to more names, or lead to a page. |
 | **Progress bar**, **Shared bar** | How far along something is, or what it is made of. |
 
 You fill these row by row. How, with an example for each: [Tabs, tables and charts](/admin/content/tabs-tables-charts).
 
-Most elements arrive empty, for you to fill in. A few, such as a button or a badge, arrive with words a shopper could read ("See the products", "New"): change them if they do not suit you.
+### Show the prices of a service
 
-An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do, and a link both its words and its destination.
+| Element | What it is good for |
+|---|---|
+| **Price plans** | Up to six packages of a service side by side, each with its price and what it includes. Never for products. See [Price plans](/admin/content/price-plans). |
+
+### Use what your store already has
+
+These show what is already in your store and change with it. You type nothing twice.
+
+| Element | What it is good for |
+|---|---|
+| **Blog posts** | Up to twelve posts, beside a text or in a tab: the newest, those of a category, or the ones you pick. It arrives with the three newest. For a whole band of posts, use the blog's ready sections. |
+| **Store menu** | The links of your header or footer menu, in a row or one under the other. You change them in the menu itself. |
+| **Contents of the page** | Links to the sections of the page, made from their headings. Put it near the top of a long page. |
+| **Language choice** | The same control as in your header, for a page that visitors from abroad land on. |
+| **Search field** | Your store's search, in the page. |
+
+Each shows only when there is something to show: **Blog posts** while your store has a blog with posts, **Contents of the page** when at least two other sections have a heading, **Language choice** when your store has more than one language, **Search field** when it has a product catalogue.
 
 ## Put elements inside elements
 
-Cards, grids, columns, lists, groups, carousels and each tab, step or title that opens hold any elements, one inside the other: a grid with three cards, each with an icon, a text and a button.
+Cards, grids, columns, lists, groups, carousels, windows and each tab, step or title that opens hold any elements, one inside the other: a grid with three cards, each with an icon, a text and a button.
 
 1. Click the element that will hold the others, for example the card.
 2. Under **What it holds**, click **Add an element**.
@@ -131,6 +166,8 @@ A few hold only certain elements:
 | **Link** | Small elements after its words: icons, badges, avatars, keys. |
 | **Logos** | Logos, each with its picture and the name of the brand. |
 | **Moving row** | Small elements, such as badges, icons, buttons, pictures and persons. |
+| **Price plans** | Plans, up to six, and in each up to two buttons. |
+| **Button menu** | Its links. |
 
 You can go down eight levels, counting the section itself, and one place holds up to 50 elements (a table and a chart have [limits of their own](/admin/content/tabs-tables-charts#limits)). Beyond that the editor stops offering more.
 
@@ -198,7 +235,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 
 - **Areas that scroll**, other than a wide table.
 - **Forms with fields of your own.** The [Contact page](/admin/content/page-builder#the-contact-feedback-and-withdrawal-pages) and the [newsletter sign-up](/admin/content/page-builder#show-a-newsletter-sign-up) have theirs.
-- **Your products, categories and articles.** Add the ready section that lists them above or below the free one.
+- **Your products and categories.** Add the ready section that lists them above or below the free one.
 - **A background in your main colour**, because not every element would read on it.
 
 ## Things to know
@@ -211,6 +248,8 @@ A text you leave empty shows in Greek, the language every page is written in fir
 ## Related
 
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
+- [Windows and menus](/admin/content/windows-and-menus)
+- [Price plans](/admin/content/price-plans)
 - [Page builder](/admin/content/page-builder)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)
