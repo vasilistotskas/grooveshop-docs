@@ -70,7 +70,7 @@ While gift cards are off, no card expires and no card or reminder is sent.
 |---|---|---|
 | Messages and Feedback (customers' comments about the store), with their attachments. | every day 04:00 | `CONTACT_RETENTION_DAYS` (365 days; 0 keeps them all) |
 | The files a customer attached to a message. The message itself stays. | every day 04:00 | `CONTACT_ATTACHMENTS_RETENTION_DAYS` (90 days) |
-| Answers to the forms of your pages. Suspected spam nobody handled goes after 30 days, also when you keep the rest for ever. | every day 04:00 | `FORM_ANSWERS_RETENTION_DAYS` (365 days; 0 keeps all but that spam) |
+| Answers to the forms of your pages. Suspected spam nobody handled is deleted after 30 days, or with the other answers if you keep those for fewer days. 0 does not keep it. | every day 04:00 | `FORM_ANSWERS_RETENTION_DAYS` (365 days; 0 keeps all but that spam) |
 | Files uploaded to a contact form that was never sent. | every hour | — |
 | The file of a customer data export, seven days after it was ready. | every day 03:00 | — |
 | Guest Newsletter sign-ups not confirmed within 30 days. | every day 04:00 | — |

@@ -539,9 +539,14 @@ no split, the post still loads, so neither notice appears.
   reports where the section under the pointer and the selected one are drawn
   (`boxes`, the box of each wrapper's contents, clipped to the width the
   frame shows so a row that scrolls sideways is outlined on screen, once per
-  frame on every scroll, resize or redraw), and the editor draws their outlines and, over
-  the selected one, the same toolbar as the sidebar (`Builder/NodeActions`),
-  scaled with the frame. The store's page is never painted on. A section
+  frame on every scroll, resize or redraw), with the closing button of every open window
+  (`closes`). The editor draws their outlines, scaled with the frame, and beside the
+  selected one the same toolbar as the sidebar (`Builder/NodeActions`), which keeps its
+  size (`BUILDER_CANVAS_TOOLBAR`). The toolbar stands above what is selected, else under
+  it, else inside it (`app/utils/builderToolbarTop.ts`), always whole in the pane and never
+  over a closing button, since what is drawn over the frame takes the press. Where none of
+  the three is free it stands beside a closing button, above it first, or at the foot of
+  the pane. The store's page is never painted on. A section
   group's nodes and a section that renders nothing are selected from the
   outline.
 - **Links.** A link outside the sections never navigates the preview: one to
@@ -989,7 +994,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/RecordList.vue` | A hand-picked list |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/OutlineTree.vue` | One document's rows, dragged to reorder |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/NodeActions.vue` | The selection's toolbar |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Canvas.vue` | The preview frame, widths, link following |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Canvas.vue`, `app/utils/builderToolbarTop.ts`, `shared/constants/builderEditor.ts` | The preview frame, widths, link following, and where the toolbar of what is selected stands |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPreviewRecord.ts` | The record a template of every record is previewed on, in the canvas and a share link |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderAnchor.ts` | A page's anchor in the editor: the standard page, the missing anchor, what may be done to it |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/pageAnchor.ts` | `withPageAnchor`, `freeNodeId` |

@@ -359,8 +359,10 @@ To offer one more Nuxt UI component:
 
 ### 11. The forms a store makes
 
-`form` (`app/blocks/form.block.ts`) is written by hand and stands wherever an element
-does. Its fields are generated like the elements, class `field` in `classify.ts`, and
+`form` (`app/blocks/form.block.ts`) is written by hand. It stands in the free
+section and in the elements that take every element (`ELEMENT_TYPES`, which holds it): a
+card, a grid, a window. One that names what it takes (`only`), the open slot
+(`element_group`) and the cards of `features_grid` do not take it, nor does a form. Its fields are generated like the elements, class `field` in `classify.ts`, and
 stand in a form alone (`FIELD_TYPES`, never in `ELEMENT_TYPES`). `FIELD_SETTINGS` is all a
 merchant sets of each. A named preset (`presetNames` in the labels) and a ready form
 (`app/builder/forms/<name>.json`, `formDesigns` in the labels) are rows of their own in
@@ -425,7 +427,7 @@ taking the answers of one the page no longer shows.
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/upgrades.json`, `scripts/builder/nuxt-ui/upgrades.ts` | The steps between the versions of an element, and what writes them |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/blocks.ts`, `shared/builder/nuxt-ui/data.ts`, `shared/builder/nuxt-ui/style.ts` | `nuxtUiBlocks`, `ELEMENT_TYPES`, `ELEMENT_SLOT`, `OWN`; the shape of the data; the style scales |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/text.block.ts`, `app/blocks/image.block.ts`, `app/blocks/search.block.ts` | The platform's own elements |
-| `grooveshop-storefront-ui-node-nuxt/app/blocks/form.block.ts`, `app/components/PageSection/Element/Form.vue`, `app/components/PageSection/Element/FormField.vue`, `app/utils/storeForm.ts`, `app/composables/useStoreForm.ts`, `app/composables/useFormSource.ts`, `app/utils/builderFormDesigns.ts`, `server/api/forms/answers.post.ts` | A store's own forms |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/form.block.ts`, `app/components/PageSection/Element/Form.vue`, `app/components/PageSection/Element/FormField.vue`, `app/utils/storeForm.ts`, `app/composables/useStoreForm.ts`, `app/composables/useFormSource.ts`, `app/utils/builderFormDesigns.ts`, `app/composables/useBuilderPublishProblems.ts`, `shared/constants/lockedTexts.ts`, `server/api/forms/answers.post.ts` | A store's own forms |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/free_section.block.ts`, `app/components/PageSection/FreeSection.vue`, `app/components/PageSection/Elements.vue` | The free section and how its elements are laid out |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Ui.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue`, `app/components/PageSection/Element/Text.vue`, `app/components/PageSection/Element/Logos.vue`, `app/components/PageSection/Element/EmptyNote.vue` | Drawing one element |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/uiElement.ts`, `app/composables/useElementDraws.ts`, `app/composables/useElementHeading.ts` | Props from a part, whether it draws, its heading level |

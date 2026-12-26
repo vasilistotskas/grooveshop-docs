@@ -109,7 +109,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 
 - While a **Shipped** order has no courier with a tracking number to send, its page says that the customer has not been told. The notice also stays while the only number is that of a canceled voucher. Fill both in on the **Shipping & Tracking** tab, and the email goes out, unless you have turned it off. If you deliver the order yourself, the notice stays until you press **Delivered**.
 - Once the email has left, the order's history says so, with the address and the number. If you do not see it there, look for the email in the [email log](/admin/settings/emails#the-email-log) before you write to the customer yourself.
-- **The address was wrong.** Correct it on the **Customer Information** tab: the next emails of the order go to the new one. Correcting it sends nothing by itself: [send the email again](#send-an-email-again). What became of each email is in the same log.
+- **The address was wrong.** Correct it on the **Customer Information** tab: the next emails of the order go to the new one. Correcting it sends nothing by itself: [send the email again](#send-an-email-again). The email with the courier and the number can be sent again only while the order is **Shipped**. If it is already **Delivered** and the customer still needs them, write or call them yourself. What became of each email is in the same log.
 
 ### Move many orders at once
 1. Tick the orders in the list.
@@ -177,7 +177,7 @@ Anyone who can change orders can do this.
 | "It was sent earlier, or your store had it turned off then: there is no record here of when and where to." | An older order. Look in the [email log](/admin/settings/emails#the-email-log), or ask the customer. |
 | "Not sent yet." | It has not gone out. You can send it now. |
 
-**Which emails are in the list.** Only those that are true for the order as it is now: the confirmation, the email of its current status, one for each refund, the receipt and each credit document. These are not in it:
+**Which emails are in the list.** Only those that are true for the order as it is now: the confirmation, the email of its current status (for a **Shipped** order, the one with the courier and the number), one for each refund, the receipt and each credit document. These are not in it:
 
 - an email your store has turned off in [Emails](/admin/settings/emails);
 - any email of a card order that nobody has paid: the customer was never told about it;
