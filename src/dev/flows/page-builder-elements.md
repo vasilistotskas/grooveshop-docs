@@ -67,19 +67,32 @@ What an entry of `OFFERED` may say besides `purpose`:
 node scripts/builder/nuxt-ui/generate.ts
 ```
 
-writes three files, never edited by hand:
+writes four files. The first three are never edited by hand:
 
 - `scripts/builder/nuxt-ui/table.txt`: every component, prop, slot and event
   with its decision;
 - `shared/builder/nuxt-ui/elements.json`: the elements offered, with their
   settings, parts and slots;
 - `app/utils/uiComponents.ts`: `UI_COMPONENTS` (one lazy import per element, so a
-  page loads only the ones it has) and `UI_BINDINGS` (how the page fills each).
+  page loads only the ones it has) and `UI_BINDINGS` (how the page fills each);
+- `shared/builder/nuxt-ui/upgrades.json`: the steps from each older version of an
+  element to the next ([`upgrade`](/flows/page-builder#_1-one-declaration-per-block)).
+
+**When an update takes something away.** `scripts/builder/nuxt-ui/upgrades.ts` compares the
+committed `elements.json` with what the installed package gives. A property, a
+value or a part of the style that is gone is dropped, so the component's default
+is drawn; a new place for elements is made, empty. Where something new of the same
+kind came, it writes `decide`, and nothing builds until a person has written
+`rename` (or the value in a `map`), or `drop` (or `null`). On a loss no step mends (an
+element or a place for elements gone, a text or a number that takes less) it
+stops and names it. A step that is released is never changed: what comes later is
+the next version. `.claude/rules/nuxt-modules.md` of the storefront has the whole order
+of work for an update.
 
 Run it after a Nuxt UI upgrade, a theme change or a changed decision, and read
 the diff: it is what the change brings. The tool stops, naming them all, on a
 part no decision covers and on a decision about a part that is gone.
-`test/unit/app/builder/nuxt-ui-table.spec.ts` fails until the three files are
+`test/unit/app/builder/nuxt-ui-table.spec.ts` fails until the four files are
 what it writes.
 
 ### 3. From data to blocks
@@ -117,8 +130,8 @@ Django keeps pinned copies of the catalogue in
 changes the elements is followed by a re-pin there.
 
 `alert`, `avatar`, `badge`, `button` and `separator` had files of their own
-before. They keep their type and version 1, and the settings saved pages hold,
-so no page is upgraded. For the same reason an alert's buttons are optional
+before. They kept their type and version 1, and the settings saved pages hold,
+so the change upgraded no page. For the same reason an alert's buttons are optional
 children and not a static part: Django would refuse a saved alert without one.
 
 ### 4. Style
@@ -342,7 +355,7 @@ To offer one more Nuxt UI component:
 ## Invariants
 
 - No Nuxt UI element has a block file or a component of its own.
-- The three generated files are what the installed package and the decisions
+- The generated files are what the installed package and the decisions
   give; an upgrade that brings a part nobody decided about fails a test.
 - A merchant's style is a step of the design's scales, never a class or a value.
 - An element with nothing to show, or a link that leads nowhere, is never drawn on
@@ -370,6 +383,7 @@ To offer one more Nuxt UI component:
 | `grooveshop-storefront-ui-node-nuxt/scripts/builder/nuxt-ui/read.ts`, `scripts/builder/nuxt-ui/classify.ts`, `scripts/builder/nuxt-ui/table.ts` | The facts of the installed package, the decisions, and the table they make |
 | `grooveshop-storefront-ui-node-nuxt/scripts/builder/nuxt-ui/offered.ts`, `scripts/builder/nuxt-ui/generate.ts` | What is offered, and the generator |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/elements.json`, `app/utils/uiComponents.ts`, `scripts/builder/nuxt-ui/table.txt` | The generated files |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/upgrades.json`, `scripts/builder/nuxt-ui/upgrades.ts` | The steps between the versions of an element, and what writes them |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/blocks.ts`, `shared/builder/nuxt-ui/data.ts`, `shared/builder/nuxt-ui/style.ts` | `nuxtUiBlocks`, `ELEMENT_TYPES`, `ELEMENT_SLOT`, `OWN`; the shape of the data; the style scales |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/text.block.ts`, `app/blocks/image.block.ts`, `app/blocks/search.block.ts` | The platform's own elements |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/free_section.block.ts`, `app/components/PageSection/FreeSection.vue`, `app/components/PageSection/Elements.vue` | The free section and how its elements are laid out |
