@@ -60,7 +60,7 @@ A click ID is a code that Google adds to your store's address when somebody clic
 
 Further down: the order lines (read-only, see [Things to know](#things-to-know)), **Payment Transactions** (every charge, refund and chargeback), the receipt and credit documents, the order's history, and an ACS or BoxNow tab when a courier is attached.
 
-After the step buttons, the header holds **Return and refund** while money can still be refunded, **Restock returned items** on a **Delivered**, **Completed** or **Returned** order with units not back in stock, **Download shipping voucher (PDF)** once the courier has issued a voucher and, if the platform issues your receipts, the **Invoicing & myDATA** menu. **Record refund outcome**, **Settle chargeback (goods)** and **Acknowledge receipt differences** appear only on an order that needs them; see [Refunds and disputes](/admin/sales/refunds-and-disputes) and [Receipts and credit documents](/admin/sales/receipts).
+After the step buttons, the header holds **Return and refund** while money can still be refunded, **Restock returned items** on a **Delivered**, **Completed** or **Returned** order with units not back in stock, **Download shipping voucher (PDF)** once the courier has issued a voucher, [**Send an email again**](#send-an-email-again) and, if the platform issues your receipts, the **Invoicing & myDATA** menu. **Record refund outcome**, **Settle chargeback (goods)** and **Acknowledge receipt differences** appear only on an order that needs them; see [Refunds and disputes](/admin/sales/refunds-and-disputes) and [Receipts and credit documents](/admin/sales/receipts).
 
 ## Tasks
 
@@ -109,7 +109,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 
 - While a **Shipped** order has no courier with a tracking number to send, its page says that the customer has not been told. The notice also stays while the only number is that of a canceled voucher. Fill both in on the **Shipping & Tracking** tab, and the email goes out, unless you have turned it off. If you deliver the order yourself, the notice stays until you press **Delivered**.
 - Once the email has left, the order's history says so, with the address and the number. If you do not see it there, look for the email in the [email log](/admin/settings/emails#the-email-log) before you write to the customer yourself.
-- **The address was wrong.** Correct it on the **Customer Information** tab: the next emails of the order go to the new one. Correcting it does not send again an email that was refused, so tell the customer yourself. What became of each email is in the same log.
+- **The address was wrong.** Correct it on the **Customer Information** tab: the next emails of the order go to the new one. Correcting it sends nothing by itself: [send the email again](#send-an-email-again). The email with the courier and the number can be sent again only while the order is **Shipped**. If it is already **Delivered** and the customer still needs them, write or call them yourself. What became of each email is in the same log.
 
 ### Move many orders at once
 1. Tick the orders in the list.
@@ -143,6 +143,58 @@ The order's history keeps who confirmed it, when, and how much. Card payments ar
 ### Print the voucher or the receipt
 - **Download shipping voucher (PDF)**, on the row or on the order page, fetches the label from the courier. The order page shows the button only once the courier has issued a voucher; the one on the row tells you if there is none yet.
 - The receipt is the **Download PDF** link in the order's receipts tab. See [Receipts and credit documents](/admin/sales/receipts).
+
+### Send an email again
+
+A customer says that an email about their order never came, or you see that its address was wrong.
+
+1. Open the order. If the address is wrong, correct it on the **Customer Information** tab and save.
+2. Press **Send an email again** at the top of the page. On a phone it is in the **···** menu.
+3. Check the address at the top of the window. The email goes there, and nowhere else.
+4. Under **Which email?**, choose one. Under each you read when it last went, to which address and how it ended.
+5. Press **Send again**. A message says that the email is on its way. Open the window again in a while to see how it went.
+
+Anyone who can change orders can do this.
+
+**What the line under each email means**
+
+| It says | What to do |
+|---|---|
+| "Sent on … to …, and delivered." | The email arrived. Ask the customer to look in their spam folder before you send it again. |
+| "Sent on … to …, and delivered. The customer marked it as spam." | It arrived. Speak to them in another way. |
+| "Sent on … to …." | It left. If the customer does not have it, check the address and send it again. |
+| "Left on … for …." | It has just gone out and there is no news of it yet. Wait a little and open the window again. |
+| "Sent on … to …, but not delivered yet." | The customer's mailbox has not taken it yet. Wait: the provider keeps trying. |
+| "Sent on … to …, and came back: it did not arrive." | The address is wrong or closed. Correct it, then send again. |
+| "Could not be sent on … to …." | Check the address and send it again. |
+| "Not sent on …: … does not take email." | An earlier email to this address came back. See [an address that does not take email](#an-address-that-does-not-take-email). |
+| "Not sent on …: the order had no address then." | Write the address on the order, then send. |
+| "Not sent on …: the order's address changed after it was asked for. If the address is right now, send it again." | Somebody corrected the address after the press. Look at it, and press again. |
+| "Not sent on …: your store had this email turned off." | It is on again now, or it would not be in the list. Send it if the customer still needs it. |
+| "Not sent on …: the order had changed and no longer called for it." | Look at the order as it is now, and send only if the email is still true. |
+| "On its way out now." | Do not press. It is leaving. |
+| "There is no record that it went out." | The sending stopped half way and nobody knows whether it left. Send it: at worst the customer gets it twice. |
+| "It was sent earlier, or your store had it turned off then: there is no record here of when and where to." | An older order. Look in the [email log](/admin/settings/emails#the-email-log), or ask the customer. |
+| "Not sent yet." | It has not gone out. You can send it now. |
+
+**Which emails are in the list.** Only those that are true for the order as it is now: the confirmation, the email of its current status (for a **Shipped** order, the one with the courier and the number), one for each refund, the receipt and each credit document. These are not in it:
+
+- an email your store has turned off in [Emails](/admin/settings/emails);
+- any email of a card order that nobody has paid: the customer was never told about it;
+- the confirmation, once all the money has gone back;
+- the courier's "out for delivery" and "at the locker", the reply to a withdrawal and the reminder to write a review.
+
+When there is nothing to send, the window says why.
+
+**What the customer reads.** The email starts by saying that you are sending it again. It shows the order as it is today; the confirmation keeps the products and prices of the day it was placed. A refund email says that it is about the same refund, not a second one. A receipt or a credit receipt is the one already issued, with the same number: no new one is made and nothing goes to myDATA.
+
+**If the address changed.** The email goes only to the address you saw when you pressed. If a colleague changes it at that moment, nothing is sent and the order's history says so. If the list changed while you had it open, you read "Nothing was sent: this changed since you opened it." and choose again.
+
+The order's history keeps who asked, for which email, to which address, and how it ended.
+
+#### An address that does not take email
+
+If an earlier email came back from this address, the store sends nothing more there, and instead of the list you read why. If the address is wrong, correct it on the order and try again. If it is right, ask the platform's support to unblock it. The addresses are in the [suppression list](/admin/settings/emails#the-suppression-list).
 
 ### Export ad click IDs for Google Ads
 

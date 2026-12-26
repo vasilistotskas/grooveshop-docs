@@ -19,7 +19,7 @@ Most shoppers never press the button. Prices, delivery costs, deadlines and term
 
 | Element | What opens | For example |
 |---|---|---|
-| **Window** | A window in the middle of the screen, over the page. | Your size guide, with its table |
+| **Window** | A window in the middle of the screen, over the page. | Your size guide, with its table, or a [form](/admin/content/forms) |
 | **Side panel** | A panel from the side of the screen, for longer reading. | How delivery works on the islands |
 | **Pop-up box** | A small box beside its button. | What the guarantee covers, beside the word |
 | **Button menu** | A short list of links. | "Our guides", with four pages |
@@ -63,7 +63,7 @@ These open only from their own button. Write its **Label**: without one, nothing
 
 ## Things to know
 
-- **Nothing opens by itself** when a page loads. A shopper always presses first.
+- **No window, side panel, pop-up box or button menu opens by itself** when a page loads. A shopper always presses first. Only a **Button that shows more** can start open, with **Open from the start**.
 - A window closes with its **✕**, with the **Esc** key, or with a press beside it. On a phone the back button does not close it: it leaves the page.
 - A link in a window to another place of the same page closes the window and takes the shopper there.
 - A window that does not fit the screen scrolls inside, and so does a pop-up box.
@@ -73,5 +73,6 @@ These open only from their own button. Write its **Label**: without one, nothing
 ## Related
 
 - [Free section](/admin/content/free-section)
+- [Forms on your pages](/admin/content/forms)
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Make a button do something](/admin/content/page-builder#make-a-button-do-something)

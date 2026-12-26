@@ -37,7 +37,7 @@ Each row has a small picture, the name and a line that says what it is. You can 
 
 - **Added last**, at the top, has the last four you added since you opened the editor.
 - **Sections** stand under their categories, such as **Heroes** or **Products**.
-- **Elements** stand under **Text and labels**, **Buttons and links**, **Pictures and icons**, **Layout**, **Lists and steps**, **Windows and menus** and **Numbers and tables**.
+- **Elements** stand under **Text and labels**, **Buttons and links**, **Pictures and icons**, **Layout**, **Lists and steps**, **Windows and menus**, **Numbers and tables**, **Forms and fields** and **From your store**.
 
 What cannot be added at the moment stays in the list, with the reason: the feature it needs is off for your store, the page already has as many as it may, or there is no room for more.
 
@@ -757,7 +757,7 @@ The footer is on every page, so you build it once. In the outline it is **Footer
 ### Change what it shows
 
 - **Columns and links.** Edit them as before. For the links you write none, the standard ones show.
-- **Parts you do not want.** Click **Store footer** and switch on what you want to leave out: **No logo and message**, **No newsletter form**, **No social networks**, **No opening hours**, **No payment and delivery methods**, **No language choice**, **No light or dark theme choice**. The cart and the checkout still show the payment and delivery methods. A store with its own design has only some of these.
+- **Parts you do not want.** Click **Store footer** and switch on what you want to leave out: **No logo and message**, **No newsletter form**, **No social networks**, **No opening hours**, **No payment and delivery methods**, **No language choice**, **No light or dark theme choice**. The cart and the checkout still show the payment and delivery methods. While the header leaves out the language or the theme, the footer shows it whatever you choose here. A store with its own design has only some of these.
 - **Business details under a column.** Click a column and turn on **Business details**: they show under its links.
 
 ### What always stays
@@ -779,9 +779,52 @@ Press the **+** beside **Footer, on every page** and choose **Free section**. It
 - A section that shows something from your store, such as the newest posts, makes every page of the store be built again each time that changes, for example when you save a post. Pages open a little slower right after. In a footer, prefer things that rarely change.
 - Your added sections do not show on pages opened from a link in an email or after a payment, such as unsubscribing or the thank-you page after an order, nor on error pages other than "page not found". The footer itself stays.
 
+## Your store's header
+
+The header, too, is on every page, so you build it once. In the outline it is **Header, on every page**. It is there even if you have never changed it, with the standard links ready to edit. If you change nothing, it stays as it is. Publish it like a page.
+
+### Change its links and what it shows
+
+- **Links.** Click **Store header** and change them under **What it holds**. With no links of your own, the standard ones show.
+- **Parts you do not want.** In the settings of **Store header**, switch on what you want to leave out: **No favourites**, **No language choice**, **No light or dark theme choice**. Customers still find their favourites in their account. The language and the theme stay in the phone menu, and the footer always shows them while the header does not.
+- **Scrolls away with the page.** The header normally stays at the top of the screen as the customer scrolls down. With this on, it goes up with the page.
+
+A store with its own design has only some of these, or none: the editor offers what the design draws.
+
+### What always stays in the header
+
+The store header can be moved, but not hidden, copied or removed. Without these a customer could not find their way:
+
+| Always there | When |
+|---|---|
+| The logo and the menu, with its button on a phone | Always |
+| The search, the account and the cart | Where your store has them |
+| The language and the light or dark theme | In a store with its own design, where they have no other place |
+
+The [announcement bar](/admin/settings/store-settings#add-an-announcement-bar) is not a section: you turn it on in the store settings.
+
+### Add your own sections above or below the header
+
+Press the **+** beside **Header, on every page** and choose **Free section**. It takes any [element](/admin/content/free-section). Drag it above or below **Store header**.
+
+- **The first time you save**, only the section you added is new. The links, their addresses and the phone menu stay as they were.
+- **Keep it short.** It pushes every page of the store down. Above the header, use a heading that fits on one line, on a phone too: a longer one may move the page as it loads.
+- A button in it can open a window that stands in another section around the header, not one of the page or the footer.
+- As around [the footer](#add-your-own-sections-above-or-below), a section that shows something from your store makes all pages be built again each time that changes.
+- Your sections do not show on pages opened from a link in an email or after a payment, nor on error pages other than "page not found". The checkout has a short header of its own, and so may the sign-in page.
+
+### Give the phone a menu of its own
+
+Under **Mobile menu, on every page** press the **+** and choose **Mobile menu**, then write its links. Until you do:
+
+- in most stores the phone shows the links of the header, and changes with them;
+- in a store whose design has a phone menu of its own, it keeps its own links, such as Home and Search, and does not change with the header.
+
+The editor tells you in that place which of the two your store does.
+
 ## The header, the phone menu and the tab bar
 
-The menus themselves are edited in the editor, under **Header, on every page** and **Mobile menu, on every page**, and the footer as in [Your store's footer](#your-store-s-footer). What fills them with categories is automatic and needs no publish. The behaviour below is the store's, and where the two designs differ it says so.
+You edit the menus as in [Your store's header](#your-store-s-header) and [Your store's footer](#your-store-s-footer). What fills them with categories is automatic and needs no publish. The behaviour below is the store's, and where the two designs differ it says so.
 
 - **Shop and blog sections in the header.** A header link to the **Products** page and a link to the **Blog** each get a small arrow beside them. The arrow opens a panel of live categories: your product categories, or the blog's categories with their article counts, each panel with a link to everything (all products, all articles). Your own label on the link stays. The panel opens when the mouse is over the link or the arrow, on a click or tap on the arrow, and from the keyboard (Enter or Space on the arrow; Escape closes it). A new category is in the panel with nothing to publish. A panel lists at most eight main categories (for products, only the active ones). A section with no categories to list is one plain link, with no arrow; with the product catalogue or the blog switched off, its link is not shown at all.
 - **Phone menu.** It opens in sections: your account, the shop (its categories; in a store with its own design, all products first), the blog (all articles, then its categories), the store's own links and the appearance (light, dark or the device's). The store's own links do not repeat the shop and blog. A section for a feature you have switched off is not drawn. In a store with its own design every control in it is at least 44 pixels tall.
@@ -838,6 +881,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 
 ## Related
 
+- [Forms on your pages](/admin/content/forms)
 - [Free section](/admin/content/free-section)
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Windows and menus](/admin/content/windows-and-menus)
