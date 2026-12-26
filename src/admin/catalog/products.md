@@ -59,7 +59,7 @@ The very first save of a new product is not recorded there; later changes are.
 **The product sold while you had it open.** If you did not touch **Stock**, save as usual: the sales made meanwhile stay counted. If you did change it, nothing is saved yet and a message shows three numbers: what you typed, what the stock was when you opened the page, and what it is now. The box shows the stock of now. Correct it if it is not right and save again. Everything else you typed is still there; only new photos have to be chosen again.
 
 ### Make a similar product
-1. In the list, click **Duplicate as draft** on the product's row.
+1. In the list, click **Duplicate as draft** on the product's row and confirm in the window that opens.
 2. An inactive copy opens with stock 0. It has no name, description, images, attributes or tags.
 3. The price, discount, VAT, weight, category, brand, manufacturer and variant group **are copied**. Check them.
 4. Fill in the copy and activate it when it is ready.

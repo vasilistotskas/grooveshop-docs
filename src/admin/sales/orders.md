@@ -107,7 +107,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 
 ### Move many orders at once
 1. Tick the orders in the list.
-2. From the actions choose, for example, **Mark selected orders as shipped**, and confirm.
+2. From the actions choose, for example, **Mark selected orders as shipped**, and press **Run**.
 3. Read the messages at the top. An order that cannot move to that status, or that is not to be sent, is skipped, with the reason.
 
 ### Cancel an order

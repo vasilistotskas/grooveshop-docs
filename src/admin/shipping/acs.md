@@ -311,7 +311,7 @@ The list of ACS shops and Smartpoints refreshes by itself every night at 03:00, 
 
 At checkout the customer chooses a Smartpoint on a map. A pickup order needs no street address from the customer: it is delivered to the Smartpoint's address, which you see in the order's **Shipping Address** tab. They can search by area, street or postcode, or type their own address (for example «Καλαμά 25 Αθήνα») to see the points nearest it, in Greek or Latin letters, or tap **My location** (on a phone, the target icon beside the search box) to see the points nearest to them. The browser asks for their location only when they tap it. A customer who has already allowed your store to use their location sees the map open on it straight away.
 
-When BoxNow is switched off, the menu shows **ACS Stations** directly under **Shipping**.
+When BoxNow is switched off, the menu shows **ACS Stations** directly under **Rarely used or off**.
 
 ## Things to know
 

@@ -44,7 +44,7 @@ Two kinds of page wait in this group, so that the rest of the menu stays short:
 - **Pages you open a few times a year**: Manufacturers, Attributes, Images, Tags, Addresses, Favourites, Notifications, Accepted legal texts, Redirects, Pickup Points, VAT Rates, Translations and Cache.
 - **What you have switched off**, marked **Off**. When you switch a feature on, it moves to its own section.
 
-Nothing is lost there: every page works as usual, and **Ctrl+K** (**⌘K** on a Mac) finds it by name. A page where work can wait for you is never among the rarely used ones.
+Nothing is lost there: every page works as usual, and **Ctrl+K** (**⌘K** on a Mac) finds it by name. A page that is switched on and where work can wait for you is never among them.
 
 An entry with a sub-menu opens when you click it. If only one page of the sub-menu concerns you, the entry opens that page directly.
 
