@@ -95,7 +95,7 @@ The platform's privacy policy now also describes your [cart reminders](/admin/sa
 
 ## Things to know
 
-- **If the page changes while you have it open** (a colleague saved it, or the platform updated its legal text), your save is refused with **Your changes were not saved: the page has changed, or the platform was updated, since you opened it.** What you wrote is still on the screen: copy it, open the page again from the list and add it to the text you find there. Saving the old screen again is refused again. A change someone made to another language's tab does not stop your save.
+- **If the page changes while you have it open** (a colleague saved it, or the platform updated its legal text), saving keeps their changes and adds yours. Only if you both changed the same field is nothing saved: the field shows what holds now, and your own text is in the message, to copy what you still need. Then save again. See [When a colleague changes the same page](/admin/getting-started/roles-and-team#when-a-colleague-changes-the-same-page).
 - **A page without a translation** shows in the store's main language, with a note for the visitor. Still, fill in every language you serve.
 - **The `/info/` address of the four pages with their own address** (terms, privacy, cookies, returns) redirects to their own address.
 - **Two "About" pages.** The `about` page here is at `/info/about`. The `/about` address is a different page, made in the [page builder](/admin/content/page-builder).

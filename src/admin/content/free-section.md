@@ -42,7 +42,7 @@ To put things side by side in equal columns, use a **Grid**.
 
 ## The elements
 
-There are 25. Search in the list by name, with or without accents.
+Search in the list by name, with or without accents.
 
 ### Words
 

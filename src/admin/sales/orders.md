@@ -105,6 +105,12 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 - **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it again for the same courier, and is never emailed to the customer. Write the number of the parcel you are sending now. If a new voucher was asked for in the meantime, there is nothing to write: its number comes by itself.
 - **Receipts issued by the platform.** The window also reminds you that the order's receipt can be issued and sent to myDATA when it ships.
 
+**Has the customer been told?**
+
+- While a **Shipped** order has no courier with a tracking number to send, its page says that the customer has not been told. The notice also stays while the only number is that of a canceled voucher. Fill both in on the **Shipping & Tracking** tab, and the email goes out. If you deliver the order yourself, the notice stays until you press **Delivered**.
+- Once the email has left, the order's history says so, with the address and the number. Until then it has not left, even with both filled in.
+- **The address was wrong.** Correct it on the **Customer Information** tab: the next emails of the order go to the new one. Correcting it does not send again an email that was refused, so tell the customer yourself. What became of each email is in the [email log](/admin/settings/emails#the-email-log).
+
 ### Move many orders at once
 1. Tick the orders in the list.
 2. From the actions choose, for example, **Mark selected orders as shipped**, and press **Run**.

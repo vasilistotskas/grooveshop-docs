@@ -41,7 +41,7 @@ An Excel cell holds up to 32,767 characters. A longer description is left empty 
 
 ## What the file has
 
-One row per product: codes, names and descriptions in each language, the address of its page, price without and with VAT (both before the discount), discount, VAT rate, stock and low stock threshold, whether it is active, category, brand, attributes, variant group, tags, pictures with their texts, highlights, Google Shopping titles, search engine texts, GTIN and MPN, weight and size.
+One row per product: codes, names and descriptions in each language, the address of its page, price without and with VAT (both before the discount), discount, VAT rate, stock and low stock threshold, whether it is active, category, brand, attributes, variant group, tags, pictures with their texts, highlights, Google Shopping titles, search engine texts, GTIN and MPN, weight and size, and the net quantity with its unit.
 
 It does not have related products, Loyalty points, views, likes and reviews, wholesale prices, the manufacturer and the safety information, or price-drop alerts.
 
@@ -89,6 +89,15 @@ When you upload the file you choose what it may create: brands, tags and attribu
 **Two with the same name?** The row is an error that gives their numbers. Write the number in place of the name, for example `#12`.
 
 Write new names in your store's language. One file creates up to 10,000 brands, tags, categories, attributes and values.
+
+### Quantities for the price per unit
+
+| Column | What to write |
+|---|---|
+| `net_quantity` | What the pack holds, a number above zero: `750`. A number such as `1.500` is an error, because it can be 1500 or 1.5. |
+| `net_quantity_unit` | `g`, `kg`, `ml`, `l`, `m`, `m2`, `m3`, `wash` for washes, `dose` for doses or `piece` for pieces. |
+
+A product has both or neither. To take them off, write `#CLEAR` in both. Which goods need them is under [Show the price per kilogram or litre](/admin/catalog/products#show-the-price-per-kilogram-or-litre).
 
 ### Bring pictures from a file
 

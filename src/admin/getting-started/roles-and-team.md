@@ -64,6 +64,20 @@ A store must always keep at least one active Owner. The last one cannot be remov
 
 Whatever a role cannot open does not even appear in its sidebar.
 
+## When a colleague changes the same page
+
+On the admin's pages, saving stores only what you changed. What a colleague or an order changed while you had the page open stays.
+
+- **If you both changed the same field**, nothing is saved yet. The message shows what you wrote and the field shows what holds now. Correct it if needed and save again.
+- **If you delete a row of the page, or remove a file, that a colleague has just changed**, nothing is saved yet either. You are asked once: mark it again if it should still go, and save.
+- **Whenever nothing was saved**, everything else you typed is still there. Only new photos and files must be chosen again.
+- **If you both choose a new file for the same field**, the last one saved stays.
+
+Two places work differently:
+
+- **A newsletter campaign.** If someone saved it after you opened it, copy what you wrote, open it again and write it there. See [Campaigns](/admin/customers/campaigns).
+- **The page builder** asks you which version to keep. See [When a colleague edits at the same time](/admin/content/page-builder#when-a-colleague-edits-at-the-same-time).
+
 ## Things to know
 
 - **Always keep two Owners.** Nothing stops the last Owner from being removed, and after that only the platform team can appoint a new one. Appoint the next Owner before you remove yourself.

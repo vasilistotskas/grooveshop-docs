@@ -50,13 +50,43 @@ For many products at once, select them in the list and choose **Apply custom dis
 
 Example: price without VAT €100, VAT 24%, discount 10%. The discount comes off before VAT: €90 + €21.60 VAT = **€111.60** final price.
 
+### Show the price per kilogram or litre
+For goods sold by weight, volume, length or area, the law asks for the price per kilogram, litre or metre beside the price. You write what the pack holds, and the store works it out.
+
+1. Open the product and go to the **Price per unit** tab.
+2. In **Net quantity** write the quantity printed on the pack, without the packaging: 750 for a bottle of 750 ml. For food in liquid, write the drained weight. This is not the weight used for shipping.
+3. In **Unit of the net quantity** choose its unit. Both boxes are filled in, or neither.
+4. Go back to the **Product** tab. Under the price, **The customer pays** now shows the price per unit too. A bottle of 750 ml that costs €6.00 comes to €8.00 per litre.
+5. Save.
+
+You do not choose the unit the price is shown for. It follows from the pack's:
+
+| What you sell | Unit of the pack | The price shows |
+|---|---|---|
+| Solids and thick liquids, such as honey; kitchen and toilet paper, napkins and tissues | Gram or kilogram | per kilogram |
+| Liquids; potting soil | Millilitre or litre | per litre |
+| Goods sold by length | Metre | per metre |
+| Goods sold by area; foil and baking paper | Square metre | per square metre |
+| Goods sold by cubic metre | Cubic metre | per cubic metre |
+| Laundry detergents, when the pack says how many washes it gives | Wash | per wash |
+| Fabric softeners, when the pack says how many doses it gives | Dose | per dose |
+| Nappies and wet wipes | Piece | per piece |
+
+**Leave both boxes empty** for cosmetics, perfumes and jewellery, for packs up to 50 g or 50 ml that are usually sold by the piece, and for everything sold one by one, such as a mug. The store cannot tell these goods apart, so it is up to you. This is a summary, not legal advice: if you are not sure about your goods, ask your legal adviser.
+
+**Writing the number.** Up to three decimals are accepted. A number such as `1.500` is refused, because it can be 1500 or 1.5: the message says how to write each.
+
+**Where it shows.** In your store, the price per unit stands beside the price in lists, on the product page, in search, in the cart and at checkout. The price-drop email, the **Products** block of a newsletter and the price notification for favourites have it too. When a message names an earlier price, it gives the price per unit of that one as well. Order emails and receipts do not show it.
+
+For many products at once, use the columns `net_quantity` and `net_quantity_unit` of a [file](/admin/catalog/export#quantities-for-the-price-per-unit).
+
 ### Correct the stock
 1. Change the **Stock** on the product and save.
 2. The change is recorded on the **Stock activity** tab with your name. Sales show there too, separately, with their order.
 
 The very first save of a new product is not recorded there; later changes are.
 
-**The product sold while you had it open.** If you did not touch **Stock**, save as usual: the sales made meanwhile stay counted. If you did change it, nothing is saved yet and a message shows three numbers: what you typed, what the stock was when you opened the page, and what it is now. The box shows the stock of now. Correct it if it is not right and save again. Everything else you typed is still there; only new photos have to be chosen again.
+**The product sold while you had it open.** If you did not touch **Stock**, save as usual: the sales made meanwhile stay counted. If you did change it, nothing is saved yet: a message shows what you typed and what the stock is now, and the box shows the stock of now. Correct it if it is not right and save again. The same holds for every field of the product, such as a price that a colleague changed: see [When a colleague changes the same page](/admin/getting-started/roles-and-team#when-a-colleague-changes-the-same-page).
 
 ### Make a similar product
 1. In the list, click **Duplicate as draft** on the product's row and confirm in the window that opens.
@@ -117,6 +147,7 @@ Select products and choose **Export selected to CSV** (for Excel) or **Export se
 |---|---|
 | **Product** | **Name**, **Price without VAT**, **The customer pays**, **VAT**, **Category**, **Stock**, **Active** and **Description**. The **Owner** also sees **Cost price** here (see below). |
 | **Discount, stock alert and size** | **Discount Percent**, **Low Stock Threshold**, weight, length, width and height. Also, read-only, **Prior Price** and **Reduction Started At** (see below). |
+| **Price per unit** | **Net quantity** and **Unit of the net quantity**: what the pack holds. See [Show the price per kilogram or litre](#show-the-price-per-kilogram-or-litre). |
 | **Brand, codes and variants** | Brand, **External reference** (the product's id in another system, used when you [import a file](/admin/catalog/export)), **GTIN**, **MPN**, the no-identifiers box, **Feed title** and variant group. The SKU is filled in automatically. |
 | **Product Safety** | **Manufacturer** (empty uses the brand's) and **Warnings and safety information** per language. See [Manufacturers and product safety](/admin/catalog/manufacturers). |
 | **Loyalty Points** | **Points Coefficient** (multiplies the points the product earns; 0 = none) and **Bonus Points** (fixed points per purchase). |
@@ -142,7 +173,7 @@ Only the **Owner** role sees **Cost price**, on the **Product** tab, right under
 
 ## Things to know
 
-- **The customer pays** is worked out for you and cannot be typed. It follows the boxes as you fill them, before you save, and says which **VAT** is in it and whether the discount or a promotion that runs now is taken off. It is the retail price: when wholesale is on, it reminds you that approved wholesale customers pay the price of their group.
+- **The customer pays** is worked out for you and cannot be typed. It follows the boxes as you fill them, before you save, and says which **VAT** is in it and whether the discount or a promotion that runs now is taken off. For a product with a net quantity it also shows the price per unit. It is the retail price: when wholesale is on, it reminds you that approved wholesale customers pay the price of their group.
 - **Prior Price** is the lowest price of the 30 days before the current reduction began. The store shows it struck through, labelled "Lowest price in the last 30 days". When it is empty, no struck-through price is shown.
 - **The box under the buy button** lists up to three lines: delivery, how the customer can pay (the active [payment methods](/admin/settings/payment-methods), worded by how the money is collected, for example "Card or cash on delivery") and the return period (`RETURN_WINDOW_DAYS`). The delivery line gives the delivery time (the **Delivery Days** of your rates in [Shipping zones](/admin/settings/shipping-zones)) and what shipping this product costs, for example "Shipping from €1.99 · free over €39.90". When you have entered no delivery days, the line gives the shipping cost alone. A line shows only when the store has that information, and the box follows `PRODUCT_ASSURANCES_ENABLED`. When the box is on, it states the shipping cost instead of the separate free-shipping message on the product page; the cart keeps that message.
 
