@@ -83,7 +83,9 @@ committed `elements.json` with what the installed package gives. A property, a
 value or a part of the style that is gone is dropped, so the component's default
 is drawn; a new place for elements is made, empty. Where something new of the same
 kind came, it writes `decide`, and nothing builds until a person has written
-`rename` (or the value in a `map`), or `drop` (or `null`). On a loss no step mends (an
+`rename` (or the value in a `map`), or `drop` (or `null`). It also writes `decide`
+where a default that the component declares or documents has changed: keep the old
+look with `set`, or delete the step. On a loss no step mends (an
 element or a place for elements gone, a text or a number that takes less) it
 stops and names it. A step that is released is never changed: what comes later is
 the next version. `.claude/rules/nuxt-modules.md` of the storefront has the whole order

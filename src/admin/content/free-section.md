@@ -108,7 +108,7 @@ A **Text with elements beside it** has two places. What you add under **What it 
 | Element | What it is good for |
 |---|---|
 | **Tabs**, **Titles that open** | Texts and elements that open when the shopper asks for them. See [Tabs, tables and charts](/admin/content/tabs-tables-charts). |
-| **Expandable content** | More of the page, under a button. |
+| **Button that shows more** | More of the page, under a button. |
 | **Window**, **Side panel** | A size guide, or how delivery works, over the page. |
 | **Pop-up box** | A word explained beside its button. |
 | **Button menu** | A short list of links. |

@@ -1,6 +1,6 @@
 ---
 title: Windows and menus
-description: "The elements of a free section that open at the press of a button: a window, a side panel, a pop-up box, a button menu and expandable content. What each is for, how to fill it, and how any button of the page can open a window."
+description: "The elements of a free section that open at the press of a button: a window, a side panel, a pop-up box, a button menu and a button that shows more. What each is for, how to fill it, and how any button of the page can open a window."
 ---
 
 # Windows and menus
@@ -23,14 +23,14 @@ Most shoppers never press the button. Prices, delivery costs, deadlines and term
 | **Side panel** | A panel from the side of the screen, for longer reading. | How delivery works on the islands |
 | **Pop-up box** | A small box beside its button. | What the guarantee covers, beside the word |
 | **Button menu** | A short list of links. | "Our guides", with four pages |
-| **Expandable content** | More of the page, under the button. | The rest of a long text |
+| **Button that shows more** | More of the page, under the button. | The rest of a long text |
 
-**Expandable content** is the one that search engines read closed too. For several titles one under the other, use [Titles that open](/admin/content/tabs-tables-charts#titles-that-open). For two or three links you need no menu: show them.
+**Button that shows more** is the one that search engines read closed too. For several titles one under the other, use [Titles that open](/admin/content/tabs-tables-charts#titles-that-open). For two or three links you need no menu: show them.
 
 ## Add a window
 
 1. In your free section, under **What it holds**, click **Add an element** and choose **Window** or **Side panel**.
-2. Write its **Title**. Without one it does not show on the page.
+2. Write its **Title**. Without one it does not show on the page. It is also the name you find the window by when you connect it to a button.
 3. Write a **Description**, a line under the title, or add elements under **What it holds**. It arrives with an empty **Text**.
 4. For buttons at its foot, click **Bottom** under **What it holds** and add them there.
 5. Click **The button that opens it** under **What it holds**, and write its **Label**. It arrives as "See more"; left empty, it takes the title of the window.
@@ -53,18 +53,19 @@ If you want the window to open only from other buttons, hide its own: click **Th
 - A button does not show on the page when its window is gone, hidden, or without a title or anything in it. The form of the button tells you which.
 - When you copy a section that holds a window and a button for it, the new button opens the new window.
 
-## Add a pop-up box, a button menu or expandable content
+## Add a pop-up box, a button menu or a button that shows more
 
 These open only from their own button. Write its **Label**: without one, nothing shows on the page.
 
 - **Pop-up box**: put a short text in it, or a few small elements. It opens under its button; **Which side of the button it opens on** changes that. Where there is no room, it opens on the other side.
 - **Button menu**: click **Add: Menu link** for each link, and give it **Words** and a **Link**. An icon and a line under the words are optional. A link that lacks either is not shown.
-- **Expandable content**: put any elements in it. With **Open from the start**, under **More settings**, a shopper sees it open and can close it.
+- **Button that shows more**: put any elements in it. With **Open from the start**, under **More settings**, a shopper sees it open and can close it.
 
 ## Things to know
 
 - **Nothing opens by itself** when a page loads. A shopper always presses first.
 - A window closes with its **✕**, with the **Esc** key, or with a press beside it. On a phone the back button does not close it: it leaves the page.
+- A link in a window to another place of the same page closes the window and takes the shopper there.
 - A window that does not fit the screen scrolls inside, and so does a pop-up box.
 - People who use a screen reader hear the title of a window when it opens, so make it say what is in it: "Shoe sizes" and not "Information".
 - You can open a window from inside another. The top one closes first.
