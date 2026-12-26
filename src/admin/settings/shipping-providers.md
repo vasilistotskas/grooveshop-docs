@@ -48,7 +48,7 @@ Prices, free-shipping thresholds, weight limits, delivery times, the countries a
 
 1. On the ACS courier, tick **Supports Pickup Point**.
 2. In the country's whole-country zone under [Shipping zones](/admin/settings/shipping-zones), add an ACS line with **Shipping Kind** **Pickup point / locker**.
-3. Lockers appear at checkout for a country once its ACS stations have been fetched. The store fetches them every night, for the countries that have an active ACS rate, so a new setup shows lockers the day after. Check the list in <span class="sidebar-path">Shipping → Pickup Points → ACS Stations</span>. When BoxNow is switched off, **ACS Stations** sits directly under **Shipping**.
+3. Lockers appear at checkout for a country once its ACS stations have been fetched. The store fetches them every night, for the countries that have an active ACS rate, so a new setup shows lockers the day after. Check the list in <span class="sidebar-path">Rarely used or off → Pickup Points → ACS Stations</span>. When BoxNow is switched off, **ACS Stations** sits directly under **Rarely used or off**.
 
 ### Hide a payment method for one courier
 

@@ -45,7 +45,7 @@ In both lists the bulk actions export the selected rows to CSV or XML.
 
 ### Set where the emails go
 
-1. Open <span class="sidebar-path">Settings → Store Profile</span>, tab **Email & Security**.
+1. Open <span class="sidebar-path">Settings → Store Profile</span>, tab **Identity and contact**.
 2. Fill in **Contact Email** and save.
 
 If it is empty, `CONTACT_EMAIL` under <span class="sidebar-path">Settings → Store Settings</span> is used. If both are missing, no email is sent; messages only show here.

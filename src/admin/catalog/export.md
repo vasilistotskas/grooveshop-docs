@@ -7,7 +7,7 @@ description: Download your products to an Excel or CSV file, and change many at 
 
 Take your products out to a file: to check prices and stock in a spreadsheet, to send your catalogue to a partner, or to keep a copy. You can also [import a file](#import-from-a-file) to change many products at once.
 
-<span class="sidebar-path">Catalog → Products</span> starts an export. <span class="sidebar-path">Catalog → Catalogue files</span> lists the files made so far.
+<span class="sidebar-path">Products</span> starts an export. <span class="sidebar-path">Catalog → Catalogue files</span> lists the files made so far.
 
 Everyone on your team who can see the products can export them.
 
@@ -15,7 +15,7 @@ Everyone on your team who can see the products can export them.
 
 ### Export everything, or what a filter shows
 
-1. Open <span class="sidebar-path">Catalog → Products</span>.
+1. Open <span class="sidebar-path">Products</span>.
 2. Search or filter if you want only some products. Without a filter, the file has them all.
 3. Click **Export the list** at the top.
 4. Choose the **Format** and click **Export**.
@@ -61,7 +61,7 @@ Change many products at once: a supplier's price list, a stock count, texts you 
 ### Import
 
 1. Export the products, or make a file whose first row has the names of the columns (`sku`, `price`, `stock` and so on). Keep only the columns you want to change, and `sku` or `external_reference`. **Keep `stock` and `stock_exported` together, or leave out both**: with both, a stock you leave as it was keeps the sales made since the export.
-2. In <span class="sidebar-path">Catalog → Products</span> click **Import from file**, choose the file and click **Check the file**.
+2. In <span class="sidebar-path">Products</span> click **Import from file**, choose the file and click **Check the file**.
 3. Look at the page that opens: the errors come first, then each change as before → after.
 4. Click **Change N products**. If some rows have errors, correct the file and upload it again, or tick **Skip the N rows with errors**.
 

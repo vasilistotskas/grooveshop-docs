@@ -7,7 +7,7 @@ description: Attributes such as Colour or Size and their values - creating them,
 
 An **attribute** is a kind of property, e.g. Colour. A **value** is one of its options, e.g. Red. You give a product values (Red), not attributes.
 
-<span class="sidebar-path">Catalog → Attributes → Attributes</span> and <span class="sidebar-path">Catalog → Attributes → Attribute Values</span>
+<span class="sidebar-path">Rarely used or off → Attributes → Attributes</span> and <span class="sidebar-path">Rarely used or off → Attributes → Attribute Values</span>
 
 ## What you see
 
@@ -22,8 +22,8 @@ The **Attributes** list shows for each attribute whether it is **Active**, wheth
 ## Tasks
 
 ### Create an attribute and its values
-1. Open <span class="sidebar-path">Catalog → Attributes → Attributes</span>, click **Add**, write the **Name** in every language and save.
-2. Open <span class="sidebar-path">Catalog → Attributes → Attribute Values</span> and click **Add**.
+1. Open <span class="sidebar-path">Rarely used or off → Attributes → Attributes</span>, click **Add**, write the **Name** in every language and save.
+2. Open <span class="sidebar-path">Rarely used or off → Attributes → Attribute Values</span> and click **Add**.
 3. Pick the **Attribute**, write the **Value** in every language and save. Repeat for each option.
 4. Back on the attribute's page, drag the rows of the **Attribute Values** tab into the order customers should see.
 

@@ -34,16 +34,16 @@ See [Shipping providers](/admin/settings/shipping-providers) and [Shipping zones
 
 ### 4. VAT
 
-Check the rates in <span class="sidebar-path">Settings → VAT Rates</span>, and that every product has the right one. See [VAT rates](/admin/settings/vat-rates).
+Check the rates in <span class="sidebar-path">Rarely used or off → VAT Rates</span>, and that every product has the right one. See [VAT rates](/admin/settings/vat-rates).
 
 ### 5. Logo, colours and contact email
 
-On the **Branding** tab of the store profile add your logo. On the **Email & Security** tab enter the **Contact Email**. See [Store profile](/admin/settings/store-profile). Change the colours in the page builder: see [Change the colours, corners and fonts](/admin/content/page-builder#change-the-colours-corners-and-fonts).
+On the **Identity and contact** tab of the store profile add your logo and enter the **Contact Email**. See [Store profile](/admin/settings/store-profile). Change the colours in the page builder: see [Change the colours, corners and fonts](/admin/content/page-builder#change-the-colours-corners-and-fonts).
 
 ### 6. A test order
 
 1. Open the store, put a product in the cart and complete the order at checkout.
-2. Check that the confirmation email arrived and the order shows in <span class="sidebar-path">Sales → Orders</span>.
+2. Check that the confirmation email arrived and the order shows in <span class="sidebar-path">Orders</span>.
 3. Select the order in the list and run **Cancel selected orders and restore stock**.
 
 ## Things to know

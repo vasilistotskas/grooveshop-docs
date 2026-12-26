@@ -47,7 +47,7 @@ The **Strategy chain** is a list of codes. All the codes suggest products at the
 
 ### Choose the suggestions for a product yourself
 
-1. Open the product under <span class="sidebar-path">Catalog → Products</span> and go to the **Related products** tab.
+1. Open the product under <span class="sidebar-path">Products</span> and go to the **Related products** tab.
 2. Add products and pick a **Relation type**: **Similar product**, **Goes well with**, **Accessory for**, **Replacement for** or **Bundle with**.
 3. Drag the rows to change their order. Save.
 

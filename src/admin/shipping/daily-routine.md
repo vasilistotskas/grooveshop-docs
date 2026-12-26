@@ -7,7 +7,7 @@ description: What to do every working day to get parcels out with ACS, BoxNow an
 
 This page brings together a working day's shipping: which parcels you print, where you hand them over and how you update the orders you deliver yourself.
 
-<span class="sidebar-path">Shipping → ACS Shipments</span>, <span class="sidebar-path">Shipping → BoxNow Shipments</span> and <span class="sidebar-path">Sales → Orders</span>
+<span class="sidebar-path">Shipping → ACS Shipments</span>, <span class="sidebar-path">Shipping → BoxNow Shipments</span> and <span class="sidebar-path">Orders</span>
 
 ## What you see
 
@@ -51,13 +51,16 @@ The day's pickup list is issued by itself Monday to Friday at 16:30. If ACS refu
 
 No courier updates these orders, so you do.
 
-1. In <span class="sidebar-path">Sales → Orders</span>, filter **Shipping Provider: Standard delivery**.
+1. In <span class="sidebar-path">Orders</span>, filter **Shipping Provider: Standard delivery**.
 2. Send the parcel with any courier you like.
-3. Open the order, go to the **Shipping & Tracking** tab and fill in **Tracking Number** and **Shipping Carrier**. Save.
-4. In the list, select the orders and run **Mark selected orders as shipped**. If an order is still **Pending** (for example cash on delivery), first run **Mark selected orders as processing**.
-5. When the customer has received it, run **Mark selected orders as delivered**.
+3. Open the order and press **Ship**. Choose the **Courier** and write the **Tracking Number**, or leave both empty if you deliver it yourself. This works from **Pending** too, for example for cash on delivery.
+4. When the customer has received it, press **Delivered** on the order.
 
-The customer gets the "your order has shipped" email only once the order is **Shipped** and has both a tracking number and a carrier. If you fill them in later, the email goes out then.
+The window tells you what the customer is told and warns you when the money is not in. All of it is explained in [Ship an order](/admin/sales/orders#ship-an-order).
+
+For many orders at once, select them in the list and run **Mark selected orders as shipped** (first **Mark selected orders as processing** for those still **Pending**), and later **Mark selected orders as delivered**. The list does not ask for tracking numbers.
+
+The customer gets the "your order has shipped" email only once the order is **Shipped** and has both a tracking number and a courier. If you fill them in later, on the **Shipping & Tracking** tab, the email goes out then.
 
 ### The customer changed address after the voucher was issued
 

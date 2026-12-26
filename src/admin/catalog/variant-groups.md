@@ -7,7 +7,7 @@ description: How to offer the same product in several colours or sizes, with a s
 
 A variant group joins products that are the same item in different versions, e.g. a cable in five colours. On the page of each product in the group the customer sees buttons to switch to the other versions.
 
-<span class="sidebar-path">Catalog → Attributes → Variant Groups</span>
+<span class="sidebar-path">Rarely used or off → Attributes → Variant Groups</span>
 
 ## What you see
 
@@ -22,9 +22,9 @@ One row per group, with its name and how many **Members** (products) it has. A g
 ## Tasks
 
 ### One product in several colours
-1. In <span class="sidebar-path">Catalog → Attributes → Attributes</span>, make sure **Colour** has **Is Variant Axis** and one value per colour.
-2. In <span class="sidebar-path">Catalog → Attributes → Variant Groups</span> click **Add**, write a name (e.g. the product's base name) and save.
-3. Open the first product. In **Variant Group** pick the new group. On the **Product Attributes** tab add its colour. Save.
+1. In <span class="sidebar-path">Rarely used or off → Attributes → Attributes</span>, make sure **Colour** has **Is Variant Axis** and one value per colour.
+2. In <span class="sidebar-path">Rarely used or off → Attributes → Variant Groups</span> click **Add**, write a name (e.g. the product's base name) and save.
+3. Open the first product. On the **Brand, codes and variants** tab, in **Variant Group**, pick the new group. On the **Product Attributes** tab add its colour. Save.
 4. For each other colour, click **Duplicate as draft** on the first product. The group is copied with it. Fill in the name, images, stock and its own colour, and activate it.
 5. Open the group: **Members** should list every colour.
 

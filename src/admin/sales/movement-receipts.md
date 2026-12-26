@@ -5,7 +5,7 @@ description: How the platform issues a receipt that declares the movement of the
 
 # Receipts for courier and locker orders
 
-<span class="sidebar-path">Sales → Orders</span> · <span class="sidebar-path">Settings → Store Settings</span>
+<span class="sidebar-path">Orders</span> · <span class="sidebar-path">Settings → Store Settings</span>
 
 When an order is delivered to the customer by a courier (ACS) or to a locker (BOX NOW), the law asks for a receipt that declares the movement of the goods: where the parcel leaves from, where it goes, and when. The one exception is a receipt that travels on the outside of the parcel, where it can be seen and reached at once, and that the courier can show at once. The platform cannot know how you pack, so once your dispatch point is set it declares the movement for every ACS and BOX NOW order. AADE must receive such a receipt before the courier collects the parcel, so it is issued earlier than for the other orders, as soon as the courier voucher or the locker parcel exists. By itself, that happens only with `MYDATA_AUTO_SUBMIT` on; with it off you issue it before the handover, and a tracking number you typed by hand does not count ([When the receipt is issued](#when-the-receipt-is-issued)).
 

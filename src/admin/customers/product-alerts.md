@@ -7,7 +7,7 @@ description: The "back in stock" and "price drop" alerts your customers request 
 
 A customer can ask you to send them one email when a sold-out product is back, or when its price drops to an amount they choose. This page explains where these options appear and what you do.
 
-Alerts have no screen of their own in the admin. The only per-product setting is under <span class="sidebar-path">Catalog → Products</span>.
+Alerts have no screen of their own in the admin. The only per-product setting is under <span class="sidebar-path">Products</span>.
 
 ## What you see
 
@@ -30,7 +30,7 @@ Each alert sends **one** email and then switches itself off. After that the cust
 
 Price-drop alerts are off on every new product. Switch them on only where you plan to lower the price.
 
-1. Open the product under <span class="sidebar-path">Catalog → Products</span>.
+1. Open the product under <span class="sidebar-path">Products</span>.
 2. On the **Customer Alerts** tab, tick **Price-drop Alerts Enabled**.
 3. Click **Save**.
 

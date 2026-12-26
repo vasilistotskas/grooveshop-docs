@@ -5,7 +5,7 @@ description: Refund the products a customer sent back, or a goodwill amount, and
 
 # Refunds and disputes
 
-<span class="sidebar-path">Sales → Orders</span>
+<span class="sidebar-path">Orders</span>
 
 You give money back from the order itself: for products that came back, a goodwill gesture, or a cancelled order that is still paid. This page also explains what happens when a customer disputes a card payment with their bank.
 

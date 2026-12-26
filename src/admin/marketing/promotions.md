@@ -69,9 +69,9 @@ The order summary can offer the customer one product at the price of a promotion
 
 1. Make a promotion with **Benefit Type** set to **Buy X get Y discounted** and **Trigger** set to **Automatic**. Under **Reward Products** choose **one** product.
 2. Open <span class="sidebar-path">Settings → Store Settings</span>, type `CHECKOUT_OFFER_ENABLED` in the search and open it. It is off by default.
-3. Tick **Value (Boolean)** and click **Save**. `PROMOTIONS_ENABLED` must be on too.
+3. Turn **Value** on and click **Save**. `PROMOTIONS_ENABLED` must be on too.
 
-To stop showing it, untick the same box. The promotion goes on working in the cart.
+To stop showing it, turn the same switch off. The promotion goes on working in the cart.
 
 When the cart holds X and not Y, the summary shows Y with two prices: what it adds to this order, and what it costs on its own. It is never added by itself: the customer presses **Add**.
 
@@ -91,7 +91,7 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 
 ## Things to know
 
-- **Two switches.** Promotions work only if your plan includes them and `PROMOTIONS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, the menu shows an **Off** badge and you can prepare promotions without shoppers seeing them.
+- **Two switches.** Promotions work only if your plan includes them and `PROMOTIONS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, **Promotions** is in the last group of the menu, **Rarely used or off**, marked **Off**, and you can prepare promotions without shoppers seeing them.
 - **New promotions start inactive.** Nothing applies until you tick **Active**.
 - **A promotion is switched on only when it is complete.** One for specific products or categories names at least one, a free gift names exactly one gift product, and a coupon promotion has an active code. You can save it without them while it is off. The bulk action that switches promotions on leaves the incomplete ones off and says how many.
 - **The storefront updates on its own.** Saving, the bulk activate or deactivate actions, changes to coupon codes, and a promotion starting or ending on its dates all refresh the offers within about ten seconds. You do not need to clear the cache.

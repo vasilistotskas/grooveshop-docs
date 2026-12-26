@@ -22,7 +22,7 @@ One row per brand with its **Name**, its **Manufacturer**, how many **Products**
 
 ### Give a product its brand
 1. Open the product from [Products](/admin/catalog/products).
-2. On the **Product Information** tab, type the first letters in **Brand** and pick it.
+2. On the **Brand, codes and variants** tab, type the first letters in **Brand** and pick it.
 3. Save.
 
 ### Say who makes the brand

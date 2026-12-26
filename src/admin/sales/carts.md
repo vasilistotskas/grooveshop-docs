@@ -56,7 +56,7 @@ The store can email shoppers about a checkout they left, on its own (see [Cart r
 
 ### Find shoppers stuck at the card payment
 1. In the filters choose **Checkout → Checkout started, awaiting payment**.
-2. The list shows the carts whose order is still waiting for its payment. Find the order itself in <span class="sidebar-path">Sales → Orders</span> by the customer's email.
+2. The list shows the carts whose order is still waiting for its payment. Find the order itself in <span class="sidebar-path">Orders</span> by the customer's email.
 
 ### Change when a cart counts as abandoned
 1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `CART_ABANDONED_HOURS`.
@@ -161,7 +161,7 @@ The editor shows only the short note inside. Shoppers never see the note: they s
 - **Prices in a cart are live.** The unit price is the product's price right now, so a price change shows here at once.
 - **Wholesale carts show retail prices here.** Customer-group prices are applied when the store loads the cart for an approved business customer, not on this screen. See [Customer groups & price lists](/admin/customers/groups-and-price-lists).
 - **Avoid editing a customer's cart.** The customer is not told about your change. Removing a product you no longer sell is the only edit worth making.
-- **Guest carts are deleted automatically.** Empty guest carts are deleted after `ABANDONED_CART_CLEANUP_DAYS` days without activity (7), and every guest cart after `OLD_GUEST_CART_CLEANUP_DAYS` days (30). Customer carts are never deleted.
+- **Guest carts are deleted automatically.** Empty guest carts are deleted after 7 days without activity, and every guest cart after `OLD_GUEST_CART_CLEANUP_DAYS` days (30). Customer carts are never deleted.
 - **A cart does not hold stock.** Stock is held only once checkout starts, for a limited time (see [Orders](/admin/sales/orders#what-happens-automatically)).
 - **A cart survives the card payment page.** If a shopper goes to Viva Wallet or Stripe and comes back without paying, the cart is still there. It empties only once the payment succeeds, or straight away for cash on delivery.
 - **Hiding the cart.** A store that is not selling yet can hide the cart from its storefront with `CART_ENABLED`. This screen keeps working.

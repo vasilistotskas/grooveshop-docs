@@ -73,7 +73,7 @@ The buttons:
 2. Select every row and run **Print labels for selected shipments**.
 3. Print the PDF on the thermal printer and stick each label on its parcel.
 
-For a single parcel, click **Download shipping voucher (PDF)** on the order, in <span class="sidebar-path">Sales → Orders</span>. If a label cannot be downloaded, the screen names its order, and the others print as normal.
+For a single parcel, click **Download shipping voucher (PDF)** on the order, in <span class="sidebar-path">Orders</span>. If a label cannot be downloaded, the screen names its order, and the others print as normal.
 
 In <span class="sidebar-path">Settings → Store Settings</span>, `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` decides what downloading one voucher records. It is on by default.
 
@@ -305,13 +305,13 @@ If you receive an email that ACS paid money matching none of your parcels (usual
 
 ### Smartpoint lockers
 
-<span class="sidebar-path">Shipping → Pickup Points → ACS Stations</span>
+<span class="sidebar-path">Rarely used or off → Pickup Points → ACS Stations</span>
 
 The list of ACS shops and Smartpoints refreshes by itself every night at 03:00, for the countries that have an active ACS rate. There is no button to refresh it now. Customers are offered only **Smartpoint (no locker)** and **Smartpoint locker**, never plain shops. A point that ACS removes becomes inactive; it is not deleted. How to open Smartpoints at checkout is in [Shipping providers](/admin/settings/shipping-providers).
 
 At checkout the customer chooses a Smartpoint on a map. A pickup order needs no street address from the customer: it is delivered to the Smartpoint's address, which you see in the order's **Shipping Address** tab. They can search by area, street or postcode, or type their own address (for example «Καλαμά 25 Αθήνα») to see the points nearest it, in Greek or Latin letters, or tap **My location** (on a phone, the target icon beside the search box) to see the points nearest to them. The browser asks for their location only when they tap it. A customer who has already allowed your store to use their location sees the map open on it straight away.
 
-When BoxNow is switched off, the menu shows **ACS Stations** directly under **Shipping**.
+When BoxNow is switched off, the menu shows **ACS Stations** directly under **Rarely used or off**.
 
 ## Things to know
 

@@ -9,7 +9,7 @@ description: The retail receipts and credit documents the platform can issue thr
 
 By default you issue your retail receipts in your own fiscal device (ΦΗΜ) or e-invoicing provider. Then these two entries are not in the sidebar, and an order has no receipt or credit document tab, because there is nothing to show. In that case this page concerns you only for [invoices to business customers](#issue-an-invoice-for-a-business-customer). For what the law asks of you when a courier takes a parcel, see [If you issue your own receipts](/admin/sales/movement-receipts#if-you-issue-your-own-receipts). For the goods you receive, see [Goods you receive from suppliers](/admin/sales/movement-receipts#goods-you-receive-from-suppliers).
 
-The entries appear when myDATA is switched on in Store Settings, even before the platform is ready to issue, so you can see where receipts will land. A receipt or credit document that already exists keeps its entry after myDATA is switched off, marked **Off**.
+The entries appear when myDATA is switched on in Store Settings, even before the platform is ready to issue, so you can see where receipts will land. A receipt or credit document that already exists keeps its entry after myDATA is switched off, marked **Off**, in the last group of the menu, **Rarely used or off**.
 
 The platform issues receipts itself, through AADE's myDATA, only for a business exempt from the fiscal device. Then it issues:
 
@@ -157,7 +157,7 @@ Only for a business exempt from the fiscal device. Ask your accountant first: se
 2. Enter your myDATA user ID and subscription key on <span class="sidebar-path">Settings → Store Profile</span>, tab **Invoicing & myDATA**.
 3. In **Store Settings**, write the legal ground of your exemption in `MYDATA_FHM_EXEMPTION_GROUND`, as your accountant confirms it.
 4. Switch on `MYDATA_ENABLED`, and `MYDATA_AUTO_SUBMIT` if you want documents issued without pressing a button.
-5. `MYDATA_ENVIRONMENT` is `dev` (AADE's test system) by default. Set it to `prod` when you are ready to issue real tax documents.
+5. `MYDATA_ENVIRONMENT` is **Test** (AADE's test system) by default. Choose **Real** when you are ready to issue real tax documents.
 6. If you ship with ACS or BOX NOW, set your [dispatch point](/admin/sales/movement-receipts#set-your-dispatch-point).
 
 Until myDATA is switched on, with the legal ground and the user ID and key in place, the order page shows no **Invoicing & myDATA** menu. Its **Receipt** card then reads **Issued by the store outside the platform**.

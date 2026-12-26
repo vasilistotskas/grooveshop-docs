@@ -89,11 +89,11 @@ When you cancel the order, the parcel is cancelled too, if it is still **New**. 
 
 ### Refresh the locker list
 
-<span class="sidebar-path">Shipping → Pickup Points → BoxNow Lockers</span>
+<span class="sidebar-path">Rarely used or off → Pickup Points → BoxNow Lockers</span>
 
 The list refreshes by itself every night at 02:00 and holds the Greek and Cypriot lockers together. The **Country Code** filter tells them apart. To refresh it now, click **Sync lockers from BoxNow API** above the list. It always fetches the whole list: it adds new lockers and makes inactive the ones BoxNow removed. Customers never see inactive lockers.
 
-When BoxNow is the only active courier with lockers, the menu shows **BoxNow Lockers** directly under **Shipping**.
+When BoxNow is the only active courier with lockers, the menu shows **BoxNow Lockers** directly under **Rarely used or off**.
 
 ### Shipping to Cyprus
 

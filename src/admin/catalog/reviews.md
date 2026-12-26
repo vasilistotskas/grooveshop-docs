@@ -9,7 +9,7 @@ Customers write reviews of your products. No review shows in the store until you
 
 Once a product has a review, the store tells shoppers under its heading that you check every review before it shows, that the ones marked "Verified purchase" come from a customer who bought and received the product, and that the others are not confirmed. The text cannot be changed.
 
-<span class="sidebar-path">Catalog → Reviews</span>
+<span class="sidebar-path">Reviews</span>
 
 ## What you see
 
@@ -35,7 +35,7 @@ Search finds reviews by the customer's email or username. The **Status** filter 
 ## Tasks
 
 ### Approve or reject reviews
-1. Open <span class="sidebar-path">Catalog → Reviews</span>. You already see the ones waiting.
+1. Open <span class="sidebar-path">Reviews</span>. You already see the ones waiting.
 2. Read the comment. Open the review if you want to see all of it.
 3. Select rows and choose **Approve selected reviews** or **Reject selected reviews**. Inside a review, the **Approve** and **Reject** buttons at the top right do the same.
 
@@ -59,11 +59,11 @@ An approved review gets a publication date, the one customers see. It shows on t
 **Is the customer told?** Only if they ticked the box for it in the review form, when they wrote the review or later: then they get one email and one notification in their account, for the first answer. Changes are not announced. You can switch the email off on <span class="sidebar-path">Settings → Emails</span>, **To customers**, **Answer to a review**.
 
 ### Choose who may write a review
-Open <span class="sidebar-path">Settings → Store Settings</span> and the **Storefront UI** category.
+Open <span class="sidebar-path">Settings → Store Settings</span> and the subject **Products and reviews**.
 
 | Setting | What it does | Starts as |
 |---|---|---|
-| `PRODUCT_REVIEWS_ENABLED` | Turns reviews on or off for the whole store. Off, it hides reviews and stars from product cards and pages, and **Reviews** from the sidebar. | on |
+| `PRODUCT_REVIEWS_ENABLED` | Turns reviews on or off for the whole store. Off, it hides reviews and stars from product cards and pages, and **Reviews** from the sidebar when you have none. | on |
 | `PRODUCT_REVIEWS_PURCHASE_REQUIRED` | On: only customers who bought the product may review it. Off: every signed-in customer may. | on |
 | `ACCOUNT_REVIEWS_ENABLED` | Shows the "My reviews" page in the customer's account. Does not change reviews on product pages. | on |
 

@@ -30,7 +30,7 @@ page templates and the list of facts to verify.
 4. **Name sidebar locations exactly** as the store sidebar
    (`grooveshop-django-api/src/admin/navigation.py: store_sidebar`) renders
    them, every level of a sub-menu included, wrapped as
-   `<span class="sidebar-path">Sales → Orders</span>` or
+   `<span class="sidebar-path">Sales → Receipts</span>` or
    `<span class="sidebar-path">Customers → Wholesale → Business Customers</span>`.
 5. **Links** between pages are root-absolute (`/admin/sales/orders`,
    `/el/admin/sales/orders`). The developer pages are their own site at the
@@ -101,7 +101,7 @@ description: Find, inspect and act on customer orders; understand every order an
 
 # Orders
 
-<span class="sidebar-path">Sales → Orders</span>
+<span class="sidebar-path">Orders</span>
 
 One or two sentences: what this screen is for and who uses it (roles).
 
