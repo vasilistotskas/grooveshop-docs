@@ -304,7 +304,7 @@ sections and child blocks:
   drawn by every design that draws them (in `hero_showcase` under the buttons, in
   `cta_banner` under the copy, in the magazine look's box too); a section whose
   only content is its slot is a band. See
-  [The open slot](/flows/page-builder-elements#_7-the-open-slot).
+  [The open slot](/flows/page-builder-elements#_9-the-open-slot).
 
 A whole section made of elements is
 [the free section](/flows/page-builder-elements#_6-the-free-section).

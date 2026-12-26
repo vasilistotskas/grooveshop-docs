@@ -63,8 +63,8 @@ Search in the list by name, with or without accents.
 |---|---|
 | **Image** | A picture from your library, with a version for phones and a link if you want them. |
 | **Picture for light and dark pages** | Two versions of one picture, one for each kind of page. For a drawing or a logo that would not show on one of them. With only one, that one shows on both. |
-| **Icon** | One icon, in the size you choose. It is decoration: people who use a screen reader do not hear it. |
-| **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. |
+| **Icon** | One icon, in the size you choose (see [Choose an icon](/admin/content/page-builder#choose-an-icon)). It is decoration: people who use a screen reader do not hear it. |
+| **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. With **Scrolling row**, under **More settings**, the row moves by itself. |
 
 ### People
 
@@ -94,11 +94,24 @@ Search in the list by name, with or without accents.
 | **Group of elements** | An invisible box around some elements, to give them a background or some space of their own. |
 | **Separator** | A thin line, with a word or an icon on it if you like. A vertical one goes between two small elements of a row and is as tall as they are. |
 
+### Tabs, tables and charts
+
+| Element | What it is good for |
+|---|---|
+| **Tabs**, **Accordion** | Texts and elements that open when the shopper asks for them. |
+| **Steps**, **Timeline** | How something is done, or how it goes on in time. |
+| **Carousel**, **Moving row** | Pictures, cards or small elements that change place, by hand or by themselves. |
+| **Table**, **Chart** | A size guide, or numbers drawn as lines, bars or a ring. |
+| **List with levels** | Names that open to more names, or lead to a page. |
+| **Progress bar**, **Shared bar** | How far along something is, or what it is made of. |
+
+You fill these row by row. How, with an example for each: [Tabs, tables and charts](/admin/content/tabs-tables-charts).
+
 An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do, and a link both its words and its destination.
 
 ## Put elements inside elements
 
-Cards, grids, columns, lists and groups hold any elements, one inside the other: a grid with three cards, each with an icon, a text and a button.
+Cards, grids, columns, lists, groups, carousels and each tab, step or title that opens hold any elements, one inside the other: a grid with three cards, each with an icon, a text and a button.
 
 1. Click the element that will hold the others, for example the card.
 2. Under **What it holds**, click **Add an element**.
@@ -115,8 +128,9 @@ A few hold only certain elements:
 | **Dot on an element** | One icon, badge, avatar, key or button. |
 | **Link** | Small elements after its words: icons, badges, avatars, keys. |
 | **Logos** | Logos, each with its picture and the name of the brand. |
+| **Moving row** | Small elements, such as badges, icons, buttons, pictures and persons. |
 
-You can go down eight levels, counting the section itself, and one place holds up to 50 elements. Beyond that the editor stops offering more.
+You can go down eight levels, counting the section itself, and one place holds up to 50 elements (a table and a chart have [limits of their own](/admin/content/tabs-tables-charts#limits)). Beyond that the editor stops offering more.
 
 ## More settings
 
@@ -180,10 +194,8 @@ A text you leave empty shows in Greek, the language every page is written in fir
 
 ## What is not in it yet
 
-- **A row of logos that moves**, and areas that scroll.
-- **Tabs, folding answers, carousels, tables and charts** made of your own elements. For questions and answers there is a ready section, **Questions and answers**, and for slides the **Hero carousel**.
+- **Areas that scroll**, other than a wide table.
 - **Forms with fields of your own.** The [Contact page](/admin/content/page-builder#the-contact-feedback-and-withdrawal-pages) and the [newsletter sign-up](/admin/content/page-builder#show-a-newsletter-sign-up) have theirs.
-- **All icons.** You choose from a list of common ones.
 - **Your products, categories and articles.** Add the ready section that lists them above or below the free one.
 - **A background in your main colour**, because not every element would read on it.
 
@@ -196,6 +208,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 
 ## Related
 
+- [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Page builder](/admin/content/page-builder)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)

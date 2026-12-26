@@ -84,6 +84,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Pages', link: '/admin/content/pages' },
       { text: 'Page builder', link: '/admin/content/page-builder' },
       { text: 'Free section', link: '/admin/content/free-section' },
+      { text: 'Tabs, tables and charts', link: '/admin/content/tabs-tables-charts' },
       { text: 'Storefront texts', link: '/admin/content/storefront-texts' },
       { text: 'Redirects', link: '/admin/content/redirects' },
       {
