@@ -1294,8 +1294,9 @@ page's root setting `hideTrail`, or in the section that shows the `page_trail` e
 (`withPlacedTrail`, `shared/builder/trail.ts`): the first that is not hidden and stands only
 in what always shows what it holds (`SHOWS_WHAT_IT_HOLDS`). A window, a tab, a slide, a chat
 message and the like are not in that set, and `test/unit/shared/builder/trail.spec.ts` makes
-a new holder be decided. With none marked the trail stays at the top, so a page never loses
-it and never has two.
+a new holder be decided. With none marked the element changes nothing: the top is as it would
+be without it, so a place that does not show never takes the trail away, and a page never
+has two.
 
 Which pages have one is `pageTakesTrail` (`shared/builder/trail.ts`) with `pageHasTrail`
 (`shared/utils/pageTrail.ts`), by

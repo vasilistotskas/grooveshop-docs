@@ -373,7 +373,7 @@ The trail is the row of links at the top of a page, from the home page to where 
 **On Contact, Feedback and Withdrawal,** in the standard design, the trail leaves the top by itself when the first section is a hero with a heading. The element **Page trail** still shows it where you put it.
 
 - A page takes one **Page trail**. The editor does not let you add a second.
-- **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail then stays at the top, and the preview says **The trail does not show here**.
+- **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail at the top is then as if the element were not there, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
 - **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. The trail of the cart stays as it is.
 - Hiding or moving the trail changes nothing in what your store tells search engines about the page.
