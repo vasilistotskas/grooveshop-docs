@@ -25,6 +25,8 @@ In the editor you can:
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
 
+If the preview says **Some content didn't load**, a section could not be read just then and may look empty. Nothing you made has changed: press **Try again**. A preview link you send to somebody says the same.
+
 ## Add a section or an element
 
 Press a **+** where you want something new: beside a page in the outline, between two sections of the preview, or **Add an element** under **What it holds** of a section or element. A window opens with everything you can add there.
@@ -311,7 +313,7 @@ Until you publish a change, customers see each page as your store's design has i
 2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
 3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design).
 4. Press **Create**. The page opens as a draft: add its sections like on any page, or change the ones the design brought.
-5. It shows on the store once you publish it. Until then only you and your colleagues see it, in the editor.
+5. It shows on the store once you publish it. Until then only you and your colleagues see it, in the editor. While it has no section that shows, the publish dialog does not tick it for you: shoppers would find an empty page at its address.
 
 To delete one of your own pages, open it, open its page settings and press **Delete page**, then **Delete**. A published page leaves the store at once. A page that another page or a menu links to is not deleted: the message names who links to it, so you can remove that link first. The store's own pages, such as the home page, cannot be deleted.
 
