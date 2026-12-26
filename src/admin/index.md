@@ -75,12 +75,13 @@ Messages have no "read" mark. The number drops by itself as messages turn a week
 
 ### Top and bottom of the page
 
-- The field at the top of the sidebar filters its entries. **Ctrl+K** (**⌘K** on a Mac) also finds records. See [Search & command palette](/admin/getting-started/search-and-command-palette).
+- The field at the top of the sidebar finds pages and records. So does **Ctrl+K** (**⌘K** on a Mac). See [Search & command palette](/admin/getting-started/search-and-command-palette).
 - Your name at the bottom of the sidebar opens your account: theme (**Light**, **Dark**, **System**), the admin language, **View site** (opens the store), **Change password** and **Log out**.
 - The bottom of every page shows the platform **Version**. Quote it when you report a problem. The **Help & Guides** link to this guide is there too.
 
 ## Things to know
 
+- On a phone, lists become cards and some buttons move. See [On a phone](/admin/getting-started/on-a-phone).
 - Countries, regions, store addresses and the schedule of automatic tasks are managed by the platform team. See [When to contact support](/admin/help/contact-support).
 - The admin language changes only your own view, not the store.
 
