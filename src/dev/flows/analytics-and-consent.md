@@ -783,7 +783,8 @@ The script refuses to run unless the tenant's primary domain carries the
 | `grooveshop-storefront-ui-node-nuxt/runtime/cookies/methods.ts`, `modules/cookies.ts` | `isDecisionEffective` and `isConsentCurrent`, the rule a saved decision is read with, and the banner's options handed to the server |
 | `grooveshop-storefront-ui-node-nuxt/runtime/cookies/plugin.ts` | Derives `isConsentGiven`, `cookiesEnabledIds` and `cookiesEnabled` from the consent cookies across tabs, re-reading on `pageshow` for back/forward-cache restores |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/optionalServices.ts` | `optionalServiceNames`, the store's consent-gated services |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useAllAuthAuthentication.ts`, `app/utils/auth.ts` | The browser leg of the signup event, and `isAccountCreated` |
+| `grooveshop-storefront-ui-node-nuxt/app/plugins/auth.ts` | The browser leg of the sign-up event, for Meta, TikTok and GA4 |
+| `grooveshop-django-api/src/user/signup.py`, `src/tenant/allauth_adapter.py` | What the first signed-in answer says of a new account: `signed_up` and the event's id |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutSuccess.ts` | The browser purchase events, each under its own consent |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/csp.ts` | Per-tenant tracker origins |
 | `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._sanitise_meta_context`, the closed key set |

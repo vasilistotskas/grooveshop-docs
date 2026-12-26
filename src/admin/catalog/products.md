@@ -76,7 +76,7 @@ You do not choose the unit the price is shown for. It follows from the pack's:
 
 **Writing the number.** Up to three decimals are accepted. A number such as `1.500` is refused, because it can be 1500 or 1.5: the message says how to write each.
 
-**Where it shows.** In your store, the price per unit stands beside the price in lists, on the product page, in search, in the cart and at checkout. So it does in the price-drop email, in the **Products** block of a newsletter and in the price notification for favourites. When a message names an earlier price, it gives the price per unit of that one as well. Order emails and receipts do not show it.
+**Where it shows.** In your store, the price per unit stands beside the price in lists, on the product page, in search, in the cart and in the summary of the order at checkout. So it does in the price-drop email, in the **Products** block of a newsletter and in the price notification for favourites. When a message names an earlier price, it gives the price per unit of that one as well. Order emails and receipts do not show it.
 
 For many products at once, use the columns `net_quantity` and `net_quantity_unit` of a [file](/admin/catalog/export#quantities-for-the-price-per-unit).
 

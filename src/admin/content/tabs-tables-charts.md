@@ -110,6 +110,7 @@ A chart has **series**, what you count, and **points**, usually months or years.
 
 - A **Ring** shows the first series only: each point is a part of it. A part with zero or less is not drawn.
 - An empty box is not a zero. The line has a gap there.
+- If you change the order of the series, change the numbers of every point too: they do not move with them.
 - Under every chart, **See the numbers** opens a table with all of them. You do not have to do anything for it.
 
 ### List with levels
