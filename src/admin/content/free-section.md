@@ -240,7 +240,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 
 ## Things to know
 
-- A free section goes on any page except the **Message page**, which takes only a few sections. It does not go in the header, the footer or the mobile menu.
+- A free section goes on any page except the **Message page**, which takes only a few sections. It also goes above and below your store's footer: see [Your store's footer](/admin/content/page-builder#your-store-s-footer). It does not go in the header or the mobile menu.
 - **Headings keep their order by themselves.** The title of a card is one level under the heading it stands below, the section's or that of the card around it, so search engines and screen readers follow the page whatever you put inside what. Give the section a **Heading** when it has a subject of its own.
 - A link to a part of the store that is switched off, or to something you deleted, is not shown, as everywhere in the page builder.
 - The **Extras** of a hero and the cards of a **Feature grid** take six kinds of element or fewer, not all of them. See [Add extra elements](/admin/content/page-builder#add-extra-elements-to-a-hero-or-call-to-action).

@@ -750,9 +750,38 @@ You can give **Muted** and **Dark** a colour of your own: see [Your own grounds 
 
 It is a setting of **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel** and **Hero with picture and search**. The colours are the ones you set under **Theme: colours, corners, fonts**, light or dark.
 
+## Your store's footer
+
+The footer is on every page, so you build it once. In the outline it is **Footer, on every page**. It is there even if you have never changed it, with the standard columns and links ready to edit. If you change nothing, it stays as it is. Publish it like a page.
+
+### Change what it shows
+
+- **Columns and links.** Edit them as before. For the links you write none, the standard ones show.
+- **Parts you do not want.** Click **Store footer** and switch on what you want to leave out: **No logo and message**, **No newsletter form**, **No social networks**, **No opening hours**, **No payment and delivery methods**, **No language choice**, **No light or dark theme choice**. The cart and the checkout still show the payment and delivery methods. A store with its own design has only some of these.
+- **Business details under a column.** Click a column and turn on **Business details**: they show under its links.
+
+### What always stays
+
+The store footer can be moved, but not hidden, copied or removed. The law asks for these on every page:
+
+| Always there | Why |
+|---|---|
+| Your business details, phone and email | An online shop must say who it is and how to reach it. |
+| The way to withdraw from a purchase | A shopper must be able to find it easily. |
+| Terms, privacy and cookie policy | A menu that leaves them out gets them back. |
+| Cookie settings | A shopper who agreed to cookies must be able to change their mind as easily. |
+| EU funding banner, when your store has one | The terms of the funding programme. |
+
+### Add your own sections above or below
+
+Press the **+** beside **Footer, on every page** and choose **Free section**. It takes any [element](/admin/content/free-section), such as pictures, buttons, cards or the newest posts. Drag it above or below **Store footer**.
+
+- A section that shows something from your store, such as the newest posts, makes every page of the store be built again each time that changes, for example when you save a post. Pages open a little slower right after. In a footer, prefer things that rarely change.
+- Your added sections do not show on pages opened from a link in an email or after a payment, such as unsubscribing or the thank-you page after an order, nor on error pages other than "page not found". The footer itself stays.
+
 ## The header, the phone menu and the tab bar
 
-The menus themselves are edited in the editor, under **Header, on every page** and **Mobile menu, on every page**. What fills them with categories is automatic and needs no publish. The behaviour below is the store's, and where the two designs differ it says so.
+The menus themselves are edited in the editor, under **Header, on every page** and **Mobile menu, on every page**, and the footer as in [Your store's footer](#your-store-s-footer). What fills them with categories is automatic and needs no publish. The behaviour below is the store's, and where the two designs differ it says so.
 
 - **Shop and blog sections in the header.** A header link to the **Products** page and a link to the **Blog** each get a small arrow beside them. The arrow opens a panel of live categories: your product categories, or the blog's categories with their article counts, each panel with a link to everything (all products, all articles). Your own label on the link stays. The panel opens when the mouse is over the link or the arrow, on a click or tap on the arrow, and from the keyboard (Enter or Space on the arrow; Escape closes it). A new category is in the panel with nothing to publish. A panel lists at most eight main categories (for products, only the active ones). A section with no categories to list is one plain link, with no arrow; with the product catalogue or the blog switched off, its link is not shown at all.
 - **Phone menu.** It opens in sections: your account, the shop (its categories; in a store with its own design, all products first), the blog (all articles, then its categories), the store's own links and the appearance (light, dark or the device's). The store's own links do not repeat the shop and blog. A section for a feature you have switched off is not drawn. In a store with its own design every control in it is at least 44 pixels tall.
