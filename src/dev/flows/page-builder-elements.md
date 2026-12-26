@@ -163,7 +163,9 @@ needs its children with no fragment around them.
   for a button, a picture and a text, by their own readers. One that draws
   nothing is left out of the page; in a free section it is a note on the
   editor's canvas (`app/components/PageSection/Element/EmptyNote.vue`), to be
-  picked.
+  picked. An alert its visitor closed draws nothing any more
+  (`app/composables/useClosedElements.ts`, kept by the section), so a band of
+  nothing else goes with it.
 - **No wider than its place.** `ELEMENTS_FIT` (`app/utils/uiElement.ts`) is on
   everything that holds elements: none passes the room there is, and a word with
   no place to break breaks, so a phone never scrolls sideways. A button element's
@@ -204,7 +206,7 @@ row that holds any element. It arrives with a `text` and a `button`.
   and of a group.
 - `FREE_LOOKS` (`app/utils/elementTypes.ts`) dresses them: those of an open slot,
   but a button is solid in the primary colour.
-- `surface` is `default`, `muted` or `ink`. The tints of the primary colour
+- `surface` is `muted` or `ink`; left out, the plain ground of a band. The tints of the primary colour
   (`soft`, `primary`) are out: any element may stand there, and links and small
   texts fell under 4.5:1.
 - Nesting stops at the eighth level of the document, the section being the first
