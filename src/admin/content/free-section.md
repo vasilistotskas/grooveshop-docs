@@ -157,7 +157,7 @@ A **Text**, an **Image**, an **Icon** and a few others have a smaller **Look**, 
 
 You do not make a second version for phones. The section arranges itself:
 
-- a **Grid** has one column on a phone and two on a tablet; the columns you choose are those of a computer. **Uneven columns** has one on a phone too;
+- a **Grid** has one column on a phone and at most two on a tablet; the columns you choose are those of a computer. **Uneven columns** has one on a phone too;
 - small elements that do not fit in one row go to the next, and so do logos;
 - no element is ever wider than the screen, so the page does not scroll sideways. Long titles, texts, links and the words on a **Button** go on to the next line; only the words on a **Badge** are cut with "…". Few words still look best on a button, above all in **Joined buttons**, which stay in one row;
 - an **Image** can have a version of its own for phones, **Image on phones**.
@@ -190,7 +190,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 ## Things to know
 
 - A free section goes on any page except the **Message page**, which takes only a few sections. It does not go in the header, the footer or the mobile menu.
-- **Headings keep their order by themselves.** The title of a card is always one level under the heading of the section, so search engines and screen readers follow the page whatever you put inside what. Give the section a **Heading** when it has a subject of its own.
+- **Headings keep their order by themselves.** The title of a card is one level under the heading it stands below, the section's or that of the card around it, so search engines and screen readers follow the page whatever you put inside what. Give the section a **Heading** when it has a subject of its own.
 - A link to a part of the store that is switched off, or to something you deleted, is not shown, as everywhere in the page builder.
 - The **Extras** of a hero and the cards of a **Feature grid** take six kinds of element or fewer, not all of them. See [Add extra elements](/admin/content/page-builder#add-extra-elements-to-a-hero-or-call-to-action).
 
