@@ -484,6 +484,34 @@ The message (`template:message`) is loaded at `/newsletter/confirm/preview` and 
 (`builderDocumentOutlet`). Opening a mail's address does nothing by itself: only its
 button does.
 
+#### Private pages, on sample data
+
+The cart (`template:cart`), and any private page that becomes a template after it, is loaded at
+`/_builder/template/<key>` (`PRIVATE_PAGES`, `shared/utils/privatePreview.ts`), never at its own
+address, which would show the person's own. That address is an `alias` of the page's own
+file, so shell, layout and middleware are the page's. Nobody is behind it, by three rules:
+
+1. The server draws it only as a render Nitro caches (`SWR_ROUTE_PATTERN_RULES`,
+   `shared/constants/prerender.ts`), which is handed no cookie. Asked for another way it is
+   a 404 (`app/private-preview/server.ts`).
+2. The browser sends no cookie and reads none, nor any storage, and no press or form does
+   anything: the page's first script sees to it (`app/private-preview/guard.ts`).
+3. Every request is answered from a table (`app/private-preview/requests.ts`): a sample
+   (`app/private-preview/samples.ts`) or a read of the store that says the same to everyone.
+   Anything else is refused, and the canvas names it ("Something is missing from the
+   preview").
+
+- The frame holds no session, so the editor itself asks for the drafts' preview and sends the
+  frame the answer.
+- The pane says "Sample data". Where the page has `states` (the cart: `full`, `empty`,
+  `sold-out`), a menu beside it picks one, sent as `?state=` (`BUILDER_PRIVATE_STATE_QUERY`);
+  each is a set of lines in `samples.ts`, and another page opened starts from `full`.
+- The share dialog is not offered (`builderDocumentPrivate`, `Builder/TopBar.vue`).
+- Publishing drops the preview's cached render
+  ([The cart](/flows/page-builder#the-cart)).
+
+`test/browser/privatePreview.spec.ts` opens each as a signed-in person.
+
 The middle bands appear only when `splitBlogArticle` can split the post. It
 uses the first top-level `<div data-builder-slot="blog-post-middle">` marker.
 Without one, it splits before the `h2` nearest the middle of the markup only
@@ -869,8 +897,8 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 
 The contact, feedback, withdrawal, product, products, category and search pages and
 the blog's five (`blog`, `blog-category`, `blog-categories`, `blog-author`,
-`blog-post`), and `offers`, `gift-cards`, `loyalty-program`, `content-page`, `message`
-and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+`blog-post`), and `offers`, `gift-cards`, `loyalty-program`, `content-page`, `message`,
+`cart` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
 - **A page saved before it had one** opens with it added after its sections (first,
@@ -884,11 +912,11 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   store draws it, or empty where it has no anchor (`blog-post-middle`, `about`,
   `vision`); the first save creates it. It is left out when the store does not serve the page (feedback, the
   catalogue for the product, products, category and search pages, the blog for its
-  own, or the offers, gift cards or loyalty for theirs, switched off) or has its own `page:` document under that name. Such a document
+  own, the offers, gift cards or loyalty for theirs, or the cart, switched off) or has its own `page:` document under that name. Such a document
   is an old one: Django refuses a new page named after a page type
   (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
   would be read in place of the template.
-- **It only moves**, and a message not even that: it stays first
+- **It only moves**, and a message and the cart not even that: they stay first
   (`withLeadingAnchor`). The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A
   hidden one can be shown and a second one removed, which is how a document
@@ -900,7 +928,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   translations and the search texts leave it, and undo brings them back.
 - **Django's `anchor_` refusals** are shown at the section, in the editor's own
   words.
-- **A section, or the product's open slot, that fails on the preview** says so in
+- **A section, or the open slot of the product or the cart, that fails on the preview** says so in
   its place (`app/components/PageSection/FailedNote.vue`), where a click still picks
   it, and is drawn again on its next change.
 
@@ -994,6 +1022,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/RecordList.vue` | A hand-picked list |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/OutlineTree.vue` | One document's rows, dragged to reorder |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/NodeActions.vue` | The selection's toolbar |
+| `grooveshop-storefront-ui-node-nuxt/shared/utils/privatePreview.ts`, `app/private-preview/server.ts`, `app/private-preview/guard.ts`, `app/private-preview/requests.ts`, `app/private-preview/samples.ts` | The private pages' preview: which there are, and the three rules that leave nobody behind it |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Canvas.vue`, `app/utils/builderToolbarTop.ts`, `shared/constants/builderEditor.ts` | The preview frame, widths, link following, and where the toolbar of what is selected stands |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderPreviewRecord.ts` | The record a template of every record is previewed on, in the canvas and a share link |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderAnchor.ts` | A page's anchor in the editor: the standard page, the missing anchor, what may be done to it |

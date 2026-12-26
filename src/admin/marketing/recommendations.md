@@ -23,7 +23,7 @@ Each **slot** is a place on the storefront where the strip can appear.
 | **Price band ratio** | For example 3: no product more than three times dearer or cheaper is suggested. Empty = no limit. |
 | **Learn weights** | On (the default): every night the store adjusts the **Weights** from what sold. Off: the weights stay as you set them. |
 
-Every slot is shown. **Empty cart** shows the store's popular products, since an empty cart has nothing to start from; that slot accepts only `popular`. **Order email** adds a "You might also like" strip, based on the order's products, to the order-received and payment-confirmed emails.
+Every slot is shown. **Empty cart** shows the store's popular products, since an empty cart has nothing to start from; that slot accepts only `popular`. On the cart page the strip is a section you can move, hide or remove: see [The Cart page](/admin/content/page-builder#the-cart-page). **Order email** adds a "You might also like" strip, based on the order's products, to the order-received and payment-confirmed emails.
 
 ### The chain
 
@@ -67,7 +67,7 @@ If something goes wrong, click **Reset to the store's preset** inside the slot, 
 - **Never suggested:** inactive or out-of-stock products, and anything already in the cart.
 - **The starting setup** of each slot depends on the kind of store (fashion, plants, electronics and so on), which the platform team sets.
 - **Weights** say how much each code counts (0 to 1, default 1). With **Learn weights** on, every night at 05:00 the store re-weights each slot from the last 30 days: the code whose suggestions sold best per showing gets 1, the others less in proportion, never below 0.05. A code shown fewer than 200 times keeps its weight. Turn **Learn weights** off to keep weights you set by hand.
-- **Events.** <span class="sidebar-path">Marketing → Recommendations → Events</span> lists, read-only, every **Impression** of a strip, every **Click** on a suggested product and every **Attach**, meaning a suggested product that ended up in an order. It tells you whether suggestions bring sales.
+- **Events.** <span class="sidebar-path">Marketing → Recommendations → Events</span> lists, read-only, every **Impression** of a strip, every **Click** on a suggested product and every **Attach**, meaning a suggested product that ended up in an order. It tells you whether suggestions bring sales. An **Impression** counts once half of the strip is on the customer's screen. Before, a strip further down the page could count without being reached, so you will see fewer impressions than in older months: the suggestions show as often as they did, only the count is stricter.
 - **Candidates.** <span class="sidebar-path">Marketing → Recommendations → Candidates</span> lists, read-only, the ready-made suggestions of `attributes` and `co_purchase`. They are rebuilt when you save a product and every night at 04:00. The other codes are worked out when the page opens and do not appear here.
 
 ## Related

@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message always stays first), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message and the [cart](#the-cart-page) always stay first), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -305,6 +305,47 @@ To add your own sections:
 
 Until you publish a change, customers see each page as your store's design has it. **Start again from the standard page**, in the page settings, brings that back.
 
+## The Cart page
+
+You can add your own sections below your store's cart, and small elements under its products. If you change nothing, the cart stays as it is.
+
+1. Open **Content → Edit storefront** and choose **Cart** from the page list at the top. While your store has no cart and you have never saved the page, it is not in the list.
+2. Add sections with the **+**. They go below the cart.
+3. Look at the page in each state (see below), then publish.
+
+**The preview never shows a customer's cart, nor your own.** It is marked **Sample data**: the cart in it has made-up products, and its buttons do nothing. Beside the mark, **What the page shows** changes what is in it: **With products**, **Empty** or **With sold out products**. There is no **Share a preview** for this page, because whoever opened the link would see their own cart.
+
+### What always stays
+
+The section **Cart** is always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. In it are:
+
+- the products, with a warning when one has sold out or has fewer pieces left;
+- the total and the checkout button, with how you deliver and are paid;
+- the reminder of an order that waits for its payment;
+- what an empty cart says.
+
+### What you can add, and where
+
+| Where | What goes there |
+|---|---|
+| **Above the cart** | Nothing of the page. For something at the top of every page, use [your header](#your-store-s-header) or the [announcement bar](/admin/settings/store-settings#add-an-announcement-bar). |
+| **Under the products** | Up to six small elements: **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**. Open **Cart** in the outline and add them to **Extras**. |
+| **Below the cart** | **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer**, **Divider** and, once, **Related products**. The editor offers no other section here, so no **Free section**, form or product strip. |
+
+**Related products** is there from the start. It suggests products that go with what is in the cart, and popular ones when the cart is empty. Move it among your own sections, hide it or remove it. It follows your [recommendations](/admin/marketing/recommendations), and shows nothing while they are switched off. The panel that opens when a product is added has a [setting of its own](/admin/settings/store-settings).
+
+### On a phone, and with an empty cart
+
+- **On a phone** everything stands in one column: the products, your **Extras**, the total, then your sections. The bar with the total and the checkout button stays at the bottom of the screen.
+- **An empty cart** does not show the **Extras**. Your sections below it do show, so do not write there as if the customer had chosen something.
+
+### Things to know
+
+- **The trail.** To leave it out, click **Page settings: its trail, standard page** in the outline and switch on **No trail at the top**. It cannot be moved to another place on this page.
+- **Your sections never hold the cart up.** They come right after it. If one fails, or is slow, the customer still sees the cart and can check out. When the suggestions are late, they are left out.
+- A video in a text shows as a link, so that no other site is on the page.
+- **Start again from the standard page**, in the page settings, brings back the cart your store's design has.
+
 ## Make a page of your own
 
 1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
@@ -375,7 +416,7 @@ The trail is the row of links at the top of a page, from the home page to where 
 - A page takes one **Page trail**. The editor does not let you add a second.
 - **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail at the top is then as if the element were not there, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
-- **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. The trail of the cart stays as it is.
+- **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
 - Hiding or moving the trail changes nothing in what your store tells search engines about the page.
 - On a page that shows on every product, category or post, your choice holds for all of them.
 
@@ -606,7 +647,7 @@ When no ready section does what you want, add a **Free section** and fill it you
 
 ## Add extra elements to a hero or Call to action
 
-**Hero with picture and search**, **Call to action** and **Product** on the [Product page](#the-product-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
+**Hero with picture and search**, **Call to action** **Product** on the [Product page](#the-product-page) and **Cart** on the [Cart page](#the-cart-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises, in **Cart** under the products. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
 
 What each element takes:
 

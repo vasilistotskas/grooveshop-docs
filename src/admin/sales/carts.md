@@ -170,6 +170,7 @@ The editor shows only the short note inside. Shoppers never see the note: they s
 
 ## Related
 
+- [The Cart page in the page builder](/admin/content/page-builder#the-cart-page)
 - [Orders](/admin/sales/orders)
 - [Order source](/admin/sales/order-source)
 - [Products](/admin/catalog/products)

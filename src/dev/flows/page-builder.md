@@ -1114,8 +1114,13 @@ builder route holds one answer per store and language for all of them.
   so no document can lose it: name, pictures, price with prior price and VAT,
   stock, variants, quantity and buy button, description, specifications, safety
   and the reminder of the legal guarantee. Its one part, `extras`, is an open
-  slot under the promises (`app/components/PageSection/OpenSlot.vue`), in an error
-  boundary of its own: a fault there takes only the slot.
+  slot under the promises (`app/components/PageSection/OpenSlot.vue`, which the [cart](#the-cart) has too).
+  Its elements stand in an error boundary of their own
+  (`app/components/PageSection/OpenSlotElements.vue`): a fault there takes only the slot.
+  **It waits for its scripts alone.** Each element is a file of its own, and the slot has
+  its own `Suspense`: in the page's, one script that never came left the page without a live
+  buy button, or a link to it without a page. What the server drew stays until the scripts
+  are there; a page opened from a link gets the elements when they come.
 - `product_reviews` and `product_suggestions` name no store `feature`. With the
   feature off they draw nothing and the page still saves; turned on later, it
   shows on the page the store had saved.
@@ -1197,7 +1202,8 @@ and the button that pays, for the same reason.
 **Templates no link can name.** `message` and `not-found` have a `preview` in
 `STATIC_LAYOUT_ROUTES` in place of a `path`: an address the editor shows them at.
 They are in no sitemap and no cache, a purge of them drops nothing
-(`builderDocumentOutlet`), and they have no search-engine copy.
+(`builderDocumentOutlet`), and they have no search-engine copy. The [cart](#the-cart) is a third,
+with one difference: its preview is cached, so a purge of it drops that.
 
 - `message` is drawn by `app/components/Storefront/MessagePage.vue` around the body of
   the address the visitor is on (`newsletter/confirm`, `alerts/confirm`,
@@ -1219,6 +1225,51 @@ They are in no sitemap and no cache, a purge of them drops nothing
 | `content-page` | none (`record: 'contentPage'`) | the text's title, always | the text's own | `/info/<slug>` and the four legal pages (`RECORD_ROUTES`) |
 | `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |
 | `not-found` | none (`preview`) | the 404's, always | none (a 404) | nothing |
+| `cart` | none (`preview`) | the cart's, always | none | its preview alone |
+
+#### The cart
+
+`template:cart` is the first template of a page that is somebody's own (`PRIVATE_PAGES`,
+`shared/utils/privatePreview.ts`: the cart, the checkout, the account, the sign-in; the
+others are only previewed). `app/pages/cart/index.vue` draws
+`app/components/Storefront/CartPage.vue` in every design, around the design's own
+`Storefront/Cart.vue`.
+
+- **The anchor** is `cart_main` (`app/blocks/cart_main.block.ts`), always first
+  (`anchorLeads`) and without a setting: the lines, the stock warnings, the total, the
+  checkout button, the reminder of an unpaid order and the empty state. Its one part,
+  `extras`, is the open slot under the lines (`app/components/Cart/Extras.vue`); an empty
+  cart does not draw it.
+- **Below it** the page takes `PRIVATE_PAGE_SECTIONS`, the message's short list, and
+  `product_suggestions` (`accepts`, `shared/utils/staticLayoutRoutes.ts`).
+- **A document is never needed.** It is read for at most `PRIVATE_SECTIONS_WITHIN_MS`
+  (`useBuilderSections`' `within`), on the server as in the browser. A cart no store saved,
+  one that could not be read and one that is late are the design's own, for as long as
+  the page is open: a later document would mount the cart anew under whoever is using it.
+- **Nothing the store adds holds the cart.** On a saved one
+  (`app/components/Storefront/SavedCart.vue`) the server draws the cart and the slot, and
+  the browser draws the sections below, all together, in a place the server's HTML keeps for
+  them (`app/composables/useKeptPlace.ts`), so nothing in sight moves. One that throws takes only itself
+  away; one that is not done in `PRIVATE_SECTIONS_TOGETHER_MS` keeps the others waiting no longer.
+- **The suggestions** are part of an unsaved cart and a section of a saved one, drawn by
+  the cart's own component (`product_suggestions:cart` in `app/utils/componentRegistry.ts`,
+  a drawing one page has of a section) and seeded with the basket
+  (`app/composables/useCartSuggestions.ts`). They are left out when the cart and their answer
+  take more than a second together.
+- **The trail** follows `hideTrail`. The page takes no section that could hold the
+  `page_trail` element, and one a document holds in such a section does not count
+  (`providePageTrail`).
+- A video in a text stays a link (`videosAsLinks`, `shared/pageSections.ts`).
+
+**A private page has no address the builder may use.** `/cart` shows whoever asks their own,
+so the template names only `/_builder/template/cart`, its
+[preview on sample data](/flows/page-builder-editor#private-pages-on-sample-data). It has no
+share link: such an address answers 404
+(`app/pages/_builder-preview/[token].vue`). No cache holds the page itself. The preview is a
+cached render, and a purge that names `template:cart` drops it, in every language
+(`builderDocumentMatchers`, `server/utils/builderDocumentPurge.ts`).
+
+`test/browser/cartPage.spec.ts` holds these rules in every design.
 
 **One `h1` on a page.** On a page that no fixed address names (a product, a category,
 an author, an article, a text, a message, the 404) the `h1` is the name, title or
@@ -1420,6 +1471,9 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/en.json`, `app/builder/labels/el.json` | The editor labels and help texts the admin guide quotes |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts`, `test/unit/app/builder/labels.spec.ts`, `test/unit/app/utils/builderLibrary.spec.ts` | The library's groups, and what holds every offered block to a description, words and a group |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/trail.ts`, `shared/utils/pageTrail.ts`, `app/composables/usePageTrail.ts`, `app/components/Page/Trail.vue`, `app/components/PageSection/Element/PageTrail.vue`, `app/blocks/page_trail.block.ts` | The trail over a page: where it stands and which pages have one |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/cart_main.block.ts`, `app/components/Storefront/CartPage.vue`, `app/components/Storefront/SavedCart.vue`, `app/components/Cart/Extras.vue`, `app/components/Cart/SuggestionsBand.vue`, `app/composables/useCartSuggestions.ts`, `app/composables/useKeptPlace.ts` | The cart's template |
+| `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
+| `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts` | Which cached renders a changed document drops |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/sectionGroups.ts`, `shared/utils/standardHeader.ts`, `shared/utils/standardFooter.ts`, `app/components/Chrome/SectionGroup.vue`, `app/components/Chrome/GroupSections.vue` | The working part of the header and of the footer, their standard links and the store's sections around them |
 | `grooveshop-django-api/src/builder/data_purge.py` | What a changed record purges, the menus included |
 | `grooveshop-storefront-ui-node-nuxt/shared/constants/builder.ts` | `PRODUCT_STOCK_MODES`, `SECTION_COLOR_SCHEMES`, `DATA_FEATURES`, `DATA_CACHE_SECONDS` |

@@ -261,7 +261,14 @@ writes carries an `event_key`, unique when set (`rec_event_key_unique`), so
 another copy of the task (a retry, a message delivered again) writes nothing
 more.
 
-On the storefront, `app/composables/useRecommendationTracking.ts` posts both
+On the storefront, `app/composables/useRecommendationTracking.ts` reports an
+impression once the strip is seen
+(`trackImpressionWhenShown`, on the `suggestionStrip` ref of whatever draws it), and again when
+what it shows changes. Seen is the rule GA4's lists go by
+(`app/composables/useListVisibility.ts`): half of it on screen, or half a screen of one taller
+than the screen. Not mounted: a strip the browser draws itself (after a
+navigation, in the cart's drawer, on a saved cart) mounts at once, however far down it is.
+Counts from before this rule include such strips and are higher. The composable posts both
 kinds with `keepalive: true` and swallows failures. The Nuxt proxy
 `server/api/analytics/recommendation-event.post.ts` rate-limits per
 (tenant host, client IP) at 60 per minute with an explicit TTL on every hit —
