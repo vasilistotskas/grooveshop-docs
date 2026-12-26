@@ -85,7 +85,7 @@ You can leave a form half done and come back to it: the draft is saved. It is no
 
 - **In a [window or a side panel](/admin/content/windows-and-menus#add-a-window).** Put the form under **What it holds** of the window. Any button of the page can open it, such as "Ask for an offer" on a hero. If the visitor closes the window half way and opens it again, what they typed is still there.
 - **On the Product page**, so that it shows on every product. Each answer says which page it was sent from, so you know the product.
-- **Above or below [your footer](/admin/content/page-builder#your-store-s-footer)**, for a form on every page.
+- **Above or below [your header](/admin/content/page-builder#your-store-s-header) or [your footer](/admin/content/page-builder#your-store-s-footer)**, for a form on every page.
 
 It cannot go in the **Extras** of a hero, in the cards of a **Feature grid** or on the **Message page**.
 
