@@ -1297,11 +1297,15 @@ message and the like are not in that set, and `test/unit/shared/builder/trail.sp
 a new holder be decided. With none marked the trail stays at the top, so a page never loses
 it and never has two.
 
-Which pages have one is `pageTakesTrail` with `pageHasTrail` (`shared/utils/pageTrail.ts`), by
+Which pages have one is `pageTakesTrail` (`shared/builder/trail.ts`) with `pageHasTrail`
+(`shared/utils/pageTrail.ts`), by
 page type and design, whether the store saved the page as `template:<type>` or
 `page:<type>`: the server marks and the editor offers the switch by the same rule. The band
-inside an article, the header and the footer have none. The structured data is the
-page's own and stays.
+inside an article, the header and the footer have none. In the default design
+the contact, feedback and withdrawal pages (`app/components/Chrome/PageFrame.vue`) draw none at the top
+under a first section that has the page's heading; the element still shows it. The
+structured data (`defineBreadcrumb`: a product, a blog post, a blog category) does not follow
+any of this.
 
 ### 11. A page made from a ready design
 

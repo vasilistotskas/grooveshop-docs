@@ -339,7 +339,7 @@ In **New page**, **Start from** offers **An empty page**, which is chosen to beg
 
 ## Set a page's title and description for search engines
 
-Every page has its own **Page settings**: how it appears in search results and, on the home page, its main heading.
+Every page has its own **Page settings**: how it appears in search results, on the home page its main heading, and on a page that has a trail, [whether it shows at the top](#hide-or-move-the-trail-of-a-page).
 
 1. Open **Content → Edit storefront** and open the page.
 2. In the outline, click **Page settings: title and description in search**. On a page you can also take back to its standard form, such as **Contact** or **Blog**, the button reads **Page settings: title in search, standard page**.
@@ -370,11 +370,13 @@ The trail is the row of links at the top of a page, from the home page to where 
 
 **To move it:** add a [Free section](/admin/content/free-section) where you want the trail and put the element **Page trail** in it. There is nothing to fill in. The trail at the top leaves by itself, so you do not need the switch.
 
+**On Contact, Feedback and Withdrawal,** in the standard design, the trail leaves the top by itself when the first section is a hero with a heading. The element **Page trail** still shows it where you put it.
+
 - A page takes one **Page trail**. The editor does not let you add a second.
 - **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail then stays at the top, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
-- **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the categories. The trail of the cart stays as it is.
-- Search engines still get the trail of the page, whatever you choose.
+- **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. The trail of the cart stays as it is.
+- Hiding or moving the trail changes nothing in what your store tells search engines about the page.
 - On a page that shows on every product, category or post, your choice holds for all of them.
 
 ## Put sections inside every blog post
