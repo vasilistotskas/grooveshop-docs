@@ -16,7 +16,7 @@ The Owner and the Administrator build and publish. Staff can look but change not
 | Element | What it is good for | For example |
 |---|---|---|
 | **Tabs** | Two to five things a shopper chooses between. One shows at a time. | "Sizes", "Materials", "Shipping" |
-| **Accordion** | Titles one under the other that open to a text. For what not everyone needs to read. | Care instructions for wool, wood and leather |
+| **Titles that open** | Titles one under the other that open to a text. For what not everyone needs to read. | Care instructions for wool, wood and leather |
 | **Steps** | How something is done, in order. | How to return a product, in three steps |
 | **Timeline** | How something goes on in time. | The years of your store, or the days of a pre-order |
 | **Carousel** | Pictures or cards that do not fit side by side. | Photos of your store |
@@ -33,16 +33,14 @@ For your shop's questions and answers there is also a ready section, **Questions
 
 ## Fill a list
 
-1. In your free section, under **What it holds**, click **Add an element** and choose, for example, **Tabs**. It arrives with a few rows to fill in.
+1. In your free section, under **What it holds**, click **Add an element** and choose, for example, **Tabs**. It arrives with a few empty rows to fill in.
 2. Under **What it holds** of the new element, click the first row, for example **Tab**, and write its texts.
 3. For one more, go back to the element and click the button at the end of the list. It says what it adds, for example **Add: Tab**. A **Table** and a **Chart** hold two kinds of row, so there it says **Add an element** and you choose which.
 4. To change the order, use the arrows beside each row.
 
 To duplicate, hide or remove a row, select it and use the same buttons as for any element.
 
-**Replace the words a new row arrives with**, or remove the row. They are ordinary texts: if you publish them, shoppers read them.
-
-A row that lacks something it needs, such as a tab without a name, is not shown on your store. In the preview it says so.
+**A new row is empty, and your store shows nothing of it until you fill it in.** The same goes for one that lacks something it needs, such as a tab without a name. In the preview you see its place, with **No name**, **Empty row** or **Empty element: click it to fill it in**. A chart and a shared bar are one such note until they have names and numbers.
 
 You write the texts in each language of your store. The numbers and the order are the same in all of them.
 
@@ -63,7 +61,7 @@ Each **Tab** needs a **Name of the tab** and something to show: a **Text**, or e
 
 The first tab is open when the page opens. For another, write its number in **Which one is open at first**. With **Direction** on **Vertical** the names stand at the side.
 
-### Accordion
+### Titles that open
 
 Each **Title that opens** needs a **Title**, and a **Text** or elements. When a shopper opens one, the last one closes. To let more stay open, set **How many open together** to **As many as the shopper likes**. All are closed at first, unless you write a number in **Which one is open at first**.
 
@@ -82,33 +80,33 @@ Each **Moment** takes a **Date**, a **Title** and a **Description**; one of them
 
 ### Carousel
 
-It arrives with three cards. **How many are in sight** goes up to four, on a computer.
+It arrives with three empty cards. **How many are in sight** goes up to four, on a computer.
 
-- It has arrows. You can add **Dots**, or have dots alone.
+- It has arrows. You can add **Dots**, and then turn off **Arrows** to have dots alone. Without dots, the arrows always stay.
 - **Changes by itself** moves it slide by slide, and **Scrolls all the time** without a stop.
 
 ### Moving row
 
-It arrives with three badges. Do not put in it what a shopper has to read or press: it goes by. The **Logos** of a free section can move in the same way: open their **More settings** and turn on **Scrolling row**.
+It arrives with three badges that say "New": write your own words on them. Do not put in it what a shopper has to read or press: it goes by. The **Logos** of a free section can move in the same way: open their **More settings** and turn on **Moving row**.
 
 ### Table
 
-It arrives with two columns and two rows.
+It arrives with two columns and two rows, all empty.
 
-1. Click each **Table column** and write the **Name of the column**. For numbers, set **Alignment** to **Right**.
-2. Click each **Table row** and write **The texts of the row**. The text of **Column 1** goes in the first column, that of **Column 2** in the second.
-3. Give the table a title in **Title of the table**, under **More settings**.
+1. Write the **Title of the table**. It shows above it.
+2. Click each **Table column** and write the **Name of the column**. For numbers, set **Alignment** to **Right**.
+3. Click each **Table row** and write **The texts of the row**. The text of **Column 1** goes in the first column, that of **Column 2** in the second.
 
 If you change the order of the columns, change the texts of every row too: they do not move with them.
 
 ### Chart
 
-A chart has **series**, what you count, and **points**, usually months or years. It arrives with one series and three points.
+A chart has **series**, what you count, and **points**, usually months or years. It arrives with one series and three points, all empty.
 
-1. In **Kind** choose a line (the default), **Line with colour under it**, **Bars** or **Ring**.
-2. Click the **Series** and write its **Name**, for example "Kilos". Give it a **Colour** if you want one.
-3. Click each **Point**, write its **Name**, for example "2025", and its numbers. **Series 1** is the number of the first series, **Series 2** that of the second.
-4. Under **More settings**, write the **Name of the chart**. See [For people who cannot see the page](#for-people-who-cannot-see-the-page).
+1. Write the **Title of the chart**. It shows above it. In **Description for people who cannot see the chart** say what it shows; see [For people who cannot see the page](#for-people-who-cannot-see-the-page).
+2. In **Kind** choose a line (the default), **Line with colour under it**, **Bars** or **Ring**.
+3. Click the **Series** and write its **Name**, for example "Kilos". Give it a **Colour** if you want one.
+4. Click each **Point**, write its **Name**, for example "2025", and its numbers. **Series 1** is the number of the first series, **Series 2** that of the second.
 
 - A **Ring** shows the first series only: each point is a part of it. A part with zero or less is not drawn.
 - An empty box is not a zero. The line has a gap there.
@@ -156,12 +154,12 @@ A screen reader reads the texts, the tables and the numbers under a chart by its
 
 | Element | What to write |
 |---|---|
-| **Chart** | **Name of the chart**, for example "Kilos of oil by year", and in **Description for people who cannot see the chart** what it shows: "From 800 kilos in 2023 to 1,400 in 2025". A new chart is named "Sales by month": change it. |
+| **Chart** | **Title of the chart**, for example "Kilos of oil by year", which everybody sees, and in **Description for people who cannot see the chart** what it shows: "From 800 kilos in 2023 to 1,400 in 2025". |
 | **Carousel** | **What it shows**, for example "Photos of our store". |
 | **List with levels** | **What it shows**, for example "The parts of the guide". |
 | **Table** | **Title of the table**, which everybody sees. |
 
-Apart from the title of a table, these are not shown on the page, so you may not notice that they are missing.
+Apart from the two titles, these are not shown on the page, so you may not notice that they are missing.
 
 ## Limits
 
@@ -171,11 +169,12 @@ Apart from the title of a table, these are not shown on the page, so you may not
 | **Chart** | 50 points and 6 series |
 | Every other list | 50 rows |
 
-A ninth column or a seventh series is not shown. How deep you can go is the same as everywhere in a free section: [eight levels](/admin/content/free-section#put-elements-inside-elements), counting the section itself.
+At eight columns or six series, one more is greyed out in the list of elements, with the reason: "A table has up to 8 columns, because each row has 8 texts." Hidden ones count too. How deep you can go is the same as everywhere in a free section: [eight levels](/admin/content/free-section#put-elements-inside-elements), counting the section itself.
 
 ## Things to know
 
 - What is closed, in a tab, a title, a step or a list, is still part of the page. Search engines read it, and the browser's own search in the page (**Ctrl+F**) finds it and opens it, in the browsers that can.
+- From the keyboard, **Enter** or the space bar opens and closes a level of a list.
 - A chart does not follow your store's figures. It shows the numbers you type.
 - Shoppers see every number of a chart. Do not publish sales you would rather keep to yourself.
 

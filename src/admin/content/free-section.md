@@ -16,7 +16,7 @@ The Owner and the Administrator build and publish. Staff can look but change not
 ## Add a free section
 
 1. Open the page in the editor. In the outline, click the **+** beside **This page**, or the **+** between two sections of the preview.
-2. Under **Layout**, choose **Free section**. It arrives with a title, a few words and a button, so there is something to change at once.
+2. Under **Layout**, choose **Free section**. It arrives with an empty text and a button that leads to your products.
 3. Click the text or the button, in the preview or in the outline, and write your own.
 4. For more, select the section and click **Add an element** under **What it holds**. Choose one; it appears in the preview right away.
 5. [Publish](/admin/content/page-builder) when it is ready. Until then visitors see nothing of it.
@@ -64,7 +64,7 @@ Search in the list by name, with or without accents.
 | **Image** | A picture from your library, with a version for phones and a link if you want them. |
 | **Picture for light and dark pages** | Two versions of one picture, one for each kind of page. For a drawing or a logo that would not show on one of them. With only one, that one shows on both. |
 | **Icon** | One icon, in the size you choose (see [Choose an icon](/admin/content/page-builder#choose-an-icon)). It is decoration: people who use a screen reader do not hear it. |
-| **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. With **Scrolling row**, under **More settings**, the row moves by itself. |
+| **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. With **Moving row**, under **More settings**, the row moves by itself. |
 
 ### People
 
@@ -98,7 +98,7 @@ Search in the list by name, with or without accents.
 
 | Element | What it is good for |
 |---|---|
-| **Tabs**, **Accordion** | Texts and elements that open when the shopper asks for them. |
+| **Tabs**, **Titles that open** | Texts and elements that open when the shopper asks for them. |
 | **Steps**, **Timeline** | How something is done, or how it goes on in time. |
 | **Carousel**, **Moving row** | Pictures, cards or small elements that change place, by hand or by themselves. |
 | **Table**, **Chart** | A size guide, or numbers drawn as lines, bars or a ring. |
@@ -106,6 +106,8 @@ Search in the list by name, with or without accents.
 | **Progress bar**, **Shared bar** | How far along something is, or what it is made of. |
 
 You fill these row by row. How, with an example for each: [Tabs, tables and charts](/admin/content/tabs-tables-charts).
+
+Most elements arrive empty, for you to fill in. A few, such as a button or a badge, arrive with words a shopper could read ("See the products", "New"): change them if they do not suit you.
 
 An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do, and a link both its words and its destination.
 

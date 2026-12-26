@@ -56,8 +56,8 @@ What an entry of `OFFERED` may say besides `purpose`:
 | `wide` | It takes a row of its own; any other is as wide as what it says |
 | `heading` | Its title is a heading, whose level follows from its place |
 | `undrawn` | Theme parts nothing drawn has, so no style is offered on them |
-| `starts`, `arrivesWith` | The settings and the children one added from the library begins with |
-| `items` | The items of its list, by their block type (`tabs_item`), each with a `purpose`, `needs`, `requires`, `main`, `own` and `starts` of its own |
+| `starts`, `arrivesWith` | The settings and the children one added from the library begins with; no number and no name ([what a new one starts with](#_10-names-and-adding-an-element)) |
+| `items` | The items of its list, by their block type (`tabs_item`), each with a `purpose`, `needs`, `requires`, `main` and `own` of its own, and `most`, how many the element has a place for (a table's columns) |
 | `offersDefaults` | Its choices hold the value drawn when one is left out. Only for the elements stores had saved before that was refused |
 | `own` | Settings the platform adds where Nuxt UI has no prop for them (a grid's `columns`) |
 
@@ -167,6 +167,10 @@ needs its children with no fragment around them.
   picked. An alert its visitor closed draws nothing any more
   (`app/composables/useClosedElements.ts`, kept by the section), so a band of
   nothing else goes with it.
+- **Not filled in yet, on the canvas.** `useElementDraws().stands` draws a wide
+  element that holds something, though none of it draws: its parts say
+  `builder_canvas.unnamed` or `builder_canvas.empty_row`, to be picked. A `chart` and a
+  `progress_group` have no shape without numbers, so they are one note.
 - **No wider than its place.** `ELEMENTS_FIT` (`app/utils/uiElement.ts`) is on
   everything that holds elements: none passes the room there is, and a word with
   no place to break breaks, so a phone never scrolls sideways. A button element's
@@ -233,8 +237,11 @@ of its own kind (`inner`).
 `cells` (`c1` to `c8`) and the numbers of a `chart_point` the group `values` (`v1` to
 `v6`), so each text is translated by itself and Django checks each number. A
 column or a series answers the place it has among its kind, hidden ones counted
-(`childPlaces`, `place` in `shared/builder/props.ts`). A ninth column or a seventh
-series has no place, and is left out of the page.
+(`childPlaces`, `place` in `shared/builder/props.ts`). There are eight columns and six
+series at most: the item's `most`, as `editor.most` of the block. The library greys
+out one more, with the reason (`blocks.<type>.most` of the labels), and it cannot be
+duplicated past it (`hasMost`, `app/utils/builderWorkingCopy.ts`). It is the editor's rule, not the
+catalogue's: one saved another way has no place and is left out of the page.
 
 **Drawing.** `useElementItems` (`app/composables/useElementItems.ts`) turns the items
 into the component's props and slots, says which is open, and on the canvas opens
@@ -312,7 +319,10 @@ What a merchant reads is in `app/builder/labels/el.json` and `en.json`:
 - `blocks.<type>.label`, and `blocks.<type>.settings.<path>` for a name or help
   line that is this block's alone. Else the shared `settings.<path>` stands
   (`builderSettingTextKey`, `app/utils/builderSettingText.ts`);
-- `presets.<type>` for the words a new one arrives with;
+- `presets.<type>` for the words a new one arrives with. One rule for all: only words
+  that are fine on a shop as they stand ("New", "See the products"). No instructions,
+  no made-up names and no made-up numbers, so most elements and every item of a list
+  start empty;
 - `styleParts` and `styleScales` for the parts and the steps.
 
 To offer one more Nuxt UI component:
@@ -320,7 +330,7 @@ To offer one more Nuxt UI component:
 1. Add its entry to `OFFERED`, with a `purpose` written from how it looks.
 2. Run `generate.ts` and read the diff. It stops if a setting is of a kind no
    block takes yet.
-3. Add its names and starting texts to both label files, and its drawing for the
+3. Add its names, and a starting text only if it may be published as it stands, to both label files, and its drawing for the
    library to `app/utils/builderSchematics.ts`.
 4. If it shows only a record of the store, add what fills it to `FILL` in
    `test/browser/store.ts`.
