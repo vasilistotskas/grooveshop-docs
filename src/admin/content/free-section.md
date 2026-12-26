@@ -145,12 +145,18 @@ These show what is already in your store and change with it. You type nothing tw
 | Element | What it is good for |
 |---|---|
 | **Blog posts** | Up to twelve posts, beside a text or in a tab: the newest, those of a category, or the ones you pick. It arrives with the three newest. For a whole band of posts, use the blog's ready sections. |
-| **Store menu** | The links of your header or footer menu, in a row or one under the other. You change them in the menu itself. |
+| **Store menu** | The links of your header menu or, with **Which menu**, of your footer, in a row or one under the other. You change them in the menu itself, and they change everywhere. |
 | **Contents of the page** | Links to the sections of the page, made from their headings. Put it near the top of a long page. |
 | **Language choice** | The same control as in your header, for a page that visitors from abroad land on. |
 | **Search field** | Your store's search, in the page. |
 
-Each shows only when there is something to show: **Blog posts** while your store has a blog with posts, **Contents of the page** when at least two other sections have a heading, **Language choice** when your store has more than one language, **Search field** when it has a product catalogue.
+Each shows only when there is something to show:
+
+- **Blog posts**: while your store has a blog, with posts that fit what you chose. It shows each post's picture, date and title.
+- **Store menu**: once you have saved and published that menu yourself. While your header or footer has only the standard links, the element stays empty, and the preview says **The store has no menu of its own yet**. A link to something switched off or deleted is left out. For the footer it shows the columns with their titles.
+- **Contents of the page**: when at least two other sections have a heading. A section that shows nothing to this visitor, such as "Recently viewed" to a new one, gets no link. The title above the links is "On this page" until you write your own.
+- **Language choice**: when your store has more than one language.
+- **Search field**: when your store has a product catalogue. The words inside the field are "Search the shop" until you write your own.
 
 ## Put elements inside elements
 
