@@ -453,9 +453,8 @@ after a commit can run more than once
 ([Copies of one dispatch](/django/celery#copies-of-one-dispatch)) and a
 fresh id per run was a second event at Meta. Without a browser-minted id,
 `Purchase` falls back to `purchase-<order id>` and `InitiateCheckout` to
-`initiate-checkout-<order id>`. `CompleteRegistration` takes the id the
-browser minted before the signup call and sent as `X-Meta-Event-Id` (below);
-a signup without one is `complete-registration-<user id>`.
+`initiate-checkout-<order id>`. `CompleteRegistration` takes an id the
+receiver makes as it queues the event, and the browser is told it (below).
 `src/meta_capi/tasks.py: _dispatch` checks `MetaCapiEventLog` for a `SENT`
 row of the id and sends under an advisory lock on the event
 (`core.db.locks.held_across_calls`), so two copies at the same moment send
@@ -515,8 +514,11 @@ declined ads is still counted in GA4.
 | `user_signed_up` | `CompleteRegistration` |
 
 `CompleteRegistration` carries a consent gate of its own, separate from the
-order-based one. The signup reaches Django through the storefront's proxy
-(`server/api/_allauth/app/v1/auth/signup.post.ts`), which forwards no browser
+order-based one. It is read on the request that makes
+the account, not on the sign-up's form, because consent can be withdrawn between
+the two: the one that enters the mail's code
+(`server/api/_allauth/app/v1/auth/email/verify.post.ts`) or a provider's sign-in
+(`provider/token.post.ts` beside it). The storefront's proxy forwards no browser
 cookies. `server/utils/metaCapi.ts: adConsentHeaders` adds the
 consent instead, and only when the visitor's decision counts for the store as it
 is now (`isDecisionEffective`, against the build's own categories, which
@@ -530,21 +532,18 @@ not the browser has cleared it yet:
 |---|---|
 | `X-Consent-Ads` | `granted` |
 | `X-Meta-Fbp`, `X-Meta-Fbc` | the `_fbp` and `_fbc` cookies, when present |
-| `X-Meta-Event-Id` | the browser leg's event id, when it is a UUID |
 
 `src/meta_capi/signals.py: _on_user_signed_up` sends only on
 `X-Consent-Ads: granted`; a signup with no request at all, such as a
 programmatic one, returns early. It fails closed because there is no order to
 carry a consent snapshot. Its `event_source_url` is the store's signup page in
-the request's language. The browser leg (`app/composables/useAllAuthAuthentication.ts`)
-sends its event id to Django only under `useConsentGranted('ad_storage')`, which
-reads the plugin's computed state derived from the consent cookies, so a tab's
-copy follows changes made in other tabs. The signup proxy reads the cookies
-again on the request with the same `isDecisionEffective` rule, so the proxy's
-reading is still the one Django gets. The browser leg fires when the
-account is created: a 2xx, or the 401 whose pending flow is
-`verify_email`, which is what a signup answers while email verification is
-mandatory (`app/utils/auth.ts: isAccountCreated`). Its `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
+the request's language. The event's id is
+Django's: the first answer that signs the new customer in carries it as
+`meta.signed_up_event_id` beside `meta.signed_up` (`src/user/signup.py`,
+`src/tenant/allauth_adapter.py`), only when Django queued its own event. The
+browser leg fires on that answer (`app/plugins/auth.ts`, where GA4 and TikTok
+learn of the sign-up too) under that id, so a reload, a second tab or a form sent
+twice cannot part the two legs. The server leg's `client_ip_address` is `src/core/client_ip.py: edge_client_ip`,
 the visitor the edge vouched for with `X-Origin-Verify`. Without that proof
 no IP is sent at all (the SDK drops a `None`), because the only other
 address is a proxy's, and Meta asks for the browser's real one.
