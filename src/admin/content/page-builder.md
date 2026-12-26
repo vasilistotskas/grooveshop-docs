@@ -552,18 +552,24 @@ On the section itself:
 - **Eyebrow** is a small line above the heading.
 - **Layout: Uneven columns** makes each card as tall as what it holds and shows its picture whole. The cards are read down each column. **Framed** does not apply. **Default**: rows of cards of one height.
 
+## Build a section from single elements
+
+When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section).
+
 ## Add extra elements to a hero or Call to action
 
 **Hero with picture and search**, **Call to action** and **Product** on the [Product page](#the-product-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
 
 What each element takes:
 
-- **Badge**: **Label**, **Colour**, **Style**, **Size**, **Icon**, **Icon after the label** (drawn only with a label or an icon).
+- **Badge**: **Label**, **Colour**, **Style**, **Size**, **Icon** (drawn only with a label or an icon).
 - **Button**: **Label**, **What it does**, **Colour**, **Style**, **Size**, **Icon** (one that opens a link is drawn only with both **Label** and the link).
 - **Separator**: **Label**, **Icon**, **Colour**, **Size**, **Line** (**Solid**, **Dashed** or **Dotted**), **Direction**, **Label position**.
-- **Alert**: **Title**, **Description**, **Icon**, **Colour**, **Style** (drawn only with a title or a description).
+- **Alert**: **Title**, **Description**, **Icon**, **Colour**, **Style** (drawn only with a title, a description or a button of its own; it holds up to three).
 - **Avatar**: **Picture**, **Picture description**, **Icon**, **Text**, **Colour**, **Size** (a missing picture falls back to the icon, the text, then the first letters of the description).
 - **Image**: **Image**, **Image on phones**, **Decorative image**, **Link** (an image with only a phone version shows on phones and tablets only).
+
+Each one but the **Image** has more under **More settings**, such as an icon after the label, and a **Look** for its parts: see [Free section](/admin/content/free-section#more-settings).
 
 A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge and alert in the secondary colour, subtle (large for the badge); button in the secondary colour, outlined, large; avatar neutral, extra large.
 
@@ -772,6 +778,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 
 ## Related
 
+- [Free section](/admin/content/free-section)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)
 - [Roles & team](/admin/getting-started/roles-and-team)

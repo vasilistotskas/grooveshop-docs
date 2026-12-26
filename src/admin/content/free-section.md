@@ -1,0 +1,201 @@
+---
+title: Free section
+description: "Build a section of your own from single elements: which elements there are and what each is good for, how to put one inside another, how to dress it, and how it looks on a phone, on a dark page and in another language."
+---
+
+# Free section
+
+A free section is one you put together yourself, from texts, pictures, buttons, cards, lists and more, in the order you want. Use it for what no ready section does: a notice with your holiday hours, the people of your team, three cards with your promises, the brands you sell.
+
+When a ready section does the job, prefer it. A product strip, a hero or a list of questions and answers already knows how to look good on every screen, and keeps itself up to date.
+
+<span class="sidebar-path">Content → Edit storefront</span>
+
+The Owner and the Administrator build and publish. Staff can look but change nothing.
+
+## Add a free section
+
+1. Open the page in the editor. In the outline, click the **+** beside **This page**, or the **+** between two sections of the preview.
+2. Under **Layout**, choose **Free section**. It arrives with a title, a few words and a button, so there is something to change at once.
+3. Click the text or the button, in the preview or in the outline, and write your own.
+4. For more, select the section and click **Add an element** under **What it holds**. Choose one; it appears in the preview right away.
+5. [Publish](/admin/content/page-builder) when it is ready. Until then visitors see nothing of it.
+
+To change the order, use the arrows beside each element under **What it holds**, or drag it in the outline. The buttons over a selected element also move it, duplicate it, hide it from shoppers or remove it. Undo brings back anything you removed.
+
+### The settings of the section itself
+
+| Setting | What it does |
+|---|---|
+| **Eyebrow**, **Heading**, **Subheading** | The lines above the elements. All are optional. |
+| **Alignment** | Where the heading and the elements stand: left (the default), **Centre** or **Right**. |
+| **Width** | How wide the elements may be: as wide as the store's pages (the default), **Medium** or **Narrow**. Narrow suits a few lines of text. |
+| **Background** | The page's own (the default, or **Basic**), **Muted** or **Dark**. |
+
+## How the elements are laid out
+
+Small elements, such as a button, a badge or an icon, stand side by side, each as wide as what it says, and go to the next line when the row is full. So two buttons one after the other make a row by themselves.
+
+Elements that need room, such as a text, a card, a grid or an alert, take a line of their own.
+
+To put things side by side in equal columns, use a **Grid**.
+
+## The elements
+
+There are 25. Search in the list by name, with or without accents.
+
+### Words
+
+| Element | What it is good for |
+|---|---|
+| **Text** | A few paragraphs, with headings, lists and links. It is the one you will use most. |
+| **Alert** | A tinted notice with a title, a line and an icon: closed on a holiday, a delay, a deadline. It can hold up to three buttons. |
+| **Badge** | A small label such as "New" or "Last pieces", beside what it describes. |
+| **Link** | A quiet link inside or under a text. For the main step, use a **Button**. |
+| **Chat message** | One message of a conversation, on the left or the right. A few in a row show a question customers ask and your answer. |
+| **Shimmering text** | A short line with a light passing over it, for something happening now. Once on a page is enough. |
+| **Key** | A key of the keyboard, or a short code, drawn as a small key. For instructions. |
+| **Message for an empty place** | An icon, a title and a line in the middle, with buttons under them: "Coming soon". Use it alone in its section. |
+
+### Pictures
+
+| Element | What it is good for |
+|---|---|
+| **Image** | A picture from your library, with a version for phones and a link if you want them. |
+| **Picture for light and dark pages** | Two versions of one picture, one for each kind of page. For a drawing or a logo that would not show on one of them. |
+| **Icon** | One icon, in the size you choose. It is decoration: people who use a screen reader do not hear it. |
+| **Logos** | A title with a row of logos, all of one height: the brands you sell or work with. |
+
+### People
+
+| Element | What it is good for |
+|---|---|
+| **Person** | A photo with a name and a line beside it, such as what they do in the store. With a link, the whole of it can be clicked. |
+| **Avatar** | A small round photo, or initials, or an icon. |
+| **Avatar for light and dark pages** | The same with two photos, one for each kind of page. |
+| **Avatars together** | Several that overlap. Under **More settings** you say how many are shown, and the rest become a "+3". |
+| **Dot on an element** | A small dot or number on the corner of an icon, an avatar, a badge, a key or a button. |
+
+### Buttons
+
+| Element | What it is good for |
+|---|---|
+| **Button** | The next step: it opens a page, adds a product to the cart or the favourites, or copies an offer's code (see [Make a button do something](/admin/content/page-builder#make-a-button-do-something)). A new one leads to your products until you change it. |
+| **Joined buttons** | Two or three buttons joined into one, for choices of equal weight, such as "Women" and "Men". |
+
+### Layout
+
+| Element | What it is good for |
+|---|---|
+| **Card** | A frame with a title and a line, and any elements inside. It keeps together what belongs together. |
+| **Grid** | Equal columns, up to four, a place for each element. For cards or pictures side by side. |
+| **Uneven columns** | Columns that fill from top to bottom, like a noticeboard. For cards or pictures of different heights. |
+| **List of elements** | Elements one under the other, with a line between them if you want it. For people, links or short notices. |
+| **Group of elements** | An invisible box around some elements, to give them a background or some space of their own. |
+| **Separator** | A thin line, with a word or an icon on it if you like. |
+
+An element with nothing to show yet is not drawn on your store. In the preview it stands as a note, **Empty element: click it to fill it in**. A button, for example, needs both a label and something to do.
+
+## Put elements inside elements
+
+Cards, grids, columns, lists and groups hold any elements, one inside the other: a grid with three cards, each with an icon, a text and a button.
+
+1. Click the element that will hold the others, for example the card.
+2. Under **What it holds**, click **Add an element**.
+
+A **Card** also has a **Top** and a **Bottom**. Click one of them under **What it holds** and add elements there, for example a button at the **Bottom**. If you put something in the **Top**, the card's own title and description are not shown.
+
+A few hold only certain elements:
+
+| Element | What it takes |
+|---|---|
+| **Alert** | Buttons, up to three. |
+| **Joined buttons** | Buttons. |
+| **Avatars together** | Avatars. |
+| **Dot on an element** | One icon, badge, avatar, key or button. |
+| **Link** | Small elements after its words: icons, badges, avatars, keys. |
+| **Logos** | Logos, each with its picture and the name of the brand. |
+
+You can go down eight levels, counting the section itself, and one place holds up to 50 elements. Beyond that the editor stops offering more.
+
+## More settings
+
+The form of an element shows first what you change most: its words, its link, its icon, its colour and size. The rest is folded under **More settings**: whether a link opens in a new tab, a button across the full width, an icon after the label, a close button on an alert, and the element's **Look**.
+
+You can leave all of it alone. A setting left on **Default** follows your store's design, so it changes with it.
+
+- **Close button** on an **Alert** lets the visitor close it. It is there again on the next page.
+- **Paid or affiliate link** tells search engines what kind of link it is, as they ask for ads and affiliate links.
+
+## Style one part of an element
+
+**Look**, under **More settings**, changes the appearance of an element, or of one part of it only.
+
+1. Select the element and open **More settings**.
+2. In **Which part**, choose **All of it** or one part, such as **Title** or **Bottom**. An element with a single part does not ask.
+3. Change what you want for that part.
+
+| Setting | Choices |
+|---|---|
+| **Space inside**, **Space between** | From **None** to **Extra large** |
+| **Greatest width** | **Narrow**, **Medium**, **Wide**, **All there is** |
+| **Text alignment** | **Left**, **Centre**, **Right** |
+| **Corners** | From **Square** to **Full circle** |
+| **Background** | **The page's**, **Muted**, **Slightly stronger**, **Strong** |
+| **Text colour** | **Normal**, **Faint**, **Slightly fainter**, **Strong**, **Main colour** |
+| **Text size**, **Text weight** | From **Extra small** to **Huge**, from **Normal** to **Bold** |
+| **Outline** | **None**, **Thin**, **Thick** |
+| **Shadow** | **None**, **Soft**, **Strong** |
+
+A part you have changed says **(changed)** in the list. To undo one choice, set it back to **Default**.
+
+You choose from ready steps and never type a size or a colour of your own. That way the section keeps matching the rest of your store, also when you change its colours or fonts in the [theme](/admin/content/page-builder#change-the-colours-corners-and-fonts).
+
+A **Text**, an **Image**, an **Icon** and a few others have a smaller **Look**, or none, because there is little to change on them.
+
+## On a phone and on a dark page
+
+You do not make a second version for phones. The section arranges itself:
+
+- a **Grid** has one column on a phone and two on a tablet; the columns you choose are those of a computer. **Uneven columns** has one on a phone too;
+- small elements that do not fit in one row go to the next, and so do logos;
+- **Joined buttons** stay in one row. Keep their labels short, because a long one is cut on a narrow screen;
+- an **Image** can have a version of its own for phones, **Image on phones**.
+
+The buttons above the preview, **Phone**, **Tablet** and **Desktop**, show how it looks on each.
+
+On a dark page, the colours of every element change by themselves. Two things are worth a look:
+
+- a picture with dark lines on a transparent background may not show. Use **Picture for light and dark pages**;
+- the **Dark** background of the section is dark on both kinds of page.
+
+## Translate it
+
+Every text of every element is written per language. Pictures, links, colours and order are the same in all of them.
+
+1. At the top of the editor, switch to the other language of your store. Beside each language you see how many texts have no translation yet.
+2. Click each element and write its text in that language.
+
+A text you leave empty shows in Greek, the language every page is written in first; the field shows it greyed out. When you move an element, inside the same section or into a card, its translations go with it.
+
+## What is not in it yet
+
+- **A row of logos that moves**, and areas that scroll.
+- **Tabs, folding answers, sliders, tables and charts** made of your own elements. For questions and answers there is a ready section, **Questions and answers**, and for slides the **Hero carousel**.
+- **Forms with fields of your own.** The [Contact page](/admin/content/page-builder#the-contact-feedback-and-withdrawal-pages) and the [newsletter sign-up](/admin/content/page-builder#show-a-newsletter-sign-up) have theirs.
+- **All icons.** You choose from a list of common ones.
+- **Your products, categories and articles.** Add the ready section that lists them above or below the free one.
+- **A background in your main colour**, because not every element would read on it.
+
+## Things to know
+
+- A free section goes on any page except the **Message page**, which takes only a few sections. It does not go in the header, the footer or the mobile menu.
+- **Headings keep their order by themselves.** The title of a card is always one level under the heading of the section, so search engines and screen readers follow the page whatever you put inside what. Give the section a **Heading** when it has a subject of its own.
+- A link to a part of the store that is switched off, or to something you deleted, is not shown, as everywhere in the page builder.
+- The **Extras** of a hero and the cards of a **Feature grid** take six kinds of element or fewer, not all of them. See [Add extra elements](/admin/content/page-builder#add-extra-elements-to-a-hero-or-call-to-action).
+
+## Related
+
+- [Page builder](/admin/content/page-builder)
+- [Pages](/admin/content/pages)
+- [Storefront texts](/admin/content/storefront-texts)

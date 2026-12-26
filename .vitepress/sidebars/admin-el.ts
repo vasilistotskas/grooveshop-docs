@@ -78,6 +78,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Σελίδες', link: '/el/admin/content/pages' },
       { text: 'Page Builder', link: '/el/admin/content/page-builder' },
+      { text: 'Ελεύθερη ενότητα', link: '/el/admin/content/free-section' },
       { text: 'Κείμενα καταστήματος', link: '/el/admin/content/storefront-texts' },
       { text: 'Ανακατευθύνσεις', link: '/el/admin/content/redirects' },
       {
