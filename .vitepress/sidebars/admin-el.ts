@@ -52,6 +52,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Πελάτες & διευθύνσεις', link: '/el/admin/customers/users-and-addresses' },
       { text: 'Μηνύματα & Feedback', link: '/el/admin/customers/messages-and-feedback' },
+      { text: 'Απαντήσεις φορμών', link: '/el/admin/customers/form-answers' },
       { text: 'Αγαπημένα', link: '/el/admin/customers/favourites' },
       { text: 'Ειδοποιήσεις προϊόντων', link: '/el/admin/customers/product-alerts' },
       { text: 'Ειδοποιήσεις', link: '/el/admin/customers/notifications' },
@@ -81,6 +82,8 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
       { text: 'Page Builder', link: '/el/admin/content/page-builder' },
       { text: 'Ελεύθερη ενότητα', link: '/el/admin/content/free-section' },
       { text: 'Καρτέλες, πίνακες και γραφήματα', link: '/el/admin/content/tabs-tables-charts' },
+      { text: 'Παράθυρα και μενού', link: '/el/admin/content/windows-and-menus' },
+      { text: 'Πακέτα τιμών', link: '/el/admin/content/price-plans' },
       { text: 'Κείμενα καταστήματος', link: '/el/admin/content/storefront-texts' },
       { text: 'Ανακατευθύνσεις', link: '/el/admin/content/redirects' },
       {

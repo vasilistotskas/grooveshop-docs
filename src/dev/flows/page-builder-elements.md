@@ -83,7 +83,9 @@ committed `elements.json` with what the installed package gives. A property, a
 value or a part of the style that is gone is dropped, so the component's default
 is drawn; a new place for elements is made, empty. Where something new of the same
 kind came, it writes `decide`, and nothing builds until a person has written
-`rename` (or the value in a `map`), or `drop` (or `null`). On a loss no step mends (an
+`rename` (or the value in a `map`), or `drop` (or `null`). It also writes `decide`
+where a default that the component declares or documents has changed: keep the old
+look with `set`, or delete the step. On a loss no step mends (an
 element or a place for elements gone, a text or a number that takes less) it
 stops and names it. A step that is released is never changed: what comes later is
 the next version. `.claude/rules/nuxt-modules.md` of the storefront has the whole order
@@ -343,8 +345,10 @@ To offer one more Nuxt UI component:
 1. Add its entry to `OFFERED`, with a `purpose` written from how it looks.
 2. Run `generate.ts` and read the diff. It stops if a setting is of a kind no
    block takes yet.
-3. Add its names, and a starting text only if it may be published as it stands, to both label files, and its drawing for the
-   library to `app/utils/builderSchematics.ts`.
+3. Add its names, its `description` and `words`, and a starting text only if it may be
+   published as it stands, to both label files, its drawing for the library to
+   `app/utils/builderSchematics.ts`, and its group to `BUILDER_ELEMENT_GROUPS`
+   (`app/utils/builderLibrary.ts`).
 4. If it shows only a record of the store, add what fills it to `FILL` in
    `test/browser/store.ts`.
 5. Describe it in the guide's

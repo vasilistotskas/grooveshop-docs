@@ -56,6 +56,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Customers & addresses', link: '/admin/customers/users-and-addresses' },
       { text: 'Messages & Feedback', link: '/admin/customers/messages-and-feedback' },
+      { text: 'Form answers', link: '/admin/customers/form-answers' },
       { text: 'Favourites', link: '/admin/customers/favourites' },
       { text: 'Product alerts', link: '/admin/customers/product-alerts' },
       { text: 'Notifications', link: '/admin/customers/notifications' },
@@ -85,6 +86,8 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Page builder', link: '/admin/content/page-builder' },
       { text: 'Free section', link: '/admin/content/free-section' },
       { text: 'Tabs, tables and charts', link: '/admin/content/tabs-tables-charts' },
+      { text: 'Windows and menus', link: '/admin/content/windows-and-menus' },
+      { text: 'Price plans', link: '/admin/content/price-plans' },
       { text: 'Storefront texts', link: '/admin/content/storefront-texts' },
       { text: 'Redirects', link: '/admin/content/redirects' },
       {

@@ -174,7 +174,7 @@ opens that page. STAFF get none of this.
 
 ### 7. Adding sections and blocks
 
-The add-section library (`Builder/Library.vue`) opens from the "+" of each
+The library (`Builder/Library.vue`), a command palette of everything that can be added, opens from the "+" of each
 document in the outline (a section at its end), from the selection's toolbar
 ("Add below": a sibling right after it; "Add inside": a block at the end of a
 node that takes blocks), and from the preview: a "+" on the bottom edge of
@@ -193,16 +193,24 @@ the library store's target (`useBuilderLibraryStore`: a document and a
   a node, the block types it allows, while nesting is allowed that deep, the
   parts and children the block arrives with included. Never
   a deprecated block, and only one with a preset to insert. Shown but refused,
-  with the reason on the card: a block whose store feature is off, one the
-  document already holds as many of as its `maxPerTemplate`, and anything once
-  the parent holds its `maxBlocks`. It only filters what is offered; Django
+  with the reason on the row: a block whose store feature is off, one the
+  document already holds as many of as its `maxPerTemplate`, anything once the
+  parent holds its `maxBlocks`, more of a kind than its `editor.most`, and a list
+  once the document has as many as it may. It only filters what is offered; Django
   checks it all again on save.
-- **The dialog**: a tab per category (`editor.category`, editor-only, named in
-  the labels; blocks inside a node have none), a search that ignores accents,
-  and a grid of cards the arrow keys move through. Each card carries a
-  schematic of the block (`BUILDER_SCHEMATICS`, `app/utils/builderSchematics.ts`,
-  one per block type, drawn in the editor's palette). Full screen on a phone,
-  and it closes the drawer it was opened from.
+- **The dialog**: Nuxt UI's `CommandPalette`, one row per block with its
+  schematic (`BUILDER_SCHEMATICS`, `app/utils/builderSchematics.ts`), name and one
+  line of what it is (`blocks.<type>.description`). With the search empty the rows
+  are grouped: sections by their category (`editor.category`), elements by
+  `BUILDER_ELEMENT_GROUPS` (`app/utils/builderLibrary.ts`), a part of one element
+  under no heading, and above them the last four added since the editor opened
+  (`useBuilderLibraryStore`, kept nowhere). Typing shows one list
+  (`searchBuilderLibrary`): the palette's own filter is off, since it knows no
+  Greek endings, and the word matching is the icon picker's
+  (`app/utils/builderSearch.ts`), over each block's names, `blocks.<type>.words` and
+  description in every editor language. A refused row is `aria-disabled` and not
+  the palette's `disabled`, which the arrow keys skip with its reason. Full screen
+  on a phone, where the search does not take the focus by itself.
 - **What it inserts** (`builderPresetNode`, `app/utils/builderLibrary.ts`): the
   block's `default` preset (`presets` in the catalogue): its settings, its text
   from the labels in the language a draft is written in (`presets.<type>.<preset>`,
@@ -994,10 +1002,11 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/server/api/builder/preview.post.ts` | The preview of working copies |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderPage.ts` | One pipeline for a release and a preview |
 | `grooveshop-storefront-ui-node-nuxt/shared/schemas/builderCanvas.ts` | The messages between editor and canvas |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Library.vue` | The add-section library |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Schematic.vue` | A library card's picture |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Library.vue` | The library of what can be added |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Schematic.vue` | A library row's picture |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/builderLibrary.ts` | Where the library is open |
-| `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts` | A preset as a node |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts` | A preset as a node, the element groups and the library's search |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderSearch.ts` | How the editor's searches find a word, Greek or English |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderSchematics.ts` | The library's schematics |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/placement.ts` | Where a section may sit |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Inspector.vue` | The settings pane |

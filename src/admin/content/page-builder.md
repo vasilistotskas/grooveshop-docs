@@ -25,6 +25,22 @@ In the editor you can:
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
 
+## Add a section or an element
+
+Press a **+** where you want something new: beside a page in the outline, between two sections of the preview, or **Add an element** under **What it holds** of a section or element. A window opens with everything you can add there.
+
+1. Type a word in Greek or English: "photo", «φωτογραφία», "slider". Accents do not matter, nor whether you write one or many.
+2. The closest comes first. Move with the arrow keys and press **Enter**, or click a row. **Esc** closes the window.
+3. It appears in the preview right away.
+
+Each row has a small picture, the name and a line that says what it is. You can also just read down the list:
+
+- **Added last**, at the top, has the last four you added since you opened the editor.
+- **Sections** stand under their categories, such as **Heroes** or **Products**.
+- **Elements** stand under **Text and labels**, **Buttons and links**, **Pictures and icons**, **Layout**, **Lists and steps**, **Windows and menus** and **Numbers and tables**.
+
+What cannot be added at the moment stays in the list, with the reason: the feature it needs is off for your store, the page already has as many as it may, or there is no room for more.
+
 ## Choose a picture
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.
@@ -431,16 +447,17 @@ A button of any section can open a link, or do one of these on the page itself:
 | **Adds a product to the cart** | You pick the product. One piece goes in the cart, as with every buy button. |
 | **Adds a product to the favourites** | You pick the product. A visitor who is not signed in is asked to sign in first. The button shows a heart, filled once the product is saved, and a second click takes the product off the favourites. |
 | **Copies the code of an offer** | You pick the offer. Its code shows on the button, and a click copies it. |
+| **Opens a window of the page** | You pick a **Window** or a **Side panel** of the same page by its title. See [Windows and menus](/admin/content/windows-and-menus). |
 
 1. Open **Content → Edit storefront**, and click the button on the preview or its name in the outline.
-2. Under **What it does**, choose what it does, then pick the product or the offer. The button changes once you have picked one.
+2. Under **What it does**, choose what it does, then pick the product, the offer or the window. The button changes once you have picked one.
 3. Write its **Label**, or leave it empty for the usual words, such as "Add to cart".
 4. Publish.
 
 - **Sold out.** The button of a product nobody can buy turns grey and says "Unavailable". A shopper whose cart already holds every piece you have reads "Unavailable" too.
-- **Gone.** The button is not shown when its product or offer is gone, or when your store has the cart, the favourites, the product catalogue or the promotions switched off. What the store has switched off is not offered under **What it does** either.
+- **Gone.** The button is not shown when its product, offer or window is gone, or when your store has the cart, the favourites, the product catalogue or the promotions switched off. What the store has switched off is not offered under **What it does** either.
 - **Offers.** You can pick only a live offer with a code that is shown to shoppers. A personal or single-use code never appears on a page.
-- **Publishing** is refused while a button names a product or an offer that is gone. Pick another one, or choose **Opens a link**.
+- **Publishing** is refused while a button names a product or an offer that is gone. It is not refused for a window: the button is just not on the page. Pick another one, or choose **Opens a link**.
 
 ## Add a hero with a picture and search
 
@@ -568,7 +585,7 @@ On the section itself:
 
 ## Build a section from single elements
 
-When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section), and what you fill row by row in [Tabs, tables and charts](/admin/content/tabs-tables-charts).
+When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section), and what you fill row by row in [Tabs, tables and charts](/admin/content/tabs-tables-charts). There are also [windows and menus](/admin/content/windows-and-menus) that open from a button, and [price plans](/admin/content/price-plans) for a service.
 
 ## Add extra elements to a hero or Call to action
 
@@ -733,9 +750,38 @@ You can give **Muted** and **Dark** a colour of your own: see [Your own grounds 
 
 It is a setting of **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel** and **Hero with picture and search**. The colours are the ones you set under **Theme: colours, corners, fonts**, light or dark.
 
+## Your store's footer
+
+The footer is on every page, so you build it once. In the outline it is **Footer, on every page**. It is there even if you have never changed it, with the standard columns and links ready to edit. If you change nothing, it stays as it is. Publish it like a page.
+
+### Change what it shows
+
+- **Columns and links.** Edit them as before. For the links you write none, the standard ones show.
+- **Parts you do not want.** Click **Store footer** and switch on what you want to leave out: **No logo and message**, **No newsletter form**, **No social networks**, **No opening hours**, **No payment and delivery methods**, **No language choice**, **No light or dark theme choice**. The cart and the checkout still show the payment and delivery methods. A store with its own design has only some of these.
+- **Business details under a column.** Click a column and turn on **Business details**: they show under its links.
+
+### What always stays
+
+The store footer can be moved, but not hidden, copied or removed. The law asks for these on every page:
+
+| Always there | Why |
+|---|---|
+| Your business details, phone and email | An online shop must say who it is and how to reach it. |
+| The way to withdraw from a purchase | A shopper must be able to find it easily. |
+| Terms, privacy and cookie policy | A menu that leaves them out gets them back. |
+| Cookie settings | A shopper who agreed to cookies must be able to change their mind as easily. |
+| EU funding banner, when your store has one | The terms of the funding programme. |
+
+### Add your own sections above or below
+
+Press the **+** beside **Footer, on every page** and choose **Free section**. It takes any [element](/admin/content/free-section), such as pictures, buttons, cards or the newest posts. Drag it above or below **Store footer**.
+
+- A section that shows something from your store, such as the newest posts, makes every page of the store be built again each time that changes, for example when you save a post. Pages open a little slower right after. In a footer, prefer things that rarely change.
+- Your added sections do not show on pages opened from a link in an email or after a payment, such as unsubscribing or the thank-you page after an order, nor on error pages other than "page not found". The footer itself stays.
+
 ## The header, the phone menu and the tab bar
 
-The menus themselves are edited in the editor, under **Header, on every page** and **Mobile menu, on every page**. What fills them with categories is automatic and needs no publish. The behaviour below is the store's, and where the two designs differ it says so.
+The menus themselves are edited in the editor, under **Header, on every page** and **Mobile menu, on every page**, and the footer as in [Your store's footer](#your-store-s-footer). What fills them with categories is automatic and needs no publish. The behaviour below is the store's, and where the two designs differ it says so.
 
 - **Shop and blog sections in the header.** A header link to the **Products** page and a link to the **Blog** each get a small arrow beside them. The arrow opens a panel of live categories: your product categories, or the blog's categories with their article counts, each panel with a link to everything (all products, all articles). Your own label on the link stays. The panel opens when the mouse is over the link or the arrow, on a click or tap on the arrow, and from the keyboard (Enter or Space on the arrow; Escape closes it). A new category is in the panel with nothing to publish. A panel lists at most eight main categories (for products, only the active ones). A section with no categories to list is one plain link, with no arrow; with the product catalogue or the blog switched off, its link is not shown at all.
 - **Phone menu.** It opens in sections: your account, the shop (its categories; in a store with its own design, all products first), the blog (all articles, then its categories), the store's own links and the appearance (light, dark or the device's). The store's own links do not repeat the shop and blog. A section for a feature you have switched off is not drawn. In a store with its own design every control in it is at least 44 pixels tall.
@@ -794,6 +840,8 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 
 - [Free section](/admin/content/free-section)
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
+- [Windows and menus](/admin/content/windows-and-menus)
+- [Price plans](/admin/content/price-plans)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)
 - [Roles & team](/admin/getting-started/roles-and-team)
