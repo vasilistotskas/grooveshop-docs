@@ -7,11 +7,13 @@ description: Create products, set price and discount, manage stock and images, c
 
 This is where you create and maintain what you sell: name, price, stock, images and publishing. Every store role can open it (Staff, Admin, Owner).
 
-<span class="sidebar-path">Catalog → Products</span>
+<span class="sidebar-path">Products</span>
 
 ## What you see
 
-The list shows the newest products first. Each row has the name with a thumbnail and the start of the SKU (product code), the category, the variant group, the price and the stock.
+The list shows the newest products first. Each row has the name with a thumbnail and the start of the SKU (product code), what the customer pays, the stock, whether it is active, the category and the variant group.
+
+**The customer pays** is the price with VAT, after the discount and any promotion that runs now without conditions. Under it is the price without VAT and, if there is one, the discount.
 
 | Label in the **Stock** column | When |
 |---|---|
@@ -29,20 +31,24 @@ Search finds products by SKU, name, description, category or brand. The filters 
 
 ### Add a product
 1. Click **Add**.
-2. On the **Product Information** tab pick a **Category** and, if you like, a **Brand**. Write the **Name** and **Description** in every language tab your store shows.
-3. If the product is not ready to be seen, untick **Active**. A new product is active by default.
-4. On the **Pricing & Inventory** tab fill in **Price** (before VAT), **VAT** and **Stock**. **VAT** is required: the product cannot be saved without a rate, and the field cannot be cleared later. See [VAT rates](/admin/settings/vat-rates).
-5. Save. Then upload photos on the **Product Images** tab and tick **Is Main** on one.
-6. If the product needs filters or specifications (colour, size), add values on the **Product Attributes** tab.
-7. When everything is right, tick **Active** and save.
+2. The first tab, **Product**, has what every product needs. Write the **Name**, then the **Price without VAT**. The box starts empty, so a product cannot be saved without a price by mistake.
+3. Choose the **VAT**. It is required, and cannot be cleared later; see [VAT rates](/admin/settings/vat-rates). **The customer pays** then shows the final price at once. Check it before you go on. If it says **Not shown: something filled in here cannot be saved as it is.**, correct the price, the VAT or the discount.
+4. Pick a **Category** and fill in the **Stock**.
+5. If the product is not ready to be seen, turn **Active** off. A new product is active by default.
+6. Write the **Description**.
+7. Below, under **Product Images**, the box of the first photo is already open and marked **Is Main**. Choose the file. For more photos click **Add another Product Image**.
+8. Save. The product and its photos are saved together.
+
+The rest is optional and sits on the other tabs: the brand, the barcode and the variant group on **Brand, codes and variants**, the discount, the weight and the size on **Discount, stock alert and size**, and filters or specifications (colour, size) on **Product Attributes**. For a name and description in another language, pick the language at the top of the page.
 
 ### Put a product on sale
-1. Open the product and enter the **Discount Percent** on the **Pricing & Inventory** tab.
-2. Save.
+1. Open the product and enter the **Discount Percent** on the **Discount, stock alert and size** tab.
+2. Go back to the **Product** tab: **The customer pays** already shows the new price and says that the discount is taken off.
+3. Save.
 
 For many products at once, select them in the list and choose **Apply custom discount to selected products**. The next page asks for the percentage and whether to include inactive products. **Clear discount from selected products** ends the sale.
 
-Example: price €100, VAT 24%, discount 10%. The discount comes off before VAT: €90 + €21.60 VAT = **€111.60** final price.
+Example: price without VAT €100, VAT 24%, discount 10%. The discount comes off before VAT: €90 + €21.60 VAT = **€111.60** final price.
 
 ### Correct the stock
 1. Change the **Stock** on the product and save.
@@ -50,8 +56,10 @@ Example: price €100, VAT 24%, discount 10%. The discount comes off before VAT:
 
 The very first save of a new product is not recorded there; later changes are.
 
+**The product sold while you had it open.** If you did not touch **Stock**, save as usual: the sales made meanwhile stay counted. If you did change it, nothing is saved yet and a message shows three numbers: what you typed, what the stock was when you opened the page, and what it is now. The box shows the stock of now. Correct it if it is not right and save again. Everything else you typed is still there; only new photos have to be chosen again.
+
 ### Make a similar product
-1. In the list, click **Duplicate as draft** on the product's row.
+1. In the list, click **Duplicate as draft** on the product's row and confirm in the window that opens.
 2. An inactive copy opens with stock 0. It has no name, description, images, attributes or tags.
 3. The price, discount, VAT, weight, category, brand, manufacturer and variant group **are copied**. Check them.
 4. Fill in the copy and activate it when it is ready.
@@ -61,7 +69,7 @@ The very first save of a new product is not recorded there; later changes are.
 - **For good**: the **Delete** button on the product's page removes it from the store but keeps the record and everything linked to it.
 
 ### Fill in the product's barcode number for Google
-Google Merchant Center recognises a product by its barcode number or by its manufacturer's part number. Both are on the **Product Information** tab.
+Google Merchant Center recognises a product by its barcode number or by its manufacturer's part number. Both are on the **Brand, codes and variants** tab.
 
 1. In **GTIN** enter the number printed under the product's barcode (EAN, UPC or ISBN). It has 8, 12, 13 or 14 digits and nothing else: no spaces or dashes. The store checks the last digit and refuses a number that was mistyped.
 2. In **MPN** enter the manufacturer's part number, as the manufacturer prints it. It is most useful for a product without a barcode.
@@ -72,7 +80,7 @@ Leave a field empty when the product has none. Do not copy the SKU into either: 
 ### Say that a product has no barcode or manufacturer number
 Some products have neither, such as some handmade goods. You can say so, and the store then tells Google, so it does not wait for a number that will never come.
 
-1. Open the product and go to the **Product Information** tab.
+1. Open the product and go to the **Brand, codes and variants** tab.
 2. Tick **This product has no barcode or manufacturer part number**. It is refused while **GTIN** or **MPN** is filled in, so clear them first.
 3. Save.
 
@@ -81,7 +89,7 @@ For many products at once, select them in the list and choose **Mark products as
 Leave the box unticked when you simply do not know the numbers yet. Do not tick it for clothing that has a brand: Google wants "no identifiers" on clothing only when the brand is unavailable. If you make a product yourself and nobody else sells it, Google recommends giving it your brand and a number of your own in **MPN** instead of ticking the box. The mark changes only the Google product feed; the store and the Meta and TikTok feeds do not show it.
 
 ### Give the product a different title in Google and other feeds
-By default the product feeds use the product's name. To use another title there, write it in **Feed title** (up to 150 characters) in each language tab, then save. This changes only the feeds; the store keeps showing the name. Leave it empty to use the name.
+By default the product feeds use the product's name. To use another title there, write it in **Feed title** (up to 150 characters), on the **Brand, codes and variants** tab, in each language, then save. This changes only the feeds; the store keeps showing the name. Leave it empty to use the name.
 
 ### Add the product's highlights for Google
 Highlights are the short selling points Google Shopping can show under a product. They are optional, and they reach Google through the product feed.
@@ -107,8 +115,9 @@ Select products and choose **Export selected to CSV** (for Excel) or **Export se
 
 | Tab | What it holds |
 |---|---|
-| **Product Information** | Category, variant group, brand, **GTIN**, **MPN**, the no-identifiers box, **Active**, name, **Feed title** and description per language. The SKU is filled in automatically. |
-| **Pricing & Inventory** | Price, discount, VAT, stock, weight and **Low Stock Threshold**. Also, read-only, **Effective Price**, **Prior Price** and **Reduction Started At** (see below). The **Owner** also sees **Cost price** here (see below). |
+| **Product** | **Name**, **Price without VAT**, **The customer pays**, **VAT**, **Category**, **Stock**, **Active** and **Description**. The **Owner** also sees **Cost price** here (see below). |
+| **Discount, stock alert and size** | **Discount Percent**, **Low Stock Threshold**, weight, length, width and height. Also, read-only, **Prior Price** and **Reduction Started At** (see below). |
+| **Brand, codes and variants** | Brand, **External reference** (the product's id in another system, used when you [import a file](/admin/catalog/export)), **GTIN**, **MPN**, the no-identifiers box, **Feed title** and variant group. The SKU is filled in automatically. |
 | **Product Safety** | **Manufacturer** (empty uses the brand's) and **Warnings and safety information** per language. See [Manufacturers and product safety](/admin/catalog/manufacturers). |
 | **Loyalty Points** | **Points Coefficient** (multiplies the points the product earns; 0 = none) and **Bonus Points** (fixed points per purchase). |
 | **Customer Alerts** | **Price-drop Alerts Enabled**: tick it so customers can ask for an email when the price drops. Off by default. |
@@ -117,11 +126,15 @@ Select products and choose **Export selected to CSV** (for Excel) or **Export se
 | **Performance** | **View Count** and how many customers have the product in their favourites. |
 | **System Information** | **Created At**, **Updated At** and **Changed By** (who saved last). |
 
-Below the form there are also the **Product Attributes**, **Product Images**, **Product Highlights**, **Active Stock Reservations**, **Product price spells** (the price history, read-only), **Tags**, **Related products** and **Stock activity** tabs.
+The photos (**Product Images**) are below these fields, not on a tab of their own.
+
+A second row of tabs, at the top of the page, starts with **General**, which is this form. Next to it are **Product Attributes**, **Product Highlights**, **Active Stock Reservations**, **Product price spells** (the price history, read-only), **Tags**, **Related products** and **Stock activity**.
+
+A new product shows only what you can fill in. **Stock Audit**, **Performance**, **System Information**, **Active Stock Reservations** and **Product price spells** appear once it is saved.
 
 ## Cost price
 
-Only the **Owner** role sees **Cost price**, under **Price** on the **Pricing & Inventory** tab. It is what one unit costs you, before VAT, in euro. It is optional and it is never shown to customers, Admin or Staff, and it is left out of the exported product files.
+Only the **Owner** role sees **Cost price**, on the **Product** tab, right under **The customer pays**. It is what one unit costs you, before VAT, in euro. It is optional and it is never shown to customers, Admin or Staff, and it is left out of the exported product files.
 
 - The [Profit](/admin/sales/profit) page uses it. When a product is sold, its current cost price is copied onto the order line. Changing it later does not change past sales, and sales made before you entered one have no cost.
 - Leave it empty when you do not know it: such sales are reported as having no cost, they are not counted as free. Enter **0** only for a product that really costs you nothing.
@@ -129,7 +142,7 @@ Only the **Owner** role sees **Cost price**, under **Price** on the **Pricing & 
 
 ## Things to know
 
-- **Effective Price** is what a customer pays now: the price with VAT, minus the discount and any automatic promotion that applies without conditions. It is calculated for you.
+- **The customer pays** is worked out for you and cannot be typed. It follows the boxes as you fill them, before you save, and says which **VAT** is in it and whether the discount or a promotion that runs now is taken off. It is the retail price: when wholesale is on, it reminds you that approved wholesale customers pay the price of their group.
 - **Prior Price** is the lowest price of the 30 days before the current reduction began. The store shows it struck through, labelled "Lowest price in the last 30 days". When it is empty, no struck-through price is shown.
 - **The box under the buy button** lists up to three lines: delivery, how the customer can pay (the active [payment methods](/admin/settings/payment-methods), worded by how the money is collected, for example "Card or cash on delivery") and the return period (`RETURN_WINDOW_DAYS`). The delivery line gives the delivery time (the **Delivery Days** of your rates in [Shipping zones](/admin/settings/shipping-zones)) and what shipping this product costs, for example "Shipping from €1.99 · free over €39.90". When you have entered no delivery days, the line gives the shipping cost alone. A line shows only when the store has that information, and the box follows `PRODUCT_ASSURANCES_ENABLED`. When the box is on, it states the shipping cost instead of the separate free-shipping message on the product page; the cart keeps that message.
 
@@ -145,7 +158,7 @@ Only the **Owner** role sees **Cost price**, under **Price** on the **Pricing & 
 - **Videos in the description**: a YouTube video plays as described under [Add a video](/admin/content/blog/posts#add-a-video).
 - **Search**: customers find a product in the store's search by its codes (**SKU**, **GTIN**, **MPN**), its name, brand, category, description and attributes. A code matches only when typed exactly, so a barcode with one wrong digit never matches another product's code; the search may still find products whose name or description contains similar words. Saving a product updates the search shortly after. So do the bulk activate and deactivate actions, and renaming the product's brand, category or attributes.
 - **Cache**: a change you save to text, price, stock, images or attributes reaches the store on its own within seconds. Stock that moves with orders (sales, cancellations) can take a few minutes to show on the page; checkout always checks the real stock.
-- **Stock reservations**: while a customer completes a purchase, their units are held for a while. The length is the `STOCK_RESERVATION_TTL_MINUTES` setting under <span class="sidebar-path">Settings → Store Settings</span> (category **Orders & Checkout**), 30 minutes to start with.
+- **Stock reservations**: while a customer completes a purchase, their units are held for a while. The length is the setting **Stock kept during checkout** (`STOCK_RESERVATION_TTL_MINUTES`) under <span class="sidebar-path">Settings → Store Settings</span>, 30 minutes to start with.
 - **Low-stock email**: once an hour, the store's contact email receives one message listing the active products that are **Low stock** or **Out of stock**, that is, at or below their **Low Stock Threshold** (10 to start with). Each product is listed once, until it rises above the threshold again. Set 0 to stop alerts for a product.
 - **The two deletes differ.** **Delete** on the product's page keeps the record. Bulk delete from the list erases the product for good, with its reviews and images. Prefer deactivating.
 - The **History** button at the top right of the form shows who changed what and when.

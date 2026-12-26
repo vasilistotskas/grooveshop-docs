@@ -47,7 +47,7 @@ Under <span class="sidebar-path">Settings → Store Settings</span>, two switche
    - your Google Ads customer ID (10 digits, without dashes — shown top right in Google Ads as `123-456-7890`),
    - your manager account's 10-digit customer ID if your account is accessed through a manager account, and
    - the numeric ID of your purchase conversion action (in Google Ads: **Goals → Conversions**, the Website action that your browser tag already feeds — digits only, not the conversion label). It must be an action set up with code, through the Google tag or Google Tag Manager: Google does not combine server-side purchases with a URL-based action or an imported Google Analytics conversion.
-4. Once the platform team confirms your account and enters the IDs, you will see them read-only on the **Marketing** tab so you can confirm the connection.
+4. Once the platform team confirms your account and enters the IDs, **Google Ads linked by the platform** on the **Marketing** tab shows a tick.
 5. Open <span class="sidebar-path">Settings → Store Settings</span> and switch `GOOGLE_ADS_SERVER_PURCHASES_ENABLED` on.
 
 Google matches server-side purchases with the browser tag by order number inside the same website conversion action, so each purchase is counted once.

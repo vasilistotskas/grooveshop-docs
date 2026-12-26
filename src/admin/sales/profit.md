@@ -80,7 +80,7 @@ Fees of payments made before you subscribed stay unreported. Stripe needs nothin
 
 ## Things to know
 
-- **The cost price is VAT-free.** Enter what one unit costs you without VAT, in euro, the way **Price** is entered.
+- **The cost price is VAT-free.** Enter what one unit costs you without VAT, in euro, the way **Price without VAT** is entered.
 - **Nothing here can be edited.** If a figure looks wrong, check the cost price of the product, the order, or the expense.
 - **Months follow your store's timezone.**
 

@@ -5,7 +5,7 @@ description: "The messages in the storefront's bell: which are sent automaticall
 
 # Notifications
 
-<span class="sidebar-path">Customers → Notifications → Notifications</span>
+<span class="sidebar-path">Rarely used or off → Notifications → Notifications</span>
 
 A notification is a short message in the storefront's bell. A signed-in customer sees it at once as a pop-up message and can find it again later. Notifications are separate from emails.
 
@@ -23,7 +23,7 @@ A notification is a short message in the storefront's bell. A signed-in customer
 
 The **Notification Status** filter has ready-made choices, such as **Recent (Last 7 days)** or **Order Related**.
 
-A notification reaches someone only through a **Notification User** row. You find them under <span class="sidebar-path">Customers → Notifications → Recipients</span>: which customer, which notification and whether they read it.
+A notification reaches someone only through a **Notification User** row. You find them under <span class="sidebar-path">Rarely used or off → Notifications → Recipients</span>: which customer, which notification and whether they read it.
 
 ### What the store sends automatically
 
@@ -50,7 +50,7 @@ The **Pending** and **Processing** statuses send no notification. Neither does *
 1. Click **Add**. Enter a **Title** and **Message** in each of the store's languages.
 2. Pick a **Kind** (for example **Info**), a **Category** (for example **Promotion**) and a **Priority**. Add a **Link** if it should open a page.
 3. Leave **Notification Type** empty. Save.
-4. Open <span class="sidebar-path">Customers → Notifications → Recipients</span> and click **Add**. Pick a customer and the notification you created. Save.
+4. Open <span class="sidebar-path">Rarely used or off → Notifications → Recipients</span> and click **Add**. Pick a customer and the notification you created. Save.
 5. Repeat step 4 for each customer.
 
 The customer sees it at once if signed in, otherwise the next time they visit. There is no "send to everyone": you need one recipient row per customer.

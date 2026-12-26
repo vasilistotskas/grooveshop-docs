@@ -71,7 +71,7 @@ The terms of use, the privacy policy and the cookie policy cannot be taken down.
 
 ### See what each order accepted
 
-Every order records the exact terms of use and privacy policy its customer accepted. Open the order and find them under **Legal acceptances**, each with the language and the time. The text there stays as it was, even after you edit the page. **Content → Accepted legal texts** lists every version that orders have accepted.
+Every order records the exact terms of use and privacy policy its customer accepted. Open the order and find them under **Legal acceptances**, each with the language and the time. The text there stays as it was, even after you edit the page. **Rarely used or off → Accepted legal texts** lists every version that orders have accepted.
 
 ### Review a legal text update from the platform
 

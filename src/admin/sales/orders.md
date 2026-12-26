@@ -5,7 +5,7 @@ description: Find an order, move it forward, cancel it, and read its order and p
 
 # Orders
 
-<span class="sidebar-path">Sales → Orders</span>
+<span class="sidebar-path">Orders</span>
 
 Every purchase is one order, whether a customer, a guest without an account or an AI agent placed it. This is where your team works every day: where is the order, has it been paid, and what comes next.
 
@@ -17,16 +17,17 @@ The number next to **Orders** in the menu counts the orders still **Pending**.
 
 | Column | What it shows |
 |---|---|
+| **Order** | The order's number. Click it to open the order. |
+| **Customer** | The name and email on the order. Clicking it opens the order too. |
+| **Created** | Date and time the order was placed. |
 | **Status** | Where the order is in fulfilment (see [Order statuses](#order-statuses)). |
 | **Follow-up** | A blue **Follow up** badge when the customer has waited too long for the parcel. See [Orders to follow up](#orders-to-follow-up). |
-| **Customer** | The name and email on the order. |
-| **Order** | Number of lines, total quantity and the amount the customer owes after discounts, points and gift cards. |
-| **Order source** and **Cart source** | Where the customer came from. See [Order source](/admin/sales/order-source). |
+| **Total** | The amount the customer owes after discounts, points and gift cards, with the number of lines and the total quantity under it. |
 | **Payment** | The payment status (see [Payment statuses](#payment-statuses)). |
 | **Payment Method** | Viva Wallet or Stripe for a card payment, otherwise the method the customer chose, such as cash on delivery. |
 | **Shipment** | The courier's own state for the parcel (ACS or BoxNow). |
 | **Shipping** | Tracking number, carrier and city. |
-| **Created** | Date and time the order was placed. |
+| **Order source** and **Cart source** | Where the customer came from. See [Order source](/admin/sales/order-source). |
 
 Each row has two quick buttons: **Download shipping voucher (PDF)**, the courier's label for the parcel, and **Customer's orders**, which lists everything else the same customer bought.
 
@@ -51,13 +52,15 @@ Press the apply button once you have chosen. The search box finds an order by nu
 
 ### The order page
 
+The coloured button at the top right is the order's next step, such as **Start processing** or **Ship** (see [Move an order forward by hand](#move-an-order-forward-by-hand)). A warning above the cards tells you when the order is not to be sent, or when its payment is disputed.
+
 Cards at the top show **Status**, **Payment**, **Total**, **Customer**, **Shipment** and **Receipt** (or **Invoice** for an invoice order). Below them are tabs: **Order Information**, **Billing / Invoice** (only when business invoices are switched on, or on an order that asked for an invoice), **Customer Information**, **Shipping Address**, **Payment Information**, **Shipping & Tracking** and **Additional Information**.
 
 A click ID is a code that Google adds to your store's address when somebody clicks your Google ad, so that the sale can be credited to the ad. The order keeps it when the shopper came from an ad and accepted advertising cookies. **Additional Information** then shows **Ad click ID**, **Ad click ID type** (`gclid`, `gbraid` or `wbraid`) and **Ad click ID saved** (when the order stored it; empty on older orders, which did not record the time). On an order without a click ID, none of the three appears.
 
 Further down: the order lines (read-only, see [Things to know](#things-to-know)), **Payment Transactions** (every charge, refund and chargeback), the receipt and credit documents, the order's history, and an ACS or BoxNow tab when a courier is attached.
 
-The header holds **Return and refund** while money can still be refunded, **Restock returned items** on a **Delivered**, **Completed** or **Returned** order with units not back in stock, **Download shipping voucher (PDF)** and, if the platform issues your receipts, the **Invoicing & myDATA** menu. **Record refund outcome**, **Settle chargeback (goods)** and **Acknowledge receipt differences** appear only on an order that needs them; see [Refunds and disputes](/admin/sales/refunds-and-disputes) and [Receipts and credit documents](/admin/sales/receipts).
+After the step buttons, the header holds **Return and refund** while money can still be refunded, **Restock returned items** on a **Delivered**, **Completed** or **Returned** order with units not back in stock, **Download shipping voucher (PDF)** once the courier has issued a voucher and, if the platform issues your receipts, the **Invoicing & myDATA** menu. **Record refund outcome**, **Settle chargeback (goods)** and **Acknowledge receipt differences** appear only on an order that needs them; see [Refunds and disputes](/admin/sales/refunds-and-disputes) and [Receipts and credit documents](/admin/sales/receipts).
 
 ## Tasks
 
@@ -67,11 +70,45 @@ The header holds **Return and refund** while money can still be refunded, **Rest
 3. Open the order. To see the customer's other purchases, use the **Customer's orders** button on the order's row in the list.
 
 ### Move an order forward by hand
-1. Tick the order (or several) in the list.
-2. From the actions choose, for example, **Mark selected orders as shipped**, and confirm.
-3. Read the messages at the top. An order that cannot move to that status is skipped, with the reason.
+ACS and BoxNow move their orders by themselves. For the rest, such as an order you deliver yourself, open the order: its next step is the coloured button at the top. On a phone or a tablet the step buttons are also on the page itself, above the cards.
 
-**Status** cannot be changed on the order page. Only these actions change it, because they check that the move is allowed.
+| The order is | Buttons |
+|---|---|
+| **Pending** | **Start processing** and **Ship** |
+| **Processing** | **Ship** |
+| **Shipped** | **Delivered** |
+| **Delivered** | **Completed** |
+
+1. Press the button. A window opens and nothing has changed yet.
+2. Read what it says: what the customer receives, by email and in their store account, and, when the money is not in yet, what is known of the payment.
+3. Confirm. **Start processing** tells the customer nothing.
+
+**Before you go on, the window warns you** when the order is paid on delivery and not collected yet, when its payment is not recorded as received, when part of the money went back to the customer, and when a dispute is open on the payment: the customer's bank may then take the money back. The dispute warning is on the order's page too. These are warnings; you can still go on.
+
+**When there is no step button**, either no step is left (**Completed**, **Canceled**, **Returned** or **Refunded**), or the order is not to be sent. The page then says why: its online payment went back to the customer in full, or it was canceled and nothing was collected. Do not prepare such an order; [cancel it](#cancel-an-order), so that its stock goes back.
+
+**"Nothing was changed"** means the order moved while you had the window open: a colleague pressed first, the courier reported something, a voucher was issued or canceled, the payment changed or a dispute was opened. The message says what the order's status and payment are now. Look at the order again and decide. In the same way, a button on a page you left open for long can answer "This does not fit the order as it is now", with only a **Close** button.
+
+**Status** cannot be typed on the order page. Only these steps and the list's actions change it, because they check that the move is allowed.
+
+### Ship an order
+1. Open the order and press **Ship**.
+2. In **Courier** choose who takes the parcel. If they are not in the list, choose **Another courier** and write **The courier's name**: the customer then sees the name and the number, without a link to the parcel's page.
+3. Write the **Tracking Number**.
+4. Press **Ship**. The order becomes **Shipped**, and the customer is emailed the courier and the number, unless you have turned that email off.
+
+- **You deliver it yourself.** Leave **Courier** and **Tracking Number** empty and press **Ship**. No shipping email goes out; a customer with an account gets a message there.
+- **One without the other is refused.** A number needs its courier, and a courier needs its number.
+- **The courier has already issued a voucher** (ACS or BoxNow). The window shows its number and asks for nothing: just press **Ship**.
+- **The courier was asked for a voucher and has not answered yet.** There is nothing to fill in either. The number is added to the order when it comes, and the email waits for it.
+- **It is not known whether the courier issued a voucher.** Do not ship yet: press **Open the shipment** and settle it there first. See [ACS Courier](/admin/shipping/acs#a-voucher-request-that-got-no-answer).
+- **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it again for the same courier, and is never emailed to the customer. Write the number of the parcel you are sending now. If a new voucher was asked for in the meantime, there is nothing to write: its number comes by itself.
+- **Receipts issued by the platform.** The window also reminds you that the order's receipt can be issued and sent to myDATA when it ships.
+
+### Move many orders at once
+1. Tick the orders in the list.
+2. From the actions choose, for example, **Mark selected orders as shipped**, and press **Run**.
+3. Read the messages at the top. An order that cannot move to that status, or that is not to be sent, is skipped, with the reason.
 
 ### Cancel an order
 1. Tick the order in the list and run **Cancel selected orders and restore stock**. Only **Pending** and **Processing** orders can be cancelled.
@@ -98,7 +135,7 @@ When the money for a bank-transfer order is in your account:
 The order's history keeps who confirmed it, when, and how much. Card payments are never confirmed by hand: the payment provider records them. If you later refund this order, you pay the money back yourself, as for cash on delivery; see [Refunds and disputes](/admin/sales/refunds-and-disputes).
 
 ### Print the voucher or the receipt
-- **Download shipping voucher (PDF)**, on the row or on the order page, fetches the label from the courier. It tells you if no voucher exists yet.
+- **Download shipping voucher (PDF)**, on the row or on the order page, fetches the label from the courier. The order page shows the button only once the courier has issued a voucher; the one on the row tells you if there is none yet.
 - The receipt is the **Download PDF** link in the order's receipts tab. See [Receipts and credit documents](/admin/sales/receipts).
 
 ### Export ad click IDs for Google Ads
@@ -119,17 +156,19 @@ The file has one row per order, oldest purchase first, with these columns: **Ord
 ### Add a tracking number by hand
 1. Open the order, tab **Shipping & Tracking**.
 2. Fill in **Tracking Number** and **Shipping Carrier**, and save.
-3. The "your order has shipped" email goes out once the order is also **Shipped**, whichever of the two happens second.
+3. The "your order has shipped" email goes out once the order is also **Shipped**, whichever of the two happens second. The number of a voucher that was canceled does not count: no email leaves with it.
+
+If the order has not left yet, use **Ship** instead: it takes the number and moves the order in one step. See [Ship an order](#ship-an-order).
 
 ## Order statuses
 
 | Status | Meaning | Can move to |
 |---|---|---|
 | **Pending** | Placed, nothing has happened yet. A card order waits for its payment. | Processing, Canceled |
-| **Processing** | Confirmed and being prepared. Set automatically when a card payment succeeds or the courier voucher is created. | Shipped, Canceled |
-| **Shipped** | The courier reports the parcel on its way. Set automatically by ACS or BoxNow. | Delivered, Returned |
-| **Delivered** | The courier reports delivery. | Completed, Returned |
-| **Completed** | Delivered and paid. Set automatically once a delivered order is paid. Final. | — |
+| **Processing** | Confirmed and being prepared. Set automatically when a card payment succeeds or the courier voucher is created, or by you with **Start processing**. | Shipped, Canceled |
+| **Shipped** | The courier reports the parcel on its way. Set automatically by ACS or BoxNow, or by you with **Ship**. | Delivered, Returned |
+| **Delivered** | The courier reports delivery, or you press **Delivered**. | Completed, Returned |
+| **Completed** | Delivered and paid. Set automatically once a delivered order is paid, or by you with **Completed**. Final. | — |
 | **Canceled** | Closed before shipping; the stock went back. Final. | — |
 | **Returned** | The parcel came back to you. Stock does not go back by itself. | Refunded |
 | **Refunded** | A returned order whose money has all gone back. Final. | — |
@@ -203,7 +242,7 @@ The flag disappears by itself once the order is delivered, completed, returned, 
 ### Change the follow-up period
 1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `ORDER_FOLLOW_UP_DAYS`.
 2. Enter the number of days and save. The list, the filter and the dashboard follow at once.
-3. Enter `0` to switch the flag off.
+3. Enter `0` to stop flagging orders for their days. An order whose BoxNow parcel was canceled is still flagged.
 
 ## A customer could not pay
 
@@ -254,7 +293,7 @@ A customer can cancel an order from their account while it is **Pending** or **P
 - **A placed order's lines and amounts cannot be changed.** The products, quantities and prices of its lines, **Amount Due** and **Shipping Price** are read-only, on the order page and under **Order Items**: they are what the customer was charged and what the receipt shows. To give money back and put returned goods back in stock, use **Return and refund**; see [Refunds and disputes](/admin/sales/refunds-and-disputes). Each line also keeps the product name and SKU it was sold under, so renaming a product later does not change old orders, emails or receipts.
 - **Payment Method and Payment Gateway are different.** **Payment Method** is what the customer chose. **Payment Gateway** is filled in by the platform to match the provider's messages: leave it alone.
 - **Wholesale orders** keep the customer group and discount they were priced with. Changing the customer's group later does not change old orders.
-- **An empty Shipment column** means no voucher has been created yet. The voucher button will say so.
+- **An empty Shipment column** means no voucher has been created yet. The voucher button on the row will say so.
 - The store-wide **Order History** and **Stock Logs** lists are open to the platform team only. Each order's own history is on its page. For anything older, [contact support](/admin/help/contact-support).
 
 ## Related

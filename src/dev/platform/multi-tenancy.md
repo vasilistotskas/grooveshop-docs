@@ -120,8 +120,11 @@ an IP literal (a store's domain is never one), checks a five-minute
 in-memory cache, proxies to the resolve endpoint and validates the answer
 with the generated `zTenantConfig`; a not-found is never cached across
 requests, so a new store resolves on the next one. Success sets
-`event.context.tenant`; a Django 5xx becomes a 503 that is not cached; a
-404 or a Zod failure becomes "Store not found". The `tenant` Nuxt plugin
+`event.context.tenant`. A failed lookup is a Django 5xx, no answer, or an
+answer that fails the schema: the last copy the pod had stands in, however
+old, and Django is asked again every 30 seconds (`standIn`); with no copy the
+answer is a 503 that is not cached. Only a 404 is "Store not found". The
+`tenant` Nuxt plugin
 then hydrates `useTenantStore()` from that context
 (`.claude/rules/multi-tenant.md`).
 
@@ -385,6 +388,13 @@ are the bugs it exists to catch.
 
 ## Failure modes
 
+- A lookup fails (Django down, or an answer this build cannot read): each
+  pod goes on serving the last copy it had; a pod with none answers 503.
+  `/robots.txt` resolves the store in its own plugin
+  (`server/plugins/tenant-robots.ts`) and then answers 503 with
+  `Retry-After: 300`, kept by no cache. It closes the file (`Disallow: /`,
+  200) only for an alias or an unknown host, because a crawler obeys that for
+  up to a day.
 - Resolve returns 404 for a host: the storefront answers "Store not found"
   on every route. Check the `TenantDomain` rows; on staging, remember the
   refresh script re-clones production's rows.

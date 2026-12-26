@@ -7,7 +7,7 @@ description: What to do when a change does not show on your storefront, and how 
 
 Your storefront keeps ready-made pages in a cache, a stored copy that makes them open fast. Most of your changes show on their own within about a minute. This page is for the few times a change is slow to appear.
 
-<span class="sidebar-path">Settings → Cache</span>
+<span class="sidebar-path">Rarely used or off → Cache</span>
 
 Owners and Admins can open this page. Staff cannot.
 
@@ -46,7 +46,7 @@ At the bottom, the **Recent activity** table shows your store's last twenty clea
 
 ### Clear one area
 
-1. Open <span class="sidebar-path">Settings → Cache</span>.
+1. Open <span class="sidebar-path">Rarely used or off → Cache</span>.
 2. Tick the card of the area you changed. You can tick more than one.
 3. Leave **Include related surfaces** ticked, so the areas after the arrow are cleared too.
 4. Click **Purge selected**.

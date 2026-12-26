@@ -7,7 +7,7 @@ description: Send an old address of your store to a new page, one at a time or m
 
 A redirect sends an old address of your store to a new one. Old links, printed QR codes and search results of a previous site then open the right page instead of "not found".
 
-<span class="sidebar-path">Content → Redirects</span>
+<span class="sidebar-path">Rarely used or off → Redirects</span>
 
 Owners and Admins add, change, switch off and delete redirects. Staff can look but not change.
 
@@ -17,7 +17,7 @@ A redirect answers **only where your store would show "not found"**. It never hi
 
 ### Add a redirect
 
-1. Open <span class="sidebar-path">Content → Redirects</span> and click **Add**.
+1. Open <span class="sidebar-path">Rarely used or off → Redirects</span> and click **Add**.
 2. In **Old address** write the path, for example `/product/blue-shoes`. You can also paste the full address, if it is on one of your store's domains. Capital letters and a closing slash make no difference.
 3. In **New address** write where it leads, for example `/products/12/blue-shoes`.
 4. Leave **Permanent** on, or switch it off for a temporary move (see below).

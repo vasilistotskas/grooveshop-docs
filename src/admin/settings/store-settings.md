@@ -1,6 +1,6 @@
 ---
 title: Store settings
-description: How to change one of the store's operating settings, how to switch a feature on, and what each setting does, by category, with its default.
+description: How to change one of the store's operating settings, how to switch a feature on, and what each setting does, by subject, with the value it starts with.
 ---
 
 # Store settings
@@ -11,29 +11,33 @@ These are the store's operating settings: feature switches, limits, legal detail
 
 ## What you see
 
-A list with one row per setting. Columns: **Name**, **Category**, **Type**, **Current Value**, **Description**. Above the list you search by name or description. Under **Filters** you pick a **Category**.
+The settings are in groups by subject, such as **Orders and checkout** or **Shipping and returns**, with the number of settings beside each. Click a subject to open it.
 
-A setting's form has three parts: **Setting Information**, **Value** and **Validation**. You fill in only the value field that matches the **Type**. For example, a switch is the **Value (Boolean)** tick box.
+Each setting shows its name, what its value is now in plain words (**On**, **24 hours**, **Not set**) and one or two sentences on what it does. The small code under it, such as `DISPATCH_CUTOFF`, is the setting's fixed code: this guide uses it to name a setting, whatever the language of your admin.
+
+A setting's own page has the same text and one box, **Value**. Under the box you see the value it had at the start. Settings that take only certain values show them as a list to choose from, and settings written as text in braces (JSON) show an example to copy, under **Write it like this:**.
 
 ## Tasks
 
 ### Change a setting
 
 1. Open <span class="sidebar-path">Settings → Store Settings</span>.
-2. Type the setting's name in the search, for example `DISPATCH_CUTOFF`, and open it.
-3. Change the value and click **Save**.
+2. Open its subject, or type a word in the search: "shipping", "reviews", or a code such as `DISPATCH_CUTOFF`. The search looks in the names, the explanations, the subjects and the codes, in Greek and in English, and ignores capitals and accents. Greek typed in Latin letters works too: "metaforika" finds what «μεταφορικά» finds.
+3. Click the setting, change **Value** and click **Save**.
 
-If the value is not in the right format, saving is refused with a message and nothing changes.
+You can also find a setting from any page with **Ctrl+K** (**⌘K** on a Mac): type a word and pick it.
+
+If the setting does not accept the value, a message says so under the box and nothing changes.
 
 ### Switch a feature on
 
 Several features need two things: your plan must include them, and you switch their setting on yourself.
 
-1. Look at the sidebar. If the feature is there marked **Off**, your plan includes it. If it is missing, ask the platform team.
+1. Open **Rarely used or off**, the last group of the sidebar. If the feature is there marked **Off**, your plan includes it. If it is nowhere in the sidebar, ask the platform team.
 2. Prepare what it needs (tiers, coupons, price lists). Its pages work normally while it is **Off**.
-3. Open the feature's setting from the table below and tick **Value (Boolean)**.
+3. Open the feature's setting from the table below, turn **Value** on and click **Save**. The feature then moves to its own place in the sidebar.
 
-| Feature | Sidebar | Setting |
+| Feature | Its place while it is on | Setting |
 |---|---|---|
 | Loyalty | <span class="sidebar-path">Customers → Loyalty</span> | `LOYALTY_ENABLED` |
 | Wholesale | <span class="sidebar-path">Customers → Wholesale</span> | `B2B_WHOLESALE_ENABLED` |
@@ -46,13 +50,13 @@ The Blog has no setting of yours: it appears when your plan includes it.
 ### Turn reviews off across the store
 
 1. Open the setting `PRODUCT_REVIEWS_ENABLED`.
-2. Untick **Value (Boolean)** and click **Save**.
+2. Turn **Value** off and click **Save**.
 
-Reviews leave the product pages, the review form goes, and so do the stars on product cards. **Reviews** also leaves the admin sidebar. The reviews you already have stay and show again as soon as you switch it back on.
+Reviews leave the product pages, the review form goes, and so do the stars on product cards. If you have no reviews, **Reviews** also leaves the admin sidebar; if you have, it moves to **Rarely used or off**, marked **Off**. The reviews you already have stay and show again as soon as you switch it back on.
 
 ### Add an announcement bar
 
-The announcement bar is a line above the store's header. Open the setting `ANNOUNCEMENT_BAR` and enter in **Value (JSON)**:
+The announcement bar is a line above the store's header. Open the setting `ANNOUNCEMENT_BAR`, copy the example its page shows into **Value** and change it:
 
 ```json
 {
@@ -106,14 +110,14 @@ When `text` or `shortText` in the visitor's language names a value the store doe
 Search engines such as Bing, Yandex and Naver learn about a changed page by visiting your store, which can take days. Switch this on and the store tells them itself.
 
 1. Open the setting `INDEXNOW_ENABLED`.
-2. Tick **Value (Boolean)** and click **Save**.
+2. Turn **Value** on and click **Save**.
 
 From then on the store collects the pages that were added, changed, renamed or taken off the store: products, blog posts, product and blog categories, and the pages you build in the page builder. Every half hour it sends the search engines one message with their addresses, in every language the store is available in. Only pages your customers can open are announced: products that are **Active**, blog posts and pages that are published, and product categories that are active together with every category above them; a draft is never mentioned. A page you remove from the store is announced too, so the search engines drop it sooner, and a page you rename is announced under both its old and its new address. Nothing else is needed from you. Google does not take part in this, and a search engine may still decide not to visit a page. The setting is off until you switch it on. A scheduled post is announced in the first message after it goes live on the store, which happens within about a minute of its date.
 
 ### Open links to other sites in a new tab
 
 1. Open the setting `EXTERNAL_LINKS_NEW_TAB_ENABLED`.
-2. Tick **Value (Boolean)** and click **Save**.
+2. Turn **Value** on and click **Save**.
 
 From then on, every link in your texts that leads to another site opens in a new tab: in blog posts, product and category descriptions, author bios, pages and the text sections of the page builder. The setting does not change a link to your own store, whether it is written with your store's domain (with or without `www.`) or as a path such as `/products`, nor a link to the addresses your store serves its images and files from. A link you set to open in a new window in the editor keeps doing so either way. The setting is off until you switch it on.
 
@@ -129,7 +133,7 @@ An order placed before this time on a working day ships the same day. After it, 
 For a store that sells to guests only, or presents its work and sells nothing.
 
 1. Open the setting `CUSTOMER_ACCOUNTS_ENABLED`.
-2. Untick **Value (Boolean)** and click **Save**.
+2. Turn **Value** off and click **Save**.
 
 From then on nobody can sign up or sign in on the store. The sign-in and sign-up pages, password reset, sign-in with Google or Facebook, the account pages and linking an AI assistant to an account are gone, and the store shows no sign-in button. A customer who was signed in is signed out on their next visit.
 
@@ -137,267 +141,234 @@ What needs an account goes off with it: favourites, reviews (with the stars on p
 
 Guests still check out, and the links in their order emails open the order without a sign-in. That link works for 14 days after the order (the default), so a delivery email sent after that no longer opens it: send the customer their order details yourself if they ask. A link already sent in an order email before you switched accounts off still points to the customer's account page, which a store without accounts no longer serves, and a sent email cannot be changed: be ready to help those customers too. The newsletter form, product alerts and the contact form keep working. Your customers' details, orders and addresses are kept. You and your team sign in to the admin as before.
 
-## Settings by category
+## Settings by subject
 
-Defaults are the values a new store starts with. Amounts are in euros.
+The subjects are in the order of the page, and each table is in the order of its subject. The last column is the value a new store starts with; the setting's own page shows it too. Amounts are in euros.
 
-### Storefront UI
+### Store and contact
 
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `MOBILE_BOTTOM_NAV_ENABLED` | The navigation bar at the bottom of the screen on phones and tablets. The default design shows **Home**, **Search**, **Saved**, **Basket** and **Account**; a store with its own design may show others, for example **Home**, **Shop**, **Blog**, **Basket** and **Account**. A tab is shown only while its feature is on. **Basket** opens the basket panel. See [Page builder](/admin/content/page-builder#the-header-the-phone-menu-and-the-tab-bar). | on |
-| `STICKY_ADD_TO_CART_ENABLED` | The "add to cart" bar that stays on screen as you scroll a product page. | on |
-| `CART_DRAWER_SUGGESTIONS_ENABLED` | Up to two suggested products ("Add the finishing touch") in the basket panel that opens from the basket button or after adding a product. Shown only when product suggestions are on. Off keeps the panel to the products in the basket; the basket page's suggestions are not affected. | on |
-| `RECENTLY_VIEWED_ENABLED` | The "Recently viewed" strip on the home page. A visitor sees it only if they accepted **Personalisation** in the cookie choices, so a store with no cookie banner does not show it. The recent searches follow the same rule. | on |
-| `PRODUCT_ASSURANCES_ENABLED` | The box under the buy button on a product page with the delivery time, what shipping that product costs, the payment methods and the return period. Each line shows only when the store has that information (for example delivery days on the shipping rates). | on |
-| `EXTERNAL_LINKS_NEW_TAB_ENABLED` | Links in your texts that lead to another site open in a new tab. Links to your own store keep what the editor chose. See the task above. | off |
-| `CHAT_WIDGET_ENABLED` | The AI shopping assistant button. Agent commerce must be on too. | on |
-| `PRODUCT_REVIEWS_ENABLED` | Reviews everywhere: on product pages, the stars on cards, the customers' "My reviews". | on |
-| `PRODUCT_REVIEWS_PURCHASE_REQUIRED` | Only someone who bought the product can review it. Off: any signed-in customer can. A buyer's review always carries the verified-purchase badge. Switch it off if you want more reviews early on. | on |
-| `ACCOUNT_REVIEWS_ENABLED` | The "My reviews" page in the customer's account. Does not affect reviews on product pages. | on |
-| `BLOG_COMMENTS_ENABLED` | Comments and likes under blog posts. | on |
-| `BLOG_COMMENTS_MODERATION_ENABLED` | New comments and replies wait for your approval before readers see them, and so does an approved comment the customer changes. See [Comments](/admin/content/blog/comments#approve-comments-before-they-show). | off |
-| `BLOG_COVER_CROP_POSITION` | Which part of a blog post's image stays when it is cut to fit: `attention` (the part that draws the eye), `center` (the middle) or `entropy` (the part with the most detail). Applies to every post. It can take a few minutes to show; clear **Storefront pages** on the [Cache](/admin/settings/cache) page to see it at once. | `attention` |
-| `BLOG_FAQ_FIRST_OPEN_ENABLED` | In a blog article, the first answer of the first FAQ block is open when the page loads. The other answers stay closed. | off |
-| `BLOG_LISTEN_ENABLED` | Blog articles show "Listen to the article", with pause and stop. The reader's browser or device does the reading: no cost and no audio files. The button shows only where there is a voice for the article's language. Some browsers' voices send the article's text to their maker. Code, tables, embeds and the store's own sections inside the article are not read. | off |
-| `BLOG_READING_AIDS_ENABLED` | Blog articles show a thin bar at the top of the screen that fills as the article is read and, after the first screen, a "Top" button back to the start. No bar in a browser that cannot draw it, or for a reader who asked for less motion. | off |
-| `NEWS_SITEMAP_ENABLED` | Gives Google News its own list of the articles published in the last two days, at `/news-sitemap.xml`. It works only while the blog is on. Turn it on only if you publish news often, then submit that address in Google Search Console. After two days without a new article the list is empty, and Search Console may warn that it is; that is expected. The publication name in it is your store's name, which must be the name Google News shows for you. | off |
-| `FAVOURITES_ENABLED` | Favourites: the hearts, the favourites page, and the notifications in the customer's account when a favourite drops in price or is back in stock (no emails: those are [Product alerts](/admin/customers/product-alerts)). | on |
-| `NEWSLETTER_ENABLED` | Newsletter subscriptions: the customer's account page, the footer form, the box on the sign-up form and the box at checkout. Off hides all of them. A page with a newsletter sign-up section of the page builder does not show the footer form as well. Unsubscribe links in emails already sent always work. | on |
-| `NEWSLETTER_DAILY_LIMIT` | The most newsletter emails the store sends in a day; a larger [campaign](/admin/customers/campaigns) goes on the next morning after 10:00. 0 means no limit: only if your email plan has none. | 50 |
-| `FEEDBACK_ENABLED` | The store's feedback page. | on |
-| `PRODUCT_ALERTS_ENABLED` | The "notify me" alerts for back in stock or price drop, and their emails. | on |
-| `PRICE_HISTORY_ENABLED` | The **Price history** button beside the rating on product pages. It opens how the price has changed over time, with the change and the lowest and highest price. It shows only prices the store already published. | on |
+| **Product catalogue**<br>`CATALOGUE_ENABLED` | Shows your products, their categories and the product search. Off, visitors find none of them, and the cart, favourites, gift cards, product alerts and suggestions are off too. | On |
+| **Cart and new orders**<br>`CART_ENABLED` | Lets visitors put products in a cart and order. Off, the products can still be seen but nobody can order; the orders you already have stay as they are. | On |
+| **Customer accounts**<br>`CUSTOMER_ACCOUNTS_ENABLED` | Lets customers sign up and sign in. Off, everybody orders as a guest, signed-in customers are signed out, and favourites, reviews, blog comments, loyalty and wholesale are off too; no customer data is deleted. See [Run the store without customer accounts](#run-the-store-without-customer-accounts). | On |
+| **Sign-in with Google, Facebook and others**<br>`SOCIAL_LOGIN_PROVIDERS` | Which outside accounts a customer can sign in with. A star means every one the platform offers, and an empty list means none. | All available |
+| **Contact email, if the profile has none**<br>`CONTACT_EMAIL` | Where contact form messages and replies to your emails go when the Store Profile has no contact email. If the profile has one, that is used and this changes nothing. See [Set the contact email](/admin/settings/store-profile#set-the-contact-email). | Not set |
+| **Opening hours**<br>`BUSINESS_HOURS` | The hours you are open each day, in 24-hour time; all seven days are needed, and null means closed that day. Visitors see them on the contact page, with an open or closed sign in the footer, and Google reads them; empty shows no hours. | Not set |
+| **Shops and offices**<br>`STORE_OFFICES` | The addresses and phone numbers customers can visit or call, up to 10. They appear in the footer and on the contact page; the registered address on your receipts is a separate setting. Each needs at least a name (`label`) and a street (`street`). | Not set |
+| **Map position: latitude**<br>`STORE_GEO_LAT` | The first of the two numbers of your place on the map, for example 40.565129. With the longitude it puts the pin on your store's map and tells Google where you are; empty shows no place. | Not set |
+| **Map position: longitude**<br>`STORE_GEO_LNG` | The second of the two numbers of your place on the map, for example 22.119096. It works only together with the latitude. | Not set |
+| **Feedback page**<br>`FEEDBACK_ENABLED` | A page where visitors tell you what they think of the store. Off, the page is gone; what you have already received stays. | On |
+| **Files on the contact form**<br>`CONTACT_ATTACHMENTS_ENABLED` | Lets anybody, without signing in, attach files to a message on the contact form. The files get no public address: only your team can open them, from the message in the admin. See [Messages & feedback](/admin/customers/messages-and-feedback). | Off |
+| **Files per message**<br>`CONTACT_ATTACHMENTS_MAX_COUNT` | How many files one contact message can carry, from 1 to 20. More than that are refused. | 3 files |
+| **Largest file on the contact form**<br>`CONTACT_ATTACHMENTS_MAX_MB` | How big each file can be, from 1 to 25 MB. A bigger file is refused; a number above 25 counts as 25. | 10 MB |
+| **Kinds of files on the contact form**<br>`CONTACT_ATTACHMENTS_TYPES` | Which kinds of files are accepted, separated by commas: application/pdf, image/jpeg, image/png, application/zip or image/vnd.dwg. The store looks inside the file, not at its name, and refuses every other kind. | application/pdf |
 
-### Invoicing & myDATA
+### How the store looks
 
-Fill in the business details **before the first receipt**. They are printed on every receipt and shown at the bottom of the store. To find them all together, search for `INVOICE_SELLER_`.
-
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `INVOICE_SELLER_NAME` | Company name (the full legal name, ΕΠΩΝΥΜΙΑ). | empty |
-| `INVOICE_SELLER_DISTINCTIVE_TITLE` | Distinctive title (ΔΙΑΚΡΙΤΙΚΟΣ ΤΙΤΛΟΣ) the store trades under, if it differs from the company name. Receipts print it under the company name, and the store footer shows it in place of the company name. Leave it empty to use the company name everywhere. | empty |
-| `INVOICE_SELLER_LEGAL_FORM` | Legal form (IKE, AE, OE, sole trader). The law requires it on the store. | empty |
-| `INVOICE_SELLER_VAT_ID` | VAT ID (ΑΦΜ). | empty |
-| `INVOICE_SELLER_TAX_OFFICE` | Tax office (ΔΟΥ). | empty |
-| `INVOICE_SELLER_REGISTRATION_NUMBER` | GEMI number. | empty |
-| `INVOICE_SELLER_BUSINESS_ACTIVITY` | Business activity. | empty |
-| `INVOICE_SELLER_ADDRESS_LINE_1`, `INVOICE_SELLER_ADDRESS_LINE_2`, `INVOICE_SELLER_CITY`, `INVOICE_SELLER_POSTAL_CODE`, `INVOICE_SELLER_COUNTRY` | The registered address. | empty |
-| `INVOICE_SELLER_PHONE`, `INVOICE_SELLER_EMAIL` | Phone and email on the receipt. | empty |
-| `INVOICE_SELLER_IN_LIQUIDATION` | Tick only if the business is in liquidation. | off |
-| `B2B_INVOICING_ENABLED` | The customer can ask for an invoice instead of a receipt at checkout. | on |
-| `B2B_WHOLESALE_ENABLED` | Switches wholesale on (business customers, customer groups, price lists). | off |
-| `B2B_ALLOW_PROMOTIONS` | Promotions and coupons also apply on top of wholesale prices. | off |
-| `B2B_LOYALTY_ENABLED` | Wholesale orders earn and redeem loyalty points. | off |
-| `MYDATA_ENABLED` | The platform itself issues your retail receipts to AADE's myDATA. Off: you issue them in your own fiscal device or with your provider. | off |
-| `MYDATA_FHM_EXEMPTION_GROUND` | The legal ground of your exemption from a fiscal device, as your accountant confirmed it. While it is empty, no receipt is issued. | empty |
-| `MYDATA_AUTO_SUBMIT` | The receipt is issued by itself when the order ships (for a courier or locker order, before the courier collects the parcel), and the credit document when money is refunded. | off |
-| `MYDATA_ENVIRONMENT` | `dev` for testing (not tax documents) or `prod` for real receipts. With `MYDATA_ENABLED` on, any other value means the platform issues no receipt, and platform staff see a red alert on their Dashboard until it is corrected. | dev |
-| `MYDATA_INVOICE_SERIES_PREFIX`, `MYDATA_CREDIT_SERIES_PREFIX` | The series prefix for receipts and credit documents. | GRVP, GRVC |
-| `MYDATA_ISSUER_BRANCH` | Your AADE branch code; 0 is the head office. | 0 |
-| `MYDATA_GIFT_CARD_PAYMENT_TYPE` | How an amount paid by gift card is declared to AADE: 3 cash, 5 on credit. | 3 |
-| `MYDATA_LOADING_STREET`, `MYDATA_LOADING_NUMBER`, `MYDATA_LOADING_POSTAL_CODE`, `MYDATA_LOADING_CITY` | The dispatch point settings (street, number, postcode, city): the street, the number, the postcode (a Greek one) and the city of the place your parcels leave from. Fill in all four: then a courier or locker order's receipt is issued before the courier collects the parcel and declares the movement of the goods. Until then it is issued when the order ships, without it. The **Open the dispatch point settings** link on the Dashboard alert leads to them. | empty |
-| `MYDATA_REQUEST_TIMEOUT_SECONDS` | How many seconds the store waits for AADE to answer, from 1 to 120. Leave it as it is. With `MYDATA_ENABLED` on, a value outside that range means the platform issues no receipt, and platform staff see a red alert on their Dashboard until it is corrected. | 30 |
+| **Announcement bar**<br>`ANNOUNCEMENT_BAR` | One line above the header on every page, for example for free shipping; enabled set to false hides it. Change the id to show it again to visitors who closed it. See [Add an announcement bar](#add-an-announcement-bar). | Not set |
+| **Picture beside the sign-in form**<br>`AUTH_PANEL` | The photo and the line of text next to the sign-in and sign-up forms. Empty, the store's logo is shown there. | Not set |
+| **EU funding strip (ΕΣΠΑ)**<br>`FUNDING_BANNER` | The logos of an EU or ΕΣΠΑ programme at the very top of every page, with a link to the page about it. Enabled set to false hides it; while it is true, the image with its width and height in pixels, its description (alt) and the link are required. | Off |
+| **Tab bar on phones**<br>`MOBILE_BOTTOM_NAV_ENABLED` | The bar with home, search and cart at the bottom of the screen on phones. Off, visitors use the menu at the top. Which tabs it has depends on the store's design, and a tab shows only while its feature is on. See [Page builder](/admin/content/page-builder#the-header-the-phone-menu-and-the-tab-bar). | On |
+| **Buy button that stays on screen**<br>`STICKY_ADD_TO_CART_ENABLED` | A small bar with the add to cart button that appears on a product page once the main button has scrolled away. | On |
+| **Suggestions in the cart panel**<br>`CART_DRAWER_SUGGESTIONS_ENABLED` | Up to two suggested products in the panel that opens when something is added to the cart. They appear only while product suggestions are on; the cart page is not affected. | On |
+| **Recently viewed products**<br>`RECENTLY_VIEWED_ENABLED` | A row on the home page with the products a visitor looked at before. Only visitors who accepted personalisation in the cookie choices see it. A store with no cookie banner does not show it. The recent searches follow the same rule. | On |
+| **Delivery, payment and returns box**<br>`PRODUCT_ASSURANCES_ENABLED` | The box under the buy button with the delivery time, shipping cost, payment methods and return period. A line without information in your settings is left out. | On |
+| **Links to other sites open in a new tab**<br>`EXTERNAL_LINKS_NEW_TAB_ENABLED` | Every link in your texts that leads to another site opens in a new tab. Links to your own pages keep what you chose in the editor. See [Open links to other sites in a new tab](#open-links-to-other-sites-in-a-new-tab). | Off |
 
-Set the myDATA settings together with your accountant. See [Receipts](/admin/sales/receipts), and [Receipts for courier and locker orders](/admin/sales/movement-receipts) for the dispatch point.
+### Products and reviews
 
-### Promotions & Gift Cards
-
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `PROMOTIONS_ENABLED` | Switches promotions and coupons on. | off |
-| `GIFT_CARDS_ENABLED` | Switches gift cards on. | off |
-| `GIFT_CARD_MIN_AMOUNT`, `GIFT_CARD_MAX_AMOUNT` | The smallest and largest gift-card amount a customer can buy. | 10.00 and 500.00 |
-| `GIFT_CARD_VALIDITY_DAYS` | How many days a gift card is valid; 0 never expires. Greek law requires at least five years. | 1825 |
-| `GIFT_CARD_EXPIRY_REMINDER_DAYS` | How many days before expiry the holder gets a reminder; 0 none. | 30 |
-| `GIFT_CARD_STAFF_DAILY_LIMIT` | The most one Admin or Staff member can put on gift cards in any 24 hours, issuing and adding to balances together. Above it only the Owner can, and the card's movement records that. Lower it for a tighter cap per person; 0 turns it off. | 1000.00 |
-| `GIFT_CARD_STAFF_ISSUE_LIMIT` | The most an Admin or Staff member can put on gift cards in one step: issuing a card, or adding to a card's balance. Above it only the Owner can, and the card's movement records that. Lower it if many people issue cards; 0 turns the limit off. See [Gift cards](/admin/marketing/gift-cards). | 500.00 |
+| **Product reviews**<br>`PRODUCT_REVIEWS_ENABLED` | Reviews and stars on the product pages, and the form to write one. Off, they are hidden everywhere; the reviews you have are kept and come back when you turn it on. See [Turn reviews off across the store](#turn-reviews-off-across-the-store). | On |
+| **Only buyers write reviews**<br>`PRODUCT_REVIEWS_PURCHASE_REQUIRED` | A customer can review only a product they bought. Off, every signed-in customer can; a buyer's review keeps its verified purchase mark either way. | On |
+| **My reviews page**<br>`ACCOUNT_REVIEWS_ENABLED` | The page in a customer's account that lists the reviews they wrote. Off, only that page goes; the reviews on the product pages stay. | On |
+| **Favourites**<br>`FAVOURITES_ENABLED` | The hearts on products and the favourites page in the customer's account, with a note there when a favourite drops in price or is back in stock. Off, all of these go. No email is sent for these: emails are the [Product alerts](/admin/customers/product-alerts). | On |
+| **Email when back in stock or cheaper**<br>`PRODUCT_ALERTS_ENABLED` | Lets a visitor ask for an email when a product is back in stock or its price drops. Off, nobody can ask and no such email is sent. See [Product alerts](/admin/customers/product-alerts). | On |
+| **Price history**<br>`PRICE_HISTORY_ENABLED` | A button on the product page that shows how the price changed over time, with its lowest and highest. It shows only prices your store has already published. | On |
+| **Product suggestions**<br>`PRODUCT_SUGGESTIONS_ENABLED` | Rows of suggested products on the product page, in the cart and where something is out of stock. Your plan must include them too. See [Recommendations](/admin/marketing/recommendations). | Off |
 
-### Loyalty
+### Orders and checkout
 
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `LOYALTY_ENABLED` | Switches loyalty on (earning and redeeming points). | off |
-| `LOYALTY_POINTS_FACTOR` | Points per euro. | 1.0 |
-| `LOYALTY_PRICE_BASIS` | Which price earns points. | final_price |
-| `LOYALTY_REDEMPTION_RATIO_EUR` | How many points make one euro of discount. | 100 |
-| `LOYALTY_REDEMPTION_RATIO_USD` | Does not apply, since the store sells in euros. | 100 |
-| `LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points expire; 0 never. | 0 |
-| `LOYALTY_REFERRAL_REFERRER_POINTS`, `LOYALTY_REFERRAL_FRIEND_POINTS`, `LOYALTY_REFERRAL_MAX_FRIENDS` | Points when a customer brings a friend: what each earns and for how many friends. Off while the friend's points are 0. See [Loyalty](/admin/customers/loyalty#invite-a-friend). | 0, 0, 20 |
-| `LOYALTY_QUIZ_POINTS`, `LOYALTY_QUIZ_DAILY_LIMIT` | Points for finishing the quiz of a blog post, once per customer and post, and how many quizzes a day are rewarded. 0 points gives none and shows readers nothing about points; a limit of 0 does the same. See [Loyalty](/admin/customers/loyalty#points-for-blog-quizzes). | 0, 1 |
-| `LOYALTY_TIER_MULTIPLIER_ENABLED` | Tiers multiply the points earned. | off |
-| `LOYALTY_NEW_CUSTOMER_BONUS_ENABLED`, `LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | Welcome points for a new customer, and how many. | off, 100 |
-| `LOYALTY_XP_PER_LEVEL` | Experience points (XP) per level. | 1000 |
-| `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | When an order is canceled or refunded in full, the points it earned are taken back. If the customer has already spent them: on, all of them are taken back and the balance goes below zero, later purchases pay it off and the customer cannot redeem until it is positive again; off, the take-back stops at zero and the store absorbs the spent points. Switch it off if you would rather never show a customer a negative balance. See [Loyalty](/admin/customers/loyalty). | on |
-
-### Shipping
-
-Shipping costs, free-shipping thresholds and countries are not here. They are the rates of your shipping zones: see [Shipping zones](/admin/settings/shipping-zones).
-
-| Setting | What it does | Default |
-|---|---|---|
-| `ACS_DYNAMIC_PRICING_ENABLED` | ACS works out the shipping cost at checkout. If ACS does not answer, the normal rate is charged. | off |
-| `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` | When your staff download one ACS voucher, it is marked printed. Off: only the bulk label printing marks vouchers. A customer's own download never does. See [ACS Courier](/admin/shipping/acs#print-the-labels). | on |
-
-### Orders & Checkout
-
-| Setting | What it does | Default |
-|---|---|---|
-| `CART_ENABLED` | The cart on the store. Switch it off only if the store does not sell yet. | on |
-| `STOCK_RESERVATION_TTL_MINUTES` | How many minutes stock is held for a customer who is at checkout. | 30 |
-| `ORDER_MAX_UNPAID_ONLINE_ORDERS` | How many unpaid online-payment orders one customer can have at once. Each one holds stock. Past the limit, the customer must pay or cancel one, or choose cash on delivery or another offline method. Raise it if genuine customers are refused; 0 means no limit. | 5 |
-| `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES` | Minutes after a failed online payment until the order is canceled and its stock returns. | 30 |
-| `ORDER_ONLINE_PAYMENT_HOLD_MINUTES` | How long an unpaid online-payment order holds its stock, and how long its payment link stays payable (the payment provider gets the same expiry). From 30 to 1092. Raise it if customers often pay late, for example from a bank app; lower it if unpaid orders keep stock from other shoppers. | 30 |
-| `ORDER_ONLINE_PAYMENT_GRACE_MINUTES` | Extra minutes before an expired unpaid order is canceled, so a payment confirmation still on its way finds the order open. A confirmation after the cancel is still recorded, but then needs a refund. Leave it as it is. | 5 |
-| `ORDER_ONLINE_PAYMENT_MAX_HOLD_MINUTES` | The longest an online-payment order may hold its stock in total, from when it was placed. A new payment link (a retry) can move the expiry later, never past this; after it the customer orders again from their cart. At least the hold above, and at least 31. | 60 |
-| `ORDER_UNPAID_ONLINE_ALERT_THRESHOLD` | When this many online-payment orders wait for their payment at once, the platform team gets a warning: that many unpaid orders hold stock other shoppers cannot buy. 0 turns it off. | 25 |
-| `ORDER_FOLLOW_UP_DAYS` | After how many days without delivery an order goes into **Orders to follow up**. 0 turns it off. | 7 |
-| `CHECKOUT_ABANDONMENT_REMINDER_HOURS` | The hours after a checkout visit at which a reminder email goes out, as a list such as `[1, 24]`. `[]` keeps reminders off. Check your privacy policy before you turn them on. A guest is first sent an email about their consent, and their first reminder waits about 12 hours after it, unless their address already confirmed one of your newsletters: see [Cart reminders](/admin/sales/carts#cart-reminders). | `[]` |
-| `CHECKOUT_OFFER_ENABLED` | The order summary at checkout offers one more product at the price of an automatic "buy X, get Y" promotion. It is added only if the customer presses **Add**. Needs `PROMOTIONS_ENABLED` on. See [Promotions](/admin/marketing/promotions#offer-one-more-product-at-the-checkout). | off |
-| `REVIEW_REQUEST_DELAY_DAYS` | After how many days from delivery a customer gets one email asking them to review the products they have not reviewed yet. 0 turns it off. See [Reviews](/admin/catalog/reviews). | 0 |
-| `CART_ABANDONED_HOURS` | After how many hours without activity a cart counts as abandoned in the **Carts** list. | 24 |
-| `ABANDONED_CART_CLEANUP_DAYS` | After how many days empty guest carts are deleted. | 7 |
-| `OLD_GUEST_CART_CLEANUP_DAYS` | After how many days guest carts are deleted. | 30 |
+| **Stock kept during checkout**<br>`STOCK_RESERVATION_TTL_MINUTES` | How long the products of a customer who is checking out are kept for them. After that other customers can buy them again; at least 1. | 30 minutes |
+| **Time to pay online**<br>`ORDER_ONLINE_PAYMENT_HOLD_MINUTES` | How long a customer has to pay an online order, and how long its stock is kept meanwhile; then the order is canceled and the stock is free again. From 30 to 1092. It never exceeds the longest time to pay; raise that one first. Raise it if customers often pay late, for example from a bank app; lower it if unpaid orders keep stock from others. | 30 minutes |
+| **Longest time to pay, with retries**<br>`ORDER_ONLINE_PAYMENT_MAX_HOLD_MINUTES` | The longest an unpaid online order can keep its stock, counted from when it was placed, also when the customer tries to pay again; after it the customer orders again. From 31 to 1092, and not less than the time to pay online. | 60 minutes |
+| **Extra wait before canceling an unpaid order**<br>`ORDER_ONLINE_PAYMENT_GRACE_MINUTES` | How long the store still waits for a payment confirmation after the time to pay has ended, from 0 to 60. If a payment arrives after the cancel, you must give the money back. Leave it as it is. | 5 minutes |
+| **Cancel after a failed payment**<br>`ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES` | How long after a failed online payment the order is canceled and its stock is free again. Until then the customer can try once more. | 30 minutes |
+| **Unpaid online orders per customer**<br>`ORDER_MAX_UNPAID_ONLINE_ORDERS` | How many online orders one customer can have waiting for payment at the same time, since each one keeps stock. Past it they must pay or cancel one, or choose another way to pay; 0 means no limit. | 5 orders |
+| **Orders that are taking too long**<br>`ORDER_FOLLOW_UP_DAYS` | After how many days without delivery an order is marked for follow-up, on the dashboard and in the order list. Unpaid online orders are left out. With 0 no order is marked for its days; one whose BOX NOW parcel was canceled is always marked. See [Orders to follow up](/admin/sales/orders#orders-to-follow-up). | 7 days |
+| **When a cart counts as abandoned**<br>`CART_ABANDONED_HOURS` | After how many hours without a change a cart is listed with the abandoned carts, in the Carts list. It sends no email and deletes nothing. | 24 hours |
+| **Invoice at checkout**<br>`B2B_INVOICING_ENABLED` | Lets a customer ask for an invoice instead of a receipt, giving a VAT number, company name, tax office and activity. The platform does not issue invoices: you issue them in AADE's timologio or with your provider. Off, every order gets a receipt. | On |
 
 Low stock is not a setting here. The low-stock email (checked every hour) uses each product's own **Low Stock Threshold**, set on [Products](/admin/catalog/products). The number beside **Products** in the sidebar and **Running low on stock** on the [Dashboard](/admin/getting-started/dashboard) count active products that are at or below their own threshold and still have at least 1 unit. A threshold of 0 keeps a product out of both.
 
-### Emails & Engagement
+### Shipping and returns
 
-| Setting | What it does | Default |
+Shipping costs, free-shipping thresholds and countries are not here. They are the rates of your shipping zones: see [Shipping zones](/admin/settings/shipping-zones).
+
+| Setting | What it does | At the start |
 |---|---|---|
-| `CONTACT_EMAIL` | Used only while the **Contact Email** on the [Store profile](/admin/settings/store-profile) is empty. It then receives the contact-form messages and is the reply address of the store's emails. The email shown on the store's pages is `INVOICE_SELLER_EMAIL`. | empty |
-| `REENGAGEMENT_EMAIL_MAX_COUNT`, `REENGAGEMENT_EMAIL_COOLDOWN_DAYS` | The most "we miss you" emails a customer gets, and how many days apart. | 3, 90 |
-| `INACTIVE_USER_THRESHOLD_DAYS` | After how many days without activity a customer counts as inactive. | 60 |
-| `CONTACT_RETENTION_DAYS` | After how many days contact messages and feedback are deleted. 0 keeps them forever. | 365 |
-| `CONTACT_ATTACHMENTS_ENABLED` | Visitors can attach files to the contact form. | off |
-| `CONTACT_ATTACHMENTS_MAX_COUNT` | Files per message. | 3 |
-| `CONTACT_ATTACHMENTS_MAX_MB` | Largest size per file in MB. It cannot go above 25. | 10 |
-| `CONTACT_ATTACHMENTS_TYPES` | The file types accepted, separated by commas, for example `application/pdf,image/jpeg`. | application/pdf |
-| `CONTACT_ATTACHMENTS_RETENTION_DAYS` | After how many days the file is deleted while the message stays. 0 keeps it. | 90 |
+| **Last hour for same-day dispatch**<br>`DISPATCH_CUTOFF` | An order placed before this time on a working day leaves the same day; a later one leaves the next working day. It sets the delivery date customers see. Write it like 15:00; empty means every working-day order leaves that day. See [Set the same-day dispatch time](#set-the-same-day-dispatch-time). | 15:00 |
+| **Live shipping cost from ACS**<br>`ACS_DYNAMIC_PRICING_ENABLED` | Asks ACS for the shipping cost of each order at checkout. If ACS does not answer, and while this is off, the customer pays the cost in your shipping zones. | Off |
+| **A downloaded ACS voucher counts as printed**<br>`ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` | When your team downloads one ACS voucher, it is marked as printed. Turn it off if you download vouchers first and print them later: then only printing many labels together marks them. A customer's own download never marks it. See [ACS Courier](/admin/shipping/acs#print-the-labels). | On |
+| **BOX NOW locker size**<br>`BOXNOW_DEFAULT_COMPARTMENT_SIZE` | The locker size booked when no product in the parcel has its length, width and height. If only some have them, it is the smallest size that can be booked; if all do, the size comes from them. | Small locker |
+| **Days to return a product**<br>`RETURN_WINDOW_DAYS` | How many days after delivery a customer can return a product, up to 365; keep it the same as the text of your returns page, since Google is told this number. More than 14 also lengthens the legal withdrawal period, only for orders placed from then on; 0 states no period, and the 14 days of the law still hold. At 0 Google gets only the link to that page. Orders placed before 15 December 2026 took the value it had on that day (see [Withdrawals](/admin/sales/withdrawals)). | Not stated |
+| **Who pays for a return**<br>`RETURN_FEES` | Who pays the shipping when a product is sent back. Customers read it in the order emails and Google in your return policy; keep it the same as the text of your returns page. | Not stated |
 
-See [Messages & feedback](/admin/customers/messages-and-feedback).
+### Business details
 
-### Agent Commerce
+Fill these in **before the first receipt**. They are printed on every receipt and shown at the bottom of the store.
 
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `AGENT_COMMERCE_ENABLED` | AI shopping assistants can see the catalogue and place orders, and the store's own shopping assistant works. Your plan must include it too. | on |
-| `AGENT_HOSTED_PAYMENT_ENABLED` | An AI assistant can choose an online payment, and the customer pays on Viva Wallet's or Stripe's page. | on |
-| `PRODUCT_FEEDS_ENABLED` | The feeds (product files for Meta, TikTok and Google). They stop when `AGENT_COMMERCE_ENABLED` is off. | on |
-| `STAFF_AI_ACCESS_ENABLED` | Your team can [connect their own AI app](/admin/getting-started/ai-apps) to read the store, each with what their role allows. What the app reads goes to its provider. Turning it off blocks every app at once; turning it back on lets apps connected before read again. | off |
-| `AGENT_PROPOSAL_TTL_MINUTES` | How many minutes a [change your team's AI app proposes](/admin/getting-started/ai-apps#changes-the-app-proposes) (one that customers would see or be told about) waits for someone to confirm it in <span class="sidebar-path">Settings → AI Changes</span>. After that it expires and the app has to ask again. From 10 to 10080 (one week). | 60 |
+| **Legal company name**<br>`INVOICE_SELLER_NAME` | The full legal name of your business. It is printed on every receipt and shown on the store, and the law requires both. | Not set |
+| **Trading name**<br>`INVOICE_SELLER_DISTINCTIVE_TITLE` | The name you trade under, if it is not the legal one. Receipts print it under the legal name and the store shows it in its place; empty, the legal name is used everywhere. | Not set |
+| **Legal form**<br>`INVOICE_SELLER_LEGAL_FORM` | For example sole trader, ΟΕ, ΙΚΕ or ΑΕ. The law requires it on the store. | Not set |
+| **VAT number (ΑΦΜ)**<br>`INVOICE_SELLER_VAT_ID` | The tax number of your business. The law requires it on every receipt and on the store, and without it no receipt can be sent to myDATA. | Not set |
+| **Tax office (ΔΟΥ)**<br>`INVOICE_SELLER_TAX_OFFICE` | The tax office your business belongs to. The law requires it on every receipt. | Not set |
+| **Business registry number (ΓΕΜΗ)**<br>`INVOICE_SELLER_REGISTRATION_NUMBER` | Your number in the business registry. It is printed on every receipt, and the law requires it on the store. | Not set |
+| **Business activity**<br>`INVOICE_SELLER_BUSINESS_ACTIVITY` | What your business does, as the tax office has it. It is printed on every receipt. | Not set |
+| **Registered address: street and number**<br>`INVOICE_SELLER_ADDRESS_LINE_1` | The street and number of your registered address. It is printed on every receipt and shown on the store. | Not set |
+| **Registered address: floor or building**<br>`INVOICE_SELLER_ADDRESS_LINE_2` | Anything more your registered address needs, such as the floor. Leave it empty if there is nothing to add. | Not set |
+| **Registered address: city**<br>`INVOICE_SELLER_CITY` | The city of your registered address, on the receipts and on the store. | Not set |
+| **Registered address: postcode**<br>`INVOICE_SELLER_POSTAL_CODE` | The postcode of your registered address, on the receipts and on the store. | Not set |
+| **Registered address: country**<br>`INVOICE_SELLER_COUNTRY` | The country of your registered address. Write its two-letter code, such as GR, and it is shown by name in the reader's language. | Not set |
+| **Business phone**<br>`INVOICE_SELLER_PHONE` | The phone number printed on the receipts and shown on the store. Empty, none is shown. | Not set |
+| **Business email**<br>`INVOICE_SELLER_EMAIL` | The email printed on the receipts and shown to customers on the store. The law requires one on the store. | Not set |
+| **Business in liquidation**<br>`INVOICE_SELLER_IN_LIQUIDATION` | Turn it on only if your business is being wound up. The store then says so, as the law requires. | Off |
+| **Data protection officer**<br>`DATA_PROTECTION_OFFICER_CONTACT` | The name and email of your data protection officer, if you have one. Your privacy policy states them; empty, it says nothing about one. | Not set |
 
-### Analytics
+### Receipts and myDATA
 
-| Setting | What it does | Default |
+Set these together with your accountant. See [Receipts](/admin/sales/receipts).
+
+| Setting | What it does | At the start |
 |---|---|---|
-| `META_CAPI_ENABLED` | The store also sends events to Meta directly: product views, adds to cart, checkouts, purchases, refunds and new accounts, only for shoppers who accepted advertising cookies ([what is sent](/admin/marketing/server-side-purchases)). Switch it on after you enter the Meta details on the [Store profile](/admin/settings/store-profile). | off |
+| **Receipts issued by the platform (myDATA)**<br>`MYDATA_ENABLED` | The platform issues your retail receipts and credit documents and sends them to AADE. This is only for a business exempt from a fiscal device (ΦΗΜ), so agree it with your accountant first. The platform does not issue invoices: you issue them in AADE's timologio or with your provider. Off, you issue everything yourself. | Off |
+| **Why you need no fiscal device**<br>`MYDATA_FHM_EXEMPTION_GROUND` | The legal ground that frees your business from a fiscal device (ΦΗΜ), with the accountant who confirmed it and the date. Online sales are not exempt as such. Your accountant must also confirm that issuing through the platform is still allowed. While it is empty, no receipt for a real order is issued. | Not set |
+| **Issue receipts automatically**<br>`MYDATA_AUTO_SUBMIT` | The receipt is issued by itself when an order ships, or, for a courier or locker order once the dispatch point is filled in, when its voucher is created; the credit document is issued when money goes back. Off, your team issues each one from the order's page. | Off |
+| **Test or real receipts**<br>`MYDATA_ENVIRONMENT` | Test sends the receipts to AADE's trial system, where they do not count for tax. Real sends them as tax documents; each one needs its own AADE credentials in the Store Profile. | Test |
+| **Series of the receipts**<br>`MYDATA_INVOICE_SERIES_PREFIX` | The letters before the year in the receipt series, so GRVP gives GRVP-2026. Up to 45 characters; change it only with your accountant. The new letters count from the next receipt, and the numbers go on from where they are. | GRVP |
+| **Series of the credit documents**<br>`MYDATA_CREDIT_SERIES_PREFIX` | The letters before the year in the series of the credit documents, so GRVC gives GRVC-2026. Up to 45 characters; change it only with your accountant. | GRVC |
+| **Series of the return receipts**<br>`MYDATA_RETURN_SERIES_PREFIX` | The letters before the year in the series of the documents issued when a parcel comes back undelivered, so GRVR gives GRVR-2026. Up to 45 characters; change it only with your accountant. | GRVR |
+| **Branch number at AADE**<br>`MYDATA_ISSUER_BRANCH` | The number AADE has for the branch that issues the receipts. 0 is the head office; change it only if you issue from another registered branch. | Head office |
+| **How AADE is told of gift card payments**<br>`MYDATA_GIFT_CARD_PAYMENT_TYPE` | AADE has no payment type for gift cards, so the amount paid with one is declared as the type chosen here. Ask your accountant which one is right for you. | Cash |
+| **Dispatch point: street**<br>`MYDATA_LOADING_STREET` | The street your parcels leave from. When street, number, postcode and city are all filled in, the receipt of a courier or locker order is issued before the parcel is collected and declares the movement of the goods; until then it is issued when the order ships. See [Receipts for courier and locker orders](/admin/sales/movement-receipts). | Not set |
+| **Dispatch point: street number**<br>`MYDATA_LOADING_NUMBER` | The street number of the place your parcels leave from. AADE requires it together with the street, postcode and city. | Not set |
+| **Dispatch point: postcode**<br>`MYDATA_LOADING_POSTAL_CODE` | The Greek postcode of the place your parcels leave from. AADE requires it together with the street, number and city. | Not set |
+| **Dispatch point: city**<br>`MYDATA_LOADING_CITY` | The city your parcels leave from. AADE requires it together with the street, number and postcode. | Not set |
 
-### Search
+### Promotions and gift cards
 
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `SEARCH_MAX_LIMIT` | The most results one search returns. Leave it as it is. | 100 |
-| `INDEXNOW_ENABLED` | The store tells search engines (Bing, Yandex, Naver and others, not Google) about new, changed and removed products, blog posts, categories and page builder pages. See the task above. | off |
+| **Promotions and coupons**<br>`PROMOTIONS_ENABLED` | Applies your promotions and lets customers use coupon codes. Off, no promotion lowers a price and codes are refused; your plan must include them too. | Off |
+| **One more product at checkout**<br>`CHECKOUT_OFFER_ENABLED` | Offers one more product at checkout, at the price of a “buy X, get Y” promotion the cart already meets. It is added only if the customer presses the button, and works only while promotions are on. See [Promotions](/admin/marketing/promotions#offer-one-more-product-at-the-checkout). | Off |
+| **Gift cards**<br>`GIFT_CARDS_ENABLED` | Lets customers buy gift cards and pay with them. Off, they can do neither and no card expires meanwhile; your plan must include them too. See [Gift cards](/admin/marketing/gift-cards). | Off |
+| **Smallest gift card**<br>`GIFT_CARD_MIN_AMOUNT` | The smallest amount a customer can put on a gift card they buy. | €10 |
+| **Largest gift card**<br>`GIFT_CARD_MAX_AMOUNT` | The largest amount a customer can put on a gift card they buy. | €500 |
+| **How long a gift card lasts**<br>`GIFT_CARD_VALIDITY_DAYS` | After how many days a new gift card expires; cards already issued keep their date. 1825 days are five years; 0 means it never expires. | 1,825 days |
+| **Reminder before a gift card expires**<br>`GIFT_CARD_EXPIRY_REMINDER_DAYS` | How many days before a gift card expires its holder gets one email about it. 0 sends none. | 30 days |
+| **Gift card limit per step, for your team**<br>`GIFT_CARD_STAFF_ISSUE_LIMIT` | The most a member of your team can put on a gift card in one step, on a new card or an existing one. Above it only the owner can, and the card's history notes it; 0 means no limit. | €500 |
+| **Gift card limit per day, for your team**<br>`GIFT_CARD_STAFF_DAILY_LIMIT` | The most one member of your team can put on gift cards within 24 hours, all together. Above it only the owner can, and the card's history notes it; 0 means no limit. | €1,000 |
 
-### Admin History
+### Loyalty
 
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `ADMIN_LOG_RETENTION_DAYS` | After how many days an entry of the admin history (who added, changed or deleted what) is deleted. 0 keeps the whole history forever. | 730 |
+| **Loyalty points**<br>`LOYALTY_ENABLED` | Customers with an account earn points when an order is completed and spend them on the next. Off, nobody earns or spends and no points expire meanwhile; your plan must include it too. See [Loyalty](/admin/customers/loyalty). | Off |
+| **Points per euro spent**<br>`LOYALTY_POINTS_FACTOR` | How many points each euro of a product gives; 2 gives twice as many as 1. A change counts for orders completed from then on. | 1 point |
+| **Which price earns points**<br>`LOYALTY_PRICE_BASIS` | The price the points are counted on, with or without VAT and with or without the product's discount. | Final sale price (with VAT and discount) |
+| **Points for one euro off**<br>`LOYALTY_REDEMPTION_RATIO_EUR` | How many points a customer spends to take one euro off an order. A higher number makes points worth less, also those customers already have. | 100 points |
+| **When points expire**<br>`LOYALTY_POINTS_EXPIRATION_DAYS` | After how many days points earned from an order expire; 0 means never. A lower number can expire points customers already have, the next night. | Never |
+| **Take back points already spent**<br>`LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | When an order is canceled or refunded, all its points are taken back, even if the customer has spent them: the balance goes below zero, later orders make it up, and the customer spends no points until it is above zero. Off, it stops at zero and you bear the points already spent. | On |
+| **Higher tiers earn more points**<br>`LOYALTY_TIER_MULTIPLIER_ENABLED` | Multiplies the points of an order by the number you set on the customer's loyalty tier. Off, every tier earns the same. | Off |
+| **Points for each level**<br>`LOYALTY_XP_PER_LEVEL` | How many points a customer earns from orders to go up one level; the levels decide the tier. Changing it changes the level of every customer; spending points never lowers one. | 1,000 points |
+| **Welcome points**<br>`LOYALTY_NEW_CUSTOMER_BONUS_ENABLED` | Gives extra points to a customer whose first order is completed. The setting “How many welcome points” says how many. | Off |
+| **How many welcome points**<br>`LOYALTY_NEW_CUSTOMER_BONUS_POINTS` | The extra points for the first completed order. They count only while welcome points are on. | 100 points |
+| **Invite a friend: the friend's points**<br>`LOYALTY_REFERRAL_FRIEND_POINTS` | The points an invited friend earns when their first order is completed. 0 turns invitations off for both sides: the store remembers who invited a visitor before they accept cookies, which is allowed only for a reward the visitor gets too. See [Loyalty](/admin/customers/loyalty#invite-a-friend). | Off |
+| **Invite a friend: the customer's points**<br>`LOYALTY_REFERRAL_REFERRER_POINTS` | The points a customer earns when a friend they invited completes a first order. They are given only while the friend's points are above 0. | No points |
+| **Invite a friend: friends per customer**<br>`LOYALTY_REFERRAL_MAX_FRIENDS` | For how many friends one customer is rewarded. After that the friends still earn their own points and the customer earns no more. Nobody is rewarded when the friend's order goes to an address the customer uses, or to one a rewarded friend's order already went to. A friend whose order was refunded in full stops counting once all the points came back. | 20 friends |
+| **Points for a blog quiz**<br>`LOYALTY_QUIZ_POINTS` | The points a customer with a confirmed email earns for finishing the quiz of an article, once for each. Before turning it on, name the quiz in your loyalty terms and, if you wrote your own privacy policy, add the section its page offers; 0 gives none. See [Loyalty](/admin/customers/loyalty#points-for-blog-quizzes). | No points |
+| **Quizzes rewarded per day**<br>`LOYALTY_QUIZ_DAILY_LIMIT` | For how many quizzes one customer earns points in a day. 0 rewards none. | 1 quiz |
 
-### Uploaded files
+### Wholesale
 
-| Setting | What it does | Default |
+| Setting | What it does | At the start |
 |---|---|---|
-| `UNREFERENCED_FILES_DELETE_ENABLED` | A weekly check deletes uploaded files that nothing in the store has used for 60 days, for example a picture you replaced. Off, nothing is deleted. | off |
+| **Wholesale prices**<br>`B2B_WHOLESALE_ENABLED` | Business customers you have approved buy at the prices of their customer group. Off, everybody pays the retail price; your plan must include it too. | Off |
+| **Promotions on wholesale prices**<br>`B2B_ALLOW_PROMOTIONS` | Promotions and coupons also lower wholesale prices. Off, a cart with wholesale prices gets no promotion and no coupon. | Off |
+| **Loyalty points on wholesale orders**<br>`B2B_LOYALTY_ENABLED` | Wholesale orders earn and spend loyalty points. The points are counted on the retail price, so a wholesale customer earns more than they paid for. | Off |
 
-What counts as use, and what to expect when you switch it on:
+### Emails to customers
 
-- A file counts as used while anything in the store still names it: the image library, a text, a page or an older version of one, a record in the history. So a file you replaced can stay much longer than 60 days.
-- The 60 days are counted while the setting is off too. The first check after you switch it on can delete files right away.
+| Setting | What it does | At the start |
+|---|---|---|
+| **Reminders for an unfinished order**<br>`CHECKOUT_ABANDONMENT_REMINDER_HOURS` | How many hours after leaving the checkout a shopper gets an email about their cart (abandoned carts): `[1, 24]` sends one after an hour and one after a day, and `[]` sends none. Up to five numbers from 1 to 168, each larger than the one before. Only past customers and guests who asked for it get them, never somebody who opted out of marketing email. A guest is first sent an email that says so, and the first reminder waits about 12 hours after it; a reminder you add later does not reach a guest already told. Check your privacy policy before you turn them on. See [Cart reminders](/admin/sales/carts#cart-reminders). | Off |
+| **Email that asks for a review**<br>`REVIEW_REQUEST_DELAY_DAYS` | How many days after delivery a customer gets one email asking them to review what they bought, up to 365. 0 sends none; customers who opted out of marketing email never get it, and nobody does while product reviews are off. See [Reviews](/admin/catalog/reviews). | Off |
+| **“We miss you” email: after how long**<br>`INACTIVE_USER_THRESHOLD_DAYS` | After how many days without signing in a customer who has bought from you gets the “We miss you” email. A lower number writes to more customers; the email itself is turned off in Emails. | 60 days |
+| **“We miss you” email: days between two**<br>`REENGAGEMENT_EMAIL_COOLDOWN_DAYS` | At least how many days pass before the same customer gets this email again. | 90 days |
+| **“We miss you” email: how many in all**<br>`REENGAGEMENT_EMAIL_MAX_COUNT` | The most of these emails one customer ever gets. 0 sends none. | 3 emails |
+| **Newsletter**<br>`NEWSLETTER_ENABLED` | The newsletter sign-up on the store and the subscriptions page in the customer's account. Off, both are hidden and no campaign is sent; the unsubscribe links in emails already sent keep working. It covers the footer form, the box on the sign-up form and the box at checkout. | On |
+| **Newsletter emails per day**<br>`NEWSLETTER_DAILY_LIMIT` | The most newsletter emails the store sends in a day; a larger campaign goes on the next day at 10:00. 50 leaves room for order emails on the free email plan of 100 a day; 0 means no limit, only for a paid plan. See [Campaigns](/admin/customers/campaigns). | 50 emails |
+
+### Blog
+
+| Setting | What it does | At the start |
+|---|---|---|
+| **Comments on articles**<br>`BLOG_COMMENTS_ENABLED` | Signed-in customers can comment on articles and like comments. Off, comments are hidden; the ones you have are kept. | On |
+| **Approve comments first**<br>`BLOG_COMMENTS_MODERATION_ENABLED` | A new comment, or an approved one its writer changes, waits until your team approves it. Comments already published stay, and turning this off does not publish the ones that wait. See [Comments](/admin/content/blog/comments#approve-comments-before-they-show). | Off |
+| **How cover pictures are cropped**<br>`BLOG_COVER_CROP_POSITION` | Which part of an article's picture stays when it is cropped to fit. It counts for every article and can take a few minutes to show. To see it at once, clear **Storefront pages** on the [Cache](/admin/settings/cache) page. | What catches the eye |
+| **First FAQ answer open**<br>`BLOG_FAQ_FIRST_OPEN_ENABLED` | When an article opens, the first answer of its first FAQ block is already open. The others stay closed. | Off |
+| **Reading progress and back to top**<br>`BLOG_READING_AIDS_ENABLED` | Shows on every article a bar with how much has been read, and a button back to the top. A reader who asked for less motion does not see the bar. | Off |
+| **Listen to an article**<br>`BLOG_LISTEN_ENABLED` | Adds a button that reads the article aloud with the voice of the reader's own phone or browser. It shows only where there is a voice for the article's language. Some browsers' voices send the article's text to their maker. | Off |
+| **Google News list**<br>`NEWS_SITEMAP_ENABLED` | Gives Google News a list of your latest articles, at `/news-sitemap.xml`. Turn it on only if you publish news often; it works only while your store has the blog. It holds the articles of the last two days. Submit its address in Google Search Console, which may warn when the list is empty; that is expected. Your store's name must be the name Google News shows for you. | Off |
+
+### AI assistants
+
+| Setting | What it does | At the start |
+|---|---|---|
+| **Sales through AI assistants**<br>`AGENT_COMMERCE_ENABLED` | Lets AI shopping assistants see your products and place orders for a customer. Off, the store's own chat assistant and the product lists for Google, Meta and TikTok stop too; your plan must include it. | On |
+| **Online payment through AI assistants**<br>`AGENT_HOSTED_PAYMENT_ENABLED` | An AI assistant can place an order that is paid online: the customer pays on the payment company's own page. Off, it can order only with the other ways to pay, such as cash on delivery. | On |
+| **Chat assistant on the store**<br>`CHAT_WIDGET_ENABLED` | The button that opens the AI assistant, which helps visitors find products. It appears only while sales through AI assistants are on. | On |
+| **Your team's own AI apps**<br>`STAFF_AI_ACCESS_ENABLED` | Members of your team can connect an AI app such as Claude or ChatGPT to the store, each with what their role allows: orders, products, customers, reviews, messages and, by role, sales and profit. What the app reads goes to the company behind it; off, every connected app is refused at its next request. See [Connect your AI app](/admin/getting-started/ai-apps). | Off |
+| **Time to confirm a change by AI**<br>`AGENT_PROPOSAL_TTL_MINUTES` | How long a change proposed by a team member's AI app waits for somebody to confirm it in AI Changes. From 10 to 10080, which is a week; then it expires and the app must ask again. See [Changes the app proposes](/admin/getting-started/ai-apps#changes-the-app-proposes). | 60 minutes |
+
+### Ads, statistics and search engines
+
+| Setting | What it does | At the start |
+|---|---|---|
+| **Product lists for Google, Meta and TikTok**<br>`PRODUCT_FEEDS_ENABLED` | Gives these services an up-to-date list of your products, for ads and shopping results. Off, they can no longer read it; it works only while sales through AI assistants are on. | On |
+| **Tell search engines about changes**<br>`INDEXNOW_ENABLED` | Every half hour the store tells Bing, Yandex and others which products, articles and pages were added, changed or removed, so they visit sooner. Google does not take part. See [Tell search engines about new and changed pages](#tell-search-engines-about-new-and-changed-pages). | Off |
+| **Report to Meta from the store**<br>`META_CAPI_ENABLED` | Purchases, carts and product views are also sent to Meta by the store itself, so an ad blocker does not lose them. Only for customers who accepted advertising cookies, and only with the Meta pixel and access token in the Store Profile. See [what is sent](/admin/marketing/server-side-purchases). | Off |
+| **Report purchases to Google Analytics from the store**<br>`GA4_MEASUREMENT_PROTOCOL_ENABLED` | Each paid order is also reported by the store itself, so an ad blocker or a closed tab does not lose it. Only for customers who accepted analytics cookies, and only with the measurement ID and API secret in the Store Profile. See [Server-side purchase reporting](/admin/marketing/server-side-purchases). | Off |
+| **Report purchases to Google Ads from the store**<br>`GOOGLE_ADS_SERVER_PURCHASES_ENABLED` | Each paid order is also reported by the store itself, so an ad blocker or a closed tab does not lose it. Only for customers who accepted advertising cookies. First add the email shown in the Store Profile as a user of your Google Ads account, and wait until the platform has linked it. See [Server-side purchase reporting](/admin/marketing/server-side-purchases). | Off |
+
+### How long data is kept
+
+| Setting | What it does | At the start |
+|---|---|---|
+| **Keep contact messages and feedback**<br>`CONTACT_RETENTION_DAYS` | After how many days a contact message or feedback is deleted for good, with its files. A lower number deletes the older ones the next night; 0 keeps them for ever. The copy that arrived in your own inbox is not deleted. | 365 days |
+| **Keep the files of contact messages**<br>`CONTACT_ATTACHMENTS_RETENTION_DAYS` | After how many days a file sent with a contact message is deleted for good, while the message and the file's name stay. A lower number deletes the older ones the next night, so raise it if you must keep such files longer; 0 keeps them as long as their message. | 90 days |
+| **Keep the email log**<br>`EMAIL_LOG_RETENTION_DAYS` | After how many days a line of the email log is deleted for good. It says which email went to whom, with a masked address and never the text of the email. A lower number deletes the older ones the next night; 0 keeps the log for ever. Keep at least 30, or an address can get more reminders than it should. | 90 days |
+| **Keep the history of your team's changes**<br>`ADMIN_LOG_RETENTION_DAYS` | After how many days the record of who added, changed or deleted what is deleted for good, with the changes made by AI apps. A lower number deletes the older ones the next night; 0 keeps the record for ever. | 730 days |
+| **Keep the carts of guests**<br>`OLD_GUEST_CART_CLEANUP_DAYS` | After how many days without a change the cart of a visitor without an account is deleted. At least 1; 0 deletes them all the next night. While checkout reminders are on, your privacy policy states this number. | 30 days |
+| **Delete pictures nothing uses**<br>`UNREFERENCED_FILES_DELETE_ENABLED` | Once a week, deletes the uploaded pictures that nothing has used for 60 days; they cannot be brought back. A picture in the image library, in a text, or in a page or an older version of it counts as used. The 60 days count while this is off too, so the first check can delete at once. Off, nothing is deleted. | Off |
+
+**Before you turn on “Delete pictures nothing uses”:**
+
+- A picture you replaced can stay much longer than 60 days: anything that still names it counts as use, a record in the history included.
 - A picture in an email sent long ago can show as broken once its file is deleted.
 - Invoices, receipts, files customers attached to messages and data exports are never touched.
-
-### Other
-
-| Setting | What it does | Default |
-|---|---|---|
-| `CATALOGUE_ENABLED` | Product lists, product pages and search. Switch it off only if the store presents work and does not sell. | on |
-| `CUSTOMER_ACCOUNTS_ENABLED` | Customer accounts: sign-up, sign-in and the account pages. Off also switches off favourites, reviews, blog comments, loyalty and wholesale. See the task above. | on |
-| `PRODUCT_SUGGESTIONS_ENABLED` | Switches product suggestions on. | off |
-| `DISPATCH_CUTOFF` | The same-day dispatch time. See the task above. | 15:00 |
-| `RETURN_WINDOW_DAYS` | How many days after delivery a customer can return a product, as your return policy page says. Google then shows your return terms for every country you ship to. Leave it at 0 to give Google only the link to your return policy page. Google reads this setting, not the page: when you change the return window on the page, change it here too (the admin reminds you each time you save the return policy page). At most 365 days. A value above 14 also lengthens the time customers have to withdraw from orders placed after the change; orders placed before 15 December 2026 took the value it had on that day (see [Withdrawals](/admin/sales/withdrawals)). | 0 |
-| `RETURN_FEES` | Who pays to send a return back: `free` (you pay) or `customer` (the customer pays the return shipping). Google shows it with the return window. Leave it empty if your policy does not say. | empty |
-| `ANNOUNCEMENT_BAR` | The announcement bar. See the task above. | empty |
-| `BUSINESS_HOURS` | The store's opening hours. | empty |
-| `STORE_OFFICES` | The addresses of your offices or shops. | empty |
-| `STORE_GEO_LAT`, `STORE_GEO_LNG` | The store's position on the map, in decimal degrees, for example `40.565129` and `22.119096`. | empty |
-| `FUNDING_BANNER` | The EU/ESPA co-funding strip at the top of every page. | off |
-| `AUTH_PANEL` | The photo and line beside the sign-in and sign-up pages. Without them your logo shows. | empty |
-| `SOCIAL_LOGIN_PROVIDERS` | Which accounts (e.g. Google) customers can sign in with. | `["*"]` |
-| `DEMO_ACCOUNT_ENABLED`, `DEMO_ACCOUNT_EMAIL`, `DEMO_ACCOUNT_PASSWORD`, `DEMO_ACCOUNT_B2B_EMAIL`, `DEMO_ACCOUNT_B2B_PASSWORD` | For a demo store only. **Do not switch them on**: they show every visitor an account's email and password. | off, empty |
-
-Examples for the JSON settings. Enter them in **Value (JSON)** and change the values.
-
-`BUSINESS_HOURS`: all seven days are required. `null` means closed.
-
-```json
-{
-  "timezone": "Europe/Athens",
-  "schedule": {
-    "mon": { "opens": "09:00", "closes": "17:00" },
-    "tue": { "opens": "09:00", "closes": "17:00" },
-    "wed": { "opens": "09:00", "closes": "17:00" },
-    "thu": { "opens": "09:00", "closes": "17:00" },
-    "fri": { "opens": "09:00", "closes": "17:00" },
-    "sat": { "opens": "10:00", "closes": "14:00" },
-    "sun": null
-  }
-}
-```
-
-`STORE_OFFICES`: up to 10 addresses. `label` and `street` are required.
-
-```json
-[
-  {
-    "label": "Κεντρικό κατάστημα",
-    "street": "Τσιμισκή 10",
-    "postal": "54624",
-    "city": "Θεσσαλονίκη",
-    "phones": ["2310 000000"],
-    "i18n": { "en": { "label": "Main store", "street": "10 Tsimiski St", "city": "Thessaloniki" } }
-  }
-]
-```
-
-`FUNDING_BANNER`: enter the address of the official logo image, its width and height in pixels, and the page describing the funded project.
-
-```json
-{
-  "enabled": true,
-  "image": "https://the-image-address.png",
-  "width": 728,
-  "height": 90,
-  "alt": "Λογότυπα ΕΣΠΑ και Ευρωπαϊκής Ένωσης",
-  "link": "/espa",
-  "label": "Δείτε την πράξη"
-}
-```
-
-`AUTH_PANEL`: a line, and its translation.
-
-```json
-{ "tagline": "Χειροποίητα κοσμήματα από το 1990", "i18n": { "en": { "tagline": "Handmade jewellery since 1990" } } }
-```
-
-`SOCIAL_LOGIN_PROVIDERS`: `["*"]` every available one, `["google"]` Google only, `[]` none.
 
 ## Things to know
 
 - When you switch a feature on or off, the store updates by itself within a few minutes. For other settings, if a page still shows the old value, clear **Storefront pages** on [Cache](/admin/settings/cache).
-- A setting's **Type** cannot change. Do not delete settings or add new ones: the store reads only the settings in this list.
+- Settings are not added or deleted: you only change their values. A few that concern the hosting of the store are seen only by the platform team.
 - The currency is not a setting. The store sells in euros.
 - While legal details of the business are missing, the [Dashboard](/admin/getting-started/dashboard) reminds Owners and Admins.
 - The name, logo, colours and the payment and courier credentials are on the [Store profile](/admin/settings/store-profile).

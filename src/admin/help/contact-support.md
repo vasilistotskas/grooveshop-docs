@@ -23,6 +23,7 @@ Screens that only the platform team opens do not appear in your menu. For each c
 | A wrong country or region name in the checkout address | — | To correct it. Countries and regions are shared by every store. |
 | A wrong or untranslated word on an admin screen, in an email or on the storefront | — | To correct the translation. Send which screen it is on and the word. |
 | A customer asks about the export of their data | The file stays available to the customer for seven days after it is ready. | To check whether the export was ready, failed or expired. Send the customer's email. |
+| You want to verify your store with Google, Bing or Pinterest | Choose verification with an HTML tag there and copy the code, see [Store profile](/admin/settings/store-profile#verify-the-store-with-google-or-bing). | To add the code to your store's pages. |
 | You want the storefront in English too | Translate the legal pages first, see [Languages & translations](/admin/settings/languages-and-translations). | To switch the language on. |
 | You want an automatic task to run sooner or at another time | See the buttons in [Automatic tasks](/admin/help/automatic-tasks). | To run it now or change its time. |
 

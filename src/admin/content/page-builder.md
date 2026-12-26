@@ -156,7 +156,7 @@ On these three pages the form is a section of the page: **Contact form** (with y
 - **You can move it, and add sections above or below it.** It can't be hidden, copied or removed, because it is what the page is for. The lock on the section's toolbar (**Why it can't be removed**) and the note in its settings (**The page needs it**) say so. The assistant and connected AI apps are held to the same rule.
 - **A hero with a heading above the form** gives the page its heading, and the form then shows no title of its own. A **Hero banner** with the **Card** layout counts only as the first section of the page; further down, the form keeps its title.
 - **An Opening hours section on the Contact page** takes the opening hours out from beside the form, so they are not shown twice.
-- **Pages nobody has edited are there too.** **Contact**, **Feedback** and **Withdrawal** are in the page list at the top, and open as your store shows them now: the form alone. Opening one changes nothing. Your first change saves the page, and visitors see it once you publish. A **Feedback** page you have never saved is not listed while the feedback page is switched off.
+- **Pages nobody has edited are there too.** The page list at the top holds every page of your store's design, saved or not. **Contact**, **Feedback** and **Withdrawal** open as your store shows them now: the form alone. A page without a working part of its own opens empty: [**Inside a blog post**](#put-sections-inside-every-blog-post), **About us** and **Vision** are such pages, and visitors see nothing of them until you publish them. Opening a page changes nothing. Your first change saves it, and visitors see it once you publish. A page you have never saved is not listed while its feature is switched off: **Feedback** without the feedback page, **Inside a blog post** without the blog.
 - **Pages you saved earlier** open with the form below your sections, where visitors already see it. Adding the form there creates nothing new to publish: changes you had saved and not yet published still wait for you.
 
 To go back to the page as your store's design has it:
@@ -336,7 +336,7 @@ A page you made yourself always has a main heading too. When none of its section
 
 The **Inside a blog post** page holds sections that show in the middle of every blog post, for example a **Newsletter sign-up** halfway through the article. The [**Blog post** page](#the-blog-s-pages) holds the sections above and below every post.
 
-1. Open **Content → Edit storefront** and open the **Inside a blog post** page.
+1. Open **Content → Edit storefront** and open the **Inside a blog post** page. It is in the page list from the start, empty until you add something.
 2. Add its sections, like on any page.
 3. Publish.
 

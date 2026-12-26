@@ -7,7 +7,7 @@ description: "Bring your products from a WooCommerce shop with the file it expor
 
 Bring your products from WooCommerce with the file it exports itself. You see every product before anything changes.
 
-<span class="sidebar-path">Catalog → Products</span>, **Import from file**. Owners and Admins import; Staff cannot.
+<span class="sidebar-path">Products</span>, **Import from file**. Owners and Admins import; Staff cannot.
 
 ## Tasks
 
@@ -20,7 +20,7 @@ Bring your products from WooCommerce with the file it exports itself. You see ev
 
 ### Upload the file
 
-1. Open <span class="sidebar-path">Catalog → Products</span> and click **Import from file**.
+1. Open <span class="sidebar-path">Products</span> and click **Import from file**.
 2. Choose the file as it is, up to 20 MB and 20,000 products. For more, export a few categories at a time.
 3. Choose what the import may do, as for [any other file](/admin/catalog/export#import-from-a-file), and click **Check the file**.
 

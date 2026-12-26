@@ -856,8 +856,9 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   Django to judge the draft (`completed`, `settle` in
   `app/stores/builderAutosave.ts`).
 - **A page nobody has saved** is in the page switcher anyway
-  (`builderUnsavedPages`), opened as the store draws it; the first save creates
-  it. It is left out when the store does not serve the page (feedback, the
+  (`builderUnsavedPages`, every template of the store's design), opened as the
+  store draws it, or empty where it has no anchor (`blog-post-middle`, `about`,
+  `vision`); the first save creates it. It is left out when the store does not serve the page (feedback, the
   catalogue for the product, products, category and search pages, the blog for its
   own, or the offers, gift cards or loyalty for theirs, switched off) or has its own `page:` document under that name. Such a document
   is an old one: Django refuses a new page named after a page type

@@ -37,7 +37,7 @@ Not for the store's team: sign-in asks for email and password. Use a strong pass
 
 ### A sidebar entry says "Off"
 
-Your plan includes the feature, but it is switched off. Set it up and switch its setting on when you are ready. Only Owners and Admins see these entries; Staff do not. A page of records (receipts, gift cards, points) can also say **Off** when the feature is off but still holds records you can look up. See [Store settings](/admin/settings/store-settings).
+Your plan includes the feature, but it is switched off. While it is, it waits in the last group of the sidebar, **Rarely used or off**. Set it up and switch its setting on when you are ready. Only Owners and Admins see these entries; Staff do not. A page of records (receipts, gift cards, points) can also say **Off** when the feature is off but still holds records you can look up. See [Store settings](/admin/settings/store-settings).
 
 ### Something is missing from the sidebar
 
@@ -51,7 +51,7 @@ It is for the platform team only. If you need something from there, see [When to
 
 ### How do I change the logo and colours?
 
-The logo is in <span class="sidebar-path">Settings → Store Profile</span>, on the **Branding** tab; see [Store profile](/admin/settings/store-profile). The colours are in the page builder; see [Change the colours, corners and fonts](/admin/content/page-builder#change-the-colours-corners-and-fonts).
+The logo is in <span class="sidebar-path">Settings → Store Profile</span>, on the **Identity and contact** tab; see [Store profile](/admin/settings/store-profile). The colours are in the page builder; see [Change the colours, corners and fonts](/admin/content/page-builder#change-the-colours-corners-and-fonts).
 
 ### How do I add an announcement above the header?
 
@@ -79,7 +79,7 @@ If your plan does not include the feature, the setting does not switch it on. Ot
 
 ### Promotions or coupons do not apply at checkout
 
-Check in order: that **Promotions** does not say **Off** in the sidebar, the promotion's dates and conditions, and whether the customer is a business customer with `B2B_ALLOW_PROMOTIONS` off. See [Promotions](/admin/marketing/promotions).
+Check in order: that **Promotions** is not under **Rarely used or off** in the sidebar, marked **Off**, the promotion's dates and conditions, and whether the customer is a business customer with `B2B_ALLOW_PROMOTIONS` off. See [Promotions](/admin/marketing/promotions).
 
 ### My change to the store's menu does not show
 
@@ -139,7 +139,7 @@ The store asks ACS every fifteen minutes. For an immediate check, click **Re-pol
 
 ### ACS Smartpoint pickup does not show at checkout
 
-The lockers appear once the store has fetched the ACS stations of the delivery country, which happens every night. Check that the ACS courier has **Supports Pickup Point** ticked and an active ACS **Pickup point / locker** line in that country's whole-country [shipping zone](/admin/settings/shipping-zones), and that <span class="sidebar-path">Shipping → Pickup Points → ACS Stations</span> lists stations for it. See [Shipping providers](/admin/settings/shipping-providers).
+The lockers appear once the store has fetched the ACS stations of the delivery country, which happens every night. Check that the ACS courier has **Supports Pickup Point** ticked and an active ACS **Pickup point / locker** line in that country's whole-country [shipping zone](/admin/settings/shipping-zones), and that <span class="sidebar-path">Rarely used or off → Pickup Points → ACS Stations</span> lists stations for it. See [Shipping providers](/admin/settings/shipping-providers).
 
 ### A BoxNow parcel's status looks old
 

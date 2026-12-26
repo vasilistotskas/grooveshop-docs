@@ -7,7 +7,7 @@ description: Who makes each product and how to reach them, the responsible perso
 
 EU product safety law (Regulation (EU) 2023/988, article 19) asks an online store to show, on the page of each product it covers, who makes it, how to reach them and its warnings. It does not cover, among others, food, feed, medicines, living plants and animals, plant protection products and antiques: leave these fields empty for them. You record each manufacturer once, here, and set it on a brand or on a product.
 
-<span class="sidebar-path">Catalog → Manufacturers</span>
+<span class="sidebar-path">Rarely used or off → Manufacturers</span>
 
 ## Who is the manufacturer
 
@@ -47,7 +47,7 @@ Open the product, go to the **Product Safety** tab, choose the **Manufacturer** 
 
 ### Write the product's warnings
 1. On the product's **Product Safety** tab, write **Warnings and safety information** as printed on the product, its packaging or its leaflet, in each language your store shows. Leave it empty if the product has none.
-2. Also fill in the **GTIN** or **MPN** on the **Product Information** tab, if the product has one: they say exactly which product it is.
+2. Also fill in the **GTIN** or **MPN** on the **Brand, codes and variants** tab, if the product has one: they say exactly which product it is.
 
 ### Find the products with no manufacturer
 Once you have recorded a manufacturer, while products on sale have none, the [Dashboard](/admin/getting-started/dashboard) shows **Products without a manufacturer**, with **Open the products**. A store whose goods the law does not cover records none and is not reminded. In [Products](/admin/catalog/products) you can also filter **Manufacturer** by **No manufacturer**. A product whose brand has a manufacturer is not listed.

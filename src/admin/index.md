@@ -27,23 +27,33 @@ The platform team that hosts your store also sees a **System** section. Details 
 
 The sidebar shows only what concerns you and your store. The sections, in order:
 
-- **Dashboard**: the period's figures and what is waiting. See [Dashboard](/admin/getting-started/dashboard).
-- **Sales**: Orders, Receipts, Credit Documents, Carts. See [Orders](/admin/sales/orders).
-- **Catalog**: Products, Categories, Brands, Attributes, Images, Tags, Reviews. See [Products](/admin/catalog/products).
-- **Customers**: Customers, Addresses, Messages, Feedback, Favourites, Notifications, Wholesale, Loyalty, Newsletter. See [Users & addresses](/admin/customers/users-and-addresses).
+- **At the top, without a heading**, the pages of every day: **Dashboard** (the period's figures and what is waiting, see [Dashboard](/admin/getting-started/dashboard)), **Orders**, **Products**, **Reviews** and **Customers**. See [Orders](/admin/sales/orders) and [Products](/admin/catalog/products).
+- **Sales**: Withdrawals, Receipts, Credit Documents, Return Receipts, Carts, Turnover, Profit, Expenses. See [Receipts and credit documents](/admin/sales/receipts).
+- **Catalog**: Categories, Brands, Catalogue files. See [Categories](/admin/catalog/categories).
+- **Customers**: Messages, Feedback, Wholesale, Loyalty, Newsletter. See [Messages & feedback](/admin/customers/messages-and-feedback).
 - **Marketing**: Promotions, Gift Cards, Recommendations. See [Promotions](/admin/marketing/promotions).
-- **Content**: Pages, the page builder, Blog. See [Pages](/admin/content/pages).
-- **Shipping**: ACS Shipments, BoxNow Shipments, Pickup Points. See [The daily routine](/admin/shipping/daily-routine).
-- **Settings**: Store Profile, Team, Store Settings, Payment Methods, Shipping Providers, VAT Rates, Emails, Cache.
+- **Content**: Pages, Storefront Texts, Edit storefront, Page builder, Blog. See [Pages](/admin/content/pages).
+- **Shipping**: ACS Shipments, ACS vouchers matching no order, ACS voucher holds, BoxNow Shipments. See [The daily routine](/admin/shipping/daily-routine).
+- **Settings**: Store Profile, Team, AI Changes, Store Settings, Payment Methods, Shipping Providers, Shipping Zones, Emails. See [Store settings](/admin/settings/store-settings).
+- **Rarely used or off**: the last group, folded. Click its title to open it.
+
+### Rarely used or off
+
+Two kinds of page wait in this group, so that the rest of the menu stays short:
+
+- **Pages you open a few times a year**: Manufacturers, Attributes, Images, Tags, Addresses, Favourites, Notifications, Accepted legal texts, Redirects, Pickup Points, VAT Rates, Translations and Cache.
+- **What you have switched off**, marked **Off**. When you switch a feature on, it moves to its own section.
+
+Nothing is lost there: every page works as usual, and **Ctrl+K** (**⌘K** on a Mac) finds it by name. A page that is switched on and where work can wait for you is never among them.
 
 An entry with a sub-menu opens when you click it. If only one page of the sub-menu concerns you, the entry opens that page directly.
 
 ### Why something is missing from the sidebar
 
 - **Your role.** A screen your role cannot open is not shown at all.
-- **Your plan.** Loyalty, Wholesale, Promotions, Gift Cards, Recommendations and Blog appear only when your plan includes them. If you downgraded and the feature still holds records (gift cards with a balance, for instance), those pages stay, read-only and marked **Off**, so you can still look things up.
-- **Your settings.** A plan feature you have switched off stays in the sidebar marked **Off**, so you can set it up before customers see it, but only for Owners and Admins, who can switch it back on in Store Settings. Staff do not see an **Off** menu. Pages that only collect what customers send (Reviews, Feedback, Favourites, Newsletter, Blog Comments, Receipts, Credit Documents, Gift Cards, Points Transactions and the like) show while their feature is on, or while they hold something, and are marked **Off** when only the second is true.
-- **A shop you have not opened.** With the catalogue or the cart switched off, Products and the other catalogue pages show an **Off** mark to Owners and Admins only, and Carts and Orders appear only if some already exist.
+- **Your plan.** Loyalty, Wholesale, Promotions, Gift Cards, Recommendations and Blog appear only when your plan includes them. If you downgraded and the feature still holds records (gift cards with a balance, for instance), those pages stay under **Rarely used or off**, read-only and marked **Off**, so you can still look things up.
+- **Your settings.** A plan feature you have switched off stays in the sidebar, under **Rarely used or off** and marked **Off**, so you can set it up before customers see it, but only for Owners and Admins, who can switch it back on in Store Settings. Staff do not see an **Off** menu. Pages that only collect what customers send (Reviews, Feedback, Favourites, Newsletter, Blog Comments, Receipts, Credit Documents, Gift Cards, Points Transactions and the like) show while their feature is on, or while they hold something, and are marked **Off** when only the second is true.
+- **A shop you have not opened.** With the catalogue or the cart switched off, Products and the other catalogue pages move to **Rarely used or off**, marked **Off**, for Owners and Admins only, and Carts and Orders appear only if some already exist.
 - **Your couriers.** The ACS or BoxNow pages appear only while that courier is active.
 
 Every switch is on [Store settings](/admin/settings/store-settings).

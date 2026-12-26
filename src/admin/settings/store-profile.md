@@ -1,36 +1,36 @@
 ---
 title: Store profile
-description: Your store's name, logo, colours, emails, the credentials that connect it to Viva Wallet, Stripe, ACS, BoxNow and myDATA, and your AI provider.
+description: Your store's name, logo, contact email, the credentials that connect it to Viva Wallet, Stripe, ACS, BoxNow and myDATA, and your AI provider.
 ---
 
 # Store profile
 
 <span class="sidebar-path">Settings → Store Profile</span>
 
-This is your store's identity: name, logo, colours, contact email and the credentials for payments, couriers and myDATA. Admins and Owners can open it.
+This is your store's identity: name, logo, contact email and the credentials for payments, couriers and myDATA. Admins and Owners can open it.
 
 ## What you see
 
-A form with tabs. Some fields are read-only: the platform team sets those, such as the plan, billing, the plan's features and the currency. A few keys belong to the platform, such as the Cloudflare token: for those you see only a tick or a cross, saying whether they are set, never the key itself.
+A form with tabs. It shows what you can change and, read-only, what the platform team sets and you may want to know: your plan and until when it is paid, the languages of the store, whether your sender address is in use and whether your Google Ads account is linked.
 
 | Tab | What you change |
 |---|---|
-| **Store** | Nothing. It shows the store's details on the platform. |
-| **Plan & Billing** | Nothing. It shows your plan and until when it is paid. |
-| **Branding** | Name, description, language, logos and social links. |
-| **Features** | Nothing. It shows which features your plan includes. |
-| **Marketing** | The site verification codes for Google, **Bing site verification** and Pinterest, and the IDs for Google Analytics, Google Ads, Meta, TikTok and Microsoft Clarity. Clarity records how visitors use the store once they accept analytics cookies. On checkout and account pages it records the actions but masks the content. Before you enter its project ID, add Clarity to your cookie and privacy pages. |
-| **Email & Security** | **Contact Email**, **From Email**, **Newsletter From Email** and **TOTP Issuer**. |
+| **Identity and contact** | Name, description, **Contact Email**, default language, logos, favicon and social links. **Languages of the store** shows, read-only, the languages your store is served in. |
+| **Plan & Billing** | Nothing. It shows your **Plan** and **Paid Until**, the date it is paid until, or **No end date**. |
+| **Marketing** | The IDs for Google Analytics, Google Ads, Meta, TikTok and Microsoft Clarity, and the keys for reporting purchases from the store itself. **Google Ads linked by the platform** shows a tick once the platform team has linked your account. Clarity records how visitors use the store once they accept analytics cookies. On checkout and account pages it records the actions but masks the content. Before you enter its project ID, add Clarity to your cookie and privacy pages. |
+| **Email & Security** | **From Email**, **Newsletter From Email** and **TOTP Issuer**. **Your sender address is in use** shows a tick once emails go out from your own address. |
 | **Payments** | Your Viva Wallet and Stripe credentials. |
 | **Shipping** | Your ACS and BoxNow credentials. |
 | **Invoicing & myDATA** | Your AADE myDATA credentials. |
 | **AI** | The AI provider, model, API key and reasoning effort of your store's chat assistant and the page builder's AI tools, and the monthly token budget they are held to. |
 
+To change the plan or the languages, or to ask about the features your plan includes or the currency, which are not shown here, [contact support](/admin/help/contact-support).
+
 ## Tasks
 
 ### Change the logo
 
-1. Open the **Branding** tab.
+1. Open the **Identity and contact** tab.
 2. In **Logo (Light)** and **Logo (Dark)** enter the address (URL) of the image. The light logo is for light backgrounds, the dark one for dark backgrounds.
 3. Click **Save**.
 
@@ -40,23 +40,20 @@ Your store's colours, corners and fonts are its theme, which you change in the [
 
 ### Link your social profiles
 
-1. Open the **Branding** tab.
+1. Open the **Identity and contact** tab.
 2. Paste the full address of each profile, starting with `https://`, in its field: **Discord URL**, **Facebook URL**, **Instagram URL**, **LinkedIn URL**, **Pinterest URL**, **Reddit URL**, **TikTok URL**, **Twitter / X URL** and **YouTube URL**.
 3. Click **Save**.
 
 Every store design shows them as icons in the footer, X included. A field left empty shows nothing. The order of the icons belongs to the store's design, not to this form.
 
-### Verify the store with Bing
-1. In Bing Webmaster Tools, add your store and choose to verify it with an HTML tag. Copy only the code from the tag's `content` part.
-2. Open the **Marketing** tab.
-3. Paste the code in **Bing site verification** and click **Save**.
-4. Back in Bing Webmaster Tools, click Verify.
-
-The store adds the tag to its pages by itself. Leave the field empty if you do not use Bing. The **Google site verification** field next to it works the same way for Google Search Console.
+### Verify the store with Google or Bing
+1. In Google Search Console or Bing Webmaster Tools, add your store and choose to verify it with an HTML tag. Copy only the code from the tag's `content` part.
+2. Send the code to the [platform team](/admin/help/contact-support), who add it to your store's pages. Pinterest works the same way.
+3. When they tell you it is in place, go back and click Verify.
 
 ### Set the contact email
 
-1. Open the **Email & Security** tab.
+1. Open the **Identity and contact** tab, which is the first.
 2. In **Contact Email** enter the address where customers should reach you.
 3. Click **Save**.
 
@@ -102,13 +99,13 @@ The store's chat assistant, and the page builder's AI tools as they arrive, run 
 
 ## Things to know
 
-- **Language.** The **Default Locale** is the language of the emails the platform sends to you, for example about a new review. It must be one of the store's languages. Those are listed under **Available Locales** on the same tab; only the platform team can change them.
+- **Language.** The **Default Locale** is the language of the emails the platform sends to you, for example about a new review. It must be one of the store's languages, which **Languages of the store** shows on the same tab. If you choose another, saving is refused with a message that names the ones you can choose. Only the platform team can add or remove a language.
 - **Description in other languages.** The **Store Description** is in the default language. For another language fill in **Store Description (other languages)**, for example `{"en": "Handmade jewellery from Thessaloniki"}`.
-- **Sender email.** The **From Email** (e.g. orders@your-domain.com) takes effect only after the platform team confirms it. Until then emails go out from the platform's address with your store's name.
+- **Sender email.** The **From Email** (e.g. orders@your-domain.com) takes effect only after the platform team confirms it. Until then emails go out from the platform's address with your store's name. **Your sender address is in use**, on the same tab, shows a tick when it does.
 - **Newsletter sender.** **Newsletter From Email** gives your [newsletter campaigns](/admin/customers/campaigns) an address of their own, on the same domain as **From Email**. Empty means **From Email**.
 - **TOTP Issuer.** The name your customers see in the code app on their phone. Empty means the store name.
 - **Google Ads.** Enter the **Google Ads Conversion ID** first (`AW-` followed by digits). Without it, saving refuses the conversion labels.
-- **Something read-only you want changed**, such as the currency, the languages or the plan: ask the platform team.
+- **Something you cannot change here**, such as the currency, the languages or the plan: ask the platform team.
 - Changes show on the store within a few minutes. If a page still shows the old logo, clear **Storefront pages** on [Cache](/admin/settings/cache).
 - The store's operating settings (switches, limits, legal details) are on another page: [Store settings](/admin/settings/store-settings).
 
