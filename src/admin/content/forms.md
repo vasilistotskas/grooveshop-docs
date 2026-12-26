@@ -91,7 +91,7 @@ It cannot go in the **Extras** of a hero, in the cards of a **Feature grid** or 
 
 ## Where the answers go
 
-Each answer comes to your store's email and is listed under **Customers → Form answers**, where you mark it as handled, export or delete it. There are also the limits: how many emails and answers an hour, and what happens with suspected spam. See [Form answers](/admin/customers/form-answers).
+Every answer is listed under **Customers → Form answers**, where you mark it as handled, export or delete it. It also comes to your store's email, unless it looks like spam or too many came in the same hour. See [Form answers](/admin/customers/form-answers).
 
 An answer keeps the questions as they were when it was sent. You can change the form, or delete the page, and still read it.
 

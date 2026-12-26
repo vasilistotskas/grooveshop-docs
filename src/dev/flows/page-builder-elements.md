@@ -433,6 +433,7 @@ taking the answers of one the page no longer shows.
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/icons.ts`, `server/utils/builderIcons.ts`, `app/utils/iconDrawings.ts`, `app/utils/builderIcons.ts`, `app/builder/icons/el.json`, `app/components/Builder/IconPicker.vue` | Which icons there are, their drawings, and the picker |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/element_group.block.ts`, `app/components/PageSection/ElementGroup.vue`, `app/composables/useElementGroup.ts`, `app/utils/elementTypes.ts` | The open slot, and `ELEMENT_GROUP_LOOKS`, `TINTED_CARD_LOOKS`, `FREE_LOOKS` |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry`, and its reachability as roots of every design |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderSchematics.ts`, `app/utils/builderLibrary.ts` | The library's drawings and the groups of its elements |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/el.json`, `app/builder/labels/en.json`, `app/utils/builderSettingText.ts` | What a merchant reads |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/StyleField.vue`, `app/components/Builder/HeldList.vue` | The style control and "What it holds" in the settings form |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |
