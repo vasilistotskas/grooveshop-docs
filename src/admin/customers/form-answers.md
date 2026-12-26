@@ -7,7 +7,7 @@ description: "Read what visitors sent through the forms of your pages: find an a
 
 <span class="sidebar-path">Customers → Form answers</span>
 
-Here you read what visitors sent through the forms you made in the Page Builder, the newest first. Each answer also comes to your store's email. The number beside **Form answers** in the sidebar counts the ones **To look at**.
+Here you read what visitors sent through the [forms you made in the Page Builder](/admin/content/forms), the newest first. Each answer also comes to your store's email. The number beside **Form answers** in the sidebar counts the ones **To look at**.
 
 ## Tasks
 
@@ -38,7 +38,7 @@ Only Admins and Owners can delete an answer.
 - You get at most 20 emails an hour about answers. The last one says that the next answers wait in the admin.
 - One form takes up to 200 answers an hour, and one visitor up to 40.
 - Your store keeps up to 50,000 answers. You get an email when it reaches 80% of that, and another when it is full. While it is full, your forms tell visitors that the store cannot take their answer: delete some, or keep them for fewer days.
-- **Too many unwanted answers?** Switch the form off on its page and publish. It stops at once, also for visitors who already have the page open.
+- **Too many unwanted answers?** In the page builder, turn on **Closed** in the settings of the form, under **More settings**, and publish. It stops at once, also for visitors who already have the page open.
 
 ## How long answers are kept
 
@@ -54,6 +54,7 @@ An answer is deleted 365 days after it was sent, handled or not. You change that
 
 ## Related
 
+- [Forms on your pages](/admin/content/forms)
 - [Messages & feedback](/admin/customers/messages-and-feedback)
 - [Emails](/admin/settings/emails)
 - [Data export (GDPR)](/admin/customers/data-exports)

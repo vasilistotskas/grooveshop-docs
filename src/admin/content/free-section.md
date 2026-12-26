@@ -126,6 +126,12 @@ How the last five open, and how any button can open a window: [Windows and menus
 
 You fill these row by row. How, with an example for each: [Tabs, tables and charts](/admin/content/tabs-tables-charts).
 
+### Ask visitors for something
+
+| Element | What it is good for |
+|---|---|
+| **Form** | Your own questions, with the fields you choose: an offer, an appointment, a rating. The answers reach you by email and are kept in the admin. There are two ready ones. See [Forms on your pages](/admin/content/forms). |
+
 ### Show the prices of a service
 
 | Element | What it is good for |
@@ -168,6 +174,7 @@ A few hold only certain elements:
 | **Moving row** | Small elements, such as badges, icons, buttons, pictures and persons. |
 | **Price plans** | Plans, up to six, and in each up to two buttons. |
 | **Button menu** | Its links. |
+| **Form** | Its fields, and between them texts, alerts and separators. |
 
 You can go down eight levels, counting the section itself, and one place holds up to 50 elements (a table and a chart have [limits of their own](/admin/content/tabs-tables-charts#limits)). Beyond that the editor stops offering more.
 
@@ -234,7 +241,6 @@ A text you leave empty shows in Greek, the language every page is written in fir
 ## What is not in it yet
 
 - **Areas that scroll**, other than a wide table.
-- **Forms with fields of your own.** The [Contact page](/admin/content/page-builder#the-contact-feedback-and-withdrawal-pages) and the [newsletter sign-up](/admin/content/page-builder#show-a-newsletter-sign-up) have theirs.
 - **Your products and categories.** Add the ready section that lists them above or below the free one.
 - **A background in your main colour**, because not every element would read on it.
 
@@ -250,6 +256,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Windows and menus](/admin/content/windows-and-menus)
 - [Price plans](/admin/content/price-plans)
+- [Forms on your pages](/admin/content/forms)
 - [Page builder](/admin/content/page-builder)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)

@@ -37,7 +37,7 @@ Each row has a small picture, the name and a line that says what it is. You can 
 
 - **Added last**, at the top, has the last four you added since you opened the editor.
 - **Sections** stand under their categories, such as **Heroes** or **Products**.
-- **Elements** stand under **Text and labels**, **Buttons and links**, **Pictures and icons**, **Layout**, **Lists and steps**, **Windows and menus** and **Numbers and tables**.
+- **Elements** stand under **Text and labels**, **Buttons and links**, **Pictures and icons**, **Layout**, **Lists and steps**, **Windows and menus**, **Numbers and tables**, **Forms and fields** and **From your store**.
 
 What cannot be added at the moment stays in the list, with the reason: the feature it needs is off for your store, the page already has as many as it may, or there is no room for more.
 
@@ -838,6 +838,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 
 ## Related
 
+- [Forms on your pages](/admin/content/forms)
 - [Free section](/admin/content/free-section)
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Windows and menus](/admin/content/windows-and-menus)
