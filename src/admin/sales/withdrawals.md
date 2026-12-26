@@ -23,7 +23,7 @@ Each row is a statement a customer sent, newest first. Statements are read-only 
 
 On the right, you can filter by **Status**, **Submitted at** and **Order**. The search box matches an exact order number, the customer's **Full name** or their **Email**.
 
-You can also see an order's statements on the **Order withdrawals** tab of the order page (<span class="sidebar-path">Sales → Orders</span>), read-only, with a link to open each statement.
+You can also see an order's statements on the **Order withdrawals** tab of the order page (<span class="sidebar-path">Orders</span>), read-only, with a link to open each statement.
 
 ### Statement details
 

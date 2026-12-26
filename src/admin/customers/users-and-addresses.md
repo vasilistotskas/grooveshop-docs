@@ -7,7 +7,7 @@ description: Your customers' accounts and their saved addresses; what you can co
 
 Here you find every customer who has an account on your store, and the delivery addresses they have saved. Your own team is not here; you manage it on [Roles & team](/admin/getting-started/roles-and-team).
 
-<span class="sidebar-path">Customers → Customers</span> and <span class="sidebar-path">Customers → Addresses</span>
+<span class="sidebar-path">Customers</span> and <span class="sidebar-path">Rarely used or off → Addresses</span>
 
 ## What you see
 
@@ -33,7 +33,7 @@ The **Addresses** list shows every saved address of every customer. The **Is Mai
 
 ### Find a customer and their orders
 
-1. Open <span class="sidebar-path">Customers → Customers</span>.
+1. Open <span class="sidebar-path">Customers</span>.
 2. Type their email, name or phone in the search box.
 3. Open the customer and click the **Orders** tab.
 
@@ -47,7 +47,7 @@ The customer can no longer sign in. Orders, addresses and points stay as they we
 ### Correct a profile or an address
 
 1. Change the details on the **Profile** or **Address** tab and save.
-2. For a delivery address, open it from the customer's **User Addresses** tab or from <span class="sidebar-path">Customers → Addresses</span>.
+2. For a delivery address, open it from the customer's **User Addresses** tab or from <span class="sidebar-path">Rarely used or off → Addresses</span>.
 
 Orders already placed do not change. They keep the details they had at the time of purchase.
 

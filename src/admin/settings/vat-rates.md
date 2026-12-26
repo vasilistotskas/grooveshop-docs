@@ -5,7 +5,7 @@ description: "The VAT rates your products can have, which ones are allowed, how 
 
 # VAT rates
 
-<span class="sidebar-path">Settings → VAT Rates</span>
+<span class="sidebar-path">Rarely used or off → VAT Rates</span>
 
 Every product has one VAT rate. The rate turns the product's net price into the price the shopper pays. Most stores need two or three rates, for example 24%, 13% and 6%.
 

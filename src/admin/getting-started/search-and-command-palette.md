@@ -50,6 +50,8 @@ Click a column heading. Click again to reverse. Click another heading to sort by
 
 - The palette shows only what your role can open and what your store has, just like the sidebar.
 - A record you have just saved is found straight away.
+- A [store setting](/admin/settings/store-settings) is found by what it means, not only by its name: "shipping" finds every setting about shipping, in Greek or in English.
+- Pages under **Rarely used or off**, the last group of the sidebar, are found like all the others.
 - A product or category name is found in whichever language you type it.
 - List search ignores capitals and also finds parts of words. Which fields each list searches is on that list's page in this guide.
 - Some lists have tabs at the top to move between related lists without the sidebar:

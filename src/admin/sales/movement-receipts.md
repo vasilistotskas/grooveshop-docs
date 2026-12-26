@@ -5,7 +5,7 @@ description: How the platform issues a receipt that declares the movement of the
 
 # Receipts for courier and locker orders
 
-<span class="sidebar-path">Sales → Orders</span> · <span class="sidebar-path">Settings → Store Settings</span>
+<span class="sidebar-path">Orders</span> · <span class="sidebar-path">Settings → Store Settings</span>
 
 When an order is delivered to the customer by a courier (ACS) or to a locker (BOX NOW), the law asks for a receipt that declares the movement of the goods: where the parcel leaves from, where it goes, and when. The one exception is a receipt that travels on the outside of the parcel, where it can be seen and reached at once, and that the courier can show at once. The platform cannot know how you pack, so once your dispatch point is set it declares the movement for every ACS and BOX NOW order. AADE must receive such a receipt before the courier collects the parcel, so it is issued earlier than for the other orders, as soon as the courier voucher or the locker parcel exists. By itself, that happens only with `MYDATA_AUTO_SUBMIT` on; with it off you issue it before the handover, and a tracking number you typed by hand does not count ([When the receipt is issued](#when-the-receipt-is-issued)).
 
@@ -145,13 +145,13 @@ Use this when you issue by hand (`MYDATA_AUTO_SUBMIT` off), when the courier did
 
 1. Open the order, once the parcel is in your store. If the courier does not report the parcel back, or its voucher was cancelled, mark the order as **Returned** first: until then the button answers that the parcel has not come back.
 2. Press **Record returned parcel (myDATA)** and confirm.
-3. See it under <span class="sidebar-path">Sales → Return Receipts</span>: the myDATA status and whether the **Movement** is **Open** or **Closed**. Pressing the button again sends or asks again.
+3. See it under <span class="sidebar-path">Rarely used or off → Return Receipts</span>: the myDATA status and whether the **Movement** is **Open** or **Closed**. Pressing the button again sends or asks again.
 
 ### Find what is left to do
 
 - The Dashboard counts **Returned parcels not recorded in myDATA** (record each from its order). It includes a parcel sent back that the courier has not reported as arrived 10 days after its last update: see whether you have it, and record it. It also counts **Returned parcels to check in myDATA** (refused by myDATA, or still unregistered or with the movement open a day later).
 - In the order list, filter **Return receipt** by **Owed to myDATA**.
-- In <span class="sidebar-path">Sales → Return Receipts</span>, filter **Movement in myDATA** by **To check**.
+- In <span class="sidebar-path">Rarely used or off → Return Receipts</span>, filter **Movement in myDATA** by **To check**.
 
 ### Cancel one issued in error
 

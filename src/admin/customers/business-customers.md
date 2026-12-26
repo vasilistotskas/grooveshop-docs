@@ -9,7 +9,7 @@ Here you approve the customers who ask for wholesale prices. The customer applie
 
 <span class="sidebar-path">Customers → Wholesale → Business Customers</span>
 
-Wholesale needs two things: the platform team must have switched it on for your store, and the `B2B_WHOLESALE_ENABLED` setting under <span class="sidebar-path">Settings → Store Settings</span> must be on. It is off by default. While the setting is off, the **Wholesale** menu shows the **Off** marker, so you can prepare groups and prices. The number next to the menu counts the applications waiting.
+Wholesale needs two things: the platform team must have switched it on for your store, and the `B2B_WHOLESALE_ENABLED` setting under <span class="sidebar-path">Settings → Store Settings</span> must be on. It is off by default. While the setting is off, **Wholesale** is in the last group of the menu, **Rarely used or off**, marked **Off**, so you can prepare groups and prices. The number next to the menu counts the applications waiting.
 
 ## What you see
 

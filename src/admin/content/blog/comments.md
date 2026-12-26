@@ -26,7 +26,7 @@ Comments show on the blog post page in the store designs that have them. There t
 
 ### Approve comments before they show
 
-Under <span class="sidebar-path">Settings → Store Settings</span>, category **Storefront UI**, turn on `BLOG_COMMENTS_MODERATION_ENABLED` (off to start with). Then:
+Under <span class="sidebar-path">Settings → Store Settings</span>, subject **Blog**, turn on `BLOG_COMMENTS_MODERATION_ENABLED` (off to start with). Then:
 
 - Every new comment and reply waits for your approval. Its writer is told it will appear once approved; readers do not see it and it is not counted.
 - When a customer changes the text of an approved comment, it waits again. A change you or your team make to a customer's comment does not send it back.
@@ -56,7 +56,7 @@ Filter **Approved** to "No", select the comment and choose **Approve selected co
 4. Tick **Approved** in the **Moderation** section and save. The reply shows with your account's name.
 
 ### Close comments on the whole blog
-Under <span class="sidebar-path">Settings → Store Settings</span>, category **Storefront UI**, turn off `BLOG_COMMENTS_ENABLED` (on to start with). Readers no longer see comments or can write one, and **Blog Comments** leaves the sidebar. Comments are not erased and come back if you turn it on again. They cannot be closed per post.
+Under <span class="sidebar-path">Settings → Store Settings</span>, subject **Blog**, turn off `BLOG_COMMENTS_ENABLED` (on to start with). Readers no longer see comments or can write one, and **Blog Comments** leaves the sidebar. Comments are not erased and come back if you turn it on again. They cannot be closed per post.
 
 ## Things to know
 

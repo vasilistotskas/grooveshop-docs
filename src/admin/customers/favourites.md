@@ -7,7 +7,7 @@ description: Which products your customers have saved as favourites, what notifi
 
 Your customers tap the heart on a product to keep it in their favourites. Here you see all those favourites: which customer, which product, when. It helps you see which products draw the most interest.
 
-<span class="sidebar-path">Customers → Favourites</span>
+<span class="sidebar-path">Rarely used or off → Favourites</span>
 
 ## What you see
 
@@ -25,7 +25,7 @@ Only customers with an account have favourites. A visitor who taps the heart is 
 
 ### See how many people want a product
 
-1. Open <span class="sidebar-path">Customers → Favourites</span>.
+1. Open <span class="sidebar-path">Rarely used or off → Favourites</span>.
 2. Type the product's name or code in the search box.
 
 The number of rows is the number of customers who have it in their favourites.

@@ -7,7 +7,7 @@ description: Internal tags for grouping products - creating, assigning, merging 
 
 Tags are short markers you put on products for your own use, e.g. "New season" or "To recheck". Customers do not see them. Blog posts have their own tags; see [Categories, authors & tags](/admin/content/blog/categories-authors-tags).
 
-<span class="sidebar-path">Catalog → Tags</span>
+<span class="sidebar-path">Rarely used or off → Tags</span>
 
 ## What you see
 

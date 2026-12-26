@@ -9,7 +9,7 @@ The pages of your store (the home page, the Product page, the pages that list pr
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
-<span class="sidebar-path">Content → Edit storefront</span> · <span class="sidebar-path">Content → Page builder</span>
+<span class="sidebar-path">Content → Edit storefront</span> · <span class="sidebar-path">Rarely used or off → Page builder</span>
 
 ## Editing
 
@@ -739,7 +739,7 @@ The menus themselves are edited in the editor, under **Header, on every page** a
 
 ## What the lists show
 
-**Content → Page builder** has three lists. They are for looking only: nothing is changed from them.
+**Rarely used or off → Page builder** has three lists. They are for looking only: nothing is changed from them.
 
 | List | What it shows |
 |---|---|
@@ -754,7 +754,7 @@ A scheduled publish is checked when you schedule it and again at its time. It fa
 - the store's contact address and its owner get an email naming the pages and what was wrong (switchable on the [Emails](/admin/settings/emails) page, like the other alerts);
 - the store dashboard shows a warning to the Owner and the Administrator until one of them has seen it.
 
-To take the warning away, open **Content → Page builder → Scheduled publishes**, tick the failed one and run **Acknowledge the failure**. Then fix the page and publish again.
+To take the warning away, open **Rarely used or off → Page builder → Scheduled publishes**, tick the failed one and run **Acknowledge the failure**. Then fix the page and publish again.
 
 ## Good to know
 

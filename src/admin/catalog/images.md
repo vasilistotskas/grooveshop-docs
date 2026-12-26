@@ -7,7 +7,7 @@ description: All product and category images in one list - order, main image, a 
 
 Here you see every product and category image together. You use it mainly to change the order of a product's photos and to write a description for each image.
 
-<span class="sidebar-path">Catalog → Images → Product Images</span> and <span class="sidebar-path">Catalog → Images → Category Images</span>
+<span class="sidebar-path">Rarely used or off → Images → Product Images</span> and <span class="sidebar-path">Rarely used or off → Images → Category Images</span>
 
 ## What you see
 
@@ -18,7 +18,7 @@ Here you see every product and category image together. You use it mainly to cha
 ## Tasks
 
 ### Change the order of a product's photos
-1. Open <span class="sidebar-path">Catalog → Images → Product Images</span>.
+1. Open <span class="sidebar-path">Rarely used or off → Images → Product Images</span>.
 2. In the **Product** filter pick the product and apply.
 3. Drag the rows into the order you want, then click **Save** at the bottom of the list. Until you save, the new order is not kept.
 
@@ -31,13 +31,13 @@ Open the photo, tick **Is Main** and save. The product's previous main photo los
 You can do this from the product itself or from the photo's own page.
 
 **From the product:**
-1. Open the product and go to the **Product Images** tab.
+1. Open the product and scroll down to **Product Images**, below the description.
 2. Pick the language tab at the top of the page (for example Greek, then English).
-3. In the row of each photo, fill in **Alt Text**, e.g. "Black USB-C cable, 2 metres".
+3. Under each photo, fill in **Alt Text**, e.g. "Black USB-C cable, 2 metres".
 4. Save, then repeat for each language you sell in.
 
 **From the photo's page:**
-1. Open <span class="sidebar-path">Catalog → Images → Product Images</span> and open the photo.
+1. Open <span class="sidebar-path">Rarely used or off → Images → Product Images</span> and open the photo.
 2. In the **Content** section, fill in **Alt Text** in every language tab.
 3. Save.
 
@@ -47,7 +47,7 @@ Category images have an **Alt Text** per language, in the same section. On a cat
 
 ## Things to know
 
-- **Uploading**: new photos are easier to upload from the **Product Images** tab inside the product itself. The order cannot be changed there; that is what this list is for.
+- **Uploading**: new photos are easier to upload inside the product itself, under **Product Images**. The order cannot be changed there; that is what this list is for.
 - **Files**: the usual image formats and SVG are accepted, up to 2.5 MB each.
 - **One Is Main per product**: a product has at most one main photo. It is also the thumbnail in the product list.
 - **Category images**: the store shows only each category's active **Main Image**. See [Categories](/admin/catalog/categories).

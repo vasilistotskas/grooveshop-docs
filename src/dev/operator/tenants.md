@@ -374,17 +374,14 @@ Three mechanisms combine (`src/tenant/admin/tenant.py`):
    later is read-only to merchants until someone decides it is theirs to
    change. A denylist would silently expose it.
 
-The allowlist covers branding, theme, the socials, contact and from
-address, `default_locale`, the pixel ids, `totp_issuer`, and **all of the
-merchant's own payment and carrier credentials** — those are that
-merchant's accounts, and per-tenant credentials exist precisely so a store
-can be onboarded without an operator handling somebody else's secrets.
-
-Two of those groups are narrower than the group name suggests, and the
-file is the authority rather than the shape of the field names:
-`socials_linkedin` is the one social field **not** in the allowlist, and
-of the four pixel ids only `meta_pixel_id`, `tiktok_pixel_id` and
-`ga_tracking_id` are there — `openai_pixel_id` is platform-only.
+The allowlist covers the store's name, description, logos and favicon, the
+socials, the contact and sender addresses, `default_locale`, the analytics and
+ad ids, `totp_issuer`, the AI profile, and **all of the merchant's own payment,
+carrier and myDATA credentials**: those are that merchant's accounts, and
+per-tenant credentials exist precisely so a store can be onboarded without an
+operator handling somebody else's secrets. The file is the authority rather
+than the shape of the field names: `openai_pixel_id`, the Google Ads customer
+and conversion ids and the search-engine verification codes are the platform's.
 
 Deliberately withheld from merchants (the file names them): `schema_name`,
 `slug`, `plan`, `paid_until`, `is_active`, `suspended_at`, `owner_email`,
@@ -412,7 +409,7 @@ a common bug:
 
 | Shape | Audience | Notes |
 |---|---|---|
-| `TenantAdmin.fieldsets` | The admin form | Grouped as identity, Plan & Billing, Branding, Theme, Features, Analytics, Social Links, Email, Authentication, Agentic Commerce, Security, Viva, ACS, BoxNow, Stripe, Timestamps. **`available_locales` and `openai_pixel_id` are in no fieldset**, so they cannot be set from the admin form at all — use the platform API or a shell |
+| `TenantAdmin.fieldsets` | The admin form | Tabs: Store, Plan & Billing, Identity and contact, Features, Marketing, Email & Security, Payments, Shipping, Invoicing & myDATA, AI. The platform sees all of them. A store's own team sees only the fields of `TENANT_SELF_EDITABLE_FIELDS` and the computed `display_*` rows (`get_fieldsets`), and a tab left with none is dropped: whether its sender address is in use and whether the platform linked its Google Ads stand in for `from_email_verified` and the Google Ads ids. The search-engine verification codes are not in the allowlist, so only the platform sets them |
 | `TenantConfigSerializer` | Anonymous `GET /api/v1/tenant/resolve` | Public-safe only: branding, locales, currency, domains, plan flags, pixel ids, CSP sources. Cached for an hour under a key that fingerprints the serializer's field names, so a release that adds a field never serves the old shape |
 | `TenantAdminSerializer` | `api/v1/tenant/admin/…` on the platform host | Everything including secrets. `is_active`, `suspended_at` and `suspended_reason` are read-only here: writing them through the serializer bypassed every gate `src/tenant/lifecycle.py` enforces, leaving `suspended_at` null so the store could never be destroyed through the gated path. `b2b_enabled`, `is_demo`, `is_protected` and `from_email_verified` are not in this serializer, so a store's sender domain can only be certified on the admin form |
 

@@ -5,7 +5,7 @@ description: Where your customers came from before they ordered or started a car
 
 # Order source
 
-<span class="sidebar-path">Sales → Orders</span> · <span class="sidebar-path">Sales → Carts</span>
+<span class="sidebar-path">Orders</span> · <span class="sidebar-path">Sales → Carts</span>
 
 Every new order records where the customer came from: an ad, a post, a search result or another website. Use it to see which channels bring you sales.
 
@@ -41,7 +41,7 @@ The cart list shows the cart's source in its own column, headed **Cart source**.
 3. For a paid ad, set `utm_medium` to `cpc` or `paid_social`, so its orders read as **Paid**. Google and Microsoft ads are recognised as paid without it.
 
 ### See the orders from one channel
-1. Open <span class="sidebar-path">Sales → Orders</span>.
+1. Open <span class="sidebar-path">Orders</span>.
 2. In the filters, pick the channel in **Order source**, or a whole kind in **Source type** (for example every **Social** order).
 3. Direct orders have no channel name, so find them with **Source type → Direct**.
 4. For the orders of one newsletter you sent from the admin, pick it in the **Newsletter campaign** filter, or press **Show the orders** on the [campaign's page](/admin/customers/campaigns#what-it-brought). Its links are tagged by themselves.

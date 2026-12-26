@@ -73,7 +73,7 @@ The buttons:
 2. Select every row and run **Print labels for selected shipments**.
 3. Print the PDF on the thermal printer and stick each label on its parcel.
 
-For a single parcel, click **Download shipping voucher (PDF)** on the order, in <span class="sidebar-path">Sales → Orders</span>. If a label cannot be downloaded, the screen names its order, and the others print as normal.
+For a single parcel, click **Download shipping voucher (PDF)** on the order, in <span class="sidebar-path">Orders</span>. If a label cannot be downloaded, the screen names its order, and the others print as normal.
 
 In <span class="sidebar-path">Settings → Store Settings</span>, `ACS_SINGLE_DOWNLOAD_MARKS_PRINTED` decides what downloading one voucher records. It is on by default.
 
@@ -148,7 +148,7 @@ The three actions work only on a shipment that is waiting for this check; on any
 
 **When Adopt accepts the number by itself.** Only when ACS reports a recipient that matches the name the lost request sent (accents, capitals and extra spaces are ignored), and no other order that is still waiting was sent to the same recipient. In every other case Adopt refuses and tells you why: ACS names a different or masked recipient, gives no recipient, knows the voucher only from a refused pickup list, or another waiting order has the same recipient so the name cannot tell them apart. Then check in ACS's portal that the voucher is really this order's parcel, click **Adopt ACS voucher** again, and write in **Confirmed by hand** how you confirmed it. That text is kept on the order.
 
-**Delete a voucher only after the check is closed.** A voucher found for an order that still needs one is adopted, never deleted and never answered with a new request. A voucher found for an order that needs none is deleted after you close the check here, in the portal or with **Delete at ACS** in <span class="sidebar-path">Shipping → ACS vouchers matching no order</span>. Do not delete it in the portal while the order is still waiting for the check: the slow answer to the lost request can still arrive and the shipment would save a voucher number that no longer exists.
+**Delete a voucher only after the check is closed.** A voucher found for an order that still needs one is adopted, never deleted and never answered with a new request. A voucher found for an order that needs none is deleted after you close the check here, in the portal or with **Delete at ACS** in <span class="sidebar-path">Rarely used or off → ACS vouchers matching no order</span>. Do not delete it in the portal while the order is still waiting for the check: the slow answer to the lost request can still arrive and the shipment would save a voucher number that no longer exists.
 
 What the shop does today with that slow answer once you have resolved the check: it does not save it. It deletes the voucher at ACS itself. If ACS refuses to delete it, the voucher appears at once in the list above (**Found by**: **Our own unused voucher that ACS would not delete**), and you delete it from there; a voucher you had only marked as checked is reopened then. The same holds if you requested again and that new request is also lost: the check stays open for the new request, and an answer to the earlier request that arrives then is not saved either. It is deleted at ACS, or shown in the list as our own unused voucher if ACS refuses. The shop does not offer that earlier voucher for adoption; the voucher to look for is the new request's. If you find the earlier voucher at ACS and adopt it anyway, and it is on the list as our own unused voucher for this shipment, adopting it works with **Confirmed by hand** filled in, even when ACS reports nothing for it. Do not delete a voucher at ACS to make room for a new request.
 
@@ -160,7 +160,7 @@ When ACS stops answering, the first voucher request that loses its answer is han
 
 How you see it:
 
-- On the [Dashboard](/admin/getting-started/dashboard), in **Needs attention**, the row **ACS voucher requests are held**: "Since (time), because ACS is failing. They are sent when it answers again". It opens the list <span class="sidebar-path">Shipping → ACS voucher holds</span>, filtered to the hold that is in force.
+- On the [Dashboard](/admin/getting-started/dashboard), in **Needs attention**, the row **ACS voucher requests are held**: "Since (time), because ACS is failing. They are sent when it answers again". It opens the list <span class="sidebar-path">Rarely used or off → ACS voucher holds</span>, filtered to the hold that is in force.
 - In that list, one row for each time requests waited, with **Held since**, **Ended at**, **State**, **Failed first requests**, **Last lost answer at** and **ACS failure** (the last failure as ACS or the network reported it). The filter **In force** (**In force** / **Ended**) separates the current one from past ones. These rows are only a record: you cannot add or delete them.
 - On each waiting order's shipment, which stays **Pending creation**, the field **Voucher request held since**. The filter **Needs attention: Voucher request held while ACS is failing** in <span class="sidebar-path">Shipping → ACS Shipments</span> lists them. No email is sent and no note is written on the order.
 
@@ -182,7 +182,7 @@ The **State** of a hold says where it is:
 
 #### The one action: ACS answers again
 
-If you know ACS is working again and do not want to wait, open the current hold in <span class="sidebar-path">Shipping → ACS voucher holds</span> and click **ACS answers again: send one request**. The dialog **Send one voucher request to ACS now** asks you to confirm. It skips the wait and the question to ACS, not the rule that only one request goes first. You see it only if you may edit; a press that changes something is written in the admin's history. A repeat press changes nothing and writes nothing.
+If you know ACS is working again and do not want to wait, open the current hold in <span class="sidebar-path">Rarely used or off → ACS voucher holds</span> and click **ACS answers again: send one request**. The dialog **Send one voucher request to ACS now** asks you to confirm. It skips the wait and the question to ACS, not the rule that only one request goes first. You see it only if you may edit; a press that changes something is written in the admin's history. A repeat press changes nothing and writes nothing.
 
 - The message **One held voucher request is being sent to ACS. The others follow once ACS answers it.** means one request is now allowed to go first and the check that sends it was started. It does not prove the request was sent: the check sends nothing for a store whose ACS login details are missing from the [Store profile](/admin/settings/store-profile). Watch the **State** of the hold and the shipment's **Voucher request held since** field.
 - A second press while that request is already allowed says **One voucher request was already allowed to go first. Nothing more was sent.** and changes nothing.
@@ -219,7 +219,7 @@ Do not use **Adopt ACS voucher**, **No voucher at ACS: request again** or **No v
 
 ### Vouchers that match no order
 
-<span class="sidebar-path">Shipping → ACS vouchers matching no order</span>
+<span class="sidebar-path">Rarely used or off → ACS vouchers matching no order</span>
 
 When ACS refuses a pickup list, it names the unprinted vouchers it holds for your account. Any that belong to none of your shipments are no longer ignored: each is kept here, and you get one email, **ACS vouchers matching no order**, the first time ACS names it. The row **ACS vouchers matching no order** on the [Dashboard](/admin/getting-started/dashboard) counts those you have not dealt with. The list has the filters **Resolution** (**Not resolved** / **Resolved**) and **Found by**: a voucher is either named by ACS on a refused pickup list, or is our own unused voucher that ACS would not delete.
 
@@ -252,8 +252,8 @@ Use this when you made a voucher by hand in ACS's portal and gave the parcel tha
 
 What happens:
 
-- The shipment switches to the portal voucher (with state **New**), updates the order's tracking number and writes a note in the order's history naming both numbers, so tracking, delivery and cash-on-delivery payout matching follow the parcel. If the portal voucher was listed in <span class="sidebar-path">Shipping → ACS vouchers matching no order</span>, it is marked **Adopted by a shipment**.
-- The store's unused voucher is deleted at ACS. If ACS does not delete it, the replacement still stands, and the old voucher appears in <span class="sidebar-path">Shipping → ACS vouchers matching no order</span> (**Found by**: **Our own unused voucher that ACS would not delete**) for you to delete at ACS.
+- The shipment switches to the portal voucher (with state **New**), updates the order's tracking number and writes a note in the order's history naming both numbers, so tracking, delivery and cash-on-delivery payout matching follow the parcel. If the portal voucher was listed in <span class="sidebar-path">Rarely used or off → ACS vouchers matching no order</span>, it is marked **Adopted by a shipment**.
+- The store's unused voucher is deleted at ACS. If ACS does not delete it, the replacement still stands, and the old voucher appears in <span class="sidebar-path">Rarely used or off → ACS vouchers matching no order</span> (**Found by**: **Our own unused voucher that ACS would not delete**) for you to delete at ACS.
 
 Steps:
 
@@ -305,7 +305,7 @@ If you receive an email that ACS paid money matching none of your parcels (usual
 
 ### Smartpoint lockers
 
-<span class="sidebar-path">Shipping → Pickup Points → ACS Stations</span>
+<span class="sidebar-path">Rarely used or off → Pickup Points → ACS Stations</span>
 
 The list of ACS shops and Smartpoints refreshes by itself every night at 03:00, for the countries that have an active ACS rate. There is no button to refresh it now. Customers are offered only **Smartpoint (no locker)** and **Smartpoint locker**, never plain shops. A point that ACS removes becomes inactive; it is not deleted. How to open Smartpoints at checkout is in [Shipping providers](/admin/settings/shipping-providers).
 

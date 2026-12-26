@@ -12,13 +12,13 @@ Your store's texts (product names and descriptions, categories, blog posts, page
 ## What you see
 
 - **Language tabs on the forms.** At the top of every form with translatable texts there are two tabs: **Greek** and **English**. Each tab holds that language's texts, usually name, description and SEO texts. The other fields, such as the slug (the last part of the page's address), price and stock, are shared by all languages.
-- **Default Locale**, on the **Branding** tab of the Store Profile. It can be **Greek** or **English**. Owners and Admins can change it.
+- **Default Locale**, on the **Identity and contact** tab of the Store Profile. It can be **Greek** or **English**. Owners and Admins can change it.
 
 ## Tasks
 
 ### Translate a product
 
-1. Open the product from <span class="sidebar-path">Catalog → Products</span>.
+1. Open the product from <span class="sidebar-path">Products</span>.
 2. Click the **English** tab.
 3. Fill in the name, description and the other texts.
 4. Click **Save**.

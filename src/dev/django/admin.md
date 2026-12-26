@@ -375,9 +375,17 @@ every store-admin page. Every entry is decided there:
   drops and the ⌘K palette also reads); a carrier's pages follow its
   active `ShippingProvider`;
 - a sub-menu (`_menu`) left with one child is replaced by that child;
+- the first group has no title and holds the pages of every day (dashboard,
+  orders, products, reviews, customers);
+- an entry that is off, or declared `rare=True` (a carrier's page through
+  `AdminPage.rare` in `src/shipping/interfaces.py`), is moved by `_fold_away`
+  into the last group of the store's own pages, **Rarely used or off**. In the
+  source it stays under its own group, so `check:claims` still accepts
+  `Catalog → Tags` and does not judge `Rarely used or off → Tags`: keep that
+  group's paths right by hand;
 - badges count waiting work only, from `queries.attention_counts`.
 
-The titles there are what the admin guide names as `Sales → Orders`; the
+The titles there are what the admin guide names as `Sales → Receipts`; the
 Greek guide uses their `src/locale/el` translations.
 `tests/integration/admin/test_store_navigation.py` covers the plan and
 setting states, the roles, the badges, and that every registered store
@@ -420,7 +428,8 @@ In order:
    name only.
 3. **Records**, for terms of at least `MIN_RECORD_TERM` characters: up to
    `RECORDS_PER_MODEL` per model through that model's own admin
-   `get_search_results` and ordering, the sidebar's models first, plus a
+   `get_search_results` and ordering (the store settings' search is by
+   meaning, see below), the sidebar's models first, plus a
    "View all" result linking the changelist with `?q=` when there are more.
 
 `sidebar_icons(sidebar)` maps every page the sidebar lists (its address
@@ -440,6 +449,20 @@ the sidebar and the palette cannot disagree. `UNFOLD["COMMAND"]` and
 accent folding, section and sub-menu matches, the hidden apps and
 switched-off pages, what the sidebar lists staying searchable, the record
 cap and order, and the two-character minimum.
+
+## Store settings page
+
+`src/admin/store_settings.py: SettingAdmin` replaces the settings package's own
+admin (`register_setting_admin`, called from `src/admin/system.py`). What a
+shop owner reads is declared beside each setting in
+`src/settings/store_settings.py` (`subject`, `label`, `help`, `unit`, `none`,
+`choices`, `example`) and read by `src/admin/setting_texts.py`; it never
+reaches a store's row, so a text changes with the release. The list groups the
+settings by `SUBJECTS` and writes each value in words
+(`SettingText.in_words`). `matching_names` answers both the page's search and
+the ⌘K palette: names, texts, subjects and code names, in every admin
+language. Nobody adds or deletes a setting there, and the settings of the
+`platform` subject are listed for platform superusers only (`names_for`).
 
 ## Header and footer
 
@@ -581,6 +604,7 @@ holds lazy strings evaluated after the request has reset the language.
 | `grooveshop-django-api/src/admin/features.py` | `StoreFeatures`, `Availability`: plan flag and store setting per optional feature; `absent_apps`, `absent_models` |
 | `grooveshop-django-api/src/admin/search.py` | `CommandSearchMixin`: the ⌘K palette on both sites |
 | `grooveshop-django-api/tests/integration/admin/test_command_search.py` | The palette's ordering, folding, hidden screens and record cap |
+| `grooveshop-django-api/src/admin/store_settings.py`, `grooveshop-django-api/src/admin/setting_texts.py` | The store settings page, and what each setting is called and says |
 | `grooveshop-django-api/src/admin/environment.py` | Environment label and tab-title prefix |
 | `grooveshop-django-api/src/core/templates/admin/base_site.html`, `src/core/templates/admin/footer.html` | Header link, footer |
 | `grooveshop-django-api/src/admin/branding.py` | Logo, icon and favicons per store |

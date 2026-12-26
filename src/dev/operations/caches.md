@@ -162,7 +162,7 @@ Every other surface's purge leaves the tenant config and the epoch alone.
 
 ### Ways to invoke it
 
-- **Admin**: the store sidebar's **Settings → Cache** entry
+- **Admin**: the store sidebar's **Rarely used or off → Cache** entry
   (`src/admin/navigation.py: store_sidebar`, listed for `core.purge_cache`
   holders; `admin:clear-cache`,
   `src/admin/admin.py: MyAdminSite.clear_cache_view`) lists every surface

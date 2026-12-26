@@ -31,7 +31,7 @@ The movement history of all customers, read-only.
 | **Reference Order** | The order that caused it. |
 | **Created At** | Date and time. |
 
-On the customer's page (<span class="sidebar-path">Customers → Customers</span>) the **Loyalty & Engagement** section shows **Points Balance**, **Total XP**, **Level** and **Tier**.
+On the customer's page (<span class="sidebar-path">Customers</span>) the **Loyalty & Engagement** section shows **Points Balance**, **Total XP**, **Level** and **Tier**.
 
 ## Tasks
 
@@ -163,7 +163,7 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 
-`LOYALTY_XP_PER_LEVEL` and the redemption rates (`LOYALTY_REDEMPTION_RATIO_EUR`, `LOYALTY_REDEMPTION_RATIO_USD`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved.
+`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved.
 
 On each product's page, the **Points Coefficient** multiplies its points (0 = no points) and **Bonus Points** adds a fixed number. See [Products](/admin/catalog/products).
 
@@ -171,7 +171,7 @@ On each product's page, the **Points Coefficient** multiplies its points (0 = no
 
 - **Customers with an account only.** Guest orders earn no points.
 - **Points arrive at Completed**, not at payment. For cash on delivery that happens when the courier pays the money over, a few days after delivery.
-- **While the programme is off**, customers cannot earn, spend or see their balance, but balances stay. That time does not count towards points expiry. The menu shows an **Off** badge, so you can prepare the tiers.
+- **While the programme is off**, customers cannot earn, spend or see their balance, but balances stay. That time does not count towards points expiry. **Loyalty** is then in the last group of the menu, **Rarely used or off**, marked **Off**, so you can prepare the tiers.
 - **Expiry.** Every night, points older than `LOYALTY_POINTS_EXPIRATION_DAYS` expire, never more than the customer holds.
 - **Deleting a tier** moves its customers at once to the highest remaining tier their level allows, but until their XP changes they earn no tier multiplier. Better to raise its **Required Level** very high.
 

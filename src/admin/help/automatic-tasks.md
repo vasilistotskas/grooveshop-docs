@@ -23,7 +23,7 @@ Automatic tasks have no screen of their own. You see their result on orders, on 
 | Shoppers who left checkout without ordering get the [cart reminder](/admin/sales/carts#cart-reminders) emails due. A guest is first sent the [email about their consent](/admin/sales/carts#guests-are-told-of-their-consent-first), unless their address already confirmed one of your newsletters. | every hour | `CHECKOUT_ABANDONMENT_REMINDER_HOURS` (`[]`, off) |
 | An order that was delivered and is paid moves to "Completed". The customer gets no email. | every hour | — |
 | You get one email, at the **Contact Email**, about active products that are low or out of stock. Each product is listed once, until its stock rises above the threshold again. | every hour | the **Low Stock Threshold** field of each product (10; 0 stops it) |
-| Empty guest carts are deleted. | every day 04:00 | `ABANDONED_CART_CLEANUP_DAYS` (7 days) |
+| Empty guest carts are deleted. | every day 04:00, 7 days after the last change | — |
 | Guest carts not opened for a long time are deleted. Registered customers' carts stay. | every day 06:00 | `OLD_GUEST_CART_CLEANUP_DAYS` (30 days) |
 
 Cash on delivery and other offline payments are never cancelled automatically. No unpaid order gets a reminder email.
@@ -137,7 +137,7 @@ ACS emails are only sent while ACS is an active shipping method of your store.
 | The ACS pickup list before 16:30 | <span class="sidebar-path">Shipping → ACS Shipments</span> | **Issue ACS pickup list now** |
 | The progress of one ACS parcel | on the shipment's page | **Re-poll ACS tracking** |
 | The progress of several ACS parcels | select them in the list | **Re-poll tracking for selected shipments** |
-| The list of BoxNow lockers | <span class="sidebar-path">Shipping → Pickup Points → BoxNow Lockers</span> | **Sync lockers from BoxNow API** |
+| The list of BoxNow lockers | <span class="sidebar-path">Rarely used or off → Pickup Points → BoxNow Lockers</span> | **Sync lockers from BoxNow API** |
 
 If you need ACS's cash-on-delivery payouts recorded sooner, ask [support](/admin/help/contact-support).
 
