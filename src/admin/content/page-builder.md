@@ -795,6 +795,7 @@ Press the **+** beside **Footer, on every page** and choose **Free section**. It
 
 - A section that shows something from your store, such as the newest posts, makes every page of the store be built again each time that changes, for example when you save a post. Pages open a little slower right after. In a footer, prefer things that rarely change.
 - Your added sections do not show on pages opened from a link in an email or after a payment, such as unsubscribing or the thank-you page after an order, nor on error pages other than "page not found". The footer itself stays.
+- The editor's assistant and [your AI app](/admin/getting-started/ai-apps) can add such a section too, around the footer or the header. For the AI app, save the footer or the header once in the editor first.
 
 ## Your store's header
 
