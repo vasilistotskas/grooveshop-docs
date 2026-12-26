@@ -30,7 +30,7 @@ The sidebar shows only what concerns you and your store. The sections, in order:
 - **At the top, without a heading**, the pages of every day: **Dashboard** (the period's figures and what is waiting, see [Dashboard](/admin/getting-started/dashboard)), **Orders**, **Products**, **Reviews** and **Customers**. See [Orders](/admin/sales/orders) and [Products](/admin/catalog/products).
 - **Sales**: Withdrawals, Receipts, Credit Documents, Return Receipts, Carts, Turnover, Profit, Expenses. See [Receipts and credit documents](/admin/sales/receipts).
 - **Catalog**: Categories, Brands, Catalogue files. See [Categories](/admin/catalog/categories).
-- **Customers**: Messages, Feedback, Wholesale, Loyalty, Newsletter. See [Messages & feedback](/admin/customers/messages-and-feedback).
+- **Customers**: Messages, Form answers, Feedback, Wholesale, Loyalty, Newsletter. See [Messages & feedback](/admin/customers/messages-and-feedback) and [Form answers](/admin/customers/form-answers).
 - **Marketing**: Promotions, Gift Cards, Recommendations. See [Promotions](/admin/marketing/promotions).
 - **Content**: Pages, Storefront Texts, Edit storefront, Page builder, Blog. See [Pages](/admin/content/pages).
 - **Shipping**: ACS Shipments, ACS vouchers matching no order, ACS voucher holds, BoxNow Shipments. See [The daily routine](/admin/shipping/daily-routine).
@@ -60,7 +60,7 @@ Every switch is on [Store settings](/admin/settings/store-settings).
 
 ### Numbers next to the sidebar
 
-Six entries show a number. It counts work that is waiting and hides when it is zero.
+Seven entries show a number. It counts work that is waiting and hides when it is zero.
 
 | Entry | What it counts |
 |---|---|
@@ -68,6 +68,7 @@ Six entries show a number. It counts work that is waiting and hides when it is z
 | **Products** | Active products at or below their own **Low Stock Threshold**, with at least 1 in stock. |
 | **Reviews** | Reviews **Waiting for approval**. |
 | **Messages** | Contact-form messages from the last 7 days. |
+| **Form answers** | Answers to your forms **To look at**, not counting suspected spam. |
 | **Wholesale** | Business-customer applications waiting for review. |
 | **Blog** | Blog comments waiting for approval. |
 

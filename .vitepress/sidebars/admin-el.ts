@@ -52,6 +52,7 @@ export const adminSidebarEl: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Πελάτες & διευθύνσεις', link: '/el/admin/customers/users-and-addresses' },
       { text: 'Μηνύματα & Feedback', link: '/el/admin/customers/messages-and-feedback' },
+      { text: 'Απαντήσεις φορμών', link: '/el/admin/customers/form-answers' },
       { text: 'Αγαπημένα', link: '/el/admin/customers/favourites' },
       { text: 'Ειδοποιήσεις προϊόντων', link: '/el/admin/customers/product-alerts' },
       { text: 'Ειδοποιήσεις', link: '/el/admin/customers/notifications' },

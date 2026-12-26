@@ -83,6 +83,8 @@ Work that is waiting. Each row opens its list already filtered to those records.
 | **Reviews to approve** | Reviews customers cannot see yet. |
 | **Blog comments to approve** | Comments readers cannot see yet. |
 | **New messages** | Contact-form messages from the last 7 days. |
+| **Form answers to look at** | Answers sent through the forms of your pages that nobody has marked as handled. |
+| **Form answers held as spam** | Suspected spam that nobody has looked at. It is not emailed, and is deleted after 30 days. |
 | **Business accounts to verify** | Business-customer applications waiting for review. |
 
 A row appears only when it has something to count and you can open its list.

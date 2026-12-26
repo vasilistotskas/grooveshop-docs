@@ -56,6 +56,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Customers & addresses', link: '/admin/customers/users-and-addresses' },
       { text: 'Messages & Feedback', link: '/admin/customers/messages-and-feedback' },
+      { text: 'Form answers', link: '/admin/customers/form-answers' },
       { text: 'Favourites', link: '/admin/customers/favourites' },
       { text: 'Product alerts', link: '/admin/customers/product-alerts' },
       { text: 'Notifications', link: '/admin/customers/notifications' },
