@@ -142,9 +142,13 @@ It reads the host with `getRequestHost(event, { xForwardedHost: false })`,
 so a forwarded header can never switch tenants, skips a fixed bypass list,
 and calls `getTenantConfig(host)` (`server/utils/tenant.ts`), which strips
 the port, checks a **five-minute in-memory cache**, proxies to the resolve
-endpoint and validates the answer with the generated `zTenantConfig`. A
-Django 5xx becomes a 503 that is not cached; a 404 or a schema failure
-becomes "Store not found".
+endpoint and validates the answer with the generated `zTenantConfig`. When
+the lookup fails (a Django 5xx, no answer, or an answer that fails the
+schema) the last copy the pod had stands in; with none, the answer is a 503
+that is not cached. Only a 404 becomes "Store not found". `/robots.txt`, which
+looks the store up in `server/plugins/tenant-robots.ts`, answers 503 with a
+`Retry-After` when the lookup fails, and `Disallow: /` only for an alias or an
+unknown host.
 
 ### Gateway and media stream
 
@@ -437,7 +441,8 @@ brand domain, or the white-label asset hosts):
 | Storefront healthy, WebSocket closes 4004, social login 404s at the form POST | The `api.<primary>` `TenantDomain` row is missing. Django derives the value but refuses to serve the host |
 | Store is reachable but shows another store's logo in feeds or emails | The store has no `assets*` row and is on the shared platform origin — correct — **or** a tenant hostname has leaked into a platform default, which is a bug |
 | "Store not found" on every route | Resolve returned 404: no row for that host, or the tenant is `is_active=False`. On staging, the refresh script rewrites production's rows to their staging twins before staging gets the database, and stops on a host without one ([Staging](/operations/staging#hostnames)); for an active tenant, a 404 after a refresh means the route in `overlays/staging/tenants/` and `REWRITES` name different hosts |
-| Every request answers 503 | `SuspendedTenantMiddleware` — the store is suspended. See [Suspend, export & destroy](/operator/lifecycle) |
+| Every request to the API or the store admin answers 503 | `SuspendedTenantMiddleware` — the store is suspended. See [Suspend, export & destroy](/operator/lifecycle) |
+| The storefront answers 503, `robots.txt` included | The store's lookup fails and the pod has no copy of its config: Django does not answer, or answers what this storefront build cannot read (`getTenantConfig: response failed Zod validation` in the logs). See [Nuxt](#nuxt) |
 | Admin login POSTs 403 on a new host | Cookie `Domain` scope. `TenantCookieDomainMiddleware` derives it from the host; a host shape it cannot reduce (no dot) keeps the configured default |
 | Old images or links persist after a domain change | The resolve cache was purged, but Nuxt holds the config for five minutes and rendered pages sit in the SWR cache — see [Caches & purging](/operations/caches) |
 | A tenant's Ingress keeps reverting | The directory is registered in the parent overlay as well as the ApplicationSet, and two Applications are self-healing against each other |

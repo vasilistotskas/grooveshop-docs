@@ -104,7 +104,7 @@ To review, approve or decline proposed changes, open <span class="sidebar-path">
 
 ## Turn it on for your store
 
-An Owner or Admin opens <span class="sidebar-path">Settings → Store Settings</span>, finds `STAFF_AI_ACCESS_ENABLED` (under **Agent Commerce**), ticks it and saves. It can take up to five minutes before the first app can connect.
+An Owner or Admin opens <span class="sidebar-path">Settings → Store Settings</span>, finds `STAFF_AI_ACCESS_ENABLED` (subject **AI assistants**), turns **Value** on and saves. It can take up to five minutes before the first app can connect.
 
 Turning it off again blocks every app from its next question. It pauses the connections rather than ending them: if you turn it back on, apps that were connected before can read again.
 

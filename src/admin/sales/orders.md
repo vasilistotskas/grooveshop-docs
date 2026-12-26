@@ -87,7 +87,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 
 **When there is no step button**, either no step is left (**Completed**, **Canceled**, **Returned** or **Refunded**), or the order is not to be sent. The page then says why: its online payment went back to the customer in full, or it was canceled and nothing was collected. Do not prepare such an order; [cancel it](#cancel-an-order), so that its stock goes back.
 
-**"Nothing was changed"** means the order moved while you had the window open: a colleague pressed first, the courier reported something, or the payment changed. The message says what the order's status and payment are now. Look at the order again and decide. In the same way, a button on a page you left open for long can answer "This does not fit the order as it is now", with only a **Close** button.
+**"Nothing was changed"** means the order moved while you had the window open: a colleague pressed first, the courier reported something, a voucher was issued or canceled, the payment changed or a dispute was opened. The message says what the order's status and payment are now. Look at the order again and decide. In the same way, a button on a page you left open for long can answer "This does not fit the order as it is now", with only a **Close** button.
 
 **Status** cannot be typed on the order page. Only these steps and the list's actions change it, because they check that the move is allowed.
 
@@ -95,14 +95,14 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 1. Open the order and press **Ship**.
 2. In **Courier** choose who takes the parcel. If they are not in the list, choose **Another courier** and write **The courier's name**: the customer then sees the name and the number, without a link to the parcel's page.
 3. Write the **Tracking Number**.
-4. Press **Ship**. The order becomes **Shipped**, and the customer is emailed the number, unless you have turned that email off.
+4. Press **Ship**. The order becomes **Shipped**, and the customer is emailed the courier and the number, unless you have turned that email off.
 
 - **You deliver it yourself.** Leave **Courier** and **Tracking Number** empty and press **Ship**. No shipping email goes out; a customer with an account gets a message there.
 - **One without the other is refused.** A number needs its courier, and a courier needs its number.
 - **The courier has already issued a voucher** (ACS or BoxNow). The window shows its number and asks for nothing: just press **Ship**.
 - **The courier was asked for a voucher and has not answered yet.** There is nothing to fill in either. The number is added to the order when it comes, and the email waits for it.
 - **It is not known whether the courier issued a voucher.** Do not ship yet: press **Open the shipment** and settle it there first. See [ACS Courier](/admin/shipping/acs#a-voucher-request-that-got-no-answer).
-- **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it, and is never emailed to the customer. Write the number of the parcel you are sending now.
+- **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it again for the same courier, and is never emailed to the customer. Write the number of the parcel you are sending now. If a new voucher was asked for in the meantime, there is nothing to write: its number comes by itself.
 - **Receipts issued by the platform.** The window also reminds you that the order's receipt can be issued and sent to myDATA when it ships.
 
 ### Move many orders at once
@@ -242,7 +242,7 @@ The flag disappears by itself once the order is delivered, completed, returned, 
 ### Change the follow-up period
 1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `ORDER_FOLLOW_UP_DAYS`.
 2. Enter the number of days and save. The list, the filter and the dashboard follow at once.
-3. Enter `0` to switch the flag off.
+3. Enter `0` to stop flagging orders for their days. An order whose BoxNow parcel was canceled is still flagged.
 
 ## A customer could not pay
 

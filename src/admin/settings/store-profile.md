@@ -11,11 +11,12 @@ This is your store's identity: name, logo, contact email and the credentials for
 
 ## What you see
 
-A form with tabs. It shows only what you can change, and two answers that depend on the platform team: whether your sender address is in use, and whether your Google Ads account is linked.
+A form with tabs. It shows what you can change and, read-only, what the platform team sets and you may want to know: your plan and until when it is paid, the languages of the store, whether your sender address is in use and whether your Google Ads account is linked.
 
 | Tab | What you change |
 |---|---|
-| **Identity and contact** | Name, description, **Contact Email**, language, logos, favicon and social links. |
+| **Identity and contact** | Name, description, **Contact Email**, default language, logos, favicon and social links. **Languages of the store** shows, read-only, the languages your store is served in. |
+| **Plan & Billing** | Nothing. It shows your **Plan** and **Paid Until**, the date it is paid until, or **No end date**. |
 | **Marketing** | The IDs for Google Analytics, Google Ads, Meta, TikTok and Microsoft Clarity, and the keys for reporting purchases from the store itself. **Google Ads linked by the platform** shows a tick once the platform team has linked your account. Clarity records how visitors use the store once they accept analytics cookies. On checkout and account pages it records the actions but masks the content. Before you enter its project ID, add Clarity to your cookie and privacy pages. |
 | **Email & Security** | **From Email**, **Newsletter From Email** and **TOTP Issuer**. **Your sender address is in use** shows a tick once emails go out from your own address. |
 | **Payments** | Your Viva Wallet and Stripe credentials. |
@@ -23,7 +24,7 @@ A form with tabs. It shows only what you can change, and two answers that depend
 | **Invoicing & myDATA** | Your AADE myDATA credentials. |
 | **AI** | The AI provider, model, API key and reasoning effort of your store's chat assistant and the page builder's AI tools, and the monthly token budget they are held to. |
 
-Your plan, the features it includes and the currency are not here: the platform team sets them. [Contact support](/admin/help/contact-support) to ask about them or to change them.
+To change the plan or the languages, or to ask about the features your plan includes or the currency, which are not shown here, [contact support](/admin/help/contact-support).
 
 ## Tasks
 
@@ -98,13 +99,13 @@ The store's chat assistant, and the page builder's AI tools as they arrive, run 
 
 ## Things to know
 
-- **Language.** The **Default Locale** is the language of the emails the platform sends to you, for example about a new review. It must be one of the store's languages. Only the platform team can add or remove a language.
+- **Language.** The **Default Locale** is the language of the emails the platform sends to you, for example about a new review. It must be one of the store's languages, which **Languages of the store** shows on the same tab. If you choose another, saving is refused with a message that names the ones you can choose. Only the platform team can add or remove a language.
 - **Description in other languages.** The **Store Description** is in the default language. For another language fill in **Store Description (other languages)**, for example `{"en": "Handmade jewellery from Thessaloniki"}`.
 - **Sender email.** The **From Email** (e.g. orders@your-domain.com) takes effect only after the platform team confirms it. Until then emails go out from the platform's address with your store's name. **Your sender address is in use**, on the same tab, shows a tick when it does.
 - **Newsletter sender.** **Newsletter From Email** gives your [newsletter campaigns](/admin/customers/campaigns) an address of their own, on the same domain as **From Email**. Empty means **From Email**.
 - **TOTP Issuer.** The name your customers see in the code app on their phone. Empty means the store name.
 - **Google Ads.** Enter the **Google Ads Conversion ID** first (`AW-` followed by digits). Without it, saving refuses the conversion labels.
-- **Something you do not find here**, such as the currency, the languages or the plan: ask the platform team.
+- **Something you cannot change here**, such as the currency, the languages or the plan: ask the platform team.
 - Changes show on the store within a few minutes. If a page still shows the old logo, clear **Storefront pages** on [Cache](/admin/settings/cache).
 - The store's operating settings (switches, limits, legal details) are on another page: [Store settings](/admin/settings/store-settings).
 

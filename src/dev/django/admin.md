@@ -461,7 +461,7 @@ reaches a store's row, so a text changes with the release. The list groups the
 settings by `SUBJECTS` and writes each value in words
 (`SettingText.in_words`). `matching_names` answers both the page's search and
 the ⌘K palette: names, texts, subjects and code names, in every admin
-language. Nobody adds or deletes a setting there, and the settings of the
+language, and Greek typed in Latin letters (`search.transliteration`). Nobody adds or deletes a setting there, and the settings of the
 `platform` subject are listed for platform superusers only (`names_for`).
 
 ## Header and footer

@@ -32,7 +32,7 @@ Search finds products by SKU, name, description, category or brand. The filters 
 ### Add a product
 1. Click **Add**.
 2. The first tab, **Product**, has what every product needs. Write the **Name**, then the **Price without VAT**. The box starts empty, so a product cannot be saved without a price by mistake.
-3. Choose the **VAT**. It is required, and cannot be cleared later; see [VAT rates](/admin/settings/vat-rates). **The customer pays** then shows the final price at once. Check it before you go on.
+3. Choose the **VAT**. It is required, and cannot be cleared later; see [VAT rates](/admin/settings/vat-rates). **The customer pays** then shows the final price at once. Check it before you go on. If it says **Not shown: something filled in here cannot be saved as it is.**, correct the price, the VAT or the discount.
 4. Pick a **Category** and fill in the **Stock**.
 5. If the product is not ready to be seen, turn **Active** off. A new product is active by default.
 6. Write the **Description**.

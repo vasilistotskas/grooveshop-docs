@@ -219,8 +219,10 @@ Purging procedures are in [Caches & purging](/operations/caches).
 
 ## Failure modes
 
-- Django returns 5xx on tenant resolve: Nuxt answers 503 and does not cache
-  the failure. Django returns 404: Nuxt answers "Store not found".
+- Tenant resolve fails (a Django 5xx, no answer, or an answer that fails the
+  schema): Nuxt serves on with the last copy of the store's config it had, and
+  answers an uncached 503 when it has none. Django returns 404: Nuxt answers
+  "Store not found".
 - A response fails Zod validation in a server route: the route throws a
   422 through `handleError`; the fix is regenerating the contract, never a
   local schema override.
