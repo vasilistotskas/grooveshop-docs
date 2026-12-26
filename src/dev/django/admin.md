@@ -377,9 +377,9 @@ every store-admin page. Every entry is decided there:
 - a sub-menu (`_menu`) left with one child is replaced by that child;
 - the first group has no title and holds the pages of every day (dashboard,
   orders, products, reviews, customers);
-- an entry that is off, or declared `rare=True` (a carrier's page through
-  `AdminPage.rare` in `src/shipping/interfaces.py`), is moved by `_fold_away`
-  into the last group of the store's own pages, **Rarely used or off**. In the
+- an entry that is off, or declared `rare=True`, is moved by `_fold_away` into
+  the last group of the store's own pages, **Rarely used or off**. A page where
+  work can wait, one the dashboard sends somebody to, is never `rare`. In the
   source it stays under its own group, so `check:claims` still accepts
   `Catalog → Tags` and does not judge `Rarely used or off → Tags`: keep that
   group's paths right by hand;

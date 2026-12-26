@@ -1668,7 +1668,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping_acs/models/` | `AcsShipment.voucher_request_unknown_at`, `voucher_request_held_at`, `voucher_request_retried_at`, `AcsUnrecognisedVoucher`, `AcsVoucherHold` |
 | `grooveshop-django-api/src/shipping_acs/attention_rows.py` | `attention_counts` (the `acs_voucher_holds` counter) and `_voucher_held_since`, the ACS rows of the dashboard's "Needs attention" list |
 | `grooveshop-django-api/src/admin/dashboard/store/queries.py` | `attention_counts`, which merges each carrier's counts into the dashboard |
-| `grooveshop-django-api/src/admin/navigation.py` | `store_sidebar`: places each carrier's `admin_pages()`; the ACS voucher holds entry is `rare`, so it folds into **Rarely used or off** |
+| `grooveshop-django-api/src/admin/navigation.py` | `store_sidebar`: places each carrier's `admin_pages()`, the ACS voucher holds entry among them, under Shipping |
 | `grooveshop-django-api/src/shipping_acs/tasks/` | Every ACS beat task and its alerts, one module per concern: `vouchers.py` (including `issue_held_acs_vouchers`), `maintenance.py`, `tracking.py`, `cod.py`, `fanout.py` |
 | `grooveshop-django-api/src/settings/schedule.py`, `grooveshop-django-api/src/settings/integrations.py` | The `issue-held-acs-vouchers` beat entry (schedule), `ACS_VOUCHER_HOLD_RETRY_SECONDS`, `ACS_VOUCHER_HOLD_RETRY_MAX_SECONDS` (integrations) |
 | `grooveshop-django-api/src/shipping_acs/config.py` | `print_type` and other clamped provider-metadata reads |

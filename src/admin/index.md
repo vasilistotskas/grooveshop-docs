@@ -28,12 +28,12 @@ The platform team that hosts your store also sees a **System** section. Details 
 The sidebar shows only what concerns you and your store. The sections, in order:
 
 - **At the top, without a heading**, the pages of every day: **Dashboard** (the period's figures and what is waiting, see [Dashboard](/admin/getting-started/dashboard)), **Orders**, **Products**, **Reviews** and **Customers**. See [Orders](/admin/sales/orders) and [Products](/admin/catalog/products).
-- **Sales**: Withdrawals, Receipts, Credit Documents, Carts, Turnover, Profit, Expenses. See [Receipts and credit documents](/admin/sales/receipts).
+- **Sales**: Withdrawals, Receipts, Credit Documents, Return Receipts, Carts, Turnover, Profit, Expenses. See [Receipts and credit documents](/admin/sales/receipts).
 - **Catalog**: Categories, Brands, Catalogue files. See [Categories](/admin/catalog/categories).
 - **Customers**: Messages, Feedback, Wholesale, Loyalty, Newsletter. See [Messages & feedback](/admin/customers/messages-and-feedback).
 - **Marketing**: Promotions, Gift Cards, Recommendations. See [Promotions](/admin/marketing/promotions).
-- **Content**: Pages, Storefront Texts, Edit storefront, Blog. See [Pages](/admin/content/pages).
-- **Shipping**: ACS Shipments, BoxNow Shipments. See [The daily routine](/admin/shipping/daily-routine).
+- **Content**: Pages, Storefront Texts, Edit storefront, Page builder, Blog. See [Pages](/admin/content/pages).
+- **Shipping**: ACS Shipments, ACS vouchers matching no order, ACS voucher holds, BoxNow Shipments. See [The daily routine](/admin/shipping/daily-routine).
 - **Settings**: Store Profile, Team, AI Changes, Store Settings, Payment Methods, Shipping Providers, Shipping Zones, Emails. See [Store settings](/admin/settings/store-settings).
 - **Rarely used or off**: the last group, folded. Click its title to open it.
 
@@ -41,10 +41,10 @@ The sidebar shows only what concerns you and your store. The sections, in order:
 
 Two kinds of page wait in this group, so that the rest of the menu stays short:
 
-- **Pages you open a few times a year**: Return Receipts, Manufacturers, Attributes, Images, Tags, Addresses, Favourites, Notifications, Accepted legal texts, Redirects, Page builder, Pickup Points, the ACS voucher lists, VAT Rates, Translations and Cache.
+- **Pages you open a few times a year**: Manufacturers, Attributes, Images, Tags, Addresses, Favourites, Notifications, Accepted legal texts, Redirects, Pickup Points, VAT Rates, Translations and Cache.
 - **What you have switched off**, marked **Off**. When you switch a feature on, it moves to its own section.
 
-Nothing is lost there: every page works as usual, and **Ctrl+K** (**⌘K** on a Mac) finds it by name.
+Nothing is lost there: every page works as usual, and **Ctrl+K** (**⌘K** on a Mac) finds it by name. A page where work can wait for you is never among the rarely used ones.
 
 An entry with a sub-menu opens when you click it. If only one page of the sub-menu concerns you, the entry opens that page directly.
 
