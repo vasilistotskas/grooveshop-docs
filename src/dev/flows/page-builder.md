@@ -116,9 +116,9 @@ A section or block is a default-exported `defineBlock({...})` in
 - **The bands' "see all" link** is the `seeAllButton` part (`button`) of
   `products_slider`, `products_grid`, `featured_products`,
   `blog_posts_carousel`, `blog_posts_grid`, `blog_posts_list`,
-  `offers_preview`, `blog_categories` and `product_categories`. One upgrade
-  step moved `ctaText`/`ctaLink` into it (Django's `_SEE_ALL_BUTTON` in
-  `src/builder/block_upgrades.py`). Unlike the hero's buttons, its label and
+  `offers_preview`, `blog_categories` and `product_categories`. In each,
+  a `part` step moved `ctaText`/`ctaLink` into it, or made it empty
+  (`product_categories`, which had no such link). Unlike the hero's buttons, its label and
   link are optional: `useButtonElement` takes the text and destination the
   section computes (the listing, the sort's wording) for an empty part, and a
   hidden part draws nothing. `Band.vue`, `BandBold.vue` and
@@ -131,9 +131,8 @@ A section or block is a default-exported `defineBlock({...})` in
     `primaryButton` (`app/blocks/cta_banner.block.ts`).
   - `loyalty_hero` (version 1 to 2): `ctaText`/`ctaLink` and
     `secondaryCtaText`/`secondaryCtaLink` moved into `primaryButton` and
-    `secondaryButton` (`app/blocks/loyalty_hero.block.ts`), sharing
-    `hero_showcase`'s upgrade step (`_TWO_BUTTONS` in
-    `src/builder/block_upgrades.py`). Both buttons pass `given` defaults to
+    `secondaryButton` (`app/blocks/loyalty_hero.block.ts`), with the same two
+    `part` steps as `hero_showcase`. Both buttons pass `given` defaults to
     `useButtonElement` (the programme's wording and routes, sign-up and the
     loyalty programme page), so an empty part still draws the programme's
     button and a hidden part draws nothing.
@@ -164,8 +163,8 @@ A section or block is a default-exported `defineBlock({...})` in
   `search` part (`search@1`), `faq` (2 to 3, `app/blocks/faq.block.ts`) a
   `contactButton` part (`button@1`, `limits.maxBlocks` 30 to 31) and
   `contact_panel` (2 to 3, `app/blocks/contact_panel.block.ts`)
-  a `primaryButton` part (`button@1`). Each step is `upgradeIntoParts` with no
-  moved settings (Django: `block_upgrades.py`), so a stored node gets an empty,
+  a `primaryButton` part (`button@1`). Each is a `part` step that
+  names no settings, so a stored node gets an empty,
   enabled part and draws what it always drew (vectors:
   `test/fixtures/builder/upgrade-cases.json`). `app/components/PageSection/SearchBar.vue`
   reads `useSearchElement`; `app/components/PageSection/Faq.vue` and
@@ -211,8 +210,8 @@ A section or block is a default-exported `defineBlock({...})` in
   - `hero_banner` (version 4 to 5, `app/blocks/hero_banner.block.ts`): its
     two buttons (`ctaText`/`ctaLink`, `secondaryCtaText`/`secondaryCtaLink`)
     and picture (`image`, `mobileImage`, `imageDecorative`) became
-    `primaryButton`, `secondaryButton` and `image` parts (Django's
-    `_HERO_PARTS` in `src/builder/block_upgrades.py`). `limits.maxBlocks` is
+    `primaryButton`, `secondaryButton` and `image` parts, by three `part`
+    steps. `limits.maxBlocks` is
     7 (four `stat` children plus the three static parts). Its
     `editor.partSettings.image` restricts the slot to `['image',
     'mobileImage', 'decorative']` because the banner never draws a linked
@@ -224,7 +223,7 @@ A section or block is a default-exported `defineBlock({...})` in
     **first static parts inside a list child**. Each slide of `hero_carousel`
     (`children.maxDepth: 2` in `app/blocks/hero_carousel.block.ts`: slides at
     level 2, each slide's static parts at level 3) holds `primaryButton`,
-    `secondaryButton` and `image` parts, sharing Django's `_HERO_PARTS` and
+    `secondaryButton` and `image` parts, made by the same three steps, with
     the same `editor.partSettings.image` (`['image', 'mobileImage',
     'decorative']`). `app/components/PageSection/HeroSlides.vue` draws the
     carousel in every design: slides that are pictures alone
@@ -235,17 +234,15 @@ A section or block is a default-exported `defineBlock({...})` in
     copy to `slide.primaryButton?.to`.
   - `hero_carousel` (version 3 to 4) holds slides only, up to 18
     (`limits.maxBlocks`: the ten pictures a flat list held, beside the eight
-    slides a carousel could hide). `upgradeArtworksIntoSlides`
-    (`shared/builder/heroUpgrades.ts`) makes a slide of each picture of
+    slides a carousel could hide). The step `artworks`
+    (`shared/builder/upgradeSteps.ts`), a kind of its own, makes a slide of each picture of
     `artworks` and `mobileArtworks`, with the one `link` on its button. The lists
     of a carousel with a slide that shows go without one, as they were never
-    drawn, and a slide never takes the id a hidden one has. Django's half is
-    `_artworks_into_slides` (`grooveshop-django-api/src/builder/block_upgrades.py`).
+    drawn, and a slide never takes the id a hidden one has.
 - **The media-and-text section's picture and button** (`media_text`, version 4
   to 5, `app/blocks/media_text.block.ts`): `image` and `imageDecorative` moved
   into the `image` part (`image@1`), and `ctaText` and `ctaLink` (with
-  `ctaText`'s translations) moved into `primaryButton` (`button@1`), matched by
-  `media_text` step 4 in Django's `src/builder/block_upgrades.py`.
+  `ctaText`'s translations) moved into `primaryButton` (`button@1`), by two `part` steps.
   `limits.maxBlocks` is 14 (twelve `bullet`, `spec_card` and `button` children plus
   the two static parts). The optional settings `imageBelow` (the picture under the
   text) and `imageFit: 'whole'` (all of the picture, uncropped), the further buttons
@@ -255,18 +252,38 @@ A section or block is a default-exported `defineBlock({...})` in
   through `useImageElement` and `useButtonElement` and marks them with
   `.mark`; its magazine look reads them the same way
   (`app/components/PageSection/MediaTextMagazine.vue`).
-- `upgrade`: `upgrade[n]` turns a version `n` node into one for version `n + 1`.
-  A step is given the node's id (`BlockUpgrade(body, { id })`), so it can make
-  the node's static parts from its settings (`shared/builder/partUpgrades.ts:
-  upgradeIntoParts`, and Django's `PartsUpgrade` / `UpgradePart` in
-  `src/builder/block_upgrades.py`); both name each moved setting by JSON
-  pointer (`/ctaText`, `/prompt/ctaText`), so a key can be taken out of an
-  object setting while the object keeps its other keys, and a language's
-  translations follow each setting into the part it moves to
-  (`upgradeNodeTranslations`, by node id). An `UpgradePart` may also name
-  `shownBy` (Django's `shown_by`), a pointer to a boolean setting that
-  controlled whether the part was shown: the step drops that setting and
-  creates the part with `disabled: true` unless the setting held `true`.
+- `upgrade`: `upgrade[n]` is the list of steps, in order, that turn a version `n`
+  node into one for version `n + 1`. A step is data (`UpgradeStep`,
+  `shared/types/builder.ts`), written once, beside the block: the catalogue serves
+  it, the storefront runs it (`shared/builder/upgradeSteps.ts: runUpgradeSteps`) and
+  Django runs the same one on the pages it stores. An empty list only renumbers.
+
+  | Step | What it does |
+  |---|---|
+  | `drop` | takes the setting `at` out |
+  | `rename` | moves `at` to `to`; what `to` holds already stays, and an empty text holds nothing |
+  | `map` | writes a value of `at` under its new name, or takes the setting out (`null`), so the component's default is drawn; a value it does not list stays |
+  | `set` | writes `value` where the node has none at `at` |
+  | `part` | makes the static part `slot`, of `type`, from the settings it names, which leave the node |
+  | `icon`, `mark`, `navLink`, `productRail`, `productCategories`, `artworks` | one past change of a few blocks each, which the five above cannot say |
+
+  A step names a setting by its JSON pointer (`/ctaText`, `/prompt/ctaText`), so a
+  key can be taken out of an object setting while the object keeps its other
+  keys. A `drop`, `rename` or `map` that finds nothing to work on changes nothing. `set`
+  writes just then, and `part` makes its part even from nothing, unless the node has
+  one there. A `part` step may name
+  `shownBy`, a boolean setting that said whether the part was shown: it leaves the
+  node, and the part is `disabled: true` unless it held `true`. A language's
+  translations follow each setting by themselves, into a part too
+  (`upgradeNodeTranslations`, by node id). `defineBlock` refuses a step of an unknown
+  kind, and `decide`, which the generator of the elements writes where only a person
+  can say ([Generating](/flows/page-builder-elements#_2-generating)).
+
+  So **a new version of a block needs no Django release**; a new kind of step does,
+  and Django's goes first. Until it knows the kind, Django reads the catalogue and
+  saves pages as usual, and only `persist_block_upgrades` stops, with nothing
+  written in the store it had reached. What a store sees while the two services differ is in
+  `grooveshop-django-api/docs/builder/documents.md`.
 
 **Element blocks** are reusable blocks that sit as static parts inside
 sections and child blocks:
@@ -430,7 +447,9 @@ which ones. All are part of the hash.
 
 `accepts` is the current version alone. Django holds one schema per type, so it
 cannot validate an older version; an older node is upgraded on read and by the
-editor on load, and is always saved at the current version.
+editor on load, and is always saved at the current version. A block that has older
+versions states their steps too (`upgrade`), which Django's `persist_block_upgrades`
+runs.
 
 ### 3. Documents: upgrade, parse
 
@@ -440,8 +459,8 @@ A document is `{ settings?, sections: { id: node }, order: [id] }`; a node is
 (`BUILDER_MAX_NODE_DEPTH` in `shared/constants/builder.ts`, Django's
 `BUILDER_MAX_DEPTH`).
 
-`shared/builder/upgrade.ts: upgradeNode` applies `upgrade[n]` from the node's
-version up to the current one. It is pure (each step gets a copy), usable by
+`shared/builder/upgrade.ts: upgradeNode` runs the steps of `upgrade[n]` from the node's
+version up to the current one. It is pure (it works on a copy), usable by
 the server and the editor, and throws a `BlockUpgradeError` with a code for a
 node it cannot bring up: a malformed or foreign type, a version newer than the
 build, or a version no step reaches.
@@ -567,9 +586,9 @@ delivery, shipping, returns and payment facts) as well as what is typed in.
   puts its cards one under the other instead of the swipe row.
 - **`blog_categories`** is at version 4: an optional `layout` (`tiles`; no key
   is the slider) and `subheading` beside its `title`, and its `seeAllButton`
-  part; `upgradeBlogCategories` carries a version 1 node over, the version 2
-  upgrade takes out a stored `layout: 'slider'`, and the version 3 upgrade
-  moves `ctaText`/`ctaLink` into the part. The `tiles` layout is the
+  part. The steps of version 1 give a node without `categories` a descriptor for ten (`{ limit: 10 }`),
+  those of version 2 take out a stored `layout: 'slider'`, and those of version 3
+  move `ctaText`/`ctaLink` into the part. The `tiles` layout is the
   platform's `PageSection/BlogCategoryTiles.vue` in every design.
 
 `headingColor` and `phoneLayout` are optional, so no block version bump and no
@@ -1279,7 +1298,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | Symptom | Cause |
 |---|---|
 | A save is refused for an unknown type | The catalogue is empty or the block's file is missing: production serves an empty catalogue until blocks are defined |
-| The build or first test fails with `defineBlock(<type>): …` | A malformed declaration (type, version, upgrade chain or a pointer) |
+| The build or first test fails with `defineBlock(<type>): …` | A malformed declaration (type, version, upgrade steps or a pointer); "is gone, and … is new" is a `decide` step nobody has answered yet |
 | The server fails to load with "is defined twice" or "allows … inside it" | Two blocks of one type, or an allowed child that is missing or not a `block` |
 | A page renders without a section and logs `node skipped` | An unknown or newer type, settings that fail the schema, a misplaced block or an upgrade that cannot run |
 | A call to action is missing from a page | Its link names a record that is gone, or a page or content page that is not published: left out at render, kept in the document |
@@ -1305,7 +1324,8 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/props.ts` | `sectionProps`: a parsed node as the props of the unchanged component, adding `nodeId` to each static part |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/staticParts.ts` | `staticChildId`: a static part's id from its parent's |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/pointers.ts`, `grooveshop-django-api/src/builder/pointers.py` | `parsePointer` / `formatPointer` and `parse` / `format_path`: the one RFC 6901 JSON pointer parser and formatter on each side |
-| `grooveshop-storefront-ui-node-nuxt/shared/builder/partUpgrades.ts`, `grooveshop-django-api/src/builder/block_upgrades.py` | `upgradeIntoParts` / `PartsUpgrade` and `UpgradePart` (`shownBy` / `shown_by`): upgrade steps that make a node's static parts from its settings by JSON pointer (`_SEE_ALL_BUTTON`, `_TWO_BUTTONS`, `_HERO_PARTS`) |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/upgradeSteps.ts` | `runUpgradeSteps` and `UPGRADE_STEPS`: what each kind of step does |
+| `grooveshop-django-api/src/builder/block_upgrades.py` | `upgrade_node`, `upgrade_translations`, `upgrade_document`: a stored page brought on, for `persist_block_upgrades` |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cta_banner.block.ts`, `app/blocks/features_grid.block.ts`, `app/blocks/loyalty_hero.block.ts` | The content bands whose buttons are static `button` parts |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/hero_banner.block.ts`, `app/blocks/hero_slide.block.ts`, `app/blocks/hero_carousel.block.ts` | The heroes whose buttons and picture are static parts, including `hero_slide` inside `hero_carousel` (`editor.partSettings`) |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/media_text.block.ts` | `media_text`: picture and button as static parts (`editor.partSettings.image`) |
