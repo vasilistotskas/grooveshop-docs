@@ -126,6 +126,12 @@ How the last five open, and how any button can open a window: [Windows and menus
 
 You fill these row by row. How, with an example for each: [Tabs, tables and charts](/admin/content/tabs-tables-charts).
 
+### Ask visitors for something
+
+| Element | What it is good for |
+|---|---|
+| **Form** | Your own questions, with the fields you choose: an offer, an appointment, a rating. The answers reach you by email and are kept in the admin. There are two ready ones. See [Forms on your pages](/admin/content/forms). |
+
 ### Show the prices of a service
 
 | Element | What it is good for |
@@ -139,12 +145,20 @@ These show what is already in your store and change with it. You type nothing tw
 | Element | What it is good for |
 |---|---|
 | **Blog posts** | Up to twelve posts, beside a text or in a tab: the newest, those of a category, or the ones you pick. It arrives with the three newest. For a whole band of posts, use the blog's ready sections. |
-| **Store menu** | The links of your header or footer menu, in a row or one under the other. You change them in the menu itself. |
+| **Store menu** | The links of your header menu or, with **Which menu**, of your footer, in a row or one under the other. You change them in the menu itself, and they change everywhere. |
 | **Contents of the page** | Links to the sections of the page, made from their headings. Put it near the top of a long page. |
+| **Page trail** | The links from the home page to this one. It moves here from the top of the page. See [Hide or move the trail of a page](/admin/content/page-builder#hide-or-move-the-trail-of-a-page). |
 | **Language choice** | The same control as in your header, for a page that visitors from abroad land on. |
 | **Search field** | Your store's search, in the page. |
 
-Each shows only when there is something to show: **Blog posts** while your store has a blog with posts, **Contents of the page** when at least two other sections have a heading, **Language choice** when your store has more than one language, **Search field** when it has a product catalogue.
+Each shows only when there is something to show:
+
+- **Blog posts**: while your store has a blog, with posts that fit what you chose. It shows each post's picture, date and title.
+- **Store menu**: once you have saved and published that menu yourself. While your header or footer has only the standard links, the element stays empty, and the preview says **The store has no menu of its own yet**. A link to something switched off or deleted is left out. For the footer it shows the columns with their titles.
+- **Contents of the page**: when at least two other sections have a heading. A section that shows nothing to this visitor, such as "Recently viewed" to a new one, gets no link. The title above the links is "On this page" until you write your own.
+- **Page trail**: on a page that has a trail, in a place everyone sees, once.
+- **Language choice**: when your store has more than one language.
+- **Search field**: when your store has a product catalogue. The words inside the field are "Search the shop" until you write your own.
 
 ## Put elements inside elements
 
@@ -168,6 +182,7 @@ A few hold only certain elements:
 | **Moving row** | Small elements, such as badges, icons, buttons, pictures and persons. |
 | **Price plans** | Plans, up to six, and in each up to two buttons. |
 | **Button menu** | Its links. |
+| **Form** | Its fields, and between them texts, alerts and separators. |
 
 You can go down eight levels, counting the section itself, and one place holds up to 50 elements (a table and a chart have [limits of their own](/admin/content/tabs-tables-charts#limits)). Beyond that the editor stops offering more.
 
@@ -234,13 +249,12 @@ A text you leave empty shows in Greek, the language every page is written in fir
 ## What is not in it yet
 
 - **Areas that scroll**, other than a wide table.
-- **Forms with fields of your own.** The [Contact page](/admin/content/page-builder#the-contact-feedback-and-withdrawal-pages) and the [newsletter sign-up](/admin/content/page-builder#show-a-newsletter-sign-up) have theirs.
 - **Your products and categories.** Add the ready section that lists them above or below the free one.
 - **A background in your main colour**, because not every element would read on it.
 
 ## Things to know
 
-- A free section goes on any page except the **Message page**, which takes only a few sections. It also goes above and below your store's footer: see [Your store's footer](/admin/content/page-builder#your-store-s-footer). It does not go in the header or the mobile menu.
+- A free section goes on any page except the **Message page**, which takes only a few sections. It also goes above and below [your store's header](/admin/content/page-builder#your-store-s-header) and [footer](/admin/content/page-builder#your-store-s-footer), on every page. It does not go in the mobile menu.
 - **Headings keep their order by themselves.** The title of a card is one level under the heading it stands below, the section's or that of the card around it, so search engines and screen readers follow the page whatever you put inside what. Give the section a **Heading** when it has a subject of its own.
 - A link to a part of the store that is switched off, or to something you deleted, is not shown, as everywhere in the page builder.
 - The **Extras** of a hero and the cards of a **Feature grid** take six kinds of element or fewer, not all of them. See [Add extra elements](/admin/content/page-builder#add-extra-elements-to-a-hero-or-call-to-action).
@@ -250,6 +264,7 @@ A text you leave empty shows in Greek, the language every page is written in fir
 - [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Windows and menus](/admin/content/windows-and-menus)
 - [Price plans](/admin/content/price-plans)
+- [Forms on your pages](/admin/content/forms)
 - [Page builder](/admin/content/page-builder)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)

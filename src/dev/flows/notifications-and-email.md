@@ -581,7 +581,8 @@ together.
   A task that did not send and will not retry gives back its own mark, and only
   its own, so the next task that asks can send. An email the store has turned
   off is marked sent (not the confirmation), so turning it on sends nothing
-  about the past. A killed worker's message is delivered again under
+  about the past. Staff can send one again from the order's page, under the same mark
+  ([Staff send an email again](/django/reference/order/email-again)). A killed worker's message is delivered again under
   the same id and goes on. Most marks are keys of `order.metadata`, such as
   `shipping_notification_email_sent` and `status_update_email_sent_<STATUS>`;
   the confirmation's is `confirmation_email_sent_at` once it is sent.

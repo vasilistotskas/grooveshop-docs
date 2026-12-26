@@ -1249,34 +1249,52 @@ refuses to run without one of them) stores it in them, and `--dry-run` names
 each page that would gain it. It is run by hand, once the storefront release has proved itself. The editor's half is in
 [The editor, a page's anchor](/flows/page-builder-editor#_20-a-page-s-anchor).
 
-**A section group's working part.** The footer (`group:footer`) is held to the same
-rule as a page. `shared/utils/sectionGroups.ts` states per group its working part
-(`anchor`, the footer's `footer_menu`) and the page sections it takes besides
+**A section group's working part.** The header (`group:header`) and
+the footer (`group:footer`) are held to the same rule as a page. `shared/utils/sectionGroups.ts` states per group its working part
+(`anchor`: `header_menu`, `footer_menu`) and the page sections it takes besides
 (`accepts`, `free_section`), and the catalogue tells Django with `groupAnchors`,
 `groupDefaults` and `groupAccepts` (`server/utils/builderCatalogue.ts`). Django
 holds the part to exactly once, at the top level and shown, on every save, publish,
 schedule, share link and preview, adds it on a restore, a discard and the draft
-frozen before an AI's change, and `persist_block_upgrades` gives it only to a footer
+frozen before an AI's change, and `persist_block_upgrades` gives it only to a group
 saved without any (`grooveshop-django-api/docs/builder/documents.md`, "The
 footer's"). Without the three keys nothing changes, so Django's release goes first.
 
-- `footer_menu`'s settings only leave parts out (`hideNewsletter` and the others),
-  absent while the part shows, so the block stays at version 1.
+- The settings of `footer_menu` and `header_menu` leave parts out (`hideNewsletter`,
+  `hideFavourites` and the others), absent while the part shows, so the blocks stay at
+  version 1; the header's `scrollsAway` lets it go up with the page.
   `editor.designSettings` offers each design the parts it draws. What the law asks
-  for is no setting.
-- `app/components/Chrome/FooterGroup.vue` draws the design's footer once whatever is
-  saved, and with nothing saved or readable the standard one (`useStandardFooter`;
-  one table, `shared/utils/standardFooter.ts`, for the pages and for the editor's
-  `builderStandardFooter`). The legal texts are linked whatever the menu holds.
-- The store's sections around it travel with the menus (`server/api/builder/navigation.get.ts`)
-  and go through the pages' own pipeline. `Chrome/FooterSections.vue` draws them,
+  for, and the header's ways through the store (logo, menu, search, cart, account), are no
+  setting. The default footer shows the language and the colour mode while the header
+  leaves them out.
+- `app/components/Chrome/SectionGroup.vue` draws the design's header or footer once
+  whatever is saved, and with nothing saved or readable the standard one
+  (`useStandardHeader`, `useStandardFooter`; one table each,
+  `shared/utils/standardHeader.ts` and `shared/utils/standardFooter.ts`, for the pages and
+  for the editor's `builderStandardGroup`, which writes the links in the store's own
+  words). A first save therefore changes nothing but what was added
+  (`test/nuxt/components/Chrome/FirstSave.spec.ts`). The legal texts are linked whatever the menu holds.
+- `group:mobile` has no working part: while it is empty a phone lists the header's links,
+  or the phone menu the design has of its own (`phoneMenuFollowsHeader`).
+- The store's sections around each travel with the menus (`server/api/builder/navigation.get.ts`)
+  and go through the pages' own pipeline. `Chrome/GroupSections.vue` draws them,
   loaded only by a store that has some. They are left off every address that holds a
-  secret (`isPrivateUrl`), off a page with `footerSections: false` in its meta, and
+  secret (`isPrivateUrl`), off a page with `groupSections: false` in its meta, and
   off error pages other than the 404. A render in which one of them could not read its
   data is not cached.
 - A change to a record one of them shows purges every page and the menus
   (`grooveshop-django-api/src/builder/data_purge.py`): a footer listing the newest
   posts does it at each post saved.
+
+**The trail over a page.** A page's body draws its breadcrumb inside `PageTrail`
+(`app/components/Page/Trail.vue`), in every design. `usePageTrail`
+(`app/composables/usePageTrail.ts`) says where it goes: at the top, nowhere with the
+page's root setting `hideTrail`, or in the section that holds the `page_trail` element
+(`app/blocks/page_trail.block.ts`). The server marks that one element (`withPlacedTrail`,
+`shared/builder/trail.ts`): the first that stands where everyone sees it, on a page whose
+design has a trail (`pageHasTrail`, `shared/utils/pageTrail.ts`). With none marked the trail
+stays at the top, so a page never loses it and never has two. The structured data is the
+page's own and stays.
 
 ### 11. A page made from a ready design
 
@@ -1388,6 +1406,9 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/utils/phoneLimit.ts`, `app/composables/useBandFlow.ts`, `app/composables/useTabBarCart.ts`, `app/composables/useBlogCategoryTiles.ts` | `phoneHidden`, the band flow, the cart rule, `{count}` |
 | `grooveshop-storefront-ui-node-nuxt/app/components/variants/webside/Page/SectionsShell.vue`, `app/components/variants/webside/Page/BandRun.vue`, `app/components/variants/webside/Footer/Legal.vue`, `app/components/variants/webside/Chrome/AnnouncementBar.vue` | Webside's band run, footer legal row and announcement bar |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/en.json`, `app/builder/labels/el.json` | The editor labels and help texts the admin guide quotes |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts`, `test/unit/app/builder/labels.spec.ts`, `test/unit/app/utils/builderLibrary.spec.ts` | The library's groups, and what holds every offered block to a description, words and a group |
+| `grooveshop-storefront-ui-node-nuxt/shared/utils/sectionGroups.ts`, `shared/utils/standardHeader.ts`, `shared/utils/standardFooter.ts`, `app/components/Chrome/SectionGroup.vue`, `app/components/Chrome/GroupSections.vue` | The working part of the header and of the footer, their standard links and the store's sections around them |
+| `grooveshop-django-api/src/builder/data_purge.py` | What a changed record purges, the menus included |
 | `grooveshop-storefront-ui-node-nuxt/shared/constants/builder.ts` | `PRODUCT_STOCK_MODES`, `SECTION_COLOR_SCHEMES`, `DATA_FEATURES`, `DATA_CACHE_SECONDS` |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderData/queries.ts`, `server/utils/builderData/resolve.ts`, `server/utils/builderData/loaders.ts` | A product rule as Django's query; reading records, skipped for a feature that is off; the cached reads |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/productRail.ts` | `productRailStockQuery`: where an in-stock band's "see all" opens |

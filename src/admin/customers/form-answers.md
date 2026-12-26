@@ -7,7 +7,7 @@ description: "Read what visitors sent through the forms of your pages: find an a
 
 <span class="sidebar-path">Customers → Form answers</span>
 
-Here you read what visitors sent through the forms you made in the Page Builder, the newest first. Each answer also comes to your store's email. The number beside **Form answers** in the sidebar counts the ones **To look at**.
+Here you read what visitors sent through the [forms you made in the Page Builder](/admin/content/forms), the newest first. Answers also come to your store's email, except those that look like spam and those over [the hourly limit](#spam-and-limits): the list here has them all. The number beside **Form answers** in the sidebar counts the ones **To look at**.
 
 ## Tasks
 
@@ -30,19 +30,22 @@ Tick the answers and choose **Export selected to CSV**. The file has a column fo
 
 ### Delete
 
-Only Admins and Owners can delete an answer.
+Only Admins and Owners can delete an answer. It is gone for good.
+
+- **One answer:** open it, click **Delete** at the bottom and confirm.
+- **Several:** tick them in the list, choose **Delete selected Form answers** and confirm.
 
 ## Spam and limits
 
-- **Suspected spam** is kept but not emailed. It is deleted after 30 days at the latest, unless someone marks it as handled. Look through it now and then.
+- **Suspected spam** is kept but not emailed. If nobody marks it as handled, it is deleted at the first nightly clean-up after 30 days, or sooner if you keep answers for fewer days. Look through it now and then.
 - You get at most 20 emails an hour about answers. The last one says that the next answers wait in the admin.
 - One form takes up to 200 answers an hour, and one visitor up to 40.
 - Your store keeps up to 50,000 answers. You get an email when it reaches 80% of that, and another when it is full. While it is full, your forms tell visitors that the store cannot take their answer: delete some, or keep them for fewer days.
-- **Too many unwanted answers?** Switch the form off on its page and publish. It stops at once, also for visitors who already have the page open.
+- **Too many unwanted answers?** In the page builder, turn on **Closed** in the settings of the form, under **More settings**, and publish. It stops at once, also for visitors who already have the page open.
 
 ## How long answers are kept
 
-An answer is deleted 365 days after it was sent, handled or not. You change that in [Store settings](/admin/settings/store-settings), **Keep the answers to your forms**. Visitors read the number on the form and in your privacy policy. The copy that arrived in your own email is not deleted.
+Every night at 04:00 the store deletes the answers that are older than 365 days, handled or not. You change that in [Store settings](/admin/settings/store-settings), **Keep the answers to your forms**. With 0, answers are kept for ever, but suspected spam that nobody marked as handled still goes after 30 days. Visitors read the number on the form and in the platform's privacy policy. If your policy is your own text, they do not find it there until you [add the section about forms](/admin/content/pages#review-a-legal-text-update-from-the-platform). The copy that arrived in your own email is not deleted.
 
 ## Personal data
 
@@ -54,6 +57,7 @@ An answer is deleted 365 days after it was sent, handled or not. You change that
 
 ## Related
 
+- [Forms on your pages](/admin/content/forms)
 - [Messages & feedback](/admin/customers/messages-and-feedback)
 - [Emails](/admin/settings/emails)
 - [Data export (GDPR)](/admin/customers/data-exports)

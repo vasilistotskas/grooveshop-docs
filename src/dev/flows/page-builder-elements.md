@@ -9,7 +9,8 @@ An **element** is a block that draws one component: a button, a card, a badge.
 Most are Nuxt UI components, and none of those has a block file or a component
 of its own: their blocks are generated from the installed package, and one
 component draws them all. A few are the platform's own, written by hand
-(`image`, `text`, `search`, and the drawing of `button`).
+(`image`, `text`, `search`, `form` and those of `store_data` in
+`BUILDER_ELEMENT_GROUPS`, and the drawing of `button`).
 
 This page covers how an element is offered, generated and drawn, the section
 made only of elements (`free_section`) and the open slot of other sections
@@ -356,6 +357,40 @@ To offer one more Nuxt UI component:
    with a list, in
    <a href="/admin/content/tabs-tables-charts" target="_self">Tabs, tables and charts</a>.
 
+### 11. The forms a store makes
+
+`form` (`app/blocks/form.block.ts`) is written by hand and stands wherever an element
+does. Its fields are generated like the elements, class `field` in `classify.ts`, and
+stand in a form alone (`FIELD_TYPES`, never in `ELEMENT_TYPES`). `FIELD_SETTINGS` is all a
+merchant sets of each. A named preset (`presetNames` in the labels) and a ready form
+(`app/builder/forms/<name>.json`, `formDesigns` in the labels) are rows of their own in
+the library.
+
+**The contract is Django's**, [Page builder: the forms a store makes](/django/reference/builder/forms):
+the names of the settings and blocks it reads, what stops a publish, the refusals and the
+budgets. A name changes there first.
+
+1. `app/components/PageSection/Element/Form.vue` and
+   `app/components/PageSection/Element/FormField.vue` draw it. The purpose, the days an
+   answer is kept (the public setting `formAnswersRetentionDays`) and the link to the
+   privacy policy always stand above the button; the last two are locked texts
+   (`shared/constants/lockedTexts.ts`).
+2. `app/utils/storeForm.ts` checks an answer by Django's rules; `useStoreForm`
+   (`app/composables/useStoreForm.ts`) sends it to `server/api/forms/answers.post.ts`, with the
+   published document and version it was drawn from (`useFormSource`). A preview has
+   none, so it sends nothing.
+3. The same answers go under the same `answerId` until Django has them, so a press after a
+   504 records nothing twice. A form published again meanwhile (`form_changed`) is read again
+   in place, under what was typed.
+4. What was typed is kept in memory only, by document, form and address
+   (`STORE_FORMS_STATE`), and goes with the session. The route refuses what one customer
+   typed under another's session (`FORM_OTHER_CUSTOMER`).
+5. What stops a publish is said in the publish dialog and at the setting itself
+   (`app/composables/useBuilderPublishProblems.ts`).
+
+A block that needs a store feature may not hold a form at any depth: Django would go on
+taking the answers of one the page no longer shows.
+
 ## Invariants
 
 - No Nuxt UI element has a block file or a component of its own.
@@ -390,6 +425,7 @@ To offer one more Nuxt UI component:
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/upgrades.json`, `scripts/builder/nuxt-ui/upgrades.ts` | The steps between the versions of an element, and what writes them |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/blocks.ts`, `shared/builder/nuxt-ui/data.ts`, `shared/builder/nuxt-ui/style.ts` | `nuxtUiBlocks`, `ELEMENT_TYPES`, `ELEMENT_SLOT`, `OWN`; the shape of the data; the style scales |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/text.block.ts`, `app/blocks/image.block.ts`, `app/blocks/search.block.ts` | The platform's own elements |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/form.block.ts`, `app/components/PageSection/Element/Form.vue`, `app/components/PageSection/Element/FormField.vue`, `app/utils/storeForm.ts`, `app/composables/useStoreForm.ts`, `app/composables/useFormSource.ts`, `app/utils/builderFormDesigns.ts`, `server/api/forms/answers.post.ts` | A store's own forms |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/free_section.block.ts`, `app/components/PageSection/FreeSection.vue`, `app/components/PageSection/Elements.vue` | The free section and how its elements are laid out |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Ui.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue`, `app/components/PageSection/Element/Text.vue`, `app/components/PageSection/Element/Logos.vue`, `app/components/PageSection/Element/EmptyNote.vue` | Drawing one element |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/uiElement.ts`, `app/composables/useElementDraws.ts`, `app/composables/useElementHeading.ts` | Props from a part, whether it draws, its heading level |
@@ -397,6 +433,7 @@ To offer one more Nuxt UI component:
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/icons.ts`, `server/utils/builderIcons.ts`, `app/utils/iconDrawings.ts`, `app/utils/builderIcons.ts`, `app/builder/icons/el.json`, `app/components/Builder/IconPicker.vue` | Which icons there are, their drawings, and the picker |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/element_group.block.ts`, `app/components/PageSection/ElementGroup.vue`, `app/composables/useElementGroup.ts`, `app/utils/elementTypes.ts` | The open slot, and `ELEMENT_GROUP_LOOKS`, `TINTED_CARD_LOOKS`, `FREE_LOOKS` |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry`, and its reachability as roots of every design |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/builderSchematics.ts`, `app/utils/builderLibrary.ts` | The library's drawings and the groups of its elements |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/el.json`, `app/builder/labels/en.json`, `app/utils/builderSettingText.ts` | What a merchant reads |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/StyleField.vue`, `app/components/Builder/HeldList.vue` | The style control and "What it holds" in the settings form |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |

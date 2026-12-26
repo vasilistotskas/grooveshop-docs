@@ -88,6 +88,7 @@ export const adminSidebarEn: DefaultTheme.SidebarItem[] = [
       { text: 'Tabs, tables and charts', link: '/admin/content/tabs-tables-charts' },
       { text: 'Windows and menus', link: '/admin/content/windows-and-menus' },
       { text: 'Price plans', link: '/admin/content/price-plans' },
+      { text: 'Forms on your pages', link: '/admin/content/forms' },
       { text: 'Storefront texts', link: '/admin/content/storefront-texts' },
       { text: 'Redirects', link: '/admin/content/redirects' },
       {
