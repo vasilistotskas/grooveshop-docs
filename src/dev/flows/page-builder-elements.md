@@ -52,12 +52,13 @@ What an entry of `OFFERED` may say besides `purpose`:
 | `requires` | The settings it cannot be drawn without, every one of them, whatever else it has: a link's words and where it leads |
 | `only`, `max` | The types it may hold, when not every element, and how many |
 | `main` | The slot its own children go in, when not the default one (an alert's `actions`) |
-| `holds` | It places what it holds itself: `cells` (a grid), or `list` |
+| `holds` | It places what it holds itself: `cells` (a grid), `list`, `slides` (a carousel), or `copies` where it draws them again and again (a moving row) |
 | `wide` | It takes a row of its own; any other is as wide as what it says |
 | `heading` | Its title is a heading, whose level follows from its place |
 | `undrawn` | Theme parts nothing drawn has, so no style is offered on them |
-| `starts`, `arrivesWith` | The settings and the children one added from the library begins with |
-| `later` | Props that wait for a later stage (the logos' `marquee`) |
+| `starts`, `arrivesWith` | The settings and the children one added from the library begins with; no number and no name ([what a new one starts with](#_10-names-and-adding-an-element)) |
+| `items` | The items of its list, by their block type (`tabs_item`), each with a `purpose`, `needs`, `requires`, `main` and `own` of its own, and `most`, how many the element has a place for (a table's columns) |
+| `offersDefaults` | Its choices hold the value drawn when one is left out. Only for the elements stores had saved before that was refused |
 | `own` | Settings the platform adds where Nuxt UI has no prop for them (a grid's `columns`) |
 
 ### 2. Generating
@@ -151,7 +152,7 @@ nothing. It draws
 - otherwise `app/components/PageSection/Element/Ui.vue`, the one renderer of
   every Nuxt UI element.
 
-`Ui.vue` turns the part into props (`uiElementProps`, `app/utils/uiElement.ts`: a
+`Ui.vue` turns the part into props (`settingProps`, `app/utils/uiElement.ts`, and `uiElementProps`, `app/utils/uiElementProps.ts`: a
 link becomes its address, a picture its Media Stream URL, a style the `ui`; the few
 components with props of another shape are in `ADAPTED`) and what it holds into
 the component's slots, each element through `PageSection/Element` again. The slots are
@@ -166,6 +167,10 @@ needs its children with no fragment around them.
   picked. An alert its visitor closed draws nothing any more
   (`app/composables/useClosedElements.ts`, kept by the section), so a band of
   nothing else goes with it.
+- **Not filled in yet, on the canvas.** `useElementDraws().stands` draws a wide
+  element that holds something, though none of it draws: its parts say
+  `builder_canvas.unnamed` or `builder_canvas.empty_row`, to be picked. A `chart` and a
+  `progress_group` have no shape without numbers, so they are one note.
 - **No wider than its place.** `ELEMENTS_FIT` (`app/utils/uiElement.ts`) is on
   everything that holds elements: none passes the room there is, and a word with
   no place to break breaks, so a phone never scrolls sideways. A button element's
@@ -213,10 +218,86 @@ row that holds any element. It arrives with a `text` and a `button`.
   (`BUILDER_MAX_NODE_DEPTH`, `shared/constants/builder.ts`; Django's
   `BUILDER_MAX_DEPTH`). The library counts what a block arrives with, so it does
   not offer one whose own parts would go deeper
-  (`app/utils/builderWorkingCopy.ts`). A node takes at most 50 children.
+  (`app/utils/builderWorkingCopy.ts`). A node takes at most 50 children, but for a table and a chart ([The limits](#_7-elements-with-lists)).
 - With neither a heading nor an element that draws, it is no band.
 
-### 7. The open slot
+### 7. Elements with lists
+
+`tabs`, `accordion`, `stepper` and `timeline` are drawn from a list of items;
+`table`, `chart`, `tree`, `progress` and `progress_group` from what the merchant types.
+
+**How items are held.** An item is a child block of a type of its own
+(`tabs_item`, `table_row`), made from the element's `items`; `childList` names the
+prop each type feeds. So an item is a node like any other: it is moved, hidden,
+copied and translated by the editor's ordinary machinery, and no setting holds a
+list. An item with a `main` slot holds elements itself; a `tree_item` holds more
+of its own kind (`inner`).
+
+**Rows and points are named places.** The texts of a `table_row` are the group
+`cells` (`c1` to `c8`) and the numbers of a `chart_point` the group `values` (`v1` to
+`v6`), so each text is translated by itself and Django checks each number. A
+column or a series answers the place it has among its kind, hidden ones counted
+(`childPlaces`, `place` in `shared/builder/props.ts`). There are eight columns and six
+series at most: the item's `most`, as `editor.most` of the block. The library greys
+out one more, with the reason (`blocks.<type>.most` of the labels), and it cannot be
+duplicated past it (`hasMost`, `app/utils/builderWorkingCopy.ts`). It is the editor's rule, not the
+catalogue's: one saved another way has no place and is left out of the page.
+
+**Drawing.** `useElementItems` (`app/composables/useElementItems.ts`) turns the items
+into the component's props and slots, says which is open, and on the canvas opens
+the one that holds the selected node. What is closed stays in the server's HTML
+(`hidden="until-found"`), so the browser's own search can open it.
+`useElementData` (`app/composables/useElementData.ts`) does it for the data elements.
+What stands around them is in `app/components/PageSection/Element/`:
+
+| Component | What it does |
+|---|---|
+| `Moving.vue` | The button that stops what moves by itself: a `marquee`, logos with `marquee`, a carousel with `autoplay` or `autoScroll`. Nothing moves on the canvas, or for a visitor who asked for less motion |
+| `Copy.vue` | A repeated copy in a moving row, passed over by screen readers and the keyboard |
+| `Scroll.vue` | What is wider than its place (a table) scrolls in it, and takes the keyboard while it does |
+| `Numbers.vue` | The numbers of a chart as a table under it |
+
+**Steps are said in the page's language.** Reka UI announces "Step 2 of 3" in
+English, with no text to set. `app/components/Steps.vue` is `UStepper` with that line
+hidden (`ENGLISH_STEP_HIDDEN`, `app/utils/uiElement.ts`) and `elements.step` in its place;
+every flow with steps uses it, and the builder's `stepper` says the same through
+`useElementItems`. `test/unit/source-rules/steps-are-said-in-the-page-language.spec.ts`
+fails on a `UStepper` used without it.
+
+**The limits.** An element takes 50 children (`MAX_CHILDREN`,
+`shared/builder/nuxt-ui/blocks.ts`) unless its `max` says otherwise: a table 58 (50 rows
+beside 8 columns), a chart 56 (50 points beside 6 series). Django caps every node
+at `BUILDER_MAX_BLOCKS_PER_NODE` (`grooveshop-django-api/src/settings/domain.py`), 60,
+whatever the catalogue says: a `max` above it is offered by the editor and refused
+on save.
+
+### 8. Icons
+
+An icon setting (`builderField.icon()`, `shared/builder/fields.ts`) holds
+`i-<set>-<name>`. Its schema states the shape (`BUILDER_ICON_PATTERN`) and
+`format: "builder-icon"`, not the names: those are written once, in the
+catalogue's `iconSets` (`builderIconSets`, `server/utils/builderIcons.ts`), as names by
+set. `lucide` is there whole, older and retired names included, read from the
+installed `@iconify-json/lucide`; `fa6-solid` and `heroicons` with only the
+ones stores already use. The catalogue's `icons` is still the short list
+`BUILDER_ICONS`, which a blog category's icon is chosen from.
+
+- **A page is read by the shape alone.** `resolveIcons`, on the server, takes a name
+  no set has off its node, with a warning in the log, and the rest of the section
+  stays. A block that then lacks a mark it needs gets its preset's icon.
+- **A page carries its drawings.** `BUILDER_ICONS` are in the client bundle. For any
+  other icon `resolveIcons` puts the drawing (the inside of its `<svg>` and its box) in
+  `icons` of the page (`BuilderPage`) or of the menus (`NavigationItems`), and
+  `keepIconDrawings` (`app/utils/iconDrawings.ts`) puts it where `@nuxt/icon` looks
+  before it asks the server. A page without such an icon carries nothing more.
+- **The picker** (`app/components/Builder/IconPicker.vue`, `app/utils/builderIcons.ts`) loads the
+  set only when it opens. The usual icons are the keys of `usualIcons` in the
+  label files. The Greek words of the search are `app/builder/icons/el.json`, written by
+  hand; a word with no good Greek is left out, and its icon is found in English.
+- **An update of `@iconify-json/lucide`** changes `iconSets`, so the committed
+  catalogues are regenerated and Django's copies re-pinned.
+
+### 9. The open slot
 
 `element_group` (`app/blocks/element_group.block.ts`) is a static part whose block
 takes children: `badge`, `button`, `separator`, `alert`, `avatar` and `image`, at
@@ -231,14 +312,17 @@ wrapping row, and nothing while none draws (`useElementGroup`, through
 `useElementDraws`), each dressed by `ELEMENT_GROUP_LOOKS`, or by
 `TINTED_CARD_LOOKS` on a tinted card.
 
-### 8. Names, and adding an element
+### 10. Names, and adding an element
 
 What a merchant reads is in `app/builder/labels/el.json` and `en.json`:
 
 - `blocks.<type>.label`, and `blocks.<type>.settings.<path>` for a name or help
   line that is this block's alone. Else the shared `settings.<path>` stands
   (`builderSettingTextKey`, `app/utils/builderSettingText.ts`);
-- `presets.<type>` for the words a new one arrives with;
+- `presets.<type>` for the words a new one arrives with. One rule for all: only words
+  that are fine on a shop as they stand ("New", "See the products"). No instructions,
+  no made-up names and no made-up numbers, so most elements and every item of a list
+  start empty;
 - `styleParts` and `styleScales` for the parts and the steps.
 
 To offer one more Nuxt UI component:
@@ -246,12 +330,14 @@ To offer one more Nuxt UI component:
 1. Add its entry to `OFFERED`, with a `purpose` written from how it looks.
 2. Run `generate.ts` and read the diff. It stops if a setting is of a kind no
    block takes yet.
-3. Add its names and starting texts to both label files, and its drawing for the
+3. Add its names, and a starting text only if it may be published as it stands, to both label files, and its drawing for the
    library to `app/utils/builderSchematics.ts`.
 4. If it shows only a record of the store, add what fills it to `FILL` in
    `test/browser/store.ts`.
 5. Describe it in the guide's
-   <a href="/admin/content/free-section" target="_self">Free section</a> page.
+   <a href="/admin/content/free-section" target="_self">Free section</a> page, or, for one
+   with a list, in
+   <a href="/admin/content/tabs-tables-charts" target="_self">Tabs, tables and charts</a>.
 
 ## Invariants
 
@@ -273,6 +359,8 @@ To offer one more Nuxt UI component:
 | The generator stops with "which no block takes yet" | The component has a prop of a kind (a list of texts, a date) no field exists for |
 | An element is missing from a published page | It has nothing to show: see its `needs` |
 | A save is refused for an unknown type after a storefront release | Django still judges by the catalogue it had: see [the catalogue](/flows/page-builder#_2-the-catalogue) |
+| A table's 51st row is offered and then refused on save | Django's `BUILDER_MAX_BLOCKS_PER_NODE` is below the element's `max` |
+| An icon is missing, with `unknown icon` in the log | The name is in none of the catalogue's `iconSets` |
 | An element is unstyled | Its component is not in Nuxt UI's `componentDetection`: it is read from `elements.json`, so run `generate.ts` |
 
 ## Source
@@ -287,10 +375,13 @@ To offer one more Nuxt UI component:
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/free_section.block.ts`, `app/components/PageSection/FreeSection.vue`, `app/components/PageSection/Elements.vue` | The free section and how its elements are laid out |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/Element.vue`, `app/components/PageSection/Element/Ui.vue`, `app/components/PageSection/Element/Button.vue`, `app/components/PageSection/Element/Image.vue`, `app/components/PageSection/Element/Text.vue`, `app/components/PageSection/Element/Logos.vue`, `app/components/PageSection/Element/EmptyNote.vue` | Drawing one element |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/uiElement.ts`, `app/composables/useElementDraws.ts`, `app/composables/useElementHeading.ts` | Props from a part, whether it draws, its heading level |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useElementItems.ts`, `app/composables/useElementData.ts`, `app/utils/uiElementProps.ts`, `app/components/PageSection/Element/Moving.vue`, `app/components/PageSection/Element/Copy.vue`, `app/components/PageSection/Element/Scroll.vue`, `app/components/PageSection/Element/Numbers.vue`, `app/components/Steps.vue` | The elements with lists |
+| `grooveshop-storefront-ui-node-nuxt/shared/builder/icons.ts`, `server/utils/builderIcons.ts`, `app/utils/iconDrawings.ts`, `app/utils/builderIcons.ts`, `app/builder/icons/el.json`, `app/components/Builder/IconPicker.vue` | Which icons there are, their drawings, and the picker |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/element_group.block.ts`, `app/components/PageSection/ElementGroup.vue`, `app/composables/useElementGroup.ts`, `app/utils/elementTypes.ts` | The open slot, and `ELEMENT_GROUP_LOOKS`, `TINTED_CARD_LOOKS`, `FREE_LOOKS` |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/componentRegistry.ts`, `modules/text-catalogue/reachability.ts` | `elementRegistry`, and its reachability as roots of every design |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/el.json`, `app/builder/labels/en.json`, `app/utils/builderSettingText.ts` | What a merchant reads |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/StyleField.vue`, `app/components/Builder/HeldList.vue` | The style control and "What it holds" in the settings form |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |
 | `grooveshop-storefront-ui-node-nuxt/test/nuxt/components/PageSection/FreeSection.spec.ts`, `test/nuxt/components/Builder/ElementForm.spec.ts`, `test/browser/freeSection.spec.ts` | Drawing, the form, and a section made in the editor in every design |
+| `grooveshop-storefront-ui-node-nuxt/test/browser/listElements.spec.ts`, `test/browser/dataElements.spec.ts`, `test/browser/icons.spec.ts` | The elements with lists and the icons, in every design |
 | `grooveshop-storefront-ui-node-nuxt/test/browser/freeSectionPage.spec.ts` | The page at its limits in every design: long texts on a phone, one picture for both modes, an upright line, every text colour on every ground, a rule for every style step |

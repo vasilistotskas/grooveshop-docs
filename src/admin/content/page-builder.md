@@ -42,6 +42,20 @@ Some sections have more than one place for a picture:
 
 **Decorative image** is for a picture that adds nothing a screen reader user needs. Set it to **On**, and the picture is left out for them. Leaving the alt text empty does not do this: a hero, a slide or a picture beside text with no alt text is described by its heading instead (an **Image with text** in the **Magazine** style is described by its **Note**, the picture's caption, when it has one).
 
+## Choose an icon
+
+A section, an element, or a link of your header, menu or footer can carry an icon. You choose it in the same way everywhere, from more than 2,000.
+
+1. Under **Icon**, press **Choose an icon**. When there is one already, the button shows it with its name.
+2. The **Icons** window opens. First come the **Usual** ones for a shop, then **All the others**.
+3. To find one, type a word in the search, in Greek or in English: "cart" and «καλάθι» find the same icon. Accents do not matter, nor whether you write one or many.
+4. Click the icon. The window closes and the preview shows it.
+
+To take an icon off, press the **✕** beside its button.
+
+- **Most names are in English.** The usual icons have a name in the language of your admin; the rest keep the English name of their set. A few are found only with an English word, so if a Greek one finds nothing, try it in English.
+- **The icons you already use stay as they are.**
+
 ## When a colleague edits at the same time
 
 Your changes save by themselves as you work. When someone else on your team has the same content open in the editor, a notice appears: **Others are editing the same content**. It names who, and what: the page, the parts shown on every page (**Header, on every page**, **Mobile menu, on every page**, **Footer, on every page**) and the theme (**Theme: colours, corners, fonts**), each by its name. The notice is only a hint. It does not stop either of you from editing.
@@ -554,7 +568,7 @@ On the section itself:
 
 ## Build a section from single elements
 
-When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section).
+When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section), and what you fill row by row in [Tabs, tables and charts](/admin/content/tabs-tables-charts).
 
 ## Add extra elements to a hero or Call to action
 
@@ -779,6 +793,7 @@ To take the warning away, open **Content → Page builder → Scheduled publishe
 ## Related
 
 - [Free section](/admin/content/free-section)
+- [Tabs, tables and charts](/admin/content/tabs-tables-charts)
 - [Pages](/admin/content/pages)
 - [Storefront texts](/admin/content/storefront-texts)
 - [Roles & team](/admin/getting-started/roles-and-team)

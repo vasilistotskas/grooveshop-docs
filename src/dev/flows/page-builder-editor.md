@@ -262,8 +262,9 @@ has one, else by the one all blocks share (`builderSettingTextKey`,
 | a string up to `BUILDER_TEXTAREA_MIN_LENGTH` characters, or longer | one line, or a growing text area |
 | an enum | segmented buttons up to `BUILDER_SEGMENTED_CHOICE_MAX` choices, else a select; an enum of fixed routes (`LINK_ROUTES`) names the pages |
 | a boolean | a switch; an optional one offers Default, On, Off |
-| a number, or a union of numbers | a number field with the schema's bounds |
-| `BUILDER_FIELD_PATTERNS` `hexColor`, `icon`, `httpsUrl` | a colour picker with its hex value, an icon name, an address |
+| a number, or a union of numbers | a number field with the schema's bounds (`Builder/NumberInput`). What is typed is read by the marks in it and never by the language (`app/utils/writtenNumber.ts`, the rule of Django's `core.utils.numbers`); one with two readings (`1.500`), or that is no number, is refused with the reason, and the number before it stays |
+| `BUILDER_FIELD_PATTERNS` `hexColor`, `httpsUrl` | a colour picker with its hex value, an address |
+| an icon (`format: "builder-icon"`, `BUILDER_ICON_FORMAT`) | a button that opens the icon picker (`Builder/IconPicker`); see [Icons](/flows/page-builder-elements#_8-icons) |
 | a link (`builderField.link`) | no link, a store page, an external address, or a product, category, post or page picked by name (`Builder/RecordPicker`) |
 | a reference (`refs`) | the record picker for its kind: a product, category, blog category, page or content page, saved as its id or key |
 | a button's action (`builderField.action`) | what it does (`Builder/ActionField`): a link, or one of the kinds the store has the features for, then the product (`Builder/RecordPicker`) or the offer (`Builder/OfferPicker`, the public offers with a code). The link has no field of its own beside it. Nothing is saved until the target is picked, and a link and an action replace each other (`replacedBy`, `Builder/SettingsForm.vue`) |
