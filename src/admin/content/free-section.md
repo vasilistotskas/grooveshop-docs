@@ -30,7 +30,7 @@ To change the order, use the arrows beside each element under **What it holds**,
 | **Eyebrow**, **Heading**, **Subheading** | The lines above the elements. All are optional. |
 | **Alignment** | Where the heading and the elements stand: left (the default), **Centre** or **Right**. |
 | **Width** | How wide the elements may be: as wide as the store's pages (the default), **Medium** or **Narrow**. Narrow suits a few lines of text. |
-| **Background** | The page's own (the default, or **Basic**), **Muted** or **Dark**. |
+| **Background** | The basic one, as in the other sections (the default), **Muted** or **Dark**. |
 
 ## How the elements are laid out
 
@@ -141,7 +141,7 @@ You can leave all of it alone. A setting left on **Default** follows your store'
 | **Greatest width** | **Narrow**, **Medium**, **Wide**, **All there is** |
 | **Text alignment** | **Left**, **Centre**, **Right** |
 | **Corners** | From **Square** to **Full circle** |
-| **Background** | **The page's** or **Muted** |
+| **Background** | **Basic** or **Muted** |
 | **Text colour** | **Normal**, **Faint**, **Slightly fainter**, **Strong**, **Main colour** |
 | **Text size**, **Text weight** | From **Extra small** to **Huge**, from **Normal** to **Bold** |
 | **Outline** | **None**, **Thin**, **Thick** |
