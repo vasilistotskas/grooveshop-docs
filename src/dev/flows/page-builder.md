@@ -1286,6 +1286,16 @@ footer's"). Without the three keys nothing changes, so Django's release goes fir
   (`grooveshop-django-api/src/builder/data_purge.py`): a footer listing the newest
   posts does it at each post saved.
 
+**The trail over a page.** A page's body draws its breadcrumb inside `PageTrail`
+(`app/components/Page/Trail.vue`), in every design. `usePageTrail`
+(`app/composables/usePageTrail.ts`) says where it goes: at the top, nowhere with the
+page's root setting `hideTrail`, or in the section that holds the `page_trail` element
+(`app/blocks/page_trail.block.ts`). The server marks that one element (`withPlacedTrail`,
+`shared/builder/trail.ts`): the first that stands where everyone sees it, on a page whose
+design has a trail (`pageHasTrail`, `shared/utils/pageTrail.ts`). With none marked the trail
+stays at the top, so a page never loses it and never has two. The structured data is the
+page's own and stays.
+
 ### 11. A page made from a ready design
 
 "New page" (`app/components/Builder/NewPage.vue`) starts empty or from a design in

@@ -224,7 +224,7 @@ To put something small next to the buy button, such as a **Badge** with “Gift 
 - **In a store with its own design**, a sold-out product may show its replacements beside the price. Those stay when you remove **Related products**.
 - **A picture at the top of a section above Product** pushes the product down on every product page. Keep what you put there short.
 
-Until you publish a change, customers see the page as your store's design has it. To go back to that, click **Page settings: back to the standard page** in the outline and press **Start again from the standard page**, as on the [Contact page](#the-contact-feedback-and-withdrawal-pages).
+Until you publish a change, customers see the page as your store's design has it. To go back to that, click **Page settings: its trail, standard page** in the outline and press **Start again from the standard page**, as on the [Contact page](#the-contact-feedback-and-withdrawal-pages).
 
 ## The Products, Category and Search pages
 
@@ -361,6 +361,20 @@ Each field is written per language. Switch the editor to another language of you
 The **Main heading (h1)** is not shown on the page, in either store design: the sections at the top of the home page are what visitors see. When it is used, search engines and screen readers read it as the page's main heading; when a section supplies the heading, they read that section's instead.
 
 A page you made yourself always has a main heading too. When none of its sections gives one, search engines and screen readers read the page's **Search engine title**; if that is empty, the first heading of its sections, or else your store's name.
+
+## Hide or move the trail of a page
+
+The trail is the row of links at the top of a page, from the home page to where the shopper is: Home, Products, a category. Your store makes it by itself. If you change nothing, it stays as it is.
+
+**To hide it:** open the page, click **Page settings** in the outline and switch on **No trail at the top**.
+
+**To move it:** add a [Free section](/admin/content/free-section) where you want the trail and put the element **Page trail** in it. There is nothing to fill in. The trail at the top leaves by itself, so you do not need the switch.
+
+- A page takes one **Page trail**.
+- Put it where everyone sees it. In a window, a pop-up box, a tab, a title that opens, a step or a carousel it does not show, nor in a section inside a blog post: the trail then stays at the top, and the preview says why.
+- **Pages without one.** The home page, the messages, "page not found" and the pages you made have no trail, so they have no switch. In a store with its own design some more pages may have none. The trail of the cart stays as it is.
+- Search engines still get the trail of the page, whatever you choose.
+- On a page that shows on every product, category or post, your choice holds for all of them.
 
 ## Put sections inside every blog post
 
