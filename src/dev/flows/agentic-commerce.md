@@ -290,7 +290,9 @@ The UCP checkout capability's five canonical tools plus `get_order`:
 `create_checkout`, `get_checkout`, `update_checkout`, `complete_checkout`,
 `cancel_checkout`.
 
-Business failures surface as `CallToolResult{IsError: true}`. Returning a plain
+Business failures surface as `CallToolResult{IsError: true}`, except on the
+five UCP checkout tools, which answer a refusal with a result
+([below](#ucp-refusals)). Returning a plain
 Go error from a typed handler is fine — the SDK wraps it into exactly that.
 Only a `*jsonrpc.Error` becomes a protocol error, so never return one for a
 business condition.
@@ -311,6 +313,7 @@ reason), and in `complete_checkout`'s refusals below; `not_found`,
 | `not_granted` | The linked token lacks the scope the tool needs (`orders:read`, `loyalty:read`, `favourites:read`); re-authorise, do not retry |
 | `throttled` | Django's 429, with its `Retry-After` |
 | `conflict` | A 409 |
+| `cart_line_limit` | A new product for a cart that holds as many different products as the store allows (Django's `CART_MAX_LINES`). The hint says how many, and to leave one out or split the purchase into two orders |
 | `invalid` | Any other 4xx except 401, 403, 404 and 429, with the store's `detail` when it gave one |
 | a coupon's reason | A refused coupon: the rejection reason is the code (`discount_code_invalid` and its siblings) |
 | `unavailable` | The default for everything else (a 5xx, a network failure), and the checkout records being down: `retryAfterSeconds` and a hint to retry once, then tell the shopper |
@@ -322,24 +325,49 @@ it is `[]`, never `null`.
 
 `complete_checkout` answers each failure of the placement by its kind
 (`completeErr` in `internal/mcpsrv/ucp_checkout.go`), and anything else as the
-table above. Its hint says whether an order was placed and what to do next:
+table above. Its text says whether an order was placed and what to do next:
 
 | Code | When |
 |---|---|
-| `missing` | The checkout is not ready (the hint lists what is still needed), has shown no total yet, has not linked the store's terms of use and privacy policy in force, or holds a choice the store now refuses for its cart. No order was placed |
+| `missing` | The checkout is not ready (the text lists what is still needed), has shown no total yet, has not linked the store's terms of use and privacy policy in force, or holds a choice the store now refuses for its cart. No order was placed |
 | `unsupported` | The selected payment method is not offered for the delivery, or needs the buyer to pay on the store's own checkout |
-| `out_of_stock` | Django refused the order for stock; the hint names each product with what was requested and what is available |
+| `out_of_stock` | Django refused the order for stock; the text names each product with what was requested and what is available |
 | `total_changed` | Django's 409: the store's total is no longer the one the checkout showed. No order was placed; read the checkout with `get_checkout`, confirm the total with the buyer, then complete |
 | `cart_changed` | Django's 409: the cart's lines, discounts or delivery changed, at the same total or not. No order was placed; read the checkout with `get_checkout`, confirm the changed checkout (its lines, discounts and delivery, not only its total) with the buyer, then complete |
 | `legal_document_changed` | Django's 409: a version of the terms of use or the privacy policy the checkout linked is no longer the one in force. As `total_changed`, presenting the links again ([the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)) |
 | `legal_document_unavailable` | Django's 409, or the checkout's last read: the store has no text of one of them in the checkout's language. No retry or change of the checkout corrects it: tell the buyer to contact the store |
 | `cart_has_unpaid_order` | Django's 400: an order from the checkout's cart already awaits its payment. No order was placed; do not start another checkout for the cart |
 | `conflict` | A completion of this checkout is in progress or unconfirmed, so an order may exist; or another request changed the checkout meanwhile |
-| `order_outcome_unknown` | The store has not confirmed whether the order was placed, with `retryAfterSeconds`: complete the same checkout again with a new `meta.idempotency-key`, never another checkout |
+| `order_outcome_unknown` | The store has not confirmed whether the order was placed. The text says how long to wait: complete the same checkout again with a new `meta.idempotency-key`, never another checkout |
 | `order_placed` | The order was placed but the checkout could not be saved: track the order, never complete again |
 | `payment_link_failed` | The order is placed, but its payment link could not be opened |
 | `checkout_closed` | The order is placed and can no longer be paid here |
 | `unavailable` | The checkout records are down, with `retryAfterSeconds` |
+
+#### UCP refusals
+
+UCP's MCP binding returns a business outcome, "errors like unavailable
+merchandise" included, as a result with the UCP envelope and `messages`, and
+keeps errors for what stops a request from being processed. So a refusal of one
+of the five checkout tools is never a tool error, and
+`internal/mcpsrv/ucp_refusal.go` decides what it is, in one place:
+
+| The call | Its answer when refused |
+|---|---|
+| `update_checkout`, `cancel_checkout` | The checkout as it is stored, with the refusal first in `messages` (`recoverable`). An open one reads `incomplete` |
+| `create_checkout`, `complete_checkout`, `get_checkout`, and any checkout that cannot be rendered | The spec's error response: `ucp.status: error` and `messages`, `unrecoverable` when no checkout is stored to go on with, else `recoverable` |
+| Any of them during an outage, a throttle or a failed sign-in | The tool error of the table above, with `retryAfterSeconds` |
+
+A refused `complete_checkout` shows no checkout on purpose. Showing one stores
+the total it shows, and the key of a complete that placed nothing is free, so a
+platform that lost the answer and repeated the call would order at a total
+nobody saw.
+
+Each line the store refuses is a message of its own, with the product, the
+store's reason and what to send instead. Its code is UCP's standard one where
+there is one (`out_of_stock`, `item_unavailable`), else Django's
+(`quantity_too_large`). Its `path` is the line of the checkout shown that holds
+the product, or `$.line_items`.
 
 ### UCP
 
@@ -365,17 +393,27 @@ only form Django knows.
 `update_checkout` (`internal/mcpsrv/ucp_checkout.go`) resolve the region and
 the payment selection, and make every refusal that needs no cart, before they
 touch the cart, so a region or payment the store refuses leaves the cart as it
-was and, on a create, no cart behind. What can still fail after the first cart
-write is the line sync and the discount codes. Then nothing is saved: a failed
-create saves no session and says "No checkout was created", though the cart it
-made holds the lines; a failed update says the buyer, fulfillment and payment
-were not stored, though line items it sent may already be in the cart. ACP
+was and, on a create, no cart behind.  ACP
 (`internal/acp/handler.go`) does the same: a create or an update settles every
 lookup and refusal it can make without the cart (item ids, the region, the pay
 way) before its first cart write, creating the cart included, so a create
 refused there leaves no cart in Django and an update leaves the cart as the
-stored session knows it. A line sync that fails partway still leaves what it
-wrote.
+stored session knows it.
+
+**The lines are set whole or not at all.** `checkout.SyncCartLines`
+(`internal/checkout/cartlines.go`) sends the whole list in one call,
+`PUT /cart/item`. Django makes it the cart's lines or changes nothing, and names
+every line it refuses. So a list that replaces the products of a full cart needs
+room only for itself, a refused update leaves the cart as it was, and a list of
+any length counts once against Django's limit on a cart's writes. A create makes
+its cart first and then names it: Django throttles a write that names no cart by
+its address, which all the buyers of one platform share.
+
+The discount codes and the session are written after the lines. When one of
+those fails, or Django's answer to the lines is lost, nothing is saved: a create
+leaves no session, and an update says that its buyer, fulfillment and payment
+were not stored, though its cart may already hold the lines it sent. The next
+update sends the full list again, and every render shows the real cart.
 
 UCP takes the region as the destination's `address_region` and ACP as the address's `state`.
 Until one is chosen a checkout stays `incomplete` on UCP and
@@ -481,11 +519,11 @@ A UCP or ACP checkout books both its cart and its order as the agent's.
 Attribution`) from the owning session's protocol, `ucp` or `acp`, and two
 calls send it:
 
-- every `POST /cart/item` the checkout makes while it fills the cart
+- the `PUT /cart/item` that sets the cart's lines
   (`internal/checkout/cartlines.go: SyncCartLines`, called by the UCP
   `create_checkout` / `update_checkout` tools and by ACP's line sync).
-  Django records it as the cart's source on the add that first fills the
-  cart;
+  Django records it as the cart's source when the list fills an empty cart. A
+  cart that held products keeps its source, though the list replaces them all;
 - the `POST /order` that completing the checkout makes
   (`internal/checkout/flow.go: Flow.Complete`).
 
@@ -649,8 +687,8 @@ gets 400 `missing_api_version`, one with another value 400
 Create answers 400 at `$.currency` for any currency but the store's, rather than
 quoting amounts a platform would read as its own. A line's `quantity` is
 optional, because the spec's request item has none, and an omitted one buys one.
-A value below 1 is Django's to refuse, as it is on `add_to_cart` and on UCP line
-items. Completing a session that still misses data answers 400 `missing`.
+A value below 1 is refused with 400 `invalid` at `$.line_items`, before the
+store is asked. Completing a session that still misses data answers 400 `missing`.
 
 #### Errors
 
@@ -661,17 +699,30 @@ are the spec's too, with their status and message unchanged: the rate limit's
 429, recover's 500, the mux's own 404 and 405, the checkout gate's 404 and the
 tenant middleware's 404 and 503, each mapped by status to the spec's `type` and
 a code (`internal/acp/handler.go: WriteRouteError`, which the server mounts on
-every path under `/acp/` in `internal/server/routes.go`). The table is derived
+every path under `/acp/` in `internal/server/routes.go`).
+
+An update the store refuses is not an error there. The session is still valid,
+and the spec has a `MessageError` in it, "not Error", for that case. So the
+answer is 200 with the session as it is stored, `not_ready_for_payment`, and the
+reasons first in `messages` (`internal/acp/refusal.go`). A refused line is
+`out_of_stock`, `not_found`, `quantity_exceeded` or `invalid`, and more
+different products than a cart may hold `maximum_exceeded`: a `MessageError`'s
+codes are a closed list. The `Idempotency-Key` keeps that answer, as its last
+message says.
+
+The table is derived
 from `internal/acp/handler.go`; the code wins.
 
 | Status | Code | When |
 |---|---|---|
 | 400 | `missing_api_version`, `unsupported_api_version` | The `API-Version` header (above) |
 | 400 | `idempotency_key_required` | Any POST, a create included, with no `Idempotency-Key`; `invalid` with `param: Idempotency-Key` when it is over 255 characters |
-| 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, or a refusal the store explained (its `detail` is the message) |
+| 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, a line item whose quantity is not a count, lines a create was refused for different reasons, or another refusal the store explained (its `detail` is the message) |
 | 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data, one that has shown no total yet or not linked the store's terms of use and privacy policy in force, or one holding a choice the store now refuses for its cart |
 | 400 | `not_found` | A referenced product or cart the store does not have (an unknown item id, or a cart it no longer serves) |
-| 400 | `out_of_stock` | A complete refused for stock; the message names each product with what was requested and what is available |
+| 400 | `cart_line_limit` | A create with more different products than the store lets a cart hold; the message says how many, and to leave one out or split the purchase into two orders |
+| 400 | `quantity_exceeded` | A create that asks for more units of a product than one line may |
+| 400 | `out_of_stock` | A create or a complete refused for stock; the message names each product with what was requested and what is available |
 | 400 | `unsupported` | Delegated card payment (any `handler_id` or instrument), a pay way the store has no agent-completable method for, or no pay way at all |
 | 400 | `total_changed` | Django's 409: the store's total is no longer the one the session showed. No order was placed; read the session, confirm the total with the buyer, then complete with a new `Idempotency-Key` |
 | 400 | `cart_changed` | Django's 409: the session's cart (its items, discounts or delivery) changed, at the same total or not. No order was placed; read the session, confirm the changed session (its items, discounts and delivery, not only its total) with the buyer, then complete with a new `Idempotency-Key` |
@@ -1520,8 +1571,8 @@ as a 500 or the status already sent.
 
 Every MCP tool call that reaches its handler, on `/mcp`, the chat and
 `/mcp/admin`, logs one info line, `tool call`, with `server` (`mcp`, `chat` or
-`mcp_admin`), `tool`, `outcome` (`ok`, the tool error's code, `error` or
-`panic`) and `duration_ms`, never the arguments or the result
+`mcp_admin`), `tool`, `outcome` (`ok`, the code of the tool error or of the
+refusal a UCP result carries, `error` or `panic`) and `duration_ms`, never the arguments or the result
 (`internal/mcptool/mcptool.go`). The same call is counted on
 `gateway_tool_calls_total{server,tool,outcome}`, where a code Django or a coupon
 refusal gave counts as `refused`. A bearer that could not be verified because
@@ -1776,6 +1827,9 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-agent-gateway/internal/mcpsrv/helpers.go` | `linksFor` (a tool's links in the turn's language), `ToolError`, `upstreamErr`, `cartErr` |
 | `grooveshop-agent-gateway/internal/mcpsrv/cart.go`, `grooveshop-agent-gateway/internal/mcpsrv/account.go` | Cart tool failures; `unauthorized` and `not_granted` on the account tools |
 | `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go` | UCP create and update: lookups before the first cart write; `completeErr`, the codes of `complete_checkout`'s refusals |
+| `grooveshop-agent-gateway/internal/mcpsrv/ucp_refusal.go` | What a refusal of a UCP checkout tool is answered with |
+| `grooveshop-agent-gateway/internal/acp/refusal.go` | What a refused ACP create or update is answered with |
+| `grooveshop-agent-gateway/internal/checkout/cartlines.go` | `SyncCartLines`, `MergeLines`: a checkout's lines, set in one call |
 | `grooveshop-agent-gateway/internal/mcpsrv/shipping.go` | `find_pickup_points` over the store's pickup carriers |
 | `grooveshop-agent-gateway/internal/mcpsrv/policies.go` | `get_store_policies` |
 | `grooveshop-storefront-ui-node-nuxt/server/routes/cart/claim.get.ts` | Claims an agent cart, lands on the cart in `?locale=` |
