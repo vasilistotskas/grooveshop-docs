@@ -896,7 +896,7 @@ edited. So no surface edits one:
   like the discounts and the gift-card amount (`src/order/admin/order.py`).
 - **Nothing deletes an order.** The API has no `DELETE /order/{id}` (405 for
   everyone), the admin no delete, and erasure keeps the row: it clears the
-  personal data on it, but the billing details of an order whose invoice was
+  personal data on it, except the billing details of an order whose invoice was
   issued or is still owed (`src/order/privacy.py`; for the store owner,
   <a href="/admin/customers/data-exports" target="_self">what deletion does</a>).
   An order that is not to go on is canceled.

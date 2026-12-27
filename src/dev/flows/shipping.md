@@ -1261,9 +1261,10 @@ arrives in `POD`; `Customer_RefNo_1` and `Customer_RefNo_2` echo the
 fallback match keys. An implementation that assumed `Voucher_No` silently
 skipped every real payout row for ten weeks.
 
-A matched row flips the order through `record_collected_cash`
-(`src/shipping/parcel_reports.py`, shared with BoxNow), which moves
-`payment_status` from PENDING to COMPLETED: `mark_as_paid` with
+A matched row reaches the order through `record_collected_cash`
+(`src/shipping/parcel_reports.py`, shared with BoxNow), which moves the
+`payment_status` of an order waiting for the money from PENDING to
+COMPLETED: `mark_as_paid` with
 `payment_method="acs_cod"`, then `order_paid` so the Meta CAPI Purchase
 dispatch runs, then the DELIVERED to COMPLETED auto-advance. The nightly
 task passes `silent_for_customer=True` — the shopper paid the courier in
@@ -1274,12 +1275,15 @@ below.
 **The status flip and its ledger row are one step.**
 `record_collected_cash` calls
 `src/order/payments/offline_settlement.py: OfflineSettlementService.settle_cod_payment`, which locks the
-order, re-reads its payment status under the lock and, only if it is still
-PENDING, runs `mark_as_paid` and writes a `COD_COLLECTION` row on the
-payment ledger (provider `acs_cod`, the voucher number, the voucher's
-`cod_amount`; nothing for a zero amount) in one atomic block. A failed
-ledger insert rolls the status back, so the next payout run still sees
-PENDING instead of skipping an order that is paid but unrecorded. It
+order, decides under the lock what the collection is (`cash_settlements`)
+and writes its `COD_COLLECTION` row on the payment ledger (provider
+`acs_cod`, the voucher number, the voucher's `cod_amount`; nothing for a
+zero amount). Only an order still PENDING is also marked paid, in the same
+atomic block; one that closed unpaid stays closed and owes the money back,
+and one another collection had paid is an overcharge. A failed ledger
+insert rolls the whole step back, so the next payout run still finds the
+collection unbooked instead of skipping an order that is paid but
+unrecorded. It
 answers `CashSettlement.PAID` only to the call that settled the order, and only
 that call sends `order_paid` and attempts the auto-advance, so the nightly reconcile
 and the staff **Record COD received outside ACS** action
@@ -1688,7 +1692,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping_boxnow/views/webhook.py` | Tenant resolution and the response contract |
 | `grooveshop-django-api/src/shipping_boxnow/services/creation.py` | `BoxNowShipmentCreation.create_shipment_for_order`, the P410 take-over (`_take_over_existing_parcel`) |
 | `grooveshop-django-api/src/shipping_boxnow/services/uncertain.py` | `BoxNowUncertainCreation.settle_uncertain_creation` |
-| `grooveshop-django-api/src/shipping_boxnow/services/tracking.py` | `BoxNowTracking.apply_webhook_event`, `sync_shipment_state`, `_apply_order_status_transition`, COD on delivery (`_mark_cod_order_paid_on_delivery`) |
+| `grooveshop-django-api/src/shipping_boxnow/services/tracking.py` | `BoxNowTracking.apply_webhook_event`, `sync_shipment_state`, `_apply_order_status_transition`, COD on delivery (`record_collected_cash`, `src/shipping/parcel_reports.py`) |
 | `grooveshop-django-api/src/shipping_boxnow/services/lockers.py` | `BoxNowLockers.sync_lockers` (`skipped_no_country`) |
 | `grooveshop-django-api/src/shipping_boxnow/services/cancellation.py` | `BoxNowCancellation.cancel_shipment` (`_cancel_unrecorded_parcel`), `can_cancel_shipment`, `reset_shipment_for_reissue` |
 | `grooveshop-django-api/src/shipping_boxnow/tasks.py` | Creation task, `settle_uncertain_boxnow_creations`, the tracking poll, the 429 wait (`BoxNowTask`) |
