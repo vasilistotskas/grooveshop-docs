@@ -127,13 +127,21 @@ all that show it), as the shopper enters the checkout, and after a quantity, a
 reservation or an order that Django refuses for the product. A drawer that an add
 opened has the cart that add answered with. The answer that there is no cart any
 more, emptied in another tab, is taken like any other; only a read that failed
-leaves the cart as it was (`app/stores/cart.ts: refreshCart`).
+leaves the cart as it was (`app/stores/cart.ts: refreshCart`). The first page of a
+visit hydrates over the cart its server read and reads it again once it is live
+(`app/plugins/setup.ts`).
+
+"No cart" is said only to a visitor who is not signed in
+(`server/api/cart/index.get.ts`): a signed-in shopper always has one in Django. When
+Django takes their token no more, any read or change of the cart gets its 401, and
+the sign-in ends in the browser too: they are told that the session expired and go
+to the home page (`app/utils/auth.ts: endRejectedSession`).
 
 The one way into the checkout is `app/middleware/checkout-admission.ts`: a cart that
-is empty or has a line the checkout refuses goes to the cart page. A payment that
-was canceled or failed is said there, or in the checkout
-(`app/composables/usePaymentReturnNotice.ts`). The first page of a visit hydrates over the cart its
-server read and reads it again once it is live (`app/plugins/setup.ts`).
+is empty or has a line the checkout refuses goes to the cart page. The same holds
+while the checkout is open, whichever read finds out, until there is an order
+(`app/composables/useCheckoutSubmit.ts`). A payment that was canceled or failed is
+said there, or in the checkout (`app/composables/usePaymentReturnNotice.ts`).
 
 Whatever writes a shopper's cart lines takes the cart's row before any line
 (`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
