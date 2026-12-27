@@ -341,7 +341,7 @@ table above. Its text says whether an order was placed and what to do next:
 | `order_outcome_unknown` | The store has not confirmed whether the order was placed. The text says how long to wait: complete the same checkout again with a new `meta.idempotency-key`, never another checkout |
 | `order_placed` | The order was placed but the checkout could not be saved: track the order, never complete again |
 | `payment_link_failed` | The order is placed, but its payment link could not be opened |
-| `checkout_closed` | The order is placed and can no longer be paid here |
+| `checkout_closed` | The checkout is canceled or placed its order, or that order can no longer be paid here |
 | `unavailable` | The checkout records are down, with `retryAfterSeconds` |
 
 #### UCP refusals
@@ -354,14 +354,19 @@ of the five checkout tools is never a tool error, and
 
 | The call | Its answer when refused |
 |---|---|
-| `update_checkout`, `cancel_checkout` | The checkout as it is stored, with the refusal first in `messages` (`recoverable`). An open one reads `incomplete` |
+| `update_checkout`, `cancel_checkout` | The checkout as it is stored, with the refusal first in `messages` (`recoverable`), also while its order is being placed. An open one reads `incomplete` |
 | `create_checkout`, `complete_checkout`, `get_checkout`, and any checkout that cannot be rendered | The spec's error response: `ucp.status: error` and `messages`, `unrecoverable` when no checkout is stored to go on with, else `recoverable` |
-| Any of them during an outage, a throttle or a failed sign-in | The tool error of the table above, with `retryAfterSeconds` |
+| Any of them during an outage, a throttle or a failed sign-in, or a call the input schema refuses or that lacks its profile or idempotency key | The tool error of the table above |
 
-A refused `complete_checkout` shows no checkout on purpose. Showing one stores
-the total it shows, and the key of a complete that placed nothing is free, so a
-platform that lost the answer and repeated the call would order at a total
-nobody saw.
+`checkout_closed` (canceled, or its order placed) and
+`legal_document_unavailable` are `unrecoverable` in either answer: nothing the
+platform sends changes them, and the text says what to do.
+
+A refused `complete_checkout` shows no checkout, which departs from the
+specification. Showing one stores the total it shows, and the key of a complete
+that placed nothing is free, so a platform that lost the answer and repeated the
+call would order at a total nobody saw. Gateway issue #336 has the key keep the
+refusal, and then the checkout can be shown.
 
 Each line the store refuses is a message of its own, with the product, the
 store's reason and what to send instead. Its code is UCP's standard one where
@@ -393,7 +398,7 @@ only form Django knows.
 `update_checkout` (`internal/mcpsrv/ucp_checkout.go`) resolve the region and
 the payment selection, and make every refusal that needs no cart, before they
 touch the cart, so a region or payment the store refuses leaves the cart as it
-was and, on a create, no cart behind.  ACP
+was and, on a create, no cart behind. ACP
 (`internal/acp/handler.go`) does the same: a create or an update settles every
 lookup and refusal it can make without the cart (item ids, the region, the pay
 way) before its first cart write, creating the cart included, so a create
@@ -707,7 +712,8 @@ answer is 200 with the session as it is stored, `not_ready_for_payment`, and the
 reasons first in `messages` (`internal/acp/refusal.go`). A refused line is
 `out_of_stock`, `not_found`, `quantity_exceeded` or `invalid`, and more
 different products than a cart may hold `maximum_exceeded`: a `MessageError`'s
-codes are a closed list. The `Idempotency-Key` keeps that answer, as its last
+codes are a closed list. A discount code the store refuses never fails an update:
+the session lists it in `discounts.rejected`. The `Idempotency-Key` keeps that answer, as its last
 message says.
 
 The table is derived
@@ -719,7 +725,7 @@ from `internal/acp/handler.go`; the code wins.
 | 400 | `idempotency_key_required` | Any POST, a create included, with no `Idempotency-Key`; `invalid` with `param: Idempotency-Key` when it is over 255 characters |
 | 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, a line item whose quantity is not a count, lines a create was refused for different reasons, or another refusal the store explained (its `detail` is the message) |
 | 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data, one that has shown no total yet or not linked the store's terms of use and privacy policy in force, or one holding a choice the store now refuses for its cart |
-| 400 | `not_found` | A referenced product or cart the store does not have (an unknown item id, or a cart it no longer serves) |
+| 400 | `not_found` | An item id that cannot be a product's, or a create of a product the store does not have |
 | 400 | `cart_line_limit` | A create with more different products than the store lets a cart hold; the message says how many, and to leave one out or split the purchase into two orders |
 | 400 | `quantity_exceeded` | A create that asks for more units of a product than one line may |
 | 400 | `out_of_stock` | A create or a complete refused for stock; the message names each product with what was requested and what is available |
@@ -731,7 +737,7 @@ from `internal/acp/handler.go`; the code wins.
 | 400 | `cart_has_unpaid_order` | Django's 400: an order from the session's cart already awaits its payment. No order was placed; do not create another session for the cart |
 | 400 | `order_not_payable` | The session's order is placed and can no longer be paid (`checkout.ErrPaymentWindowClosed`, `checkout.ErrPaymentAwaitsStore`). No ACP order awaits an online payment (`Flow.admit`), so a complete is not expected to get it; it says to check the order before completing again or starting another checkout |
 | 401 | `unauthorized` | No bearer, a wrong one, or a tenant with no `acpBearerToken` |
-| 404 | `not_found` | No session is stored for the id, or the id cannot be one. The message says an order may exist and to check for it before creating another session (`msgSessionGone`) |
+| 404 | `not_found` | No session is stored for the id, or the id cannot be one. The message says an order may exist and to check for it before creating another session (`msgSessionGone`). Also a session whose cart the store no longer serves, which says the same (`msgCartGone`) |
 | 405 | `conflict` | An update or a cancel of a completed or canceled session, or a complete of a canceled one. It carries `Allow`: `GET, HEAD` for an update; empty for a complete or a cancel, which have no other method |
 | 409 | `idempotency_in_flight` | A key still in flight, another request holding the session's lock, or an order still being placed. Always with `Retry-After`, in whole seconds |
 | 422 | `idempotency_conflict` | A key reused with a different body |
@@ -1651,9 +1657,10 @@ yourself, then bumping the pin in the infrastructure repo.
   reports the gone cart. In the chat the cart is the shopper's own
   browser cart, which a cart the model created would never replace, so every
   cart tool answers `cart_unreachable`: nothing changed, tell the shopper to
-  reload the page and try again. A refused cart token is the same answer. ACP
-  (`upstreamError`) reports it as 400 `not_found`, and a UCP checkout whose cart
-  is gone says to start a new one with `create_checkout`.
+  reload the page and try again. A refused cart token is the same answer. A
+  checkout whose cart is gone is `not_found` on UCP and 404 `not_found` on ACP.
+  Both say that an order may exist and to check before starting another: the
+  shopper may have checked the cart out on the store's own site.
 - **No fallback or backward-compatibility code paths.** Environment
   differences are config values, not conditionals.
 
