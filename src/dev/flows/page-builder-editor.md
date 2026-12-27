@@ -486,8 +486,8 @@ button does.
 
 #### Private pages, on sample data
 
-The cart (`template:cart`) and the account's two templates (`template:account`,
-`template:account-page`) are loaded at `/_builder/template/<key>` (`PRIVATE_PAGES`, `shared/utils/privatePreview.ts`), never at its own
+The cart (`template:cart`), the account's two templates (`template:account`,
+`template:account-page`) and the sign-in's (`template:sign-in`, `template:sign-up`) are loaded at `/_builder/template/<key>` (`PRIVATE_PAGES`, `shared/utils/privatePreview.ts`), never at its own
 address, which would show the person's own. That address is an `alias` of the page's own
 file, so shell, layout and middleware are the page's. Nobody is behind it, by three rules:
 
@@ -508,8 +508,8 @@ file, so shell, layout and middleware are the page's. Nobody is behind it, by th
 - The pane says "Sample data". Where the page has `states` (the cart: `full`, `empty`,
   `sold-out`), a menu beside it picks one, sent as `?state=` (`BUILDER_PRIVATE_STATE_QUERY`);
   each is a set of lines in `samples.ts`, and another page opened starts from `full`.
-- `account-page` is previewed on the orders, one of the many pages it draws (`oneOfMany`), and
-  the pane says that the others have no preview of their own.
+- `account-page` is previewed on the orders, and `sign-in` and `sign-up` on their first page: one of
+  the many pages each draws (`oneOfMany`). The pane says that the others have no preview of their own.
 - The share dialog is not offered (`builderDocumentPrivate`, `Builder/TopBar.vue`).
 - Publishing drops the preview's cached render
   ([The cart](/flows/page-builder#the-cart)).
@@ -902,7 +902,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 The contact, feedback, withdrawal, product, products, category and search pages and
 the blog's five (`blog`, `blog-category`, `blog-categories`, `blog-author`,
 `blog-post`), and `offers`, `gift-cards`, `loyalty-program`, `content-page`, `message`,
-`cart`, `account`, `account-page` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+`cart`, `account`, `account-page`, `sign-in`, `sign-up` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
 - **A page saved before it had one** opens with it added after its sections (first,
@@ -920,7 +920,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   is an old one: Django refuses a new page named after a page type
   (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
   would be read in place of the template.
-- **It only moves**, and a message, the cart and the account's pages not even that: they stay first
+- **It only moves**, and a message, the cart, the account's pages and the sign-in's not even that: they stay first
   (`withLeadingAnchor`; `moveBuilderNode` refuses the move, and `staysFirst` of
   `builderAnchorRule` picks the editor's words for it). The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A
@@ -928,7 +928,10 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   Django refuses is put right (`builderAnchorRule`). The library never offers
   an `anchorOf` block, and the assistant's proposals never offer to hide,
   remove, repeat or nest it, nor the working part of the header or the footer
-  (`builderDocumentAnchor`, `app/utils/builderAssistant.ts`).
+  (`builderDocumentAnchor`, `app/utils/builderAssistant.ts`). What is not taken is not taken in
+  part: nothing the proposal puts in a second one is offered, nor another block's settings under
+  its id, nor the loss of what it holds when the proposal leaves it out. A section proposed above
+  one that stays first is kept below it (`applyBuilderAssistantChanges`).
 - **Start again from the standard page** (page settings, roles that edit) puts
   the standard page of the store's design in the draft as one change: the sections added, their
   translations and the search texts leave it, and undo brings them back.
