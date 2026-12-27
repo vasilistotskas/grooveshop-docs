@@ -51,7 +51,7 @@ operation type, created-at range, product category; date hierarchy on
 | Increment | Stock added back on cancel or return, or a manual increase. |
 
 Expired reservations stop counting against available stock the moment
-they expire (`StockReservations.get_available_stock` filters
+they expire (`StockReservations.get_available_stocks` filters
 `expires_at__gt=now`); the hourly `cleanup_expired_stock_reservations`
 only marks them consumed. "The product shows 3 but I counted 5" is
 answered by filtering on the product and reading the sequence.

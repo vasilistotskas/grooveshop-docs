@@ -158,8 +158,12 @@ them too (`grooveshop-django-api/src/cart/lines.py: CartLines`, the rules of
 every write through `cart/item`): a line may go past the product's
 `stock` by what those replaceable orders hold, and keeping or lowering a
 quantity is never refused, for stock or for a product the store has stopped
-selling. Raising one is refused for both. The storefront still judges a
-line by `stock` alone, which leaves those units out, so it shows the line of a
+selling. Raising one is refused for both. Each line of the cart's answer says
+what the cart check judges it by: `isPurchasable`, whether the store still
+sells the product, and `availableQuantity`, how many units this cart can have.
+The orders are read for a line that the free units do not cover, so a line
+they cover is told those alone. The storefront does not read the two fields
+yet and judges a line by `stock` alone, so it shows the line of a
 shopper whose order took the last units as sold out; their way back is that
 order's own "Pay now". If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
