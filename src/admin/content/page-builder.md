@@ -614,17 +614,18 @@ A **Hero banner** has a **Layout** setting. Open <span class="sidebar-path">Cont
 | Layout | What it draws |
 |---|---|
 | **Default** | The text over the picture. |
+| **Picture beside the text** | The whole picture beside the text, on your page's own background. It stands on the right, or on the left with **Image position: Left**, and under the text on a phone or a tablet. The **Subheading** takes up to 1,500 characters here and keeps its paragraphs, so the page can open with more than a line. In every other layout it takes up to 500, and a longer one is not saved. |
 | **Picture in a ring** | The picture in a dashed ring beside the text, on a tint of your primary colour. **Letter in the background** draws one letter very large and faint behind the text. |
 | **Card** | The text on a card over the lower edge of the picture. |
 | **Large type only** | The text alone, with no picture. |
 
-In the last three layouts:
+In every layout but **Default**:
 
 - **Image shade**, **Alignment** and **Text colours** set to **Light** do nothing. **Text colours** set to **Dark** draws the whole section in your theme's dark colours.
 - Of **Decoration**, only **Orbs** does anything, and only on **Picture in a ring**, as three dots on the ring.
 - The figures you add to the section stand in a row between the text and the buttons. In the **Default** layout they stand under the buttons.
 - The **Main button** takes an arrow while you choose neither its **Colour** nor its **Style**. On a **Card** it is then a text link.
-- With no picture to show (none chosen, the chosen one deleted, or the **Image** part hidden), **Picture in a ring** and **Card** look like **Large type only**.
+- With no picture to show (none chosen, the chosen one deleted, or the **Image** part hidden), **Picture beside the text**, **Picture in a ring** and **Card** look like **Large type only**.
 - A **Card** hero that is not the first section of its page does not give the page its **Main heading (h1)**.
 
 ## Buttons and pictures on a Hero banner or Hero carousel
@@ -696,6 +697,13 @@ On the section itself:
 
 When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section), and what you fill row by row in [Tabs, tables and charts](/admin/content/tabs-tables-charts). There are also [windows and menus](/admin/content/windows-and-menus) that open from a button, and [price plans](/admin/content/price-plans) for a service.
 
+## Set a text in a narrow column
+
+A **Text** section is as wide as your page, which makes long lines on a computer. Set its **Width** to **Narrow**, and its title and text stand in one column in the middle of the page, with lines of a length that is easy to read. On a phone it looks the same either way.
+
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the **Text** section in the outline.
+2. Set **Width** to **Narrow** and publish.
+
 ## Add extra elements to a hero or Call to action
 
 **Hero with picture and search**, **Call to action**, **Product** on the [Product page](#the-product-page) and **Cart** on the [Cart page](#the-cart-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises, in **Cart** under the products. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
@@ -734,7 +742,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 
 | Setting of **Image with text** | What it does |
 |---|---|
-| **Picture size: Whole** | All of the picture shows. Choose it for a diagram or a drawing, which a crop would cut. A very tall picture stands at its full height, so crop it before you upload it if that is too much. |
+| **Picture size: Whole** | All of the picture shows, with nothing drawn behind it. Choose it for a diagram or a drawing, which a crop would cut. A very tall picture stands at its full height, so crop it before you upload it if that is too much. |
 | **Picture under the text** | Turn it on and the picture goes under the text, on every screen. **Image position** then does not apply. |
 
 - For more buttons beside the **Main button**, add a **Button** block inside the section.
