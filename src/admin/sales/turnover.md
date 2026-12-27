@@ -101,7 +101,6 @@ The result is this report's **Gross** for the month, apart from [what the lists 
 ### What the lists leave out
 
 - A refund made before the receipt was issued: the receipt is issued for what is left, or not at all, so there is no credit document. A sale refunded in full in the month its parcel left is in no list; refunded in a later month, its parcel is listed among those with no receipt.
-- An order deleted from your store whose receipt or credit document myDATA still holds: the report leaves such an order out.
 - A return whose credit document is not issued yet, or not registered in myDATA yet, and a refund that the payment provider reversed.
 - Orders with a business invoice: your store issues those outside the platform.
 - [Return receipts](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered), which list goods and no money.
