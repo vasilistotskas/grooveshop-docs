@@ -365,7 +365,7 @@ of the five checkout tools is never a tool error, and
 platform sends changes them, and the text says what to do.
 
 A refused `complete_checkout` shows its checkout only once its
-idempotency key keeps the refusal (`refusedToPlace`). Showing one stores
+idempotency key can run nothing again (`refusedToPlace`). Showing one stores
 the total it shows, which the next order is placed at, so a call that
 could still run again never shows one: a platform that lost the answer
 and repeated the call would order at a total nobody saw. [Idempotency
@@ -879,7 +879,9 @@ with a key. One record and one rule serve both
   call again gets it, whatever has changed since, and does nothing. A
   new attempt takes a new key, and the refusal says so. After a lost answer the
   platform sends the same key, or reads the checkout first. A kept answer is what
-  the call was told, not the checkout's state: `get_checkout` tells that.
+  the call was told, not the checkout's state: `get_checkout` tells that. While a
+  refused UCP complete still renders the checkout it will show, its key is fenced:
+  the same call is a `conflict`, and gets that answer afterwards.
 - **What the keys keep for a caller has a limit.** An answer that placed no
   order takes the caller's room among the kept answers in Redis
   ([The gateway's own Redis](#the-gateway-s-own-redis)), and one checkout's keys
