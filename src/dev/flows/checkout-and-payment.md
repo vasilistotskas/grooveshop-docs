@@ -135,7 +135,11 @@ visit hydrates over the cart its server read and reads it again once it is live
 (`server/api/cart/index.get.ts`): a signed-in shopper always has one in Django. When
 Django takes their token no more, any read or change of the cart gets its 401, and
 the sign-in ends in the browser too: they are told that the session expired and go
-to the home page (`app/utils/auth.ts: endRejectedSession`).
+to the home page (`app/utils/auth.ts: endRejectedSession`). While their own change of the
+session is on its way, a confirmed address for one, a token Django no longer takes says
+nothing of the sign-in they are about to have: the server answers 425 with `Retry-After`
+(`server/utils/userSession.ts: sessionJudgedIn`), and the browser asks a read again then,
+a few times at most, and never a change.
 
 The one way into the checkout is `app/middleware/checkout-admission.ts`: a cart that
 is empty or has a line the checkout refuses goes to the cart page. The same holds
@@ -712,8 +716,12 @@ and the order it judges it in are in the Django reference,
   webside's sidebar, `variants/webside/Checkout/TermsNotice.vue`, both
   drawing the one `Checkout/LegalTextsChanged` alert; a store on the default
   checkout, ekfyseosfyteias included, gets the default's). The
-  shopper's next click is the new acceptance: a new attempt (a 4xx settles
-  one, `rejectionSettlesAttempt`) that sends the versions in force.
+  shopper's next click is the new acceptance: a new attempt, since Django's refusal ended
+  the one before, that sends the versions in force. What stays open of an attempt is one
+  rule for the order and the withdrawal (`openAfter`, `app/utils/apiError.ts`): nothing after
+  a refusal, the key after no answer, a 5xx or one that could not be read (422, where the
+  shopper reads that the order may have been placed), and after a 401 or 425 whatever was open
+  before that send.
 - **Unavailable is never retried.** A 409 `legal_document_unavailable` is
   answered with its alert and `shouldRetry: false`; only the store can
   correct it. The text it names is read past the cache by the shopper's

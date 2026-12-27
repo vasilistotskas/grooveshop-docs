@@ -425,7 +425,10 @@ that at its next read. An answer that names such a moment, this one and the
   asks again. The app's fetcher keeps the browser's cache out of every `/api` call
   (`app/utils/api.ts: bypassBrowserCache`), so the question reaches Django. A page that a cache
   kept past the moment hides it as it mounts and asks once it has hydrated: until then Nuxt
-  answers a refresh from the page's own payload.
+  answers a refresh from the page's own payload. A timer stands still while a device sleeps,
+  so it judges again when the tab is shown and when the browser brings the page back. An
+  answer that did not come leaves what still holds and is asked for once more; what Django
+  refuses goes.
 
 Rows sort most-specific-first (`PRODUCT`, `REWARD`, `CATEGORY`, `ORDER`) and
 are capped at `MAX_PRODUCT_OFFERS`, before any price is worked out. The panel is

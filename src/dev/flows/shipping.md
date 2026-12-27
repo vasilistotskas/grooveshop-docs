@@ -437,7 +437,8 @@ entry outlives its date. A product page rendered or cached before that
 moment still shows the date; `useProductAssurances` hides it at that moment by
 the visitor's clock (`app/composables/useAnswerExpiry.ts`: a timer set after
 mount, so server render and hydration agree) and asks Django for the next one;
-a page kept past the moment does as soon as it has hydrated. A visitor's clock
+a page kept past the moment does as soon as it has hydrated, and one whose device
+slept as it is shown again. A visitor's clock
 that runs ahead asks before Django's own cutoff and gets the old date again, so it
 asks once more ten seconds later, and then never in a loop.
 
