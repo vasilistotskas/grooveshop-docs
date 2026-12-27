@@ -343,6 +343,8 @@ table above. Its text says whether an order was placed and what to do next:
 | `payment_link_failed` | The order is placed, but its payment link could not be opened. The same call sent again retries the link |
 | `checkout_closed` | The checkout is canceled or placed its order, or that order can no longer be paid here |
 | `unavailable` | The checkout records are down, with `retryAfterSeconds` |
+| `invalid` | A buyer or address text longer than the store takes, which the text names, or more than 10 discount codes; or other arguments the schema cannot refuse |
+| `throttled` | The caller, the store or all callers of its kind hold as much of the gateway's Redis as they may ([The gateway's own Redis](#the-gateway-s-own-redis)), or Django throttled the call; with `retryAfterSeconds`. No order was placed and no checkout made |
 
 #### UCP refusals
 
@@ -730,7 +732,7 @@ from `internal/acp/handler.go`; the code wins.
 |---|---|---|
 | 400 | `missing_api_version`, `unsupported_api_version` | The `API-Version` header (above) |
 | 400 | `idempotency_key_required` | Any POST, a create included, with no `Idempotency-Key`; `invalid` with `param: Idempotency-Key` when it is over 255 characters |
-| 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, a line item whose quantity is not a count, lines a create was refused for different reasons, or another refusal the store explained (its `detail` is the message) |
+| 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, a line item whose quantity is not a count, a buyer or address text longer than the store takes or more than 10 discount codes (at the member), lines a create was refused for different reasons, or another refusal the store explained (its `detail` is the message) |
 | 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data, one whose cart is empty, one that has shown no total yet or not linked the store's terms of use and privacy policy in force, or one holding a choice the store now refuses for its cart |
 | 400 | `not_found` | An item id that cannot be a product's, or a create of a product the store does not have |
 | 400 | `cart_line_limit` | A create with more different products than the store lets a cart hold; the message says how many, and to leave one out or split the purchase into two orders |
@@ -865,14 +867,22 @@ with a key. One record and one rule serve both
 `docs/idempotency.md` lists every case with the test that holds it:
 
 - **The key is taken before the checkout is read or locked.** Its scope
-  is the store, the surface, the platform that signed the call (UCP),
-  the operation and the checkout:
-  `ag:{schema}:idem:v4:{caller}:{operation}[:{checkout}]:{key}`. The
+  is the store, the surface, the operation and, for UCP, the platform that
+  signed the call: `ag:{schema}:idem:v4:{caller}:{operation}[:{checkout}]:{key}`.
+  A signed platform's key on another checkout is another payload. ACP's keys, and
+  those of callers that did not sign, are scoped to the checkout too. The
   version is of the record, the fingerprint and the rule, so a record
   another release wrote is a miss, never misread.
 - **A final answer is kept for 24 hours, a refusal included.** The same
   call again gets it, whatever has changed since, and does nothing. A
-  new attempt takes a new key, and the refusal says so.
+  new attempt takes a new key, and the refusal says so. After a lost answer the
+  platform sends the same key, or reads the checkout first. A kept answer is what
+  the call was told, not the checkout's state: `get_checkout` tells that.
+- **What the keys keep for a caller has a limit.** An answer that placed no
+  order takes the caller's room in Redis
+  ([The gateway's own Redis](#the-gateway-s-own-redis)), and one checkout's keys
+  keep 20 of them. Past either a refused complete is `throttled` and its key is
+  free; no kept answer is dropped. ACP's are not counted.
 - **An answer that asks for the same call again frees the key**: an
   outage, a throttle, a `conflict`, an order the store has not
   confirmed, a payment link that failed. The same call, with the same
@@ -1558,7 +1568,7 @@ The gateway does not use the platform's shared Redis. `REDIS_URL` points at
 `redis-gateway-config.yaml`, and `agent-gateway.yaml` for the URL and the
 `redis-gateway-auth` password). What it keeps is state, not cache: checkout
 sessions, their locks and order links (kept a year), the idempotency
-records of both protocols and the sealed signing keys. On the
+records of both protocols, the chat's conversations and the sealed signing keys. On the
 shared instance, which evicts to make room for cached pages, any of it could be
 dropped, so this one runs `maxmemory-policy noeviction` with AOF persistence: a
 full instance refuses writes (the gateway then fails checkouts, chat turns and
@@ -1569,6 +1579,18 @@ signing key and the year-long order links are not rebuilt by anything; the
 infrastructure repository's `grooveshop-infrastructure/docs/backups.md` has the restore. The key that seals
 the signing keys is `SIGNING_KEY_ENCRYPTION_KEY` in `agent-gateway-secrets`: a
 restored volume's keys open only with it.
+
+**What callers leave there has a limit** (`internal/room`, and the gateway's
+`docs/redis-room.md` for the arithmetic). Guests' checkouts with the answers their
+keys keep, the same of signed-in customers, and the chat's conversations have
+`REDIS_ROOM_BYTES` each (20 MiB). One store takes at most half of a pool, and one
+caller (an IPv4 address or an IPv6 /64) a sixth. The script that writes a value
+counts it in the same step, so every pod counts in one place. Past the limit a new
+checkout, or an update that makes one longer, is `throttled`, and a chat turn is
+answered 429 `rate_limited`, each with the time to wait. Open checkouts, placed
+orders and the store's own platform (ACP) wait for no room.
+`gateway_room_refusals_total{pool}` counts the refusals, and
+`GrooveShopGatewayRoomRefusals` warns when they go on.
 
 ### Health
 
@@ -1881,6 +1903,8 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useShopChat.ts`, `app/utils/sse.ts` | Chat stream client |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Chrome/AssistantProducts.vue`, `AssistantProductCard.vue` | Chat product cards |
 | `grooveshop-agent-gateway/internal/checkout/store.go` | Redis keys and TTLs |
+| `grooveshop-agent-gateway/internal/room/room.go` | The limit on what callers leave in Redis |
+| `grooveshop-agent-gateway/internal/django/lengths.go` | The store's lengths of a buyer's fields |
 | `grooveshop-agent-gateway/internal/checkout/idempotency.go`, `grooveshop-agent-gateway/internal/mcpsrv/ucp_idempotency.go` | The idempotency keys: record, scope, fingerprint; UCP's side |
 | `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/django/client_checkout.go` | Order placement without its caller, `CompletionDeadline`, and the `agentProtocol` attribution |
 | `grooveshop-agent-gateway/internal/checkout/cartlines.go`, `internal/checkout/session.go` | UCP/ACP cart adds and their `agentProtocol` attribution |
