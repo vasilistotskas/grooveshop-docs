@@ -557,6 +557,20 @@ cash of a courier's payout, for which the payment stays CANCELED and
 but still paid" (`src/order/admin/order_filters.py: RefundOwedFilter`, `OrderQuerySet.refund_owed`), lists
 exactly those orders, and the staff **Return and refund** action refunds them.
 
+**The customer kept the goods.** When the cash came because the sale did happen,
+staff put it back instead (`src/order/lifecycle/kept_goods.py:
+customer_kept_the_goods`): in one transaction the order is DELIVERED and paid,
+a receipt that was credited or canceled gives way to a new one
+(`Invoice.superseded_at`), the turnover takes the sale in again at
+`Order.sale_restored_at`, and restocked units that the customer kept leave the
+stock (staff say how many came back where no refund by lines names them). A store that
+issues by hand finds the order through `receipt_rules.put_back_without_receipt`.
+The step waits while a cancel in myDATA has no answer
+(`mydata_cancel_unanswered_at`), which `order.tasks.decide_unanswered_cancel` finds
+out. It is the one way
+back from RETURNED or CANCELED. The cases and the law's words are in
+[the reference's "kept goods"](/django/reference/order/kept-goods).
+
 #### Refund by lines
 
 A refund names either order lines (and the shipping) or a bare amount, never

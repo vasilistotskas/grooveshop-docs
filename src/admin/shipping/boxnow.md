@@ -44,7 +44,7 @@ The parcel states:
 
 An older BoxNow update that arrives late never moves the parcel back to an earlier state.
 
-**A parcel that is late does not return its order.** After **Expired**, **Missing** or **Lost** the customer may still get the parcel, so the order and its payment stay as they are, and a note in the order's history says what to do. The order moves when BoxNow says what happened: to **Delivered**, or to **Returned** once the parcel is on its way back. The customer hears nothing from your store while the parcel is late. When it goes back, they get an email that says it was not delivered. See [Orders to follow up](/admin/sales/orders#orders-to-follow-up).
+**A parcel that is late does not return its order.** After **Expired**, **Missing** or **Lost** the customer may still get the parcel, so the order and its payment stay as they are, and a note in the order's history says what to do. The order moves when BoxNow says what happened: to **Delivered**, or to **Returned** once the parcel is on its way back. The customer hears nothing from your store while the parcel is late. When it goes back, they get an email that says it was not delivered. If you give up on it and mark the order as **Returned** yourself, the email says what BoxNow says: that the parcel was not collected in time, or that it cannot be found. See [Orders to follow up](/admin/sales/orders#orders-to-follow-up).
 
 A shipment's page has the tabs **BoxNow Identifiers**, **Order & Locker**, **Shipment Configuration**, **Timestamps** and **Diagnostics**, plus one listing every movement of the parcel.
 
