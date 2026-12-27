@@ -102,17 +102,46 @@ that is live says it and drops the cookie (`app/plugins/cart-notice.client.ts`).
 The cookie has one value, never a text.
 
 What is wrong with a cart line is one rule on the storefront
-(`app/utils/cartProblems.ts: cartLineProblem`), read off the cart's answer: the
-product is switched off (`product.active`), there is none in stock, or fewer than
-the line asks for (`product.stock`). In every design the line says it
-(`app/components/Cart/LineProblem.vue`), the top of the cart names the products
-(`app/components/Cart/Problems.vue`), the buttons to the checkout wait, and a
-checkout opened with such a cart leads back to it. A line whose product is
-switched off offers no more units. Checkout judges by more
-(`grooveshop-django-api/src/order/checkout/validation.py`): what other carts hold,
-what the cart's own unpaid order holds (section 2) and whether the product was
-deleted. An order it refuses for a line makes the storefront read the cart again.
-Django's own word on each line is grooveshop-django-api#1472.
+(`app/utils/cartProblems.ts: cartLineProblem`), read off Django's own word on the
+line (`isPurchasable` and `availableQuantity`, which the cart check of section 2
+judges by too): the store no longer sells the product, switched off or deleted;
+the cart can have none of it now; or fewer than the line asks for. The second is
+never called sold out: other carts may hold every unit, and give them back
+within minutes. The product's
+`active` and `stock` play no part in it: they leave out a deleted product, what
+other carts hold and what the shopper's own unpaid order gives back. In every
+design the line says it (`app/components/Cart/LineProblem.vue`), the top of the
+cart names the products (`app/components/Cart/Problems.vue`), the buttons to the
+checkout wait, and a checkout opened with such a cart leads back to it. The
+line's quantity stepper and the "Available" number of a short line stop at
+`availableQuantity`, and the stepper of a line that can have none is closed. A buy
+button goes by that number alone once the product is in the cart: it is off when
+the line and the quantity asked for would pass it. Before that it goes by the
+product: switched off, none in stock or fewer than asked
+(`app/composables/useProductAddToCart.ts: useProductAddToCart`).
+
+What the store holds grows old by itself, since holds end, so the storefront reads
+the cart again, without a timer: when the cart page or the drawer opens and when
+the tab is shown again meanwhile (`app/composables/useFreshCart.ts`, one read for
+all that show it), as the shopper enters the checkout, and after a quantity, a
+reservation or an order that Django refuses for the product. A drawer that an add
+opened has the cart that add answered with. The answer that there is no cart any
+more, emptied in another tab, is taken like any other; only a read that failed
+leaves the cart as it was (`app/stores/cart.ts: refreshCart`). The first page of a
+visit hydrates over the cart its server read and reads it again once it is live
+(`app/plugins/setup.ts`).
+
+"No cart" is said only to a visitor who is not signed in
+(`server/api/cart/index.get.ts`): a signed-in shopper always has one in Django. When
+Django takes their token no more, any read or change of the cart gets its 401, and
+the sign-in ends in the browser too: they are told that the session expired and go
+to the home page (`app/utils/auth.ts: endRejectedSession`).
+
+The one way into the checkout is `app/middleware/checkout-admission.ts`: a cart that
+is empty or has a line the checkout refuses goes to the cart page. The same holds
+while the checkout is open, whichever read finds out, until there is an order
+(`app/composables/useCheckoutSubmit.ts`). A payment that was canceled or failed is
+said there, or in the checkout (`app/composables/usePaymentReturnNotice.ts`).
 
 Whatever writes a shopper's cart lines takes the cart's row before any line
 (`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
@@ -162,10 +191,9 @@ selling. Raising one is refused for both. Each line of the cart's answer says
 what the cart check judges it by: `isPurchasable`, whether the store still
 sells the product, and `availableQuantity`, how many units this cart can have.
 The orders are read for a line that the free units do not cover, so a line
-they cover is told those alone. The storefront does not read the two fields
-yet and judges a line by `stock` alone, so it shows the line of a
-shopper whose order took the last units as sold out; their way back is that
-order's own "Pay now". If any line is short the
+they cover is told those alone. The storefront judges a line by these two
+(section 1), so a shopper whose own unpaid order took the last units keeps a
+line that the checkout takes, when the next checkout replaces that order. If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
@@ -1338,6 +1366,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | The cart state; adds, changes and coupon calls set the cart they answer with |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/cartProblems.ts`, `app/components/Cart/LineProblem.vue`, `app/components/Cart/Problems.vue` | What is wrong with a line, on it and by name over the cart |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useFreshCart.ts`, `app/middleware/checkout-admission.ts`, `app/composables/usePaymentReturnNotice.ts` | When a cart on screen is read again, which cart the checkout opens for, and what a shopper back from a payment is told |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCartNotice.ts`, `app/plugins/cart-notice.client.ts`, `shared/constants/cartNotice.ts` | That products were left out of the cart, told once, and its way through the `cart-notice` cookie |
 | `grooveshop-django-api/src/cart/limits.py` | `CartLineLimit`, the refusal of a full cart |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAddToCart.ts`, `app/utils/toast.ts` | The add-to-cart click and its "Adding…" toast |
