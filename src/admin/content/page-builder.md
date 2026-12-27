@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the customer's account, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the customer's account, the sign-in and sign-up pages, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message, the [cart](#the-cart-page) and the [account pages](#the-customer-s-account) always stay first), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message, the [cart](#the-cart-page), the [account pages](#the-customer-s-account) and the [sign-in and sign-up forms](#the-sign-in-and-sign-up-pages) always stay first), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -368,9 +368,34 @@ There are two entries in the page list at the top of the editor:
 - **What always stays.** The customer's page is one section, **Account overview** or **Account page**, always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. That includes the way to withdraw from an order, on the page of the order.
 - **What you can add:** **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer** and **Divider**. The editor offers no other section here, so no **Free section**, form or product strip.
 - **Everyone reads the same.** Your sections do not know who the customer is or which page they are on. Under **Account pages** write what suits all of them: a line about returns also stands below the addresses.
-- **Only customers who are signed in see them.** The pages for signing in, signing up and a forgotten password do not take them.
+- **Only customers who are signed in see them.** The [sign-in and sign-up pages](#the-sign-in-and-sign-up-pages) have sections of their own.
 - **They never hold the account up.** If one fails or is slow, the customer still sees their page. A video in a text shows as a link.
 - **Start again from the standard page**, in the page settings, takes your sections out.
+
+## The sign-in and sign-up pages
+
+You can add your own sections below the forms a customer signs in and signs up with, such as what they gain with an account or answers to common questions. The forms stay as they are.
+
+There are two entries in the page list at the top of the editor:
+
+| Page | Where your sections show |
+|---|---|
+| **Sign-in pages** | Below the sign-in form and every step that goes with it: a code by email, the second step, a forgotten and a new password, confirming the email, and confirming again that it is them before a security change. |
+| **Sign-up pages** | Below the sign-up form, the sign-up with a passkey and the last step of signing up with another account, such as Google. |
+
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose one of the two. While customer accounts are switched off in your store, a page you have never saved is not in the list.
+2. Add sections with the **+**. They go below the form.
+3. Publish.
+
+**The preview is marked Sample data**, and its buttons do nothing. Each of the two shows its first page, the sign-in or the sign-up; the other pages have no preview of their own, and the editor says so. There is no **Share a preview** for either.
+
+- **What always stays.** The form is one section, **Sign-in or sign-up form**, always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. Its error messages, the other ways to sign in and the texts about terms and consent are part of it.
+- **The form keeps its place.** Your sections start further down, so it stands where it stood without them.
+- **What you can add** is the same as on the [account pages](#the-customer-s-account): **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer** and **Divider**.
+- **Write for every step.** What you put under **Sign-in pages** also stands below the page for a new password, so keep it general.
+- **Shopping promises** are left out where a customer arrives with a personal link, such as the one for a new password.
+- **They never hold the sign-in up.** If one fails or is slow, the form works as always. A video in a text shows as a link.
+- **The picture and the line beside the form** are not part of this page. They are in **Picture beside the sign-in form**, in [Store Settings](/admin/settings/store-settings).
 
 ## Make a page of your own
 
@@ -442,7 +467,7 @@ The trail is the row of links at the top of a page, from the home page to where 
 - A page takes one **Page trail**. The editor does not let you add a second.
 - **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail at the top is then as if the element were not there, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
-- **Pages without one.** The home page, the messages, "page not found", the account pages and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
+- **Pages without one.** The home page, the messages, "page not found", the account pages, the sign-in and sign-up pages and the pages you made yourself have no trail you can set, so they have no switch. A store with its own design may draw its own on the sign-in and sign-up pages, which you cannot leave out. On the home page, "page not found" and your own pages the element says **There is no page trail here**; the others do not take the element. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
 - Hiding or moving the trail changes nothing in what your store tells search engines about the page.
 - On a page that shows on every product, category or post, your choice holds for all of them.
 
@@ -589,17 +614,18 @@ A **Hero banner** has a **Layout** setting. Open <span class="sidebar-path">Cont
 | Layout | What it draws |
 |---|---|
 | **Default** | The text over the picture. |
+| **Picture beside the text** | The whole picture beside the text, on your page's own background. It stands on the right, or on the left with **Image position: Left**, and under the text on a phone or a tablet. The **Subheading** takes up to 1,500 characters here and keeps its paragraphs, so the page can open with more than a line. In every other layout it takes up to 500, and a longer one is not saved. |
 | **Picture in a ring** | The picture in a dashed ring beside the text, on a tint of your primary colour. **Letter in the background** draws one letter very large and faint behind the text. |
 | **Card** | The text on a card over the lower edge of the picture. |
 | **Large type only** | The text alone, with no picture. |
 
-In the last three layouts:
+In every layout but **Default**:
 
 - **Image shade**, **Alignment** and **Text colours** set to **Light** do nothing. **Text colours** set to **Dark** draws the whole section in your theme's dark colours.
 - Of **Decoration**, only **Orbs** does anything, and only on **Picture in a ring**, as three dots on the ring.
 - The figures you add to the section stand in a row between the text and the buttons. In the **Default** layout they stand under the buttons.
 - The **Main button** takes an arrow while you choose neither its **Colour** nor its **Style**. On a **Card** it is then a text link.
-- With no picture to show (none chosen, the chosen one deleted, or the **Image** part hidden), **Picture in a ring** and **Card** look like **Large type only**.
+- With no picture to show (none chosen, the chosen one deleted, or the **Image** part hidden), **Picture beside the text**, **Picture in a ring** and **Card** look like **Large type only**.
 - A **Card** hero that is not the first section of its page does not give the page its **Main heading (h1)**.
 
 ## Buttons and pictures on a Hero banner or Hero carousel
@@ -671,6 +697,13 @@ On the section itself:
 
 When no ready section does what you want, add a **Free section** and fill it yourself: texts, pictures, buttons, cards, grids, lists, people and logos, one inside the other if you like. All of it is in [Free section](/admin/content/free-section), and what you fill row by row in [Tabs, tables and charts](/admin/content/tabs-tables-charts). There are also [windows and menus](/admin/content/windows-and-menus) that open from a button, and [price plans](/admin/content/price-plans) for a service.
 
+## Set a text in a narrow column
+
+A **Text** section is as wide as your page, which makes long lines on a computer. Set its **Width** to **Narrow**, and its title and text stand in one column in the middle of the page, with lines of a length that is easy to read. On a phone it looks the same either way.
+
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the **Text** section in the outline.
+2. Set **Width** to **Narrow** and publish.
+
 ## Add extra elements to a hero or Call to action
 
 **Hero with picture and search**, **Call to action**, **Product** on the [Product page](#the-product-page) and **Cart** on the [Cart page](#the-cart-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises, in **Cart** under the products. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
@@ -709,7 +742,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 
 | Setting of **Image with text** | What it does |
 |---|---|
-| **Picture size: Whole** | All of the picture shows. Choose it for a diagram or a drawing, which a crop would cut. A very tall picture stands at its full height, so crop it before you upload it if that is too much. |
+| **Picture size: Whole** | All of the picture shows, with nothing drawn behind it. Choose it for a diagram or a drawing, which a crop would cut. A very tall picture stands at its full height, so crop it before you upload it if that is too much. |
 | **Picture under the text** | Turn it on and the picture goes under the text, on every screen. **Image position** then does not apply. |
 
 - For more buttons beside the **Main button**, add a **Button** block inside the section.
