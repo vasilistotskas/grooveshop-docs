@@ -252,8 +252,8 @@ cookies. `afterNextPaint()` resolves in the next task instead of waiting for an
 animation frame (which browsers pause in background tabs) when the tab is
 already hidden, and also when it hides before the frame, so a hidden tab
 reloads at once. A page with something under way on it (`usePageHold`: an order
-on its way or not answered yet) is reloaded as soon as that ends, and nothing on
-it is recorded meanwhile (`useRecordingHold`). A visitor answering the banner for the first time, or adding a
+on its way or not answered yet) is reloaded as soon as that ends, and Clarity
+records nothing of it meanwhile (`useRecordingHold`). A visitor answering the banner for the first time, or adding a
 category, is not reloaded.
 
 ### Microsoft Clarity

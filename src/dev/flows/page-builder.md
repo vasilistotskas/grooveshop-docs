@@ -1408,7 +1408,7 @@ stays, and its links work.
 A page with something under way on it stays too, whoever typed or not: loaded again, a checkout
 would forget the key of an order that is not answered yet, and the next press would place a second
 one. What needs it says so while it does (`app/composables/usePageHold.ts`): the checkout from the
-press until the order is answered and paid, a gift card's payment, a withdrawal or a store's form
+press until the order is answered and paid, a gift card's payment, a withdrawal not answered yet, a store's form
 being sent, the editor's unsaved work and its uploads. The notice then has no button. A newer build
 waits for the next page as for a typed one, and a consent taken back loads the page again as soon as
 that ends (`setupConsentWithdrawal`, `app/composables/setups.ts`). `test/browser/checkoutOrder.spec.ts`
