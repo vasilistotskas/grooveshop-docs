@@ -1205,6 +1205,43 @@ never handed over carries only print checkpoints and stays `new`.
 `acs_send_arrival_notification` emails and notifies the shopper when the
 parcel goes out for delivery.
 
+### Which reports end a parcel's way
+
+Both carriers translate what they report into a `ParcelOutcome`
+(`src/shipping/enum/parcel_outcome.py`), and one table says what that does to the
+order (`src/shipping/parcel_reports.py: ORDER_STATUS_OF_OUTCOME`):
+
+| Outcome | Reported as | Order |
+|---|---|---|
+| `DELIVERED` | BoxNow `delivered`; ACS `delivery_flag` without `returned_flag` | DELIVERED, COMPLETED once paid |
+| `COMING_BACK` | BoxNow `accepted-for-return`, a depot scan after `expired`; ACS `returned_flag` alone | RETURNED |
+| `RETURNED` | BoxNow `returned`; ACS both flags | RETURNED |
+| `UNCOLLECTED` | BoxNow `expired` | unchanged |
+| `LOOKED_FOR` | BoxNow `missing`, `lost` | unchanged |
+
+The last two (`MAY_STILL_ARRIVE`) do not end it: the customer can still collect an
+expired parcel for a while, and BoxNow may find a lost one. The order keeps its
+status and payment, staff get one note, BoxNow's poll goes on asking, and
+`late_parcel_q` in `src/order/lifecycle/follow_up.py` flags the order.
+
+An order can have two parcels, when staff sent another in the place of the first,
+and two questions about them have different answers:
+
+- **Where are the goods of the receipt?** The order's own parcel
+  (`ShippingService.parcel_outcome`), of the carrier its provider names. The
+  myDATA return receipt goes by it.
+- **What does the customer wait for?** The parcel whose number the order has
+  (`src/shipping/followed_parcel.py: order_follows`, and
+  `followed_parcel_outcome_q` for a list). The order's status, the notes and the
+  follow-up list go by it.
+
+`manage.py repair_early_returns` sets right the orders that releases before this
+rule returned at `expired`, `missing` or `lost`, and whose parcel was then delivered.
+It books the courier's cash and takes the step "The customer kept the goods"
+(`src/order/lifecycle/kept_goods.py`). A dry run unless `--apply`. Run it before
+`book_collected_cash`. The cases are in
+[the reference's "replaced parcel"](/django/reference/order/replaced-parcel).
+
 ### A returned parcel and its myDATA return receipt
 
 From `MYDATA_RETURN_RECEIPTS_FROM` (2027-01-01 by default) a receipt that carried
@@ -1233,7 +1270,7 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   not block it: it is withdrawn once the receipt is canceled.
 - `orders_owing_return_receipt` also counts a parcel on its way back that its
   carrier has not reported back `RETURNING_PARCEL_OVERDUE_DAYS` (10) after its
-  last event; a lost or missing one is left out. A parcel back before the start
+  last event; one that is late and may still arrive is left out. A parcel back before the start
   date gets no return receipt by itself.
 - Run against AADE's development environment on 23 December 2026. It refuses a
   10.2 that carries `movePurpose` or `otherDeliveryNoteHeader` (error 205) or

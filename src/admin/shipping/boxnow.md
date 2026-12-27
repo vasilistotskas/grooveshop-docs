@@ -32,17 +32,19 @@ The parcel states:
 |---|---|---|
 | **Pending creation** | BoxNow has not accepted the shipment yet. | (unchanged) |
 | **New** | BoxNow accepted the shipment. The parcel is still with you. | **Processing** |
-| **In depot** | The parcel is in BoxNow's network. | (unchanged) |
+| **In depot** | The parcel is in BoxNow's network. After **Expired** or **Accepted for return** it is on its way back to you. | (unchanged), or **Returned** when it is on its way back |
 | **Accepted to locker** | The parcel was placed in the locker. | **Shipped** |
 | **At locker** | The parcel is waiting for the customer, who is notified. | **Shipped** |
 | **Delivered** | The customer opened the compartment. | **Delivered**, then **Completed** once paid |
-| **Accepted for return** | A return has started. | **Returned** |
+| **Accepted for return** | The parcel is on its way back to you. | **Returned** |
 | **Returned** | The parcel came back to you. | **Returned** |
-| **Expired** | The customer did not collect it in time. | **Returned** |
-| **Missing**, **Lost** | BoxNow declared the parcel lost. | **Returned** |
+| **Expired** | The customer did not collect it in time. They may still collect it for a short while. | Unchanged, and flagged **Needs follow-up** |
+| **Missing**, **Lost** | BoxNow cannot find the parcel and is looking for it. | Unchanged, and flagged **Needs follow-up** |
 | **Canceled** | Cancelled before pickup. | Unchanged. A **Pending** or **Processing** order is flagged **Needs follow-up** (not a card order still waiting for its payment). |
 
 An older BoxNow update that arrives late never moves the parcel back to an earlier state.
+
+**A parcel that is late does not return its order.** After **Expired**, **Missing** or **Lost** the customer may still get the parcel, so the order and its payment stay as they are, and a note in the order's history says what to do. The order moves when BoxNow says what happened: to **Delivered**, or to **Returned** once the parcel is on its way back. The customer hears nothing from your store while the parcel is late. When it goes back, they get an email that says it was not delivered. See [Orders to follow up](/admin/sales/orders#orders-to-follow-up).
 
 A shipment's page has the tabs **BoxNow Identifiers**, **Order & Locker**, **Shipment Configuration**, **Timestamps** and **Diagnostics**, plus one listing every movement of the parcel.
 
