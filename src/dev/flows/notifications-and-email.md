@@ -176,7 +176,7 @@ ticket each time. A `BroadcastChannel` keeps tabs in step.
 
 **Reconnecting.** Every attempt that fails schedules the next: a socket
 that drops, and a ticket that cannot be fetched (the network down, a 5xx).
-Two cases stop it. A 401 or 403 on the ticket means the session is gone, and
+Two cases stop it. A 401 on the ticket means the session is gone, and
 goes through `auth:change`. A store with no API host to connect to (neither
 the tenant's `apiDomain` nor `NUXT_PUBLIC_DJANGO_HOST_NAME`) gets a warning
 and no socket, and no retry follows: a retry cannot fix configuration, so

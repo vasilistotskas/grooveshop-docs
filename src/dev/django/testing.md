@@ -90,8 +90,11 @@ def test_list_is_not_n_plus_one(api_client, count_queries):
 Every factory extends `CustomDjangoModelFactory` (`src/devtools/factories.py`);
 see [Base classes & patterns](/django/patterns). Parler models get a
 translation per configured language automatically. `SortableModel.save()`
-assigns `sort_order` when none is set, so pass one explicitly only if the
-test asserts on ordering, and expect the model to renumber on collisions.
+puts a new row last in its list, whatever `sort_order` the factory was given
+(a model with a typed key, such as `Country`, keeps it). A test moves
+rows with `put_in_order()`, as the code does. Only one that needs places that
+call never makes, a gap or a tie, writes them with `update()`, and not on a
+tree, whose numbers `update()` leaves behind.
 
 ## Parallelism and isolation
 
@@ -221,6 +224,7 @@ correctness. The measurements behind the median and the seven shards are in
 | `grooveshop-django-api/infra.compose.yml` | The `test_db` service |
 | `grooveshop-django-api/tests_mt/conftest.py` | Multi-tenant lane |
 | `grooveshop-django-api/src/devtools/factories.py` | `CustomDjangoModelFactory` |
+| `grooveshop-django-api/src/core/models.py` | `SortableModel.save()` and `put_in_order()` |
 | `grooveshop-django-api/.github/workflows/ci.yml` | CI jobs |
 | `grooveshop-django-api/.github/scripts/tested_in_pr.sh` | The "already tested in its PR" rule |
 | `grooveshop-django-api/.github/scripts/merge_test_durations.py` | Merges the shards' recorded durations |

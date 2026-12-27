@@ -204,10 +204,13 @@ every other document and the draft alone. It is not a rollback
 (`rolledBackFrom` stays empty). The version's references must still exist
 (`reference_not_found`), a version that is already the published one is
 `nothing_to_publish`, and the document counts as published only when its
-draft is exactly that version. It is not checked against the catalogue again:
+draft is exactly that version. It is not validated against the catalogue again:
 the version was valid when made, and the storefront upgrades an older block
 when it renders (`upgradeNode`), as it does for every old version a release
-keeps.
+keeps. What is asked again is what may have changed since: its references, its
+forms (a checkpoint may hold one unfinished), its page's anchor, and that the
+storefront still has every block in it (`unknown_block_type`,
+`src/builder/services/review.py: stored_issues`).
 
 ### 12. Link pickers
 

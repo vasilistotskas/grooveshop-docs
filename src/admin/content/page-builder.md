@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the checkout, the order confirmation, the customer's account, the sign-in and sign-up pages, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the checkout, the order confirmation, the customer's account, the sign-in and sign-up pages, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can come back, unless it holds a section the editor no longer has: **Version history** marks that one **Can't be opened here**.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -26,6 +26,15 @@ In the editor you can:
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
 
 If the preview says **Some content didn't load**, a section could not be read just then and may look empty. Nothing you made has changed: press **Try again**. A preview link you send to somebody says the same.
+
+### On a phone
+
+On a phone the bar at the top of the editor keeps **Undo**, **Redo**, the state of your saving, **Publish** and the settings button (the page's and the section's settings), beside the way out to your store, **Page outline**, the page you are editing and the language. Everything else is behind **More**, the button with three dots at the end of the bar:
+
+- **Assistant**, **New page**, **Share a preview** and **Version history**;
+- your name and role, and **Sign out**.
+
+**Staff** see **View only** there in place of Undo, Redo, the state of the saving and Publish, and have no Assistant, New page or Share a preview.
 
 ## Add a section or an element
 
@@ -90,7 +99,7 @@ Choose one to carry on. If the saved version cannot be read, the dialog says so 
 If your store has AI set up, the editor has an **Assistant**. It suggests changes to the section you picked, and you decide what to keep. It never changes your page by itself.
 
 1. Open <span class="sidebar-path">Content → Edit storefront</span> and click a section in the outline.
-2. Press **Assistant** in the top bar (or **Ask the assistant** on the section's toolbar), or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
+2. Press **Assistant** in the top bar (on a phone it is under **More**), or **Ask the assistant** on the section's toolbar, or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
 3. Press one of the suggestions, such as **Shorter text**, **Warmer tone** or **3 ideas for this section**, or write your own request. The suggestions depend on what the section holds: text, images, links, or items that can be put in another order.
 4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. A move shows as, for example, **Move: Question 1**. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
    - A change that puts something into a new section says, for example, **Needs Newsletter sign-up first**, and its **Keep** stays off until you have kept that section. **Keep all** keeps both.
@@ -321,7 +330,7 @@ You can add your own sections below your store's cart, and small elements under 
 
 The section **Cart** is always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. In it are:
 
-- the products, with a warning when one has sold out or has fewer pieces left;
+- the products, with a warning when one is no longer sold, is not available right now or has fewer pieces left;
 - the total and the **Checkout** button, with how you deliver and are paid;
 - the reminder of an order that waits for its payment;
 - what an empty cart says.
@@ -424,7 +433,7 @@ There are two entries in the page list at the top of the editor:
 
 ## Make a page of your own
 
-1. Open <span class="sidebar-path">Content → Edit storefront</span> and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and press **New page** (the page icon beside the page you are editing; on a phone, under **More**). Only the Owner and the Administrator see it.
 2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
 3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design).
 4. Press **Create**. The page opens as a draft: add its sections like on any page, or change the ones the design brought.
@@ -492,7 +501,8 @@ The trail is the row of links at the top of a page, from the home page to where 
 - A page takes one **Page trail**. The editor does not let you add a second.
 - **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail at the top is then as if the element were not there, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
-- **Pages without one.** The home page, the messages, "page not found", the checkout, the order confirmation, the account pages, the sign-in and sign-up pages and the pages you made yourself have no trail you can set, so they have no switch. A store with its own design may draw its own on the sign-in and sign-up pages, which you cannot leave out. On the home page, "page not found" and your own pages the element says **There is no page trail here**; the others do not take the element. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
+- **Pages without one.** The home page, the messages, "page not found", the checkout, the order confirmation, the account pages and the sign-in and sign-up pages have no trail you can set, so they have no switch. A store with its own design may draw its own on the sign-in and sign-up pages, which you cannot leave out. On the home page and "page not found" the element says **There is no page trail here**; the others do not take the element. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
+- **The pages you made yourself** have none at the top, so they have no switch. Put the element **Page trail** in a section and the page shows one there: Home, then the page.
 - Hiding or moving the trail changes nothing in what your store tells search engines about the page.
 - On a page that shows on every product, category or post, your choice holds for all of them.
 
@@ -588,7 +598,7 @@ A button of any section can open a link, or do one of these on the page itself:
 3. Write its **Label**, or leave it empty for the usual words, such as "Add to cart".
 4. Publish.
 
-- **Sold out.** The button of a product nobody can buy turns grey and says "Unavailable". A shopper whose cart already holds every piece you have reads "Unavailable" too.
+- **Sold out.** The button of a product nobody can buy turns grey and says "Unavailable". A shopper whose cart already holds every piece they can have reads "Unavailable" too.
 - **Gone.** The button is not shown when its product, offer or window is gone, or when your store has the cart, the favourites, the product catalogue or the promotions switched off. What the store has switched off is not offered under **What it does** either.
 - **Offers.** You can pick only a live offer with a code that is shown to shoppers. A personal or single-use code never appears on a page.
 - **Publishing** is refused while a button names a product or an offer that is gone. It is not refused for a window: the button is just not on the page. Pick another one, or choose **Opens a link**.
