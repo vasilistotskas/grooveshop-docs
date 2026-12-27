@@ -344,7 +344,7 @@ table above. Its text says whether an order was placed and what to do next:
 | `checkout_closed` | The checkout is canceled or placed its order, or that order can no longer be paid here |
 | `unavailable` | The checkout records are down, with `retryAfterSeconds` |
 | `invalid` | A buyer or address text longer than the store takes, which the text names, or more than 10 discount codes; or other arguments the schema cannot refuse |
-| `throttled` | The caller, the store or all callers of its kind hold as much of the gateway's Redis as they may ([The gateway's own Redis](#the-gateway-s-own-redis)), or Django throttled the call; with `retryAfterSeconds`. No order was placed and no checkout made |
+| `throttled` | The caller, the store or all callers of its kind hold as much of the gateway's Redis as they may ([The gateway's own Redis](#the-gateway-s-own-redis)), or Django throttled the call; with `retryAfterSeconds`. No order was placed and no checkout made. A refused complete whose refusal there is no room to keep is `throttled` too, and names no wait: read the checkout with `get_checkout`, settle what it says, then send the complete again |
 
 #### UCP refusals
 
@@ -883,8 +883,11 @@ with a key. One record and one rule serve both
 - **What the keys keep for a caller has a limit.** An answer that placed no
   order takes the caller's room among the kept answers in Redis
   ([The gateway's own Redis](#the-gateway-s-own-redis)), and one checkout's keys
-  keep at most 20 answers to calls that changed nothing. Past either a refused
-  complete is `throttled` and its key is free; no kept answer is dropped. ACP's
+  keep at most 20 answers to calls that changed nothing. Past either a complete
+  refused on an open checkout is `throttled` and its key is free. It names no wait,
+  because an order needs no room: once the checkout was read, the same call orders
+  at the total the read showed. Every other answer is given as it is, and its key
+  is free; no kept answer is dropped. ACP's
   are not counted. An answer quotes at most 100 characters of an id the request
   sent.
 - **An answer that asks for the same call again frees the key**: an
@@ -1597,8 +1600,9 @@ counts it in the same step, so every pod counts in one place. A new checkout, an
 update that makes one longer and a chat turn have their room reserved first, before
 a cart is written, another checkout replaced or the model called
 (`Ledger.Reserve`), so calls at the same moment never share the same room and no
-later step is refused for it. Without room the checkout is `throttled` and the chat
-turn answered 429 `rate_limited`, each with the time to wait. The kept answers have a
+later step is refused for it. Without room the new or longer checkout is
+`throttled` and the chat turn answered 429 `rate_limited`, each with the time to
+wait. A refused complete waits for none ([Idempotency keys](#idempotency-keys)). The kept answers have a
 room of their own because they live 24 hours and an open checkout half an hour:
 a day's refusals do not hold up new checkouts. Canceling other
 checkouts makes no room: a canceled one is kept as long as an open one. Open checkouts, placed
