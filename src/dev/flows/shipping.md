@@ -422,21 +422,24 @@ beside the marks of the store's active pay ways under "Ασφαλής πληρω
 
 The Django view (`ProductShippingView`) is cached by `@cache_methods`, and
 the storefront's route by Nitro under the name `shipping.product`, per store
-and product. Three surfaces purge both, since three kinds of edit move the
+and product. Four surfaces purge both, since four kinds of edit move the
 answer: `shipping` (a rate or a provider), `products` (the product's price,
-weight or size) and `promotions`. The names are
+weight or size), `promotions`, and `categories` (the tree says which products a
+promotion on a category covers). The names are
 `PRODUCT_SHIPPING_VIEW` and `PRODUCT_SHIPPING_HANDLER` in
 `src/shipping/cache_surfaces.py`. A live ACS price can move within the TTL.
 The storefront's entry lives five minutes and is never served stale
-(`swr: false`, `server/api/shipping/product/[product_id].get.ts`), because
+(`validUntil` of `server/utils/cachedRoute.ts: defineCachedRoute`), because
 the answer's `estimatedDelivery` holds only until
 `estimatedDeliveryValidUntil`: an answer whose date stops holding within
 those five minutes is answered `no-store`, which Nitro does not keep, so no
 entry outlives its date. A product page rendered or cached before that
-moment still shows the date; `useProductAssurances` hides it at that moment
-by the visitor's clock (a timer set after mount, so server render and
-hydration agree) and asks Django for the next one. A visitor's clock that
-runs ahead asks before Django's own cutoff and gets the old date again, so it
+moment still shows the date; `useProductAssurances` hides it at that moment by
+the visitor's clock (`app/composables/useAnswerExpiry.ts`: a timer set after
+mount, so server render and hydration agree) and asks Django for the next one;
+a page kept past the moment does as soon as it has hydrated, and one whose device
+slept as it is shown again. A visitor's clock
+that runs ahead asks before Django's own cutoff and gets the old date again, so it
 asks once more ten seconds later, and then never in a loop.
 
 On the storefront, `useProductAssurances(productId)` puts the line on the
