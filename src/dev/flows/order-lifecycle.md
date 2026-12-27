@@ -563,8 +563,11 @@ customer_kept_the_goods`): in one transaction the order is DELIVERED and paid,
 a receipt that was credited or canceled gives way to a new one
 (`Invoice.superseded_at`), the turnover takes the sale in again at
 `Order.sale_restored_at`, and restocked units that the customer kept leave the
-stock (staff say how many came back where no refund names them). A store that
-issues by hand finds the order through `receipt_rules.put_back_without_receipt`. It is the one way
+stock (staff say how many came back where no refund by lines names them). A store that
+issues by hand finds the order through `receipt_rules.put_back_without_receipt`.
+The step waits while a cancel in myDATA has no answer
+(`mydata_cancel_unanswered_at`), which `order.tasks.decide_unanswered_cancel` finds
+out. It is the one way
 back from RETURNED or CANCELED. The cases and the law's words are in
 [the reference's "kept goods"](/django/reference/order/kept-goods).
 
