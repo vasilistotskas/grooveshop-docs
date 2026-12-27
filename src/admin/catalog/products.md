@@ -95,7 +95,7 @@ The very first save of a new product is not recorded there; later changes are.
 4. Fill in the copy and activate it when it is ready.
 
 ### Take a product off the store
-- **For now**: untick **Active**, or select it in the list and choose **Deactivate selected products**. The product keeps its reviews, history and links, and comes back when you activate it.
+- **For now**: untick **Active**, or select it in the list and choose **Deactivate selected products**. The product keeps its reviews, history and links, and comes back when you activate it. A shopper who already has it in their cart sees there that it is no longer sold (see [Carts](/admin/sales/carts#things-to-know)).
 - **For good**: the **Delete** button on the product's page removes it from the store but keeps the record and everything linked to it.
 
 ### Fill in the product's barcode number for Google

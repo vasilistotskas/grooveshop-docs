@@ -786,7 +786,8 @@ and `src/cart/checkout_reminder.py` holds them. The shape:
   `cart_not_found`, which the route catches: the shopper lands on the cart
   page with the session unchanged). The answer's
   `merged` is true only when this claim added products to a cart that already
-  held some, and the cart page then says so. The assistant's checkout link
+  held some, and the cart page then says so. What did not fit is said there too
+  ([Checkout](/flows/checkout-and-payment)). The assistant's checkout link
   (`/cart/claim`) goes the same way.
 - **A merged cart's coupon** (`src/promotion/coupons.py: CouponService.merge`,
   at sign-in too): it keeps its own code unless an order would be refused for
