@@ -87,7 +87,7 @@ You can leave a form half done and come back to it: the draft is saved. It is no
 - **On the Product page**, so that it shows on every product. Each answer says which page it was sent from, so you know the product.
 - **Above or below [your header](/admin/content/page-builder#your-store-s-header) or [your footer](/admin/content/page-builder#your-store-s-footer)**, for a form on every page.
 
-It cannot go in the **Extras** of a hero, in the cards of a **Feature grid**, on the **Message page** or on the **Cart**.
+It cannot go in the **Extras** of a hero, in the cards of a **Feature grid**, on the **Message page**, on the **Cart** or on the account pages.
 
 ## Where the answers go
 
