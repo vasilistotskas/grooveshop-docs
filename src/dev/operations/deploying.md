@@ -366,6 +366,34 @@ drain before the endpoint is removed. Without it a rolling update produces
 a burst of 503s on `/_nuxt` chunks. Add it to any new Ingress-backed
 Deployment.
 
+## Running `manage.py`
+
+A `manage.py` command on staging or production runs in a pod of its own, from a
+`grooveshop-infrastructure` checkout:
+
+```bash
+uv run -q scripts/manage-pod.py staging check
+uv run -q scripts/manage-pod.py staging shell < script.py
+uv run -q scripts/manage-pod.py production clear_cache --all
+```
+
+It is not run with `kubectl exec` in the backend: that starts a second Django
+inside the serving container, against the same memory limit, and can get the
+backend OOM-killed. What reads the serving process itself (a file in the
+container) stays an `exec`.
+
+`grooveshop-infrastructure/scripts/manage-pod.py` builds the pod from the backend
+Deployment's pod template as the cluster has it: its image, environment, service
+account, mounts, resources and node selection, with a memory limit of its own, no
+probes, and labels that no Service, autoscaler or PodDisruptionBudget selects. The
+pod never preempts another. Arguments and standard input reach the command, its
+exit code is the script's (125: the script could not run it or lost it; 128 + the
+signal: a signal stopped it), and a command run at a terminal gets one, for one
+that asks (`changepassword`). The pod is removed on every way out; one that a
+killed run left is removed by the next run in that environment. `--env NAME=VALUE`,
+before the environment, sets a variable for that command (never a secret), and
+`--deadline SECONDS` changes how long the pod may live.
+
 ## Verify what is served, not what is deployed
 
 1. Pods actually run the new tag:
@@ -409,6 +437,7 @@ Deployment.
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/*.yaml` | Deployments, Reloader annotations, `preStop` |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/backend.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/frontend.yaml` | The autoscaled Deployments' rollout strategy |
 | `grooveshop-infrastructure/scripts/check-rollout-strategy.py` | Refuses a rollout strategy that cannot finish |
+| `grooveshop-infrastructure/scripts/manage-pod.py` | A `manage.py` command in a pod of its own |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/docs.yaml` | Documentation Deployment and Service |
 | `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/production/ingress-docs.yaml`, `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/ingress-docs.yaml` | Documentation hosts and the `/dev` basic-auth split |
 | `grooveshop-infrastructure/docs/deploying.md` | The runbook this page distils |

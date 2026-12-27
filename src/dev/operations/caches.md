@@ -592,10 +592,11 @@ and `MEDIA_STREAM_INTERNAL_SECRET`; suspending a tenant
 (`src/tenant/lifecycle.py: suspend_tenant`) and destroying one (`destroy_tenant`)
 queue it, and so does reactivating one (`activate_tenant`). Django waits up to
 five minutes for the answer: the sweep of a large store takes over a minute, and
-Cloudflare is purged only after it. Do it by hand from a backend pod:
+Cloudflare is purged only after it. Do it by hand
+([Running `manage.py`](/operations/deploying#running-manage-py)):
 
 ```bash
-kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
+uv run -q scripts/manage-pod.py production shell -c \
   "from tenant.media_flush import flush_tenant_media; print(flush_tenant_media('<schema>'))"
 ```
 
@@ -677,11 +678,12 @@ purge runs it uses the tenant's current token while the row exists (so a
 token rotated after planning still works) and the planned ciphertext only
 once a destroy has removed the row. A token that no longer decrypts is
 logged with the prefixes for a manual purge and skipped; any other failure
-retries with the task. From a backend pod, for a tenant that still
+retries with the task. By hand
+([Running `manage.py`](/operations/deploying#running-manage-py)), for a tenant that still
 exists:
 
 ```bash
-kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py shell -c \
+uv run -q scripts/manage-pod.py production shell -c \
   "from core.cache import edge; from tenant.models import Tenant; t = Tenant.objects.get(schema_name='<schema>'); edge.purge_media(t.schema_name, edge.tenant_media_purges(t))"
 ```
 
@@ -786,7 +788,7 @@ PageSpeed runs while Traefik's counters never moved.
 | Admin edit not visible in an API response (`/api/v1/...`) | Django `CustomCache` | Admin Cache tool for the surface, or `manage.py clear_cache <surface>` |
 | Seeded promotions or bulk-updated rows not visible | Django, signals bypassed | `CacheService.purge(["promotions"])` or `clear_cache promotions` |
 | Whole storefront 404 "Store not found" after a Django deploy that touched `TenantConfigSerializer` | Django `global:tenant_resolve` | fixed by shape keying; if still on an older tag, `clear_cache --prefixes global:tenant_resolve` |
-| Old HTML right after a green storefront deploy | Cloudflare, if the `backend-edge-purge` hook failed (Nitro has a namespace per build) | the hook's log; rerun `manage.py purge_edge_cache` from a backend pod |
+| Old HTML right after a green storefront deploy | Cloudflare, if the `backend-edge-purge` hook failed (Nitro has a namespace per build) | the hook's log; rerun `manage.py purge_edge_cache` ([Running `manage.py`](/operations/deploying#running-manage-py)) |
 | Edit visible with `?cb=1` but not on the plain URL for over a minute | Cloudflare, the store's tag purge failed | Celery log for `purge_edge_cache_task`; the store's Cloudflare credentials |
 | Content edit not visible on a rendered page after ~40 s | Nitro `nitro:routes:` (the edit bypassed signals, or its model is not in the surface's `invalidated_by`) | the surface's Cache tool purge from the tenant admin (`page_config` for a content page, `builder` for a page or a menu), or the purge endpoint with `*routes*` |
 | A published page or menu not showing | Nitro `builderPageDocument` (a page) or `builderChrome` (the menus): the release's purge failed | `clear_cache builder` |
