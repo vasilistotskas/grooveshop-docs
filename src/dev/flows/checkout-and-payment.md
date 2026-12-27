@@ -1365,6 +1365,9 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/attribution.client.ts` | Runs the capture once per page load |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | The cart state; adds, changes and coupon calls set the cart they answer with |
+| `grooveshop-storefront-ui-node-nuxt/server/api/cart/index.get.ts`, `app/plugins/setup.ts`, `app/utils/auth.ts` | The cart read and whom it calls a guest; the second read once the page is live; the end of a sign-in Django refuses |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useProductAddToCart.ts` | What the button of a product says and does by what the cart holds |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/HostedPayment.vue`, `app/composables/useOrderCheckoutSession.ts` | The payment page of every provider: asked for, opened, tried again |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/cartProblems.ts`, `app/components/Cart/LineProblem.vue`, `app/components/Cart/Problems.vue` | What is wrong with a line, on it and by name over the cart |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useFreshCart.ts`, `app/middleware/checkout-admission.ts`, `app/composables/usePaymentReturnNotice.ts` | When a cart on screen is read again, which cart the checkout opens for, and what a shopper back from a payment is told |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCartNotice.ts`, `app/plugins/cart-notice.client.ts`, `shared/constants/cartNotice.ts` | That products were left out of the cart, told once, and its way through the `cart-notice` cookie |

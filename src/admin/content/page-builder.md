@@ -29,7 +29,7 @@ If the preview says **Some content didn't load**, a section could not be read ju
 
 ### On a phone
 
-On a phone the bar at the top of the editor keeps **Undo**, **Redo**, the state of your saving, **Publish** and the settings button (the page's and the section's settings), beside the page you are editing and the language. Everything else is behind **More**, the button with three dots at the end of the bar:
+On a phone the bar at the top of the editor keeps **Undo**, **Redo**, the state of your saving, **Publish** and the settings button (the page's and the section's settings), beside the way out to your store, **Page outline**, the page you are editing and the language. Everything else is behind **More**, the button with three dots at the end of the bar:
 
 - **Assistant**, **New page**, **Share a preview** and **Version history**;
 - your name and role, and **Sign out**.
