@@ -359,7 +359,7 @@ There are two entries in the page list at the top of the editor:
 | **Account overview** | Below the first page of the account. |
 | **Account pages** | Below every other page of it: the orders, each order, the addresses, the favourites, the reviews, the settings, the security and the rest. |
 
-1. Open **Content → Edit storefront** and choose one of the two. While customer accounts are switched off in your store, a page you have never saved is not in the list.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose one of the two. While customer accounts are switched off in your store, a page you have never saved is not in the list.
 2. Add sections with the **+**. They go below the customer's page.
 3. Publish.
 
