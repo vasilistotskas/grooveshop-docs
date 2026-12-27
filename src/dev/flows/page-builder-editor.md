@@ -494,8 +494,10 @@ file, so shell, layout and middleware are the page's. Nobody is behind it, by th
 1. The server draws it only as a render Nitro caches (`SWR_ROUTE_PATTERN_RULES`,
    `shared/constants/prerender.ts`), which is handed no cookie. Asked for another way it is
    a 404 (`app/private-preview/server.ts`).
-2. The browser sends no cookie and reads none, nor any storage, and no press or form does
-   anything: the page's first script sees to it (`app/private-preview/guard.ts`).
+2. The frame's own address is asked for with the staff member's cookies, as any frame's, and
+   rule 1 leaves them unread. From then on the page's scripts send no cookie and read none, nor
+   any storage, and no press or form does anything: its first script sees to it
+   (`app/private-preview/guard.ts`).
 3. Every request is answered from a table (`app/private-preview/requests.ts`): a sample
    (`app/private-preview/samples.ts`) or a read of the store that says the same to everyone.
    Anything else is refused, and the canvas names it ("Something is missing from the
