@@ -1232,7 +1232,7 @@ with one difference: its preview is cached, so a purge of it drops that.
 `template:cart` is the first template of a page that is somebody's own (`PRIVATE_PAGES`,
 `shared/utils/privatePreview.ts`: the cart, the checkout, the account, the sign-in; the
 others are only previewed). `app/pages/cart/index.vue` draws
-`app/components/Storefront/CartPage.vue` in every design, around the design's own
+`app/components/Storefront/CartPage.vue` (the page body `cart-page`) in every design, around the design's own
 `Storefront/Cart.vue`.
 
 - **The anchor** is `cart_main` (`app/blocks/cart_main.block.ts`), always first

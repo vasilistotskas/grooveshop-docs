@@ -322,7 +322,7 @@ You can add your own sections below your store's cart, and small elements under 
 The section **Cart** is always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. In it are:
 
 - the products, with a warning when one has sold out or has fewer pieces left;
-- the total and the checkout button, with how you deliver and are paid;
+- the total and the **Checkout** button, with how you deliver and are paid;
 - the reminder of an order that waits for its payment;
 - what an empty cart says.
 
@@ -338,7 +338,7 @@ The section **Cart** is always first. It has a lock and no settings: it can't be
 
 ### On a phone, and with an empty cart
 
-- **On a phone** everything stands in one column: the products, your **Extras**, the total, then your sections. The bar with the total and the checkout button stays at the bottom of the screen.
+- **On a phone** everything stands in one column: the products, your **Extras**, the total, then your sections. The bar with the total and the **Checkout** button stays at the bottom of the screen.
 - **An empty cart** does not show the **Extras**. Your sections below it do show, so do not write there as if the customer had chosen something.
 
 ### Things to know
