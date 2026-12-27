@@ -149,11 +149,20 @@ series. The app says which pages those are by registering the save
 (`register_exact_save` in `src/core/cache/invalidation.py`) and queues them by
 address (`src/core/cache/queue.py: PurgeQueue`, which the page builder's
 documents use too). Whatever it cannot name purges the whole blog through the
-`blog` surface, as before: a post moved to another category or series, a tag
-taken off, a delete, a bulk write, a post that goes live at its date, and any
-change to a category, an author, a tag or a series. The number of posts a menu
-gives a category can be up to ten minutes old on the other posts' pages, as on
-every page outside the blog.
+`blog` surface, as before: a post moved to another category or series, a comment
+moved to another post, a tag taken off, a delete, a bulk write, a post that goes
+live at its date, any change to a category, an author, a tag or a series, and a
+save whose pages could not be worked out. Purged by hand, `blog_posts` clears the
+lists alone; `blog` is the one that clears the posts' pages too.
+
+Three things on the other posts' pages wait for the page's own lifetime (600 s
+fresh, then once more to the next visitor while it renders again): the number of
+posts a menu gives a category, as on every page outside the blog; the number of
+comments on the cards of a band of posts in the post template; and, for a post
+of another category, which posts of its own category it relates first, since a
+new title makes its words a little more or less rare in the whole store.
+A store whose post template holds a band that lists posts gains nothing: such a
+save names `template:blog-post`, which purges every post page.
 
 A **store feature switch** purges `store_pages`: the storefront's
 settings read (`settingsPublic`) and every page it has rendered for the
