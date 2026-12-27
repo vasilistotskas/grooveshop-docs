@@ -47,6 +47,7 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 | Pending payment fees (`PendingPaymentFee`) | per store | 90 days | env `PENDING_PAYMENT_FEE_RETENTION_DAYS`; a Viva commission reported before its payment was booked is deleted when the payment is recorded, so only the fee of a payment that never settled is swept; keep it well past Viva's 24 hour webhook retry window |
 | Checkout visits (`CheckoutVisit`: a reminder's cart, a guest's address and consent, and when the email about that consent left and which steps it counted) | per store, suspended stores included | until the last step's catch-up time has passed since the last checkout visit, or the store's list of steps is empty; the hourly purge then deletes the whole row, tick included. Where none may follow earlier (an opt-out, an order), a guest's address goes at once and only the tick and its time stay until that purge; a guest told of fewer steps than the store has now loses the address after the last step they were told of | store setting `CHECKOUT_ABANDONMENT_REMINDER_HOURS` sets the steps; see [Checkout reminders](/flows/notifications-and-email#checkout-reminders) |
 | Proofs of a guest's reminder consent (`ReminderConsent`: an address hash, no address) | per store, suspended stores included | 30 days after the last reminder sent under it | code (`GUEST_SEQUENCE_REST` in `src/cart/reminder_switch.py`) |
+| Ended offer periods (`OfferPeriod`: what a promotion offered from one change to the next) | per store | until a run over every product has recorded the prices they made | code (`forget_unread_periods` in `src/promotion/offer_periods.py`), at the end of that run, one a night at the least |
 | Catalogue files a staff member exported (the file of a `CatalogueJob`; its row stays) | per store, suspended stores included | 7 days after the file was ready | code (`FILE_TTL` in `src/product/catalogue/jobs.py`); `fanout_cleanup_catalogue_files`, daily 03:00 Athens |
 | Catalogue files a staff member uploaded to import, with their report and rows (`CatalogueImport`; the job and its counts stay) | per store, suspended stores included | 7 days after the upload, and again 7 days after Apply | code (`KEPT_FOR` in `src/product/catalogue/imports.py`); `product.tasks.cleanup_catalogue_files`, daily 03:00 Athens |
 | Rows of the undo of an import (a `CatalogueImport` with `undoes`) | per store, suspended stores included | 7 days after Apply; one never applied goes with its import's rows | code (`purge` in `src/product/catalogue/purging.py`); it has no file |
@@ -113,8 +114,8 @@ Orders and their items, payments and refunds (and refund attempts), invoices,
 Viva and Stripe webhook events tied to a payment, and the Omnibus price
 records. A destroyed store's invoices are kept `TENANT_INVOICE_RETENTION_YEARS`
 by the platform. The simple-history sweep above does reach
-`HistoricalProduct`; the legal price record is `ProductPriceSpell`, not that
-table.
+`HistoricalProduct`; the legal price record is `ProductPriceSpell` with
+`ProductOfferSpell`, not that table.
 
 AI usage (`AIUsage`, `grooveshop-django-api/src/tenant/models/ai_usage.py`):
 one row per store, day, feature and model with token counts only, no prompt
