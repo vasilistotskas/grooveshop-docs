@@ -384,8 +384,54 @@ is left out, so "-10%" beside a price that has it is not read as a second
 discount; `/offers` still lists it. Until the price record follows a promotion that
 just started, the offer stays in the list.
 
+**What a row may claim.** An offer that asks for nothing more is a reduction of the
+product's price, so its row falls under the Omnibus rule. `standing`
+(`src/promotion/enum.py: ProductOfferStanding`) says what the row is, by what the cart of
+one piece gets at the checkout (`PromotionEngine.single_unit_carts`: the checkout's own
+candidates and code identity):
+
+| `standing` | When | The row says |
+|---|---|---|
+| `PRICE` | That cart gets the offer | `price`, `pricePerUnit`, and `priorPrice` with `announcedDiscountPercent` where a reduction may be announced |
+| `OUTDONE` | Another offer gives that cart as much or more, or does not combine with it | That another offer does; no price, percentage or name |
+| `UNAVAILABLE` | The product cannot be bought now | The code and the conditions |
+| `TERMS` | It asks for more, takes nothing off one piece (a free product, less than a cent), or is no price of a product (a gift, free shipping, an amount off the whole order) | Its name, benefit and conditions; the default design leaves the benefit out of a row with a code (`Product/OfferRow.vue`) |
+
+A reduction is announced **only for the offer whose price is the lowest one everybody can
+pay now, and only as the two price records prove it**: the page's own rule asked of that
+one line of prices (`src/product/pricing/evaluation.py: prior_price_with_offer`), after the
+request has worked out in memory what a run would record now
+(`src/product/pricing/service.py: lowest_offer_now`, which writes nothing). Any other
+offer says its price alone. The rule, its reasons and its table of cases, which the tests
+read, are in [Offered prices](/django/reference/offered-prices).
+
+The storefront keeps the rule in one place for every design,
+`app/composables/usePromotionOffer.ts: onProduct`: a merchant's name ("20% off chargers"),
+its own percentage and its ceiling announce a reduction too, so they are said for `TERMS`
+only. `app/composables/usePublicPromotions.ts: useProductPromotions` turns every row to
+`TERMS` without a price for a shopper with a wholesale price of the product.
+
+**Until when a row holds** is `validUntil`: the first end among the promotions it rests on,
+the offer itself and those its cart gets. One of them can be in the page's price and have no
+row ("10% off everything", which combines with the code), so `endsAt` does not say it: that is
+the offer's own end, for the row's text. It covers an end alone. What else changes a row purges
+it (the `promotions`, `products` and `categories` surfaces), and a page that is already open has
+that at its next read. An answer that names such a moment, this one and the
+[delivery date](/flows/shipping), has one rule on each side:
+- `server/utils/cachedRoute.ts: defineCachedRoute` takes it as `validUntil`. The entry is
+  never served stale, and an answer that stops holding within `maxAge` says `no-store`,
+  which Nitro does not keep.
+- `app/composables/useAnswerExpiry.ts` hides what it covers at that moment in an open page and
+  asks again. The app's fetcher keeps the browser's cache out of every `/api` call
+  (`app/utils/api.ts: bypassBrowserCache`), so the question reaches Django. A page that a cache
+  kept past the moment hides it as it mounts and asks once it has hydrated: until then Nuxt
+  answers a refresh from the page's own payload. A timer stands still while a device sleeps,
+  so it judges again when the tab is shown and when the browser brings the page back. An
+  answer that did not come leaves what still holds and is asked for once more; what Django
+  refuses goes.
+
 Rows sort most-specific-first (`PRODUCT`, `REWARD`, `CATEGORY`, `ORDER`) and
-are capped at `MAX_PRODUCT_OFFERS`. The panel is
+are capped at `MAX_PRODUCT_OFFERS`, before any price is worked out. The panel is
 `app/components/Product/Offers.vue`; it renders the specific relations open
 and collapses the `ORDER` ones, because a store-wide offer is true of every
 product and would otherwise bury the one line about the item in front of the
@@ -548,9 +594,9 @@ in batches and reindexes the ones that moved (`refresh_catalogue`).
 `refresh_window_changes`:
 - It refreshes (price records, then the index) the products of every active
   promotion whose `starts_at` or `ends_at` fell inside `(cursor, now]`.
-- The cursor (`promotion-offer:window-cursor`) moves only after dispatch.
-  A crash repeats the window instead of skipping it.
-- A missing cursor falls back to one day back. Reindexing is idempotent.
+- The cursor (`WINDOW_SWEEP_NAME`, a row of `core.models.SweepCursor`) moves only after the
+  refresh. A crash repeats the window instead of skipping it.
+- A store's first sweep looks one day back (`FIRST_WINDOW`). Reindexing is idempotent.
 
 **Coalescing:**
 - Marks are stored as per-schema cache sets, then committed.
@@ -603,13 +649,29 @@ What counts as a reduction:
   ceiling, with no minimum quantity or subtotal, no first-order rule and no
   per-customer limit (`price_reducing_promotions`).
 
-Conditional promotions, buy-X-get-Y, gifts, free shipping and code promotions are
-deals on a basket, not a price the product is offered at, and record nothing. So do a
-fixed amount and a percentage with a ceiling: an order gets them once, so a second
-piece would cost more than the page says. The
-unit discount is computed by the cart's own rules over a one-line cart
-(`PromotionEngine.single_unit_discount`), so a listing and the cart agree to the
-cent.
+Conditional promotions, buy-X-get-Y, gifts and free shipping are deals on a basket, not
+a price the product is offered at, and record nothing. The unit discount is computed by
+the cart's own rules over a one-line cart (`PromotionEngine.single_unit_discount`), so a
+listing and the cart agree to the cent.
+
+A code every shopper is shown, a fixed amount off products or categories and a
+percentage with a ceiling do not lower the page's price: a second piece would cost more
+than the page says, or a cart without the code would. But one piece did cost less, so
+`ProductOfferSpell` (`src/product/models/offer_spell.py`) records that lower price, and
+it counts among the prices of the 30 days before a reduction. A minimum one piece meets
+still counts; an amount off the whole order records nothing.
+- `OfferPeriod` (`src/promotion/models/offer_period.py`) keeps the terms of each offer
+  from one change to the next, written right after the change commits
+  (`src/promotion/offer_periods.py: record_offer_periods`). A run that comes later
+  replays them, so it records what was offered then and not what is offered now.
+- A reader that locks no product (`lowest_offer_now`, `preview_plans`) reads the periods
+  first, then both price records in one statement (`_stored_spells`): a run writes both in
+  one transaction, so a price it recorded in between is in what is read. The preview of a
+  catalogue file, for staff alone, can still miss one for a moment.
+- `began_after`, on `OfferPeriod` and on `ProductOfferSpell`, is the last run over every product that compared all offers with
+  the kept periods and did not find this one. The change that began an offer can be lost
+  with its process, so the 30 days before it end there: a lost note makes them longer,
+  which can only lower the earlier price. Where it is empty nothing is announced.
 
 How `evaluate_reduction` decides (pure, `src/product/pricing/evaluation.py`):
 - The reference is the minimum price of the 30 days **before** the reduction
@@ -632,7 +694,8 @@ from the stored columns (no query per row) and `prior_price` /
 `announced_discount_percent` in the Meilisearch document. `discountPercent`,
 `discountValue` and `priceSavePercent` are the merchant's markdown, deprecated
 for one release. Full reference:
-[Product pricing](/django/reference/product-pricing).
+[Product pricing](/django/reference/product-pricing), and for the prices no page showed
+[Offered prices](/django/reference/offered-prices).
 
 ### Gift cards: a ledger, not a balance column
 
@@ -933,7 +996,7 @@ whose plan enables it, and Django still gates the data.
   `offer_kind_expression`; never compute "on offer" anywhere else. The badge on a
   card shows the announced reduction, not this flag.
 - **A reduction is announced only with its prior price.** `priorPrice` and
-  `announcedDiscountPercent` come from `ProductPriceSpell`; never compute a
+  `announcedDiscountPercent` come from `ProductPriceSpell` and `ProductOfferSpell`; never compute a
   "was" price or a percentage from `price` or `discount_percent`.
 - **Free shipping and free gifts always combine**; `stackable` does not apply to them.
 - **A product page never shows less than a cart charges.** Only a discount every cart
@@ -958,24 +1021,14 @@ whose plan enables it, and Django still gates the data.
   discount, so the cart lands a little short. The promotion's own teaser is
   exact (`_teaser_holds` simulates it).
 
-- **The offers page is stale after editing a promotion.** The `promotions`
-  cache surface in `src/promotion/cache_surfaces.py` declares **no `invalidated_by` at
-  all**, so it takes the `CacheSurface` default of an empty tuple. Signal
-  wiring in `src/core/cache/invalidation.py` only ever connects the models a
-  surface lists, so no signal, admin hook or save purges it. The signals in
-  `src/promotion/signals.py` only queue the search index's `on_offer` reindex
-  (see [Keeping the index in step](#keeping-the-index-in-step)), and nothing
-  under `src/promotion/` calls `CacheService.purge`.
-  Its `django_patterns` is
-  also empty, because both promotion views are plain `APIView`s with no
-  response cache; the entries that exist are the Nuxt `PublicPromotionList`
-  and `ProductPromotionList` handlers and the rendered `/offers` **and
-  `/products`** routes. `/products` is in the `promotions` surface, not only
-  in `products`, because the product page now renders the offers that apply
-  to it — a scope edit otherwise leaves every product page advertising the
-  old one for the whole SWR window. **Purging is a manual operator action**
-  after any promotion, code, scope or schedule edit. Contrast the
-  `recommendations` surface, which lists four models in `invalidated_by`.
+- **An ended offer is still on the offers page.** Saving a promotion, a translation of it
+  or a code purges the `promotions` surface (`src/promotion/cache_surfaces.py`): the Nuxt
+  `PublicPromotionList` and `ProductPromotionList` handlers and the rendered `/offers`
+  and `/products` routes. A `starts_at` or `ends_at` that passes saves nothing: the window
+  sweep, every 5 minutes, purges for it (`src/promotion/offer_sync.py:
+  announce_listing_change`), so the offers page can show an ended offer until then. An open
+  product page does not: it drops the row at its `validUntil`, and its proxy keeps no answer
+  past that moment.
 - **An admin-issued gift card is never emailed.** `src/giftcard/admin.py:
   save_model` routes a new card through `GiftCardService.issue`, which mints
   the code and the `ISSUE` row and sends nothing. `deliver_scheduled_gift_cards`
@@ -1049,13 +1102,17 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/promotion/engine/results.py` | `CartDiscountResult` and the other value types an evaluation returns |
 | `grooveshop-django-api/src/promotion/coupons.py` | `CouponService`, `CouponError` |
 | `grooveshop-django-api/src/promotion/product_offers.py` | `ProductPromotionService` |
+| `grooveshop-django-api/src/promotion/models/offer_period.py` | `OfferPeriod`: the terms of an offer from one change to the next |
+| `grooveshop-django-api/src/promotion/offer_periods.py` | Writes and replays the periods, and deletes the ones nothing reads (`forget_unread_periods`) |
 | `grooveshop-django-api/src/promotion/coupon_picker.py` | `CouponPickerService` |
 | `grooveshop-django-api/src/promotion/offers.py` | `offer_kind_expression`, `live_offer_promotions`, `price_reducing_promotions`, `any_order_wide`, `scope_product_ids` — the ONE on-offer rule |
 | `grooveshop-django-api/src/promotion/offer_sync.py` | Coalesced refresh queue (price records, then `on_offer` reindex) and the window sweep |
 | `grooveshop-django-api/src/promotion/signals.py` | Promotion, scope and usage-limit changes that queue the reindex |
 | `grooveshop-django-api/src/promotion/tasks.py` | `reindex_offer_products_task`, `reindex_offer_window_changes_task` |
 | `grooveshop-django-api/src/product/models/price_spell.py` | `ProductPriceSpell`, the append-only price record |
-| `grooveshop-django-api/src/product/pricing/evaluation.py` | `evaluate_reduction`, `announced_discount_percent` — the Omnibus rule |
+| `grooveshop-django-api/src/product/models/offer_spell.py` | `ProductOfferSpell`, the lower price an offer gave one piece |
+| `grooveshop-django-api/src/product/pricing/offer_prices.py` | `offers_of_one_piece`: the standing and the prices of a product's offers |
+| `grooveshop-django-api/src/product/pricing/evaluation.py` | `evaluate_reduction`, `prior_price_with_offer`, `announced_discount_percent` — the Omnibus rule |
 | `grooveshop-django-api/src/product/pricing/service.py` | The one writer of spells and the derived `Product` columns |
 | `grooveshop-django-api/src/product/tasks.py` | `reevaluate_price_episodes`, `sync_price_records` |
 | `grooveshop-django-api/src/product/managers/product.py` | `ProductQuerySet.with_offer_kind()` |
@@ -1090,7 +1147,9 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-django-api/src/tenant/switches.py` | `on_switch_change`: reprice on the promotions switch, pause sync on the gift-cards switch |
 | `grooveshop-storefront-ui-node-nuxt/app/pages/offers/index.vue` | The offers page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Offers/Card.vue` | One offer card |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/usePromotionOffer.ts` | Headline, conditions, expiry, rejection copy — shared by all three surfaces |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/usePromotionOffer.ts` | Headline, conditions, expiry, rejection copy — shared by all three surfaces; `onProduct`, what a product page's row may claim |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/usePublicPromotions.ts` | The offers of a page: rows that stopped holding, and wholesale prices |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useAnswerExpiry.ts`, `grooveshop-storefront-ui-node-nuxt/server/utils/cachedRoute.ts` | An answer that says until when it holds: in an open page, and in Nitro's cache |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Product/Offers.vue` | The product page's offer panel |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/CouponPicker.vue` | The checkout coupon picker |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Product/Card.vue` | The photograph's badge: sold out, announced reduction, new |

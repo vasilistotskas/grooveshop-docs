@@ -76,7 +76,7 @@ You do not choose the unit the price is shown for. It follows from the pack's:
 
 **Writing the number.** Up to three decimals are accepted. A number such as `1.500` is refused, because it can be 1500 or 1.5: the message says how to write each.
 
-**Where it shows.** In your store, the price per unit stands beside the price in lists, on the product page, in search, in the cart and in the summary of the order at checkout. So it does in the price-drop email, in the **Products** block of a newsletter and in the price notification for favourites. When a message names an earlier price, it gives the price per unit of that one as well. Order emails and receipts do not show it.
+**Where it shows.** In your store, the price per unit stands beside the price in lists, on the product page and its offer rows, in search, in the cart and in the summary of the order at checkout. So it does in the price-drop email, in the **Products** block of a newsletter and in the price notification for favourites. When a message names an earlier price, it gives the price per unit of that one as well. Order emails and receipts do not show it.
 
 For many products at once, use the columns `net_quantity` and `net_quantity_unit` of a [file](/admin/catalog/export#quantities-for-the-price-per-unit).
 
@@ -174,7 +174,7 @@ Only the **Owner** role sees **Cost price**, on the **Product** tab, right under
 ## Things to know
 
 - **The customer pays** is worked out for you and cannot be typed. It follows the boxes as you fill them, before you save, and says which **VAT** is in it and whether the discount or a promotion that runs now is taken off. For a product with a net quantity it also shows the price per unit. It is the retail price: when wholesale is on, it reminds you that approved wholesale customers pay the price of their group.
-- **Prior Price** is the lowest price of the 30 days before the current reduction began. The store shows it struck through, labelled "Lowest price in the last 30 days". When it is empty, no struck-through price is shown.
+- **Prior Price** is the lowest price of the 30 days before the current reduction began. A public code's lower price counts too. The store shows it struck through, labelled "Lowest price in the 30 days before the reduction". When it is empty, no struck-through price is shown.
 - **The box under the buy button** lists up to three lines: delivery, how the customer can pay (the active [payment methods](/admin/settings/payment-methods), worded by how the money is collected, for example "Card or cash on delivery") and the return period (`RETURN_WINDOW_DAYS`). The delivery line gives the delivery time (the **Delivery Days** of your rates in [Shipping zones](/admin/settings/shipping-zones)) and what shipping this product costs, for example "Shipping from €1.99 · free over €39.90". When you have entered no delivery days, the line gives the shipping cost alone. A line shows only when the store has that information, and the box follows `PRODUCT_ASSURANCES_ENABLED`. When the box is on, it states the shipping cost instead of the separate free-shipping message on the product page; the cart keeps that message.
 
   The shipping cost is worked out for each product, the way checkout would charge a customer who buys that product alone, delivered to the first country you ship to:
