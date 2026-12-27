@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the customer's account, the sign-in and sign-up pages, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the checkout, the order confirmation, the customer's account, the sign-in and sign-up pages, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -20,7 +20,7 @@ Opened another way (a bookmark, say) when you have no editor session in that bro
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message, the [cart](#the-cart-page), the [account pages](#the-customer-s-account) and the [sign-in and sign-up forms](#the-sign-in-and-sign-up-pages) always stay first), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message, the [cart](#the-cart-page), the [checkout and the order confirmation](#the-checkout-and-the-order-confirmation), the [account pages](#the-customer-s-account) and the [sign-in and sign-up forms](#the-sign-in-and-sign-up-pages) always stay first), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -348,6 +348,30 @@ The section **Cart** is always first. It has a lock and no settings: it can't be
 - A video in a text shows as a link, so that no other site is on the page.
 - **Start again from the standard page**, in the page settings, brings back the cart your store's design has.
 
+## The checkout and the order confirmation
+
+You can add your own sections below the checkout, such as answers about delivery and returns, and below the page a customer sees once they have ordered, such as what happens next or how to reach you. The pages themselves stay as they are.
+
+There are two entries in the page list at the top of the editor:
+
+| Page | Where your sections show |
+|---|---|
+| **Checkout** | Below the checkout, on each of its steps and while the customer pays. The line with the withdrawal and the cookie settings stays last, after your sections. |
+| **Order confirmation** | Below the order, once it is on the screen. |
+
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose one of the two. While your store has no cart, a page you have never saved is not in the list.
+2. Add sections with the **+**. They go below the page.
+3. Publish.
+
+**The preview shows no customer's order, nor yours.** It is marked **Sample data**: the products and the order in it are made up, and its buttons do nothing. **Checkout** shows its first step. There is no **Share a preview** for either.
+
+- **What always stays.** Each page is one section, **Checkout** or **Order confirmation**, always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. In the checkout that includes everything the law asks for beside an order: where you deliver and how you are paid, the products, the total and the delivery, the words of the button, the terms, the legal guarantee and the consents.
+- **What you can add** is the same as on the [account pages](#the-customer-s-account): **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer** and **Divider**.
+- **Write for every step.** What you put under **Checkout** stands below the details, the delivery and the payment alike.
+- **A link takes the customer out of the checkout**, and what they typed is lost. Under the checkout, prefer an answer to a link.
+- **They never hold an order up.** If one fails or is slow, the customer still orders. A video in a text shows as a link.
+- **Start again from the standard page**, in the page settings, takes your sections out.
+
 ## The customer's account
 
 You can add your own sections below the pages a customer sees in their account, such as answers to common questions or how to reach you. The customer's own pages stay as they are.
@@ -467,7 +491,7 @@ The trail is the row of links at the top of a page, from the home page to where 
 - A page takes one **Page trail**. The editor does not let you add a second.
 - **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail at the top is then as if the element were not there, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
-- **Pages without one.** The home page, the messages, "page not found", the account pages, the sign-in and sign-up pages and the pages you made yourself have no trail you can set, so they have no switch. A store with its own design may draw its own on the sign-in and sign-up pages, which you cannot leave out. On the home page, "page not found" and your own pages the element says **There is no page trail here**; the others do not take the element. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
+- **Pages without one.** The home page, the messages, "page not found", the checkout, the order confirmation, the account pages, the sign-in and sign-up pages and the pages you made yourself have no trail you can set, so they have no switch. A store with its own design may draw its own on the sign-in and sign-up pages, which you cannot leave out. On the home page, "page not found" and your own pages the element says **There is no page trail here**; the others do not take the element. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
 - Hiding or moving the trail changes nothing in what your store tells search engines about the page.
 - On a page that shows on every product, category or post, your choice holds for all of them.
 

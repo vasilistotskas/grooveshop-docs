@@ -486,7 +486,8 @@ button does.
 
 #### Private pages, on sample data
 
-The cart (`template:cart`), the account's two templates (`template:account`,
+The cart (`template:cart`), the checkout (`template:checkout`), the order confirmation
+(`template:checkout-success`), the account's two templates (`template:account`,
 `template:account-page`) and the sign-in's (`template:sign-in`, `template:sign-up`) are loaded at `/_builder/template/<key>` (`PRIVATE_PAGES`, `shared/utils/privatePreview.ts`), never at its own
 address, which would show the person's own. That address is an `alias` of the page's own
 file, so shell, layout and middleware are the page's. Nobody is behind it, by three rules:
@@ -510,6 +511,10 @@ file, so shell, layout and middleware are the page's. Nobody is behind it, by th
   each is a set of lines in `samples.ts`, and another page opened starts from `full`.
 - `account-page` is previewed on the orders, and `sign-in` and `sign-up` on their first page: one of
   the many pages each draws (`oneOfMany`). The pane says that the others have no preview of their own.
+- The confirmation reads its order from the tab's storage, so the preview puts the sample's there first
+  (`app/private-preview/browser.ts`), in the storage of its own that rule 2 gave the page.
+- A store without a page's features has no preview of it (`app/middleware/0.private-preview.global.ts`),
+  also where the page itself is there: a confirmation outlives the store's cart.
 - The share dialog is not offered (`builderDocumentPrivate`, `Builder/TopBar.vue`).
 - Publishing drops the preview's cached render
   ([The cart](/flows/page-builder#the-cart)).
@@ -902,7 +907,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 The contact, feedback, withdrawal, product, products, category and search pages and
 the blog's five (`blog`, `blog-category`, `blog-categories`, `blog-author`,
 `blog-post`), and `offers`, `gift-cards`, `loyalty-program`, `content-page`, `message`,
-`cart`, `account`, `account-page`, `sign-in`, `sign-up` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+`cart`, `checkout`, `checkout-success`, `account`, `account-page`, `sign-in`, `sign-up` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
 - **A page saved before it had one** opens with it added after its sections (first,
