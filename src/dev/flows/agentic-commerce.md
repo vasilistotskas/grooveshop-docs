@@ -38,7 +38,7 @@ flowchart TD
   Gate -- "yes" --> Ident["optional bearer verify"]
   Ident --> Tools["MCP tools"]
   Tools --> API["Django REST, X-Forwarded-Host"]
-  Tools --> Sess["Redis ag:schema:cs:v9:id"]
+  Tools --> Sess["Redis ag:schema:cs:v10:id"]
 ```
 
 Platforms and order events:
@@ -329,20 +329,22 @@ table above. Its text says whether an order was placed and what to do next:
 
 | Code | When |
 |---|---|
-| `missing` | The checkout is not ready (the text lists what is still needed), has shown no total yet, has not linked the store's terms of use and privacy policy in force, or holds a choice the store now refuses for its cart. No order was placed |
+| `missing` | The checkout is not ready (the text lists what is still needed), its cart is empty (at `$.line_items`), has shown no total yet, has not linked the store's terms of use and privacy policy in force, or holds a choice the store now refuses for its cart. No order was placed |
 | `unsupported` | The selected payment method is not offered for the delivery, or needs the buyer to pay on the store's own checkout |
 | `out_of_stock` | Django refused the order for stock; the text names each product with what was requested and what is available |
-| `total_changed` | Django's 409: the store's total is no longer the one the checkout showed. No order was placed; read the checkout with `get_checkout`, confirm the total with the buyer, then complete |
-| `cart_changed` | Django's 409: the cart's lines, discounts or delivery changed, at the same total or not. No order was placed; read the checkout with `get_checkout`, confirm the changed checkout (its lines, discounts and delivery, not only its total) with the buyer, then complete |
+| `total_changed` | Django's 409: the store's total is no longer the one the checkout showed. No order was placed; the answer shows the checkout with its total now: confirm it with the buyer, then complete with a new key |
+| `cart_changed` | Django's 409: the cart's lines, discounts or delivery changed, at the same total or not. No order was placed; the answer shows the checkout now: confirm it (its lines, discounts and delivery, not only its total) with the buyer, then complete with a new key |
 | `legal_document_changed` | Django's 409: a version of the terms of use or the privacy policy the checkout linked is no longer the one in force. As `total_changed`, presenting the links again ([the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)) |
 | `legal_document_unavailable` | Django's 409, or the checkout's last read: the store has no text of one of them in the checkout's language. No retry or change of the checkout corrects it: tell the buyer to contact the store |
 | `cart_has_unpaid_order` | Django's 400: an order from the checkout's cart already awaits its payment. No order was placed; do not start another checkout for the cart |
-| `conflict` | A completion of this checkout is in progress or unconfirmed, so an order may exist; or another request changed the checkout meanwhile |
-| `order_outcome_unknown` | The store has not confirmed whether the order was placed. The text says how long to wait: complete the same checkout again with a new `meta.idempotency-key`, never another checkout |
+| `conflict` | A completion of this checkout is in progress or unconfirmed, so an order may exist; or another request is at work on the checkout or changed it meanwhile. The same call can be sent again |
+| `order_outcome_unknown` | The store has not confirmed whether the order was placed. The text says how long to wait: send the same call again with the same `meta.idempotency-key`, never another checkout |
 | `order_placed` | The order was placed but the checkout could not be saved: track the order, never complete again |
-| `payment_link_failed` | The order is placed, but its payment link could not be opened |
+| `payment_link_failed` | The order is placed, but its payment link could not be opened. The same call sent again retries the link |
 | `checkout_closed` | The checkout is canceled or placed its order, or that order can no longer be paid here |
-| `unavailable` | The checkout records are down, with `retryAfterSeconds` |
+| `unavailable` | The checkout records are down, or did not confirm that the key keeps a refusal: send the same call again. With `retryAfterSeconds` |
+| `invalid` | A buyer or address text longer than the store takes, which the text names, or more than 10 discount codes; or other arguments the schema cannot refuse |
+| `throttled` | The caller, the store or all callers of its kind hold as much of the gateway's Redis as they may ([The gateway's own Redis](#the-gateway-s-own-redis)), or Django throttled the call; with `retryAfterSeconds`. No order was placed and no checkout made. A refused complete whose refusal there is no room to keep is `throttled` too, and names no wait: read the checkout with `get_checkout`, settle what it says, then send the complete again |
 
 #### UCP refusals
 
@@ -354,19 +356,21 @@ of the five checkout tools is never a tool error, and
 
 | The call | Its answer when refused |
 |---|---|
-| `update_checkout`, `cancel_checkout` | The checkout as it is stored, with the refusal first in `messages` (`recoverable`), also while its order is being placed. An open one reads `incomplete` |
-| `create_checkout`, `complete_checkout`, `get_checkout`, and any checkout that cannot be rendered | The spec's error response: `ucp.status: error` and `messages`, `unrecoverable` when no checkout is stored to go on with, else `recoverable` |
+| `update_checkout`, `complete_checkout`, `cancel_checkout` | The checkout as it is stored, with the refusal first in `messages` (`recoverable`), also while its order is being placed. An open one reads `incomplete` |
+| `create_checkout`, `get_checkout`, a complete that found another call in its way on an open checkout, and any checkout that cannot be rendered | The spec's error response: `ucp.status: error` and `messages`, `unrecoverable` when no checkout is stored to go on with, else `recoverable` |
 | Any of them during an outage, a throttle or a failed sign-in, or a call the input schema refuses or that lacks its profile or idempotency key | The tool error of the table above |
 
 `checkout_closed` (canceled, or its order placed) and
 `legal_document_unavailable` are `unrecoverable` in either answer: nothing the
 platform sends changes them, and the text says what to do.
 
-A refused `complete_checkout` shows no checkout, which departs from the
-specification. Showing one stores the total it shows, and the key of a complete
-that placed nothing is free, so a platform that lost the answer and repeated the
-call would order at a total nobody saw. Gateway issue #336 has the key keep the
-refusal, and then the checkout can be shown.
+A refused `complete_checkout` shows its checkout only once its
+idempotency key keeps that answer, and the checkout stores the total it shows
+only after that (`refusedToPlace`). Showing one stores
+the total it shows, which the next order is placed at, so a call that
+could still run again never shows one: a platform that lost the answer
+and repeated the call would order at a total nobody saw. [Idempotency
+keys](#idempotency-keys) has the rule.
 
 Each line the store refuses is a message of its own, with the product, the
 store's reason and what to send instead. Its code is UCP's standard one where
@@ -459,8 +463,9 @@ capability's authorization section describes. It reads the gateway's own order
 link (`ag:{schema}:orderlink:{uuid}`: checkout id, storefront domain, webhook
 target and the platform that signed the checkout's creation, retained a year,
 because the link must outlive the session itself: `internal/checkout/session.go`
-(`Session.keptUntil`) holds an open session for 30 minutes and a terminal one
-for 24 hours, ends a placed one 24 hours after placement however often it is
+(`Session.keptUntil`) holds an open session, or one canceled without an order,
+for 30 minutes after its last save, and one whose order exists or may for
+24 hours, ends a placed one 24 hours after placement however often it is
 saved since, and keeps any session until the `expires_at` it published if
 that is later) before it asks the store anything. An order
 whose link names another platform, or none, answers the spec's `not_found`
@@ -729,8 +734,8 @@ from `internal/acp/handler.go`; the code wins.
 |---|---|---|
 | 400 | `missing_api_version`, `unsupported_api_version` | The `API-Version` header (above) |
 | 400 | `idempotency_key_required` | Any POST, a create included, with no `Idempotency-Key`; `invalid` with `param: Idempotency-Key` when it is over 255 characters |
-| 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, a line item whose quantity is not a count, lines a create was refused for different reasons, or another refusal the store explained (its `detail` is the message) |
-| 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data, one that has shown no total yet or not linked the store's terms of use and privacy policy in force, or one holding a choice the store now refuses for its cart |
+| 400 | `invalid` | A body that is not JSON (or is over 256 KiB), `$.currency` other than the store's, a line item whose quantity is not a count, a buyer or address text longer than the store takes or more than 10 discount codes (at the member), lines a create was refused for different reasons, or another refusal the store explained (its `detail` is the message) |
+| 400 | `missing` | `$.line_items` empty on a create, `$.payment_data` absent on a complete, or a complete of a session still missing buyer or fulfillment data, one whose cart is empty, one that has shown no total yet or not linked the store's terms of use and privacy policy in force, or one holding a choice the store now refuses for its cart |
 | 400 | `not_found` | An item id that cannot be a product's, or a create of a product the store does not have |
 | 400 | `cart_line_limit` | A create with more different products than the store lets a cart hold; the message says how many, and to leave one out or split the purchase into two orders |
 | 400 | `quantity_exceeded` | A create that asks for more units of a product than one line may |
@@ -777,39 +782,37 @@ pending answer. A completion left unanswered while a resume placed the order
 answers that order's session instead of "unknown"; it stays unknown only while
 the session is still `complete_in_progress`.
 
-#### Idempotency
+#### ACP idempotency
 
 Every POST needs an `Idempotency-Key` of at most 255 characters. Once the id
 has the form of a session id (404 otherwise) and the body is read, the key is
 the first thing the request settles (`claimKey`), before it reads a session or
 takes its lock: a complete without a key is 400 `idempotency_key_required`
-whatever the session is, and a replay is answered without the lock. The key is
-claimed under `ag:{schema}:acp:idem:{scope}:{key}`, where the scope is the
-endpoint: `create.v3` for a create, `update.v3:{id}`, `complete.v3:{id}` and
-`cancel.v3:{id}` for a session's operations. The version is of how every
-operation's key is recorded, so a record an older pod wrote is a miss, never
-misread. A claim its request never settled lapses with the claim; a settled key
-is kept for 24 hours, the spec's minimum, unless Redis evicts it.
+whatever the session is, and a replay is answered without the lock. The record
+and the rule are the ones UCP uses ([Idempotency keys](#idempotency-keys)); this
+is what ACP answers by them.
 
 - **Every POST stores the response it sent**, status and body, and `Allow` for
-  a 405 (`idemRecord`). A replay with an equivalent body answers those bytes
+  a 405 (`keptAnswer`). A replay with an equivalent body answers those bytes
   with `Idempotent-Replayed: true` for the record's 24 hours, whatever the
   session became since and whether or not it still lives: nothing is executed
   again. The answer is held back from the wire until its key is settled by it,
   so what a key stores is what was sent.
-- **Equivalence is the body's JSON** (`fingerprint`): the raw body decoded
-  into plain values and encoded again, so member order and `1.0` against `1`
-  do not count, while `null` against an absent member, array order and a
-  member the gateway does not read all do. A different body under the same key
-  is 422 `idempotency_conflict`, on every operation. Cancel's body is
-  optional; an absent one has a fingerprint of its own.
-- **What a key keeps** (`keptAgainstKey`): every answer that is final for its
-  request, refusals included (400, 404, 405), however the condition behind the
-  refusal changes afterwards. A kept refusal's message ends "This
-  Idempotency-Key keeps this answer for 24 hours: send a new attempt with a new
-  key." (`noteKept`). The key is freed, and the same key runs again as a new
-  request, for an answer that asks for the same request again: a 5xx, a 409
-  `idempotency_in_flight` and a 429.
+- **Equivalence is the body's JSON** (`checkout.Fingerprint`): the raw
+  body decoded into plain values and encoded again, so member order and
+  `1.0` against `1` do not count, while `null` against an absent member,
+  array order and a member the gateway does not read all do. A different
+  body under the same key is 422 `idempotency_conflict`, on every
+  operation. Cancel's body is optional; an absent one has a fingerprint
+  of its own.
+- **What a key keeps** (`keptAgainstKey`): every answer that is final
+  for its request, refusals included (400, 404, 405), however the
+  condition behind the refusal changes afterwards. A kept refusal's
+  message ends "This idempotency key keeps this answer for 24 hours:
+  send a new attempt with a new key." (`noteKept`). The key is freed,
+  and the same key runs again as a new request, for an answer that asks
+  for the same request again: a 5xx, a 409 `idempotency_in_flight` and a
+  429.
 - **One 5xx answer of a complete is kept all the same**: 500 `order_placed`
   for an order whose session could not be saved. An order exists while the
   stored session may not say so, so a retry run afresh could be answered by
@@ -834,7 +837,8 @@ is kept for 24 hours, the spec's minimum, unless Redis evicts it.
 **The stored responses hold the buyer's data.** Each is a rendered session:
 name, email, phone and delivery address, kept in Redis for 24 hours for every
 operation, while the session itself lives 30 minutes when open, renewed by each
-call, and 24 hours once completed or canceled (`internal/checkout/store.go`,
+save, 30 minutes from its cancel when canceled without an order, and 24 hours
+once it placed an order (`internal/checkout/store.go`,
 `internal/checkout/session.go`). Nothing else reads them. Count them when
 answering a data-retention question.
 
@@ -858,22 +862,74 @@ while the store has promotions on (`internal/acp/render.go:
 capabilitiesOf`); with promotions off every submitted code comes back in
 `discounts.rejected`.
 
+### Idempotency keys
+
+A platform sends each complete and cancel (UCP), and every POST (ACP),
+with a key. One record and one rule serve both
+(`internal/checkout/idempotency.go`), and the gateway's
+`docs/idempotency.md` lists every case with the test that holds it:
+
+- **The key is taken before the checkout is read or locked.** Its scope
+  is the store, the surface, the operation and, for UCP, the platform that
+  signed the call: `ag:{schema}:idem:v4:{caller}:{operation}[:{checkout}]:{key}`,
+  the platform's key hashed. A signed platform's key on another checkout is another payload. ACP's keys, and
+  those of callers that did not sign, are scoped to the checkout too. The
+  version is of the record, the fingerprint and the rule, so a record
+  another release wrote is a miss, never misread.
+- **A final answer is kept for 24 hours, a refusal included.** The same
+  call again gets it, whatever has changed since, and does nothing. A
+  new attempt takes a new key, and the refusal says so. After a lost answer the
+  platform sends the same key, or reads the checkout first. A kept answer is what
+  the call was told, not the checkout's state: `get_checkout` tells that.
+- **A refused UCP complete is given only as its key keeps it.** When Redis does not
+  confirm that, the answer is `unavailable`, no total is shown or stored, and the
+  same call sent again is told what the key keeps, or runs once the first call's
+  time is over.
+- **What the keys keep for a caller has a limit.** An answer that placed no
+  order takes the caller's room among the kept answers in Redis
+  ([The gateway's own Redis](#the-gateway-s-own-redis)), and one checkout's keys
+  keep at most 20 answers to calls that changed nothing. Past either a complete
+  refused on an open checkout is `throttled` and its key is free. It names no wait,
+  because an order needs no room: once the checkout was read, the same call orders
+  at the total the read showed. Every other answer is given as it is, and its key
+  is free; no kept answer is dropped. ACP's
+  are not counted. An answer quotes at most 100 characters of an id the request
+  sent.
+- **An answer that asks for the same call again frees the key**: an
+  outage, a throttle, a `conflict`, an order the store has not
+  confirmed, a payment link that failed. The same call, with the same
+  key, then runs. That is how UCP wants a lost or unknown outcome
+  retried: "The Platform MUST NOT use a new idempotency key for that
+  retry".
+- **The same key with other arguments is refused**: UCP JSON-RPC
+  `-32000` with `idempotency_conflict`, ACP 422. On `/mcp` the payload
+  is the tool's `arguments`, since the JSON-RPC `id` around them is new
+  in every request.
+- **Redis failing refuses the call** (`unavailable`, 503): whether it
+  ran before is not known.
+- **A cancel's own retry gets the canceled checkout for 24 hours**, though the
+  checkout itself is held half an hour after its cancel: the key keeps the
+  answer. Another cancel of it is refused (`checkout_closed`, ACP 405), and
+  answered as a missing checkout once it is gone. With no room to keep the
+  answer, the cancel is done all the same and its key is free: its retry then
+  finds itself in the checkout (`Session.AppliedBy`) while that is held.
+
 ### Checkout sessions
 
 A UCP or ACP checkout is a session in the gateway's Redis
 (`internal/checkout/store.go`, `internal/checkout/session.go`).
 
-- **Keys.** `ag:{schema}:cs:v9:{id}` is the session, that plus `:lock` its
-  lock, that plus `:order` the order it placed. The version is of how sessions
-  are written, not only of their shape (v9: a session keeps the versions of
-  the terms of use and the privacy policy it linked, and its order accepts
-  only those; see [the legal texts the buyer was shown](/flows/checkout-and-payment#the-legal-texts-the-buyer-was-shown)):
-  it moves whenever an older pod writing
-  the key its own way could undo what a newer one relies on, so the two never
-  share a session and one under an older key is simply not found
-  (`TestSessionKeyIsVersioned`). The session that holds a cart is named in
-  `ag:{schema}:checkoutcart:{cartId}`, a family of its own, and the order links
-  are `ag:{schema}:orderlink:{uuid}`.
+- **Keys.** `ag:{schema}:cs:v10:{id}` is the session, that plus `:lock`
+  its lock, that plus `:order` the order it placed. The version is of
+  how sessions are written, not only of their shape (v10: a refused UCP
+  complete shows its checkout, with the total now, once its key keeps
+  the refusal; an older pod reads no such key, and would order at that
+  total when the same call reached it): it moves whenever an older pod
+  writing the key its own way could undo what a newer one relies on, so
+  the two never share a session and one under an older key is simply not
+  found (`TestSessionKeyIsVersioned`). The session that holds a cart is
+  named in `ag:{schema}:checkoutcart:{cartId}`, a family of its own, and
+  the order links are `ag:{schema}:orderlink:{uuid}`.
 - **Who may read one.** A session answers only on the surface that created it
   (`Session.Protocol`), and one whose creation a platform signed only to that
   platform (`Session.Platform`): `Session.Serves` decides, and a session the
@@ -892,12 +948,13 @@ A UCP or ACP checkout is a session in the gateway's Redis
   answers (`mcpsrv.handlers.rendered`), so nothing unstored is published. ACP
   never sends the status `expired`: a session past its `expires_at` is no
   longer stored.
-- **A session is stored by compare-and-set.** Every save gives it a new random
-  `Session.Revision` and writes only over the revision the request loaded;
-  another request's save in between is `ErrSessionChanged` and nothing is
-  written. There is no unconditional write of a session. A lost save is answered
-  like a busy one (ACP 409 `idempotency_in_flight` with `Retry-After`, UCP a
-  `conflict` tool error, an order event a 503 Django's outbox sends again soon).
+- **A session is stored by compare-and-set.** Every save gives it a new
+  random `Session.Revision` and writes only over the revision the
+  request loaded; another request's save in between is
+  `ErrSessionChanged` and nothing is written. There is no unconditional
+  write of a session. A lost save is answered like a busy one (ACP 409
+  `idempotency_in_flight` with `Retry-After`, UCP a `conflict` refusal,
+  an order event a 503 Django's outbox sends again soon).
 - **The in-progress save is the fence.** `Flow.Complete` sends `POST /order` only
   after its save of `complete_in_progress` was accepted, so of all the
   completions that loaded one ready session, under any lock or key, one reaches
@@ -1195,8 +1252,9 @@ when the shopper asks, asking which product they mean when several match
 (the colours of one model). A cart tool called before the shopper has a cart
 answers the tool error `no_cart`, whose hint says to pass the cart id the
 model holds, else what to do (for `apply_coupon`: ask for the product first,
-never add one only to try a code). Conversations live at `ag:{schema}:chat:{id}` with
-a configurable TTL and turn cap.
+never add one only to try a code). Conversations live at `ag:{schema}:chat:v2:{id}` with
+a configurable TTL and turn cap; the version moves with how they are written, and
+an id under an older one starts a fresh conversation.
 
 #### Request
 
@@ -1525,8 +1583,8 @@ The gateway does not use the platform's shared Redis. `REDIS_URL` points at
 (`grooveshop-infrastructure/manifests/app-constructs/grooveshop/base/redis-gateway.yaml`,
 `redis-gateway-config.yaml`, and `agent-gateway.yaml` for the URL and the
 `redis-gateway-auth` password). What it keeps is state, not cache: checkout
-sessions, their locks and order links (kept a year), ACP idempotency records, the
-and the sealed signing keys. On the
+sessions, their locks and order links (kept a year), the idempotency
+records of both protocols, the chat's conversations and the sealed signing keys. On the
 shared instance, which evicts to make room for cached pages, any of it could be
 dropped, so this one runs `maxmemory-policy noeviction` with AOF persistence: a
 full instance refuses writes (the gateway then fails checkouts, chat turns and
@@ -1537,6 +1595,27 @@ signing key and the year-long order links are not rebuilt by anything; the
 infrastructure repository's `grooveshop-infrastructure/docs/backups.md` has the restore. The key that seals
 the signing keys is `SIGNING_KEY_ENCRYPTION_KEY` in `agent-gateway-secrets`: a
 restored volume's keys open only with it.
+
+**What callers leave there has a limit** (`internal/room`, and the gateway's
+`docs/redis-room.md` for what is counted and how it is sized). Guests' checkouts, signed-in
+customers' checkouts, the chat's conversations and the answers UCP's idempotency
+keys keep have `REDIS_ROOM_BYTES` each (20 MiB), of which one store, and one caller (an IPv4
+address or an IPv6 /64), may hold only a part. The script that writes a value
+counts it in the same step, so every pod counts in one place. A new checkout, an
+update that makes one longer and a chat turn have their room reserved first, before
+a cart is written, another checkout replaced or the model called
+(`Ledger.Reserve`), so calls at the same moment never share the same room and no
+later step is refused for it. Without room the new or longer checkout is
+`throttled` and the chat turn answered 429 `rate_limited`, each with the time to
+wait. A refused complete waits for none ([Idempotency keys](#idempotency-keys)). The kept answers have a
+room of their own because they live 24 hours and an open checkout half an hour:
+a day's refusals do not hold up new checkouts. Canceling other
+checkouts makes no room: a canceled one is kept as long as an open one. Open checkouts, placed
+orders and the store's own platform (ACP) wait for no room.
+`gateway_room_refusals_total{pool}` counts the refusals, and
+`GrooveShopGatewayRoomRefusals` warns when they go on. A platform's profile or
+webhook address of more than 512 bytes is refused as a profile that cannot be
+used (`internal/ucp/platform_url.go`).
 
 ### Health
 
@@ -1706,9 +1785,8 @@ yourself, then bumping the pin in the infrastructure repo.
   the `Retry-After` (30 seconds), with the same `Idempotency-Key`: the complete
   resumes the placement and Django answers the existing order, places it, or
   refuses it. Never start a new checkout. On UCP the same answer is
-  `order_outcome_unknown` with `retry_after`, and the retry needs a new
-  `meta.idempotency-key`, because the complete that left the outcome unknown
-  spent its own.
+  `order_outcome_unknown`, whose text names the wait, and the retry is the same
+  call with the same `meta.idempotency-key`.
 - **A feed answers 503 though Django is back.** A failed generation marks the
   store for a minute (`ag:{schema}:feed:failed`), and a missing feed fails at
   once meanwhile. Wait the minute, or invalidate the store's feeds
@@ -1850,6 +1928,9 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useShopChat.ts`, `app/utils/sse.ts` | Chat stream client |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Chrome/AssistantProducts.vue`, `AssistantProductCard.vue` | Chat product cards |
 | `grooveshop-agent-gateway/internal/checkout/store.go` | Redis keys and TTLs |
+| `grooveshop-agent-gateway/internal/room/room.go` | The limit on what callers leave in Redis |
+| `grooveshop-agent-gateway/internal/django/lengths.go` | The store's lengths of a buyer's fields |
+| `grooveshop-agent-gateway/internal/checkout/idempotency.go`, `grooveshop-agent-gateway/internal/mcpsrv/ucp_idempotency.go` | The idempotency keys: record, scope, fingerprint; UCP's side |
 | `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/django/client_checkout.go` | Order placement without its caller, `CompletionDeadline`, and the `agentProtocol` attribution |
 | `grooveshop-agent-gateway/internal/checkout/cartlines.go`, `internal/checkout/session.go` | UCP/ACP cart adds and their `agentProtocol` attribution |
 | `grooveshop-agent-gateway/internal/mcpsrv/shopper_attribution.go`, `internal/mcpsrv/cart.go` | A chat turn's shopper attribution on `add_to_cart` |
