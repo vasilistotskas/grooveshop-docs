@@ -95,7 +95,7 @@ No payment provider holds this money, so you pay the customer back yourself and 
 ### A closed order is still paid
 This happens when the refund of a cancelled order did not go through, or when a payment arrived after the order had closed: a card payment after the cancellation, or the cash on delivery that a courier paid out after the order was cancelled or came back. Your team gets an email about a payment that came late, and a note in the order's history says which one it is.
 
-If the customer kept the products of a late cash on delivery, do not refund it: ask your customer first. The sale was taken back when the order closed, and the new receipt it needs cannot be issued from the platform yet.
+Before you refund cash on delivery that came late, find out from the customer whether they kept the products. If they did, do not refund it. The sale was taken back when the order closed, and the new receipt it needs cannot be issued from the platform yet.
 
 1. In the order list, open the filters and choose **Refund → Closed but still paid**. The dashboard line **Closed orders to refund** opens the same list.
 2. Open the order and press **Return and refund**.

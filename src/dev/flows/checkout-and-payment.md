@@ -884,11 +884,12 @@ reconcile.
 name there is no terminal: BoxNow emails a Viva payment link after
 pickup and activates the collection PIN when it clears. The `delivered`
 webhook event is therefore proof of payment, and
-`BoxNowTracking._mark_cod_order_paid_on_delivery` moves the order's
+`record_collected_cash` (`src/shipping/parcel_reports.py`) moves the order's
 payment status from PENDING to `COMPLETED` with
 `payment_method="boxnow_cod"`, through the same `settle_cod_payment`
-step and its `COD_COLLECTION` row. It leaves `Order.status` alone. There is
-no remittance reconcile on this path, and no multi-day wait.
+step and its `COD_COLLECTION` row. A `DELIVERED` order then becomes
+`COMPLETED`. There is no remittance reconcile on this path, and no
+multi-day wait.
 
 **Bank transfer.** Settlement `offline_transfer` exists (order creation
 stamps it an `offline_<uuid>` payment id like any non-online settlement,
