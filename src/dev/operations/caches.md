@@ -155,8 +155,8 @@ live at its date, any change to a category, an author, a tag or a series, and a
 save whose pages could not be worked out. Purged by hand, `blog_posts` clears the
 lists alone; `blog` is the one that clears the posts' pages too.
 
-Three things on the other posts' pages wait for the page's own lifetime (600 s
-fresh, then once more to the next visitor while it renders again): the number of
+Three things on the other posts' pages wait for the page's own lifetime (fresh
+for 600 s, then served as they are while the page renders again): the number of
 posts a menu gives a category, as on every page outside the blog; the number of
 comments on the cards of a band of posts in the post template; and, for a post
 of another category, which posts of its own category it relates first, since a
@@ -502,9 +502,9 @@ patterns are `nuxt_functions("sitemap", "rss")` (so
 the `nuxt-ai-ready` handlers, and its `invalidated_by` names the blog post,
 blog category, product, product category and content page models and their
 translations, with `ignored_update_fields` `stock` and `updated_at` so an
-order's stock decrement does not purge it. It is the surface itself that
-lists the blog models, not a blog surface: a post save marks it beside `blog_posts`. A
-feed answer carries `edgeCacheHeaders(schema)` (`server/utils/edgeCache.ts`:
+order's stock decrement does not purge it. It lists the blog models itself,
+apart from the blog's own surfaces, so a post save marks it beside
+`blog_posts`. A feed answer carries `edgeCacheHeaders(schema)` (`server/utils/edgeCache.ts`:
 the edge directive and the store's `Cache-Tag`), and because the surface
 has a route pattern (`/sitemap.xml`), `CacheService.purge` queues the
 store's edge purge after it, which clears Cloudflare's copy of the feeds
