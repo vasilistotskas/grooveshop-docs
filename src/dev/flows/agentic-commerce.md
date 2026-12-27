@@ -415,10 +415,16 @@ its cart first and then names it: Django throttles a write that names no cart by
 its address, which all the buyers of one platform share.
 
 The discount codes and the session are written after the lines. When one of
-those fails, or Django's answer to the lines is lost, nothing is saved: a create
+those fails, or Django's answer to the lines is lost or a not-found, nothing is saved: a create
 leaves no session, and an update says that its buyer, fulfillment and payment
 were not stored, though its cart may already hold the lines it sent. The next
 update sends the full list again, and every render shows the real cart.
+
+An update removes every product the platform did not send, one the shopper added
+on the storefront meanwhile included. UCP's update is "a full replacement of the
+checkout resource", and the specification gives it no version to compare. The
+answer shows the lines the cart has after it, and an order is placed only from
+the cart its checkout showed.
 
 UCP takes the region as the destination's `address_region` and ACP as the address's `state`.
 Until one is chosen a checkout stays `incomplete` on UCP and
