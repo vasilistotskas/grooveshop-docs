@@ -462,8 +462,9 @@ capability's authorization section describes. It reads the gateway's own order
 link (`ag:{schema}:orderlink:{uuid}`: checkout id, storefront domain, webhook
 target and the platform that signed the checkout's creation, retained a year,
 because the link must outlive the session itself: `internal/checkout/session.go`
-(`Session.keptUntil`) holds an open session for 30 minutes and a terminal one
-for 24 hours, ends a placed one 24 hours after placement however often it is
+(`Session.keptUntil`) holds an open session, or one canceled without an order,
+for 30 minutes after its last save, and one whose order exists or may for
+24 hours, ends a placed one 24 hours after placement however often it is
 saved since, and keeps any session until the `expires_at` it published if
 that is later) before it asks the store anything. An order
 whose link names another platform, or none, answers the spec's `not_found`
@@ -835,7 +836,8 @@ is what ACP answers by them.
 **The stored responses hold the buyer's data.** Each is a rendered session:
 name, email, phone and delivery address, kept in Redis for 24 hours for every
 operation, while the session itself lives 30 minutes when open, renewed by each
-call, and 24 hours once completed or canceled (`internal/checkout/store.go`,
+save, 30 minutes from its cancel when canceled without an order, and 24 hours
+once it placed an order (`internal/checkout/store.go`,
 `internal/checkout/session.go`). Nothing else reads them. Count them when
 answering a data-retention question.
 
@@ -1581,16 +1583,19 @@ the signing keys is `SIGNING_KEY_ENCRYPTION_KEY` in `agent-gateway-secrets`: a
 restored volume's keys open only with it.
 
 **What callers leave there has a limit** (`internal/room`, and the gateway's
-`docs/redis-room.md` for the arithmetic). Guests' checkouts with the answers their
+`docs/redis-room.md` for what is counted and how it is sized). Guests' checkouts with the answers their
 keys keep, the same of signed-in customers, and the chat's conversations have
-`REDIS_ROOM_BYTES` each (20 MiB). One store takes at most half of a pool, and one
-caller (an IPv4 address or an IPv6 /64) a sixth. The script that writes a value
+`REDIS_ROOM_BYTES` each (20 MiB), of which one store, and one caller (an IPv4
+address or an IPv6 /64), may hold only a part. The script that writes a value
 counts it in the same step, so every pod counts in one place. Past the limit a new
 checkout, or an update that makes one longer, is `throttled`, and a chat turn is
-answered 429 `rate_limited`, each with the time to wait. Open checkouts, placed
+answered 429 `rate_limited`, each with the time to wait. Canceling other
+checkouts makes no room: a canceled one is kept as long as an open one. Open checkouts, placed
 orders and the store's own platform (ACP) wait for no room.
 `gateway_room_refusals_total{pool}` counts the refusals, and
-`GrooveShopGatewayRoomRefusals` warns when they go on.
+`GrooveShopGatewayRoomRefusals` warns when they go on. A platform's profile or
+webhook address of more than 512 bytes is refused as a profile that cannot be
+used (`internal/ucp/platform_url.go`).
 
 ### Health
 
