@@ -440,5 +440,5 @@ factory, resolved by name.
 | `grooveshop-django-api/src/core/fields/` | `ImageAndSvgField`, `MeasurementField`, `PlainTextField` |
 | `grooveshop-django-api/src/core/api/permissions.py`, `src/tenant/membership.py` | Permission classes and `is_store_staff` |
 | `grooveshop-django-api/src/meili/models.py` | `IndexMixin`, `MeiliMeta` |
-| `grooveshop-django-api/src/admin/base.py`, `src/blog/views/category.py` | The callers of `put_in_order`: the drag in the admin's lists, the blog categories' `reorder` |
+| `grooveshop-django-api/src/admin/base.py`, `src/blog/views/category.py` | Two callers of `put_in_order`: the drag in the admin's lists, the blog categories' `reorder` |
 | `grooveshop-django-api/src/devtools/factories.py` | `CustomDjangoModelFactory` |

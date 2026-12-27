@@ -193,7 +193,7 @@ sells the product, and `availableQuantity`, how many units this cart can have.
 The orders are read for a line that the free units do not cover, so a line
 they cover is told those alone. The storefront judges a line by these two
 (section 1), so a shopper whose own unpaid order took the last units keeps a
-line that the checkout takes, when the next checkout replaces that order. If any line is short the
+line that the checkout takes, when the next checkout resumes or replaces that order. If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
@@ -414,7 +414,8 @@ cards and the points cap read the quote as it came.
 the pay ways with the fee the quote priced for each; a pay way the quote has
 no row for shows no fee rather than a guessed one. The order sends the
 quote's `expectedTotal` (`useCheckoutSubmit.ts`). While the page shows no total
-to accept, asks for one, or an order is on its way, a submit does nothing
+to accept, asks for one, an order is on its way, or an earlier one may be paid
+yet, a submit does nothing
 (`orderHeld`, which the order button shows without losing the focus). A
 quote that changes during the submit (`useCheckoutQuote.current`) is shown, not
 ordered at, and a 409 `total_changed` (told by `code`, `error.quote` the new
