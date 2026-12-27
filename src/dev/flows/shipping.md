@@ -1146,8 +1146,9 @@ to order status, shared by the live poll and the reconcile command so
 they cannot drift. `in_transit`, `at_destination`, `out_for_delivery` and
 `attempted` all mean SHIPPED — a failed attempt is proof the parcel left
 (prod order 267 sat at PROCESSING for the ten days ACS held it at the
-branch before that state joined the set). `_apply_order_status_transition`
-then performs it, bridging through SHIPPED when the carrier jumped
+branch before that state joined the set). `move_order`
+(`src/shipping/parcel_reports.py`, shared with BoxNow) then performs it while
+the order follows that parcel, bridging through SHIPPED when the carrier jumped
 straight to DELIVERED or RETURNED, and for DELIVERED it calls
 `maybe_advance_to_completed` so an already-paid order lands on COMPLETED
 in the same pass. A `canceled` shipment state — produced only by the
@@ -1257,8 +1258,8 @@ arrives in `POD`; `Customer_RefNo_1` and `Customer_RefNo_2` echo the
 fallback match keys. An implementation that assumed `Voucher_No` silently
 skipped every real payout row for ten weeks.
 
-A matched row flips the order through
-`AcsCod._mark_cod_order_paid_if_pending`, which moves
+A matched row flips the order through `record_collected_cash`
+(`src/shipping/parcel_reports.py`, shared with BoxNow), which moves
 `payment_status` from PENDING to COMPLETED: `mark_as_paid` with
 `payment_method="acs_cod"`, then `order_paid` so the Meta CAPI Purchase
 dispatch runs, then the DELIVERED to COMPLETED auto-advance. The nightly
@@ -1268,7 +1269,7 @@ passes it only when given `--silent`, which is why that flag matters
 below.
 
 **The status flip and its ledger row are one step.**
-`_mark_cod_order_paid_if_pending` calls
+`record_collected_cash` calls
 `src/order/payments/offline_settlement.py: OfflineSettlementService.settle_cod_payment`, which locks the
 order, re-reads its payment status under the lock and, only if it is still
 PENDING, runs `mark_as_paid` and writes a `COD_COLLECTION` row on the
@@ -1276,8 +1277,8 @@ payment ledger (provider `acs_cod`, the voucher number, the voucher's
 `cod_amount`; nothing for a zero amount) in one atomic block. A failed
 ledger insert rolls the status back, so the next payout run still sees
 PENDING instead of skipping an order that is paid but unrecorded. It
-returns `True` only to the call that settled the order, and only that call
-sends `order_paid` and attempts the auto-advance, so the nightly reconcile
+answers `CashSettlement.PAID` only to the call that settled the order, and only
+that call sends `order_paid` and attempts the auto-advance, so the nightly reconcile
 and the staff **Record COD received outside ACS** action
 (`src/shipping_acs/admin/shipment.py`, `AcsCod.record_cod_received_outside_acs`,
 which goes through the same method) settle one order once.
@@ -1443,7 +1444,7 @@ because the webhook URL is partner-managed by BoxNow support and a single
 misconfiguration would freeze parcel state silently.
 
 `delivered` is proof of payment for `carrier_terminal` orders:
-`_mark_cod_order_paid_on_delivery` moves the order's **payment status**
+`record_collected_cash` moves the order's **payment status**
 from PENDING to COMPLETED with `payment_method="boxnow_cod"`, through
 `OfflineSettlementService.settle_cod_payment` like ACS, so the status and its
 `COD_COLLECTION` ledger row (provider `boxnow_cod`, the parcel id,
@@ -1519,6 +1520,10 @@ move `Order.status`, which the carrier events drive separately.
   lock. A failed insert rolls the status back, so a payout retry never
   skips an order that is paid but unrecorded, and two callers settle one
   order once.
+- **A carrier's report moves an order only while the order follows that
+  parcel** (`move_order`), and collected cash is booked whichever parcel it
+  follows. The table of cases is
+  [the reference's "replaced parcel"](/django/reference/order/replaced-parcel).
 
 ## Failure modes
 
@@ -1656,7 +1661,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping_acs/services/pickup_lists.py` | `AcsPickupLists.issue_daily_pickup_list` |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `AcsTracking.poll_shipment_tracking` |
 | `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: status mapping, `_apply_order_status_transition`, `_advance_pending_order_to_processing` |
-| `grooveshop-django-api/src/shipping_acs/services/cod.py` | `AcsCod`: COD reconcile (`_mark_cod_order_paid_if_pending`, `record_cod_received_outside_acs`, `reconcile_cod_payout`) |
+| `grooveshop-django-api/src/shipping_acs/services/cod.py` | `AcsCod`: COD reconcile (`record_cod_received_outside_acs`, `reconcile_cod_payout`) |
 | `grooveshop-django-api/src/shipping_acs/services/documents.py` | `AcsDocuments.fetch_label_bytes` / `fetch_labels_pdf` |
 | `grooveshop-django-api/src/shipping_acs/services/stations.py` | `AcsStations.sync_stations` |
 | `grooveshop-django-api/src/shipping_acs/admin/shipment.py` | `bulk_print_labels`, `issue_pickup_list_now`, `retire_shipments`, `record_cod_received_outside_acs`, `adopt_voucher`, `request_voucher_again`, `close_voucher_request` |

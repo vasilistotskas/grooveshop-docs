@@ -220,7 +220,7 @@ The file has one row per order, oldest purchase first, with these columns: **Ord
 
 While the order has a voucher of ACS or BoxNow that can still be cancelled, or one was asked for and has not come yet, another number is refused, and the message says what to do: cancel the voucher, wait a few minutes for the answer, or settle it on the shipment's page.
 
-**You send another parcel in place of one that was lost or came back.** Its voucher cannot be cancelled any more, so write the new parcel's number and courier over it. A customer who already had an email with the first number gets no second one by itself: [send it again](#send-an-email-again) while the order is **Shipped**. If it is already **Returned**, write or call them yourself.
+**You send another parcel in place of one that was lost or came back.** Its voucher cannot be cancelled any more, so write the new parcel's number and courier over it. From then on the order follows the new parcel: whatever becomes of the first one, its status stays, and a note in the order's history tells you. If the courier collected cash on delivery with the first parcel, the order counts as paid and the note says so: the new parcel must collect nothing. A customer who already had an email with the first number gets no second one by itself: [send it again](#send-an-email-again) while the order is **Shipped**. If it is already **Returned**, write or call them yourself.
 
 If the order has not left yet, use **Ship** instead: it takes the number and moves the order in one step. See [Ship an order](#ship-an-order).
 
