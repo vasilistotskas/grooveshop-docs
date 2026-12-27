@@ -1355,7 +1355,10 @@ frame, those that ask a shopper to confirm it is them included. Both have the an
 download loads the page again, once in five minutes for one address
 (`app/plugins/chunk-reload.client.ts`), and only where the tab can note that it did
 (`app/utils/loadAgain.ts`): a browser that refuses `sessionStorage` would load it without end.
-A connection that is gone puts the decision off until it is back. A page somebody has typed in
+A connection that is gone puts the decision off until it is back, and it ends with the page it was
+about. A link always opens its page: when a script of that page is lost on the way there, or the
+page they leave had lost the layout or the frame the next one would stand in, the browser opens it
+as a document, however often and whatever the tab can note. A page somebody has typed in
 (`app/utils/typedHere.ts`) stays once it is live and the form with it, whichever script is missing; one that
 could not start, or whose form is what was lost, loads again. A newer build comes with the next
 page they open. Whoever keeps a page without one of its parts is told so, with a button that loads it
