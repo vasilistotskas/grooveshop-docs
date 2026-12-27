@@ -881,6 +881,9 @@ edited. So no surface edits one:
   prices it, takes the stock, reserves the discounts and writes the VAT
   lines. `shipping_price` and `amount_due` are read-only on the order form,
   like the discounts and the gift-card amount (`src/order/admin/order.py`).
+- **Nothing deletes an order.** The API has no `DELETE /order/{id}` (405 for
+  everyone), the admin no delete, and erasure clears the personal data and
+  keeps the row. An order that is not to go on is canceled.
 - **The API.** The staff write routes of `order-items` (`POST`, `PUT`,
   `PATCH`, `DELETE`) were removed; `src/order/urls.py` mounts only `GET` list and
   detail and `POST order-items/{id}/restock`. The one change made to a line
