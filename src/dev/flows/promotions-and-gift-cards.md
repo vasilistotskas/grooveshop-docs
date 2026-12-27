@@ -414,14 +414,18 @@ only. `app/composables/usePublicPromotions.ts: useProductPromotions` turns every
 **Until when a row holds** is `validUntil`: the first end among the promotions it rests on,
 the offer itself and those its cart gets. One of them can be in the page's price and have no
 row ("10% off everything", which combines with the code), so `endsAt` does not say it: that is
-the offer's own end, for the row's text. An answer that names such a moment, this one and the
+the offer's own end, for the row's text. It covers an end alone. What else changes a row purges
+it (the `promotions`, `products` and `categories` surfaces), and a page that is already open has
+that at its next read. An answer that names such a moment, this one and the
 [delivery date](/flows/shipping), has one rule on each side:
 - `server/utils/cachedRoute.ts: defineCachedRoute` takes it as `validUntil`. The entry is
   never served stale, and an answer that stops holding within `maxAge` says `no-store`,
   which Nitro does not keep.
 - `app/composables/useAnswerExpiry.ts` hides what it covers at that moment in an open page and
   asks again. The app's fetcher keeps the browser's cache out of every `/api` call
-  (`app/utils/api.ts: bypassBrowserCache`), so the question reaches Django.
+  (`app/utils/api.ts: bypassBrowserCache`), so the question reaches Django. A page that a cache
+  kept past the moment hides it as it mounts and asks once it has hydrated: until then Nuxt
+  answers a refresh from the page's own payload.
 
 Rows sort most-specific-first (`PRODUCT`, `REWARD`, `CATEGORY`, `ORDER`) and
 are capped at `MAX_PRODUCT_OFFERS`, before any price is worked out. The panel is
@@ -643,9 +647,9 @@ What counts as a reduction:
   per-customer limit (`price_reducing_promotions`).
 
 Conditional promotions, buy-X-get-Y, gifts and free shipping are deals on a basket, not
-a price the product is offered at, and record nothing. The unit discount is computed by the cart's own rules over a one-line cart
-(`PromotionEngine.single_unit_discount`), so a listing and the cart agree to the
-cent.
+a price the product is offered at, and record nothing. The unit discount is computed by
+the cart's own rules over a one-line cart (`PromotionEngine.single_unit_discount`), so a
+listing and the cart agree to the cent.
 
 A code every shopper is shown, a fixed amount off products or categories and a
 percentage with a ceiling do not lower the page's price: a second piece would cost more
@@ -657,9 +661,10 @@ it counts among the prices of the 30 days before a reduction.
   (`src/promotion/offer_periods.py: record_offer_periods`). A run that comes later
   replays them, so it records what was offered then and not what is offered now.
 - A reader that locks no product (`lowest_offer_now`, `preview_plans`) reads the periods
-  before the price records. A run that ends in between has put in the records what the
-  periods then no longer tell; the other way round a price would be in neither.
-- `began_after` on both is the last run over every product that compared all offers with
+  first, then both price records in one statement (`_stored_spells`): a run writes both in
+  one transaction, so a price it recorded in between is in what is read. The preview of a
+  catalogue file, for staff alone, can still miss one for a moment.
+- `began_after`, on `OfferPeriod` and on `ProductOfferSpell`, is the last run over every product that compared all offers with
   the kept periods and did not find this one. The change that began an offer can be lost
   with its process, so the 30 days before it end there: a lost note makes them longer,
   which can only lower the earlier price. Where it is empty nothing is announced.
