@@ -383,13 +383,18 @@ backend OOM-killed. What reads the serving process itself (a file in the
 container) stays an `exec`.
 
 `grooveshop-infrastructure/scripts/manage-pod.py` builds the pod from the backend
-Deployment's pod template as the cluster has it: its image, environment, service
-account, mounts, resources and node selection, with a memory limit of its own, no
-probes, and labels that no Service, autoscaler or PodDisruptionBudget selects. The
-pod never preempts another. Arguments and standard input reach the command, its
-exit code is the script's (125: the script could not run it or lost it; 128 + the
-signal: a signal stopped it), and a command run at a terminal gets one, for one
-that asks (`changepassword`). The pod is removed on every way out; one that a
+Deployment's pod template as the cluster has it: its image (the copy the node
+holds, so a run does not need Docker Hub), environment, service account, mounts,
+resources and node selection, with a memory limit of its own, no probes, and labels
+that no Service, autoscaler or PodDisruptionBudget selects. The pod never preempts
+another; `--dry-run` asks the cluster whether it admits the pod and creates nothing,
+which `grooveshop-infrastructure/scripts/promote.py` does before anything moves.
+Arguments and standard input reach the command, and its exit code is the script's.
+125 means the script could not run it, or its pod ended under it (out of memory,
+past the deadline, evicted), and it says which; 128 + the signal, that a signal
+stopped the script. A connection to the cluster that drops for a moment gives
+kubectl's own 1. A command run at a terminal gets one, for one that asks
+(`changepassword`). The pod is removed on every way out; one that a
 killed run left is removed by the next run in that environment. `--env NAME=VALUE`,
 before the environment, sets a variable for that command (never a secret), and
 `--deadline SECONDS` changes how long the pod may live.
