@@ -22,7 +22,8 @@ The login details for Viva Wallet and Stripe are not here: they are on <span cla
 | **Type** | How the money is collected (see [How the money is collected](#how-the-money-is-collected)). |
 | **Cost** | The fee added to the order, or **Free**. |
 | **Free Threshold** | "Free above" an amount, or **No threshold**. |
-| **Sort Order** | The position at checkout. Drag the rows to change it. |
+
+Customers see the methods at checkout in the order of this list. Drag the rows to change it, then click **Save**.
 
 Filters: **Active**, **Payment Type**, cost and threshold ranges, dates. The search box looks in the provider code, the description and the payment instructions, not in the name customers see.
 
