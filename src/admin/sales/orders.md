@@ -103,7 +103,8 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 - **The courier was asked for a voucher and has not answered yet.** There is nothing to fill in either. The number is added to the order when it comes, and the email waits for it.
 - **It is not known whether the courier issued a voucher.** Do not ship yet: press **Open the shipment** and settle it there first. See [ACS Courier](/admin/shipping/acs#a-voucher-request-that-got-no-answer).
 - **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it again for the same courier, and is never emailed to the customer. Write the number of the parcel you are sending now. If a new voucher was asked for in the meantime, there is nothing to write: its number comes by itself.
-- **The voucher was never made.** Once the order is **Shipped**, no voucher is requested for it any more, so the number stays the one you wrote. The order's history and the shipment's page say so. If you pressed **Ship** too early and the parcel is still with you, make the voucher on the courier's own site and write its number on the **Shipping & Tracking** tab.
+- **The voucher has not been made yet.** The window tells you, because once the order is **Shipped** no voucher is requested for it by itself any more. If the parcel goes with that courier, wait for the voucher. If it goes with another one, write that parcel's number: it stays the one you wrote. The order's history and the shipment's page say why there is no voucher.
+- **You pressed Ship too early and the parcel is still with you.** Open the order's ACS or BoxNow shipment and press **Issue ACS voucher now** or **Create BoxNow parcel now**. The window asks you to confirm **The parcel is still here**. The new voucher's number goes on the order, and the customer is emailed it, unless you have turned that email off. If you had written a wrong number on the order, clear it first on the **Shipping & Tracking** tab. A customer who already had an email with a number gets no second one by itself: [send it again](#send-an-email-again).
 - **Receipts issued by the platform.** The window also reminds you that the order's receipt can be issued and sent to myDATA when it ships.
 
 **Has the customer been told?**
@@ -114,7 +115,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 
 ### Move many orders at once
 1. Tick the orders in the list.
-2. From the actions choose, for example, **Mark selected orders as shipped**, and press **Run**.
+2. From the actions choose, for example, **Mark selected orders as shipped**, and press **Run**. If one of them still waits for its ACS or BoxNow voucher, a page first tells you which: once it is shipped, that voucher is not requested by itself any more.
 3. Read the messages at the top. An order that cannot move to that status, or that is not to be sent, is skipped, with the reason.
 
 ### Cancel an order
@@ -216,6 +217,8 @@ The file has one row per order, oldest purchase first, with these columns: **Ord
 1. Open the order, tab **Shipping & Tracking**.
 2. Fill in **Tracking Number** and **Shipping Carrier**, and save.
 3. The "your order has shipped" email goes out once the order is also **Shipped**, whichever of the two happens second. The number of a voucher that was canceled does not count: no email leaves with it.
+
+While the order has a voucher of ACS or BoxNow, or one was asked for and has not come yet, another number is refused, and the message says what to do: cancel the voucher, wait a few minutes for the answer, or settle it on the shipment's page.
 
 If the order has not left yet, use **Ship** instead: it takes the number and moves the order in one step. See [Ship an order](#ship-an-order).
 
