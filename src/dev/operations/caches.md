@@ -241,8 +241,8 @@ The `storefront-warm` Deployment fills the new namespace
 (`scripts/warm-cache.mjs`, run from the storefront image): every page in
 every store's sitemap, plus its twin in each other locale the store
 serves (read from the home page's `hreflang` alternates, because the
-sitemap lists products and posts in the default locale only), for every
-device class, the page and its `_payload.json`, shallowest pages first.
+sitemap lists a product or a post only in the languages it is written in
+and its page in another one is served too), for every device class, the page and its `_payload.json`, shallowest pages first.
 It is not an Argo CD hook: a hook holds the sync open until it finishes,
 and the warm-up held production deploys for 7-16 minutes until a promote
 timed out on it (2026-11-20). Its pod is replaced when the storefront tag
@@ -496,9 +496,20 @@ not fetched as an HTTP source. A sitemap built while one of its reads fails
 layout is marked incomplete (`server/utils/sitemapIncomplete.ts:
 markSitemapIncomplete`): it answers 503 with `Retry-After:
 SITEMAP_RETRY_AFTER_SECONDS`, so the route rule keeps the last good sitemap
-it holds, the edge and the browser keep nothing, and a crawler retries
+it holds (none past a day: storefront #981), the edge and the browser keep nothing, and a crawler retries
 rather than reading the store's pages as gone. `test/e2e/sitemapOutage.ts`
 holds it on a real server.
+
+Of each record the sitemap's cached lists keep only what its entry says, not
+the record (`server/utils/api.ts: createCachedFetcher`, `keep`), and so does
+`rss:products`. The finished file is measured
+(`server/plugins/sitemap-limits.ts`, `server/utils/sitemapLimits.ts`), because
+one may hold 50,000 addresses and 50 MB, and a product in two languages is two
+addresses. From 80% of either it is served and logged as the warning
+`sitemap-near-limit`, which the alert `GrooveShopSitemapNearLimit` reports once
+a day. Past either it is logged as the error `sitemap-too-large` and answered
+as an incomplete one, with 503. What a larger store needs then is in
+`grooveshop-infrastructure/docs/sitemap-size.md`.
 
 **The news sitemap.** `/news-sitemap.xml`
 (`grooveshop-storefront-ui-node-nuxt/server/routes/news-sitemap.xml.ts`, built by
@@ -788,7 +799,8 @@ PageSpeed runs while Traefik's counters never moved.
 | A post missing from or stale in `/rss.xml` or `/blog/rss.xml` | Nitro `nitro:functions:rss*`, or the edge copy of the feed | `clear_cache sitemap_seo` (purges the functions and queues the store's edge purge) |
 | A scheduled post not live a few minutes after its date | not saved with `is_published` (a draft never goes live), or the go-live sweep failed | the post's **Is Published**; Celery log for `release_due_publications_task`, whose run repeats its window once it succeeds |
 | A post live everywhere but missing from a page-builder list (a blog post grid or list) | the builder purge was not queued (`src/builder/data_purge.py: record` logged "could not be queued for a purge"); the sweep does not retry it | Django log for that message; `clear_cache builder` |
-| `/sitemap.xml` answers 503 | a read the sitemap needs failed; the route rule keeps the last good sitemap | Django's health; the crawler retries after `Retry-After` |
+| `/sitemap.xml` answers 503 | a read the sitemap needs failed, and the last good sitemap is a day old or was purged | Django's health; the crawler retries after `Retry-After` |
+| `/sitemap.xml` answers 503 at every build, with `sitemap-too-large` in the storefront's log | the file is past what one may hold | `grooveshop-infrastructure/docs/sitemap-size.md` |
 | Purge reports 0 keys | wrong pattern | `dryRun: true` with `*` to see the real key shapes |
 
 ## Invariants
@@ -834,7 +846,7 @@ PageSpeed runs while Traefik's counters never moved.
 | `grooveshop-infrastructure/scripts/promote.py` | Prints the warm-up's latest line, with its time, after a promote that moves the storefront; never waits for it |
 | `grooveshop-storefront-ui-node-nuxt/server/handlers/custom-page.ts` | Nitro page cache for custom pages |
 | `grooveshop-storefront-ui-node-nuxt/server/handlers/rss-feed.ts`, `server/utils/rssFeed.ts`, `shared/constants/feeds.ts` | The RSS feeds, their `rss:*` cached functions and edge headers |
-| `grooveshop-storefront-ui-node-nuxt/server/plugins/sitemap-store-urls.ts`, `server/utils/sitemapStoreUrls.ts`, `server/utils/sitemapIncomplete.ts`, `server/plugins/sitemap-tenant-gate.ts` | The sitemap's store URLs; an incomplete sitemap answers 503 and is cached nowhere |
+| `grooveshop-storefront-ui-node-nuxt/server/plugins/sitemap-store-urls.ts`, `server/utils/sitemapStoreUrls.ts`, `server/utils/sitemapIncomplete.ts`, `server/plugins/sitemap-tenant-gate.ts`, `server/plugins/sitemap-limits.ts`, `server/utils/sitemapLimits.ts` | The sitemap's store URLs; an incomplete sitemap, or one too large for a file, answers 503 and is cached nowhere |
 | `grooveshop-django-api/src/core/models.py` (`PublishableModel`, `PublishedQuerySet`) | What counts as published: `is_published` and a past `published_at` |
 | `grooveshop-django-api/src/builder/cache_surfaces.py`, `grooveshop-storefront-ui-node-nuxt/server/utils/builderPageDocument.ts`, `server/api/builder/navigation.get.ts` | The `builder` surface, and the page document and menus it purges |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/queryCacheKey.ts` | `queryCacheKey`: a cached list's key from every parameter it forwards |
