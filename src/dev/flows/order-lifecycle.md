@@ -562,7 +562,9 @@ staff put it back instead (`src/order/lifecycle/kept_goods.py:
 customer_kept_the_goods`): in one transaction the order is DELIVERED and paid,
 a receipt that was credited or canceled gives way to a new one
 (`Invoice.superseded_at`), the turnover takes the sale in again at
-`Order.sale_restored_at`, and units put back leave the stock. It is the one way
+`Order.sale_restored_at`, and restocked units that the customer kept leave the
+stock (staff say how many came back where no refund names them). A store that
+issues by hand finds the order through `receipt_rules.put_back_without_receipt`. It is the one way
 back from RETURNED or CANCELED. The cases and the law's words are in
 [the reference's "kept goods"](/django/reference/order/kept-goods).
 

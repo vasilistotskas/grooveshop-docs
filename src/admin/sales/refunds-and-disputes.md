@@ -107,18 +107,19 @@ Sometimes an order closes unpaid although the sale did happen. You sent a second
 
 1. Open the order and press **The customer kept the goods**. The button is there while you hold cash that a courier collected for an order that closed unpaid.
 2. Read the window: how much you hold, which receipt the sale gets, and what the customer already has back, for example money on their gift card. Nothing is taken from the card or the points again.
-3. Press **Yes, put the sale back**.
+3. If the window asks how many units of a product came back to you, write the number. It asks when you had put units back in stock and refunded an amount without naming products: only you know whether those units came back.
+4. Press **Yes, put the sale back**.
 
 What changes:
 
-- The order becomes **Completed** and paid, or **Delivered** if you had paid part of the money back. It leaves **Closed orders to refund**, and the customer earns their points.
-- If the platform issues your receipts, the sale gets a new receipt for the money you keep, and the customer gets it by email. The first receipt and its credit document stay in myDATA as they are. If you issue receipts yourself, issue the new one yourself.
+- The order becomes **Completed** and paid, or **Delivered** if you had given part of the money, a gift card or points back. It leaves **Closed orders to refund**, and the customer earns points once it is **Completed**.
+- If the platform issues your receipts, the sale gets a new receipt for the money you keep, and the customer gets it by email. The first receipt and its credit document stay in myDATA as they are, and that credit document cannot be cancelled any more. If you switched off automatic receipts, press **Issue receipt (myDATA)** on the order afterwards. Until you do, the dashboard line **Sales put back without a receipt** and the filter **Refund books → Sale put back, no receipt yet** show the order. If you issue receipts outside the platform, issue the new one there.
 - The sale counts in your turnover in the month you pressed the button. The month in which the order closed stays as it was.
-- Units that had gone back into stock are taken off it again.
+- Units that had gone back into stock are taken off it again, except the ones that did come back to you: those you refunded by product, and those you name in the window.
 
 A note in the order's history names the first receipt and its credit document. If the credit document is in another VAT period than the new receipt, amend the VAT return of the credit document's period.
 
-The window refuses, and says why, while a refund has no result yet, while a dispute is open, or when a return receipt was issued for the parcel. This cannot be undone: if the goods come back later, refund the order as usual.
+The window refuses, and says why, while a refund has no result yet, while a dispute is open, or when a return receipt for the parcel is registered in myDATA. It also refuses while the first receipt's credit document is not registered in myDATA: press **Issue credit documents (myDATA)**, correct what myDATA refuses, and try again. This cannot be undone: if the goods come back later, refund the order as usual.
 
 ### Put returned goods back in stock
 A refund changes the stock only when you ask it to, and marking the order **Returned** does not change it at all. Check the parcel first: only put back what can be sold again.
