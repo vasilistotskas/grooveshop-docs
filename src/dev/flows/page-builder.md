@@ -378,7 +378,7 @@ the catalogue both say so, so Django refuses a save that breaks it.
   section stays, and the section's own default link does not take its place
   (`readyButtonAction`, `app/utils/buttonAction.ts`).
 - With a feature off, the resolver takes the target out before it reads
-  (`withoutDisabledActions`, `shared/builder/actions.ts`), so Django is asked
+  (`withoutRefusedActions`, `shared/builder/actions.ts`), so Django is asked
   nothing.
 - An offer is stored by its id, never by its code. The reference kind is
   `promotion`: Django publishes a page only while the offer is live and has a code
@@ -1246,7 +1246,7 @@ one difference: their preview is cached, so a purge of one drops that.
 | `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |
 | `not-found` | none (`preview`) | the 404's, always | none (a 404) | nothing |
 | `cart` | none (`preview`) | the cart's, always | none | its preview alone |
-| `checkout`, `checkout-success` | none (`preview`) | the page's own (webside's checkout has none) | none | its preview alone |
+| `checkout`, `checkout-success` | none (`preview`) | the page's own | none | its preview alone |
 | `account`, `account-page` | none (`preview`) | the page's, always | none | its preview alone |
 | `sign-in`, `sign-up` | none (`preview`) | the page's, always | none | its preview alone |
 
@@ -1307,8 +1307,16 @@ Two templates more, `checkout` (anchor `checkout_main`) and `checkout-success` (
 - **The frame** (`app/components/Chrome/CheckoutFrame.vue`,
   `app/components/variants/webside/Chrome/CheckoutFrame.vue`; the `checkout_frame` chrome, which
   `app/layouts/checkout.vue` draws) holds the page's measure, the sections in the page's own column
-  and, last whatever the store adds, the line with the withdrawal and the cookie settings: the
-  checkout has no site footer.
+  and, last whatever the store adds, the withdrawal, the cookie settings and the seller's identity:
+  the checkout has no site footer.
+- **No button of a section changes the cart of the checkout** (`refusesActions` of the template,
+  `shared/utils/staticLayoutRoutes.ts`): neither `addToCart` nor `addToFavourites`, which signs a
+  guest in and so merges the account's cart. A cart that changes while an order's outcome is unknown
+  gets a new idempotency key, and the next try would place a second order. The server leaves such a
+  button without its target (`pageDocumentOf`, `server/utils/builderPage.ts`: the published page, the
+  preview and a share link), so it is not drawn, and the editor does not offer the action. The
+  confirmation takes both: a new cart is a new purchase, and it starts once the ordered cart is let
+  go (`cleanCartState`, `app/stores/cart.ts`).
 - **The browser alone draws the confirmation** (`app/components/Storefront/ConfirmationPage.vue`),
   because the order is in the tab's storage (`app/utils/checkoutArrival.ts`). The server keeps the
   sections' place and the browser draws them once the order is on the screen, never above it. They

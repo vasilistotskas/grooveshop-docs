@@ -356,7 +356,7 @@ There are two entries in the page list at the top of the editor:
 
 | Page | Where your sections show |
 |---|---|
-| **Checkout** | Below the checkout, on each of its steps and while the customer pays. The line with the withdrawal and the cookie settings stays last, after your sections. |
+| **Checkout** | Below the checkout, on each of its steps and while the customer pays. The line with the withdrawal, the cookie settings and your business details stays last, after your sections. |
 | **Order confirmation** | Below the order, once it is on the screen. |
 
 1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose one of the two. While your store has no cart, a page you have never saved is not in the list.
@@ -369,6 +369,7 @@ There are two entries in the page list at the top of the editor:
 - **What you can add** is the same as on the [account pages](#the-customer-s-account): **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer** and **Divider**.
 - **Write for every step.** What you put under **Checkout** stands below the details, the delivery and the payment alike.
 - **A link takes the customer out of the checkout**, and what they typed is lost. Under the checkout, prefer an answer to a link.
+- **No button adds to the cart or the favourites under the checkout.** The cart must stay as it is while the customer orders, or the same order could be placed twice. The editor does not offer these two choices there, and such a button you paste from another page does not show. Under **Order confirmation** both work: what the customer adds starts a new cart.
 - **They never hold an order up.** If one fails or is slow, the customer still orders. A video in a text shows as a link.
 - **Start again from the standard page**, in the page settings, takes your sections out.
 
