@@ -5,7 +5,7 @@ description: Your store's pages and menus live in the page builder. What it hold
 
 # Page builder
 
-The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
+The pages of your store (the home page, the Product page, the pages that list products, the blog's pages, Offers, Gift cards, the cart, the pages of your texts, About, Contact, Feedback, Withdrawal and any page of your own) and its menus (the header, the footer and the mobile menu) are made in the page builder. Each one is built from sections, such as a banner, a product strip or an FAQ, in the order you choose. A change reaches visitors only when it is published. Every publish is kept, so an earlier version can always come back.
 
 The Owner and the Administrator edit and publish. Staff can look at everything here but change nothing.
 
@@ -13,14 +13,14 @@ The Owner and the Administrator edit and publish. Staff can look at everything h
 
 ## Editing
 
-**Content → Edit storefront** opens the editor on your own store, already signed in as you.
+<span class="sidebar-path">Content → Edit storefront</span> opens the editor on your own store, already signed in as you.
 
 Opened another way (a bookmark, say) when you have no editor session in that browser, or after your editor session ended, the editor says you are not signed in; while a session is still open, a bookmark opens it signed in. **Sign in** takes you through the store admin's login, if you are not signed in there, and back to the editor signed in.
 
 In the editor you can:
 
 - change the text, pictures and links of a section, in every language your store serves;
-- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message always stays first), and [make and delete your own pages](#make-a-page-of-your-own);
+- add, move, hide and remove sections (the [form of the Contact, Feedback and Withdrawal pages](#the-contact-feedback-and-withdrawal-pages) and the main section of the [Product page](#the-product-page), of the [pages that list products](#the-products-category-and-search-pages), of the [blog's pages](#the-blog-s-pages) and of the [offers, gift cards, loyalty programme, texts and missing pages](#offers-gift-cards-your-texts-and-the-messages) can only be moved, and a message and the [cart](#the-cart-page) always stay first), and [make and delete your own pages](#make-a-page-of-your-own);
 - save your work as you go, and publish a page and its menus together when it is ready, or schedule the publish for a later time;
 - go back to an earlier version of a page, of its menus or of the theme.
 - ask the [assistant](#ask-the-assistant-to-change-a-section) to suggest changes to a section, if your store has AI set up.
@@ -47,7 +47,7 @@ What cannot be added at the moment stays in the list, with the reason: the featu
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.
 
-1. Open **Content → Edit storefront** and click the section in the outline. On a hero, a carousel slide or an **Image with text** section, click its **Image** part instead: the picture is set there.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the section in the outline. On a hero, a carousel slide or an **Image with text** section, click its **Image** part instead: the picture is set there.
 2. Under **Image**, press **Choose an image** (**Change image** when one is already there). The **Image library** opens.
 3. Pick a picture, or press **Upload an image**. If that same picture is already in the library, you get the one that is there.
 4. Under **Alt text**, describe the picture for people who cannot see it, in each language of your store, and press **Save alt text**. The text belongs to the picture, so it applies wherever the picture is used. On a page that is already published it changes as soon as you save it, without a publish.
@@ -89,7 +89,7 @@ Choose one to carry on. If the saved version cannot be read, the dialog says so 
 
 If your store has AI set up, the editor has an **Assistant**. It suggests changes to the section you picked, and you decide what to keep. It never changes your page by itself.
 
-1. Open **Content → Edit storefront** and click a section in the outline.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click a section in the outline.
 2. Press **Assistant** in the top bar (or **Ask the assistant** on the section's toolbar), or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
 3. Press one of the suggestions, such as **Shorter text**, **Warmer tone** or **3 ideas for this section**, or write your own request. The suggestions depend on what the section holds: text, images, links, or items that can be put in another order.
 4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. A move shows as, for example, **Move: Question 1**. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
@@ -117,7 +117,7 @@ Your store's brand voice tells the editor's assistant and any connected AI apps 
 
 The Owner and the Administrator can edit, save and restore it. Staff see it **Read-only** and cannot make changes.
 
-1. Open **Content → Edit storefront**.
+1. Open <span class="sidebar-path">Content → Edit storefront</span>.
 2. In the outline, click **Brand voice: tone and writing rules** (beside **Theme: colours, corners, fonts**).
 3. Set the rules that apply to every language, and then the rules for each language your store serves:
 
@@ -143,7 +143,7 @@ Unsaved edits stay in the panel if you switch to the **Assistant** or another pa
 
 Your store's look is its theme, and you change it in the editor.
 
-1. Open **Content → Edit storefront**.
+1. Open <span class="sidebar-path">Content → Edit storefront</span>.
 2. In the outline, click **Theme: colours, corners, fonts**.
 3. Change the **Colours**, for the light and the dark scheme. **Same colours as light** copies the light colours to the dark scheme, all but the [muted ground of sections](#your-own-grounds-for-sections).
 4. Under **Shape and fonts**, set the **Corners**, the **Page width** and the fonts.
@@ -213,7 +213,7 @@ It starts with three sections, in the order your store's design has them:
 
 To add your own sections:
 
-1. Open **Content → Edit storefront** and choose **Product page** from the list at the top. The preview shows it on your newest product. Follow a link in the preview to another product to see it there.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose **Product page** from the list at the top. The preview shows it on your newest product. Follow a link in the preview to another product to see it there.
 2. Add sections above or below **Product**, as on any page.
 3. Publish. Every product shows the change.
 
@@ -240,7 +240,7 @@ These three pages list products. They are in the page list at the top. One you h
 
 To add your own sections:
 
-1. Open **Content → Edit storefront** and choose the page from the list at the top. The preview shows the **Category page** on your newest category with products, and the **Search** page searching for a word from the name of your newest product.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose the page from the list at the top. The preview shows the **Category page** on your newest category with products, and the **Search** page searching for a word from the name of your newest product.
 2. Add sections above or below the main section, as on any page.
 3. Publish.
 
@@ -266,7 +266,7 @@ These pages hold what shows on your blog. They are in the page list at the top. 
 
 To add your own sections:
 
-1. Open **Content → Edit storefront** and choose the page from the list at the top. The **Blog post** page opens on your latest post; the **Blog category page** and the **Author page** open on the newest category and the newest author with posts. Follow a link in the preview to see the page on another one.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose the page from the list at the top. The **Blog post** page opens on your latest post; the **Blog category page** and the **Author page** open on the newest category and the newest author with posts. Follow a link in the preview to see the page on another one.
 2. Add sections above or below the main section, as on any page.
 3. Publish. A change to the **Blog category page**, the **Author page** or the **Blog post** page shows on every category, author or post at once.
 
@@ -294,7 +294,7 @@ These pages are in the page list at the top too. **Offers**, **Gift cards** and 
 
 To add your own sections:
 
-1. Open **Content → Edit storefront** and choose the page from the list at the top. **Text page** opens on your newest text; follow a link in the preview to see it on another. **Message page** opens on the message of the newsletter.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose the page from the list at the top. **Text page** opens on your newest text; follow a link in the preview to see it on another. **Message page** opens on the message of the newsletter.
 2. Add sections, as on any page.
 3. Publish. A change to the **Text page**, the **Message page** or **Page not found** shows on all of those pages at once.
 
@@ -307,9 +307,50 @@ To add your own sections:
 
 Until you publish a change, customers see each page as your store's design has it. **Start again from the standard page**, in the page settings, brings that back.
 
+## The Cart page
+
+You can add your own sections below your store's cart, and small elements under its products. If you change nothing, the cart stays as it is.
+
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and choose **Cart** from the page list at the top. While your store has no cart and you have never saved the page, it is not in the list.
+2. Add sections with the **+**. They go below the cart.
+3. Look at the page in each state (see below), then publish.
+
+**The preview never shows a customer's cart, nor your own.** It is marked **Sample data**: the cart in it has made-up products, and its buttons do nothing. Beside the mark, **What the page shows** changes what is in it: **With products**, **Empty** or **With sold out products**. There is no **Share a preview** for this page, because whoever opened the link would see their own cart.
+
+### What always stays
+
+The section **Cart** is always first. It has a lock and no settings: it can't be moved, hidden, copied or removed. In it are:
+
+- the products, with a warning when one has sold out or has fewer pieces left;
+- the total and the **Checkout** button, with how you deliver and are paid;
+- the reminder of an order that waits for its payment;
+- what an empty cart says.
+
+### What you can add, and where
+
+| Where | What goes there |
+|---|---|
+| **Above the cart** | Nothing of the page. For something at the top of every page, use [your header](#your-store-s-header) or the [announcement bar](/admin/settings/store-settings#add-an-announcement-bar). |
+| **Under the products** | Up to six small elements: **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**. Open **Cart** in the outline and add them to **Extras**. |
+| **Below the cart** | **Text**, **Image with text**, **Questions and answers**, **Trust badges**, **Shopping promises**, **Call to action**, **Spacer**, **Divider** and, once, **Related products**. The editor offers no other section here, so no **Free section**, form or product strip. |
+
+**Related products** is there from the start. It suggests products that go with what is in the cart, and popular ones when the cart is empty. Move it among your own sections, hide it or remove it. It follows your [recommendations](/admin/marketing/recommendations), and shows nothing while they are switched off. The panel that opens when a product is added has a [setting of its own](/admin/settings/store-settings).
+
+### On a phone, and with an empty cart
+
+- **On a phone** everything stands in one column: the products, your **Extras**, the total, then your sections. The bar with the total and the **Checkout** button stays at the bottom of the screen.
+- **An empty cart** does not show the **Extras**. Your sections below it do show, so do not write there as if the customer had chosen something.
+
+### Things to know
+
+- **The trail.** To leave it out, click **Page settings: its trail, standard page** in the outline and switch on **No trail at the top**. It cannot be moved to another place on this page.
+- **Your sections never hold the cart up.** They come right after it. If one fails, or is slow, the customer still sees the cart and can check out. When the suggestions are late, they are left out.
+- A video in a text shows as a link, so that no other site is on the page.
+- **Start again from the standard page**, in the page settings, brings back the cart your store's design has.
+
 ## Make a page of your own
 
-1. Open **Content → Edit storefront** and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
 2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
 3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design).
 4. Press **Create**. The page opens as a draft: add its sections like on any page, or change the ones the design brought.
@@ -343,7 +384,7 @@ In **New page**, **Start from** offers **An empty page**, which is chosen to beg
 
 Every page has its own **Page settings**: how it appears in search results, on the home page its main heading, and on a page that has a trail, [whether it shows at the top](#hide-or-move-the-trail-of-a-page).
 
-1. Open **Content → Edit storefront** and open the page.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the page.
 2. In the outline, click **Page settings: title and description in search**. On a page you can also take back to its standard form, such as **Contact** or **Blog**, the button reads **Page settings: title in search, standard page**.
 3. Fill in the fields you need (each one counts its characters against its limit):
 
@@ -377,7 +418,7 @@ The trail is the row of links at the top of a page, from the home page to where 
 - A page takes one **Page trail**. The editor does not let you add a second.
 - **Put it where everyone sees it**: straight in the section, or in a card, a grid, columns or a list. It does not count in a window, a side panel, a pop-up box, a **Button that shows more**, a tab, a title that opens, a step, a carousel or a chat message. The trail at the top is then as if the element were not there, and the preview says **The trail does not show here**.
 - It shows nothing in the section inside a blog post, nor in one above or below the header or the footer: those are not a page.
-- **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. The trail of the cart stays as it is.
+- **Pages without one.** The home page, the messages, "page not found" and the pages you made yourself have no trail, so they have no switch, and there the element says **There is no page trail here**. **About** has one. In a store with its own design some more may have none, such as the offers, the gift cards and the pages of product categories. On the [Cart](#the-cart-page) you can hide the trail but not move it.
 - Hiding or moving the trail changes nothing in what your store tells search engines about the page.
 - On a page that shows on every product, category or post, your choice holds for all of them.
 
@@ -385,7 +426,7 @@ The trail is the row of links at the top of a page, from the home page to where 
 
 The **Inside a blog post** page holds sections that show in the middle of every blog post, for example a **Newsletter sign-up** halfway through the article. The [**Blog post** page](#the-blog-s-pages) holds the sections above and below every post.
 
-1. Open **Content → Edit storefront** and open the **Inside a blog post** page. It is in the page list from the start, empty until you add something.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the **Inside a blog post** page. It is in the page list from the start, empty until you add something.
 2. Add its sections, like on any page.
 3. Publish.
 
@@ -397,7 +438,7 @@ To choose the place in one post, open the post, put the cursor in its **Body** i
 
 Some sections show things from your store rather than words you type: **Product carousel**, **Product grid**, **Featured products**, **Blog post grid**, **Blog post list**, **Blog post carousel**, **Product categories**, **Blog categories** and **Offers**. Under **What it lists** you say what they show. The page reads the items for itself, so names, prices and pictures follow your catalogue within moments, with nothing to publish.
 
-1. Open **Content → Edit storefront** and click the section in the outline.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the section in the outline.
 2. Under **What it lists**, choose how the items are found, and fill in what it asks for (see the table).
 3. Publish.
 
@@ -468,7 +509,7 @@ A button of any section can open a link, or do one of these on the page itself:
 | **Copies the code of an offer** | You pick the offer. Its code shows on the button, and a click copies it. |
 | **Opens a window of the page** | You pick a **Window** or a **Side panel** of the same page by its title. See [Windows and menus](/admin/content/windows-and-menus). |
 
-1. Open **Content → Edit storefront**, and click the button on the preview or its name in the outline.
+1. Open <span class="sidebar-path">Content → Edit storefront</span>, and click the button on the preview or its name in the outline.
 2. Under **What it does**, choose what it does, then pick the product, the offer or the window. The button changes once you have picked one.
 3. Write its **Label**, or leave it empty for the usual words, such as "Add to cart".
 4. Publish.
@@ -482,7 +523,7 @@ A button of any section can open a link, or do one of these on the page itself:
 
 **Hero with picture and search** is the top of a page that sells and searches at once: a heading, a short line under it, a picture, the store search, two buttons and one product the visitor can add to the cart on the spot. It is made for the top of a page.
 
-1. Open **Content → Edit storefront** and open the page.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the page.
 2. Add the section **Hero with picture and search**. A new one starts with its **Search field** part shown.
 3. Fill in what you need and publish. Every setting is optional:
 
@@ -519,7 +560,7 @@ What does not show:
 
 ## Lay out a Hero banner
 
-A **Hero banner** has a **Layout** setting. Open **Content → Edit storefront**, click the section, choose a **Layout** and publish.
+A **Hero banner** has a **Layout** setting. Open <span class="sidebar-path">Content → Edit storefront</span>, click the section, choose a **Layout** and publish.
 
 | Layout | What it draws |
 |---|---|
@@ -541,7 +582,7 @@ In the last three layouts:
 
 **Hero banner** and each **Slide** inside a **Hero carousel** draw their two buttons and picture as parts, listed under the **Hero banner** or under each **Slide** in the outline.
 
-1. Open **Content → Edit storefront** and open the page.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the page.
 2. Click the part under the **Hero banner** or under a **Slide** in the outline, or click the button or picture on the preview.
 3. Set its fields and publish.
 
@@ -560,7 +601,7 @@ In the last three layouts:
 
 **Call to action**, **Loyalty programme** and **Feature grid** draw their buttons as parts of the section, listed under it in the outline, like the [See all button](#the-see-all-button-of-a-list) of a list.
 
-1. Open **Content → Edit storefront** and open the page.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the page.
 2. Click the button part under the section in the outline, or click the button on the preview.
 3. Set its **Label**, **What it does**, **Colour**, **Style**, **Size** and **Icon**, then publish.
 
@@ -608,7 +649,7 @@ When no ready section does what you want, add a **Free section** and fill it you
 
 ## Add extra elements to a hero or Call to action
 
-**Hero with picture and search**, **Call to action** and **Product** on the [Product page](#the-product-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
+**Hero with picture and search**, **Call to action**, **Product** on the [Product page](#the-product-page) and **Cart** on the [Cart page](#the-cart-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises, in **Cart** under the products. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.
 
 What each element takes:
 
@@ -627,7 +668,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 
 **Image with text** draws its picture and its button as parts, listed under the section in the outline.
 
-1. Open **Content → Edit storefront** and open the page.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the page.
 2. Click the **Image** or **Main button** part under **Image with text** in the outline, or click the picture or button on the preview.
 3. Set its fields and publish.
 
@@ -655,7 +696,7 @@ A **Colour**, **Style** or **Size** left on **Default** is the slot's own: badge
 
 **Shopping promises** is a short row of what a shopper can count on: delivery, free shipping, returns and ways to pay. You do not type any of it. Each line is read from your store's own settings, so it changes when they do. The box under the buy button on a product page reads the same data.
 
-1. Open **Content → Edit storefront** and open the page.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and open the page.
 2. Add the section **Shopping promises**.
 3. Set a **Heading** if you want one, and the **Background**: **Default** or **Muted**.
 4. Choose a **Layout** if you want the promises on one card (see below).
@@ -674,7 +715,7 @@ A line the store has no data for is left out, and the section disappears when no
 
 ## Show a newsletter sign-up
 
-**Newsletter sign-up** puts a short sign-up form in a section: a heading, a line of description, the email field and a button. Add it from **Content → Edit storefront** like any section. Its settings are **Heading**, **Description**, **Placeholder**, **Button text** and **Background** (**Default**, the muted ground, or **Basic**), and:
+**Newsletter sign-up** puts a short sign-up form in a section: a heading, a line of description, the email field and a button. Add it from <span class="sidebar-path">Content → Edit storefront</span> like any section. Its settings are **Heading**, **Description**, **Placeholder**, **Button text** and **Background** (**Default**, the muted ground, or **Basic**), and:
 
 | Setting | What it does |
 |---|---|
@@ -710,7 +751,7 @@ Three sections say who you are:
 
 Five sections can be drawn in a heavier look: **Hero with picture and search**, **Product grid**, **Blog categories**, **Blog post grid** and **Newsletter sign-up**. It draws heavier headings, a small line above the heading in the accent colour where the section has an **Eyebrow** and, in the product, post and category bands, links drawn as text with an arrow.
 
-1. Open **Content → Edit storefront** and click the section in the outline.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the section in the outline.
 2. Set **Style** to **Bold**. **Default** keeps the look the section always had.
 3. Publish.
 
@@ -734,7 +775,7 @@ A section that sets none of the settings below looks as before. All are optional
 
 Seven sections can be drawn in the **Magazine** style: large headings, more space and, on most of them, rounded or dashed frames.
 
-1. Open **Content → Edit storefront** and click the section in the outline.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the section in the outline.
 2. Set **Style** to **Magazine**. **Default** keeps the look the section had.
 3. Publish.
 

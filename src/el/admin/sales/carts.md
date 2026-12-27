@@ -170,6 +170,7 @@ description: Δείτε τι έχουν οι αγοραστές στα καλά�
 
 ## Σχετικά
 
+- [Η σελίδα του καλαθιού στον Page Builder](/el/admin/content/page-builder#η-σελιδα-του-καλαθιου)
 - [Παραγγελίες](/el/admin/sales/orders)
 - [Πηγή παραγγελίας](/el/admin/sales/order-source)
 - [Προϊόντα](/el/admin/catalog/products)
