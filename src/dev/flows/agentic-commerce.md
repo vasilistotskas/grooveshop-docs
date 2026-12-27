@@ -870,8 +870,8 @@ with a key. One record and one rule serve both
 
 - **The key is taken before the checkout is read or locked.** Its scope
   is the store, the surface, the operation and, for UCP, the platform that
-  signed the call: `ag:{schema}:idem:v4:{caller}:{operation}[:{checkout}]:{key}`.
-  A signed platform's key on another checkout is another payload. ACP's keys, and
+  signed the call: `ag:{schema}:idem:v4:{caller}:{operation}[:{checkout}]:{key}`,
+  the platform's key hashed. A signed platform's key on another checkout is another payload. ACP's keys, and
   those of callers that did not sign, are scoped to the checkout too. The
   version is of the record, the fingerprint and the rule, so a record
   another release wrote is a miss, never misread.
@@ -881,10 +881,12 @@ with a key. One record and one rule serve both
   platform sends the same key, or reads the checkout first. A kept answer is what
   the call was told, not the checkout's state: `get_checkout` tells that.
 - **What the keys keep for a caller has a limit.** An answer that placed no
-  order takes the caller's room in Redis
+  order takes the caller's room among the kept answers in Redis
   ([The gateway's own Redis](#the-gateway-s-own-redis)), and one checkout's keys
-  keep 20 of them. Past either a refused complete is `throttled` and its key is
-  free; no kept answer is dropped. ACP's are not counted.
+  keep at most 20 answers to calls that changed nothing. Past either a refused
+  complete is `throttled` and its key is free; no kept answer is dropped. ACP's
+  are not counted. An answer quotes at most 100 characters of an id the request
+  sent.
 - **An answer that asks for the same call again frees the key**: an
   outage, a throttle, a `conflict`, an order the store has not
   confirmed, a payment link that failed. The same call, with the same
@@ -897,9 +899,12 @@ with a key. One record and one rule serve both
   in every request.
 - **Redis failing refuses the call** (`unavailable`, 503): whether it
   ran before is not known.
-- **A cancel marks its checkout** (`Session.AppliedBy`), so its own
-  retry gets the canceled checkout, while another cancel of it is
-  refused (`checkout_closed`, ACP 405).
+- **A cancel's own retry gets the canceled checkout for 24 hours**, though the
+  checkout itself is held half an hour after its cancel: the key keeps the
+  answer. Another cancel of it is refused (`checkout_closed`, ACP 405), and
+  answered as a missing checkout once it is gone. With no room to keep the
+  answer, the cancel is done all the same and its key is free: its retry then
+  finds itself in the checkout (`Session.AppliedBy`) while that is held.
 
 ### Checkout sessions
 
@@ -1583,13 +1588,15 @@ the signing keys is `SIGNING_KEY_ENCRYPTION_KEY` in `agent-gateway-secrets`: a
 restored volume's keys open only with it.
 
 **What callers leave there has a limit** (`internal/room`, and the gateway's
-`docs/redis-room.md` for what is counted and how it is sized). Guests' checkouts with the answers their
-keys keep, the same of signed-in customers, and the chat's conversations have
-`REDIS_ROOM_BYTES` each (20 MiB), of which one store, and one caller (an IPv4
+`docs/redis-room.md` for what is counted and how it is sized). Guests' checkouts, signed-in
+customers' checkouts, the chat's conversations and the answers UCP's idempotency
+keys keep have `REDIS_ROOM_BYTES` each (20 MiB), of which one store, and one caller (an IPv4
 address or an IPv6 /64), may hold only a part. The script that writes a value
 counts it in the same step, so every pod counts in one place. Past the limit a new
 checkout, or an update that makes one longer, is `throttled`, and a chat turn is
-answered 429 `rate_limited`, each with the time to wait. Canceling other
+answered 429 `rate_limited`, each with the time to wait. The kept answers have a
+room of their own because they live 24 hours and an open checkout half an hour:
+a day's refusals do not hold up new checkouts. Canceling other
 checkouts makes no room: a canceled one is kept as long as an open one. Open checkouts, placed
 orders and the store's own platform (ACP) wait for no room.
 `gateway_room_refusals_total{pool}` counts the refusals, and
