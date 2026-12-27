@@ -348,9 +348,11 @@ cards and the points cap read the quote as it came.
 `useQuotedPayWayOptions` (`app/composables/useQuotedPayWayOptions.ts`) lists
 the pay ways with the fee the quote priced for each; a pay way the quote has
 no row for shows no fee rather than a guessed one. The order sends the
-quote's `expectedTotal` (`useCheckoutSubmit.ts`): the submit waits for a quote
-in flight (`useCheckoutQuote.current`), places no order at a total the page
-did not show, and a 409 `total_changed` (told by `code`, `error.quote` the new
+quote's `expectedTotal` (`useCheckoutSubmit.ts`). While the page shows no total
+to accept, asks for one, or an order is on its way, a submit does nothing
+(`orderHeld`, which the order button shows without losing the focus). A
+quote that changes during the submit (`useCheckoutQuote.current`) is shown, not
+ordered at, and a 409 `total_changed` (told by `code`, `error.quote` the new
 quote) shows the new total for the shopper to accept with the next submit.
 `useCheckoutTotals` and `payWayCost.ts` are gone.
 
@@ -699,7 +701,8 @@ and the order it judges it in are in the Django reference,
 then `POST /api/v1/order/{id}/create_checkout_session` mints a Viva order
 code (`src/order/payments/viva_provider.py: VivaWalletPaymentProvider.create_checkout_session`)
 and the storefront sets `window.location.href` to the hosted page
-(`app/components/VivaWalletCheckout.vue`). Every issued code is appended
+(`app/components/Checkout/HostedPayment.vue`, one component for every
+provider). Every issued code is appended
 to `metadata["viva_order_codes"]` — a shopper can pay on an older
 session, and both the webhook and the return endpoint resolve by
 `viva_order_code_q`, which matches any code ever issued.
@@ -779,7 +782,7 @@ plain `/checkout/success`, so the uuid never reaches a tracker: see
 **Stripe — secondary, order-first like Viva.** The storefront creates the
 order first, then `POST /api/v1/order/{id}/create_checkout_session` opens a
 Stripe Checkout Session and the shopper pays on Stripe's hosted page
-(`app/components/StripeCheckout.vue`, `app/composables/useOrderCheckoutSession.ts`).
+(`app/components/Checkout/HostedPayment.vue`, `app/composables/useOrderCheckoutSession.ts`).
 The session settles on `checkout.session.completed`
 (`src/order/payments/stripe_settlement.py`). The session's PaymentIntent
 carries the order's binding metadata (`src/order/payments/payment_binding.py`:
@@ -869,7 +872,7 @@ without a second order. The storefront asks
 `create_checkout_session` action) as often as the order is payable, and each
 call opens a new provider page (Stripe Checkout or Viva Smart Checkout) for
 the same order (`app/composables/useOrderCheckoutSession.ts`, shared with
-`VivaWalletCheckout.vue` and `StripeCheckout.vue`). The body carries the
+`Checkout/HostedPayment.vue`). The body carries the
 success URL (the order's confirmation, with Stripe's `{CHECKOUT_SESSION_ID}`
 placeholder) and a cancel URL on this store.
 
