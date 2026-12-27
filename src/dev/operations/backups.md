@@ -98,7 +98,8 @@ kubectl --context grooveshop -n grooveshop exec deploy/backend -- ls -la /home/a
 Run one on demand:
 
 ```bash
-kubectl --context grooveshop -n grooveshop exec deploy/backend -- .venv/bin/python manage.py backup_database \
+# from a grooveshop-infrastructure checkout
+uv run -q scripts/manage-pod.py production backup_database \
   --output-dir backups/manual --compress --format custom
 ```
 
@@ -173,7 +174,8 @@ is dropped. A production restore takes these steps:
 4. Scale the Deployments back, hard-refresh the Argo Application so the
    PreSync hook runs `migrate_schemas` if the dump predates the running
    code. As soon as the backend is up, run
-   `manage.py refresh_youtube_videos --all-tenants`: a dump made since
+   `uv run -q scripts/manage-pod.py production refresh_youtube_videos --all-tenants`
+   ([Running `manage.py`](/operations/deploying#running-manage-py)): a dump made since
    `DATABASE_DUMP_EXCLUDED_DATA` holds no video details, so until the run ends
    every video opens on YouTube and no privacy policy names it. It reaches the
    active stores only: run it with `--tenant <schema>` for a suspended store when
