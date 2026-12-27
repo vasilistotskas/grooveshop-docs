@@ -102,17 +102,46 @@ that is live says it and drops the cookie (`app/plugins/cart-notice.client.ts`).
 The cookie has one value, never a text.
 
 What is wrong with a cart line is one rule on the storefront
-(`app/utils/cartProblems.ts: cartLineProblem`), read off the cart's answer: the
-product is switched off (`product.active`), there is none in stock, or fewer than
-the line asks for (`product.stock`). In every design the line says it
-(`app/components/Cart/LineProblem.vue`), the top of the cart names the products
-(`app/components/Cart/Problems.vue`), the buttons to the checkout wait, and a
-checkout opened with such a cart leads back to it. A line whose product is
-switched off offers no more units. Checkout judges by more
-(`grooveshop-django-api/src/order/checkout/validation.py`): what other carts hold,
-what the cart's own unpaid order holds (section 2) and whether the product was
-deleted. An order it refuses for a line makes the storefront read the cart again.
-Django's own word on each line is grooveshop-django-api#1472.
+(`app/utils/cartProblems.ts: cartLineProblem`), read off Django's own word on the
+line (`isPurchasable` and `availableQuantity`, which the cart check of section 2
+judges by too): the store no longer sells the product, switched off or deleted;
+the cart can have none of it now; or fewer than the line asks for. The second is
+never called sold out: other carts may hold every unit, and give them back
+within minutes. The product's
+`active` and `stock` play no part in it: they leave out a deleted product, what
+other carts hold and what the shopper's own unpaid order gives back. In every
+design the line says it (`app/components/Cart/LineProblem.vue`), the top of the
+cart names the products (`app/components/Cart/Problems.vue`), the buttons to the
+checkout wait, and a checkout opened with such a cart leads back to it. The
+line's quantity stepper and the "Available" number of a short line stop at
+`availableQuantity`, and the stepper of a line that can have none is closed. A buy
+button goes by that number alone once the product is in the cart: it is off when
+the line and the quantity asked for would pass it. Before that it goes by the
+product: switched off, none in stock or fewer than asked
+(`app/composables/useProductAddToCart.ts: useProductAddToCart`).
+
+What the store holds grows old by itself, since holds end, so the storefront reads
+the cart again, without a timer: when the cart page or the drawer opens and when
+the tab is shown again meanwhile (`app/composables/useFreshCart.ts`, one read for
+all that show it), as the shopper enters the checkout, and after a quantity, a
+reservation or an order that Django refuses for the product. A drawer that an add
+opened has the cart that add answered with. The answer that there is no cart any
+more, emptied in another tab, is taken like any other; only a read that failed
+leaves the cart as it was (`app/stores/cart.ts: refreshCart`). The first page of a
+visit hydrates over the cart its server read and reads it again once it is live
+(`app/plugins/setup.ts`).
+
+"No cart" is said only to a visitor who is not signed in
+(`server/api/cart/index.get.ts`): a signed-in shopper always has one in Django. When
+Django takes their token no more, any read or change of the cart gets its 401, and
+the sign-in ends in the browser too: they are told that the session expired and go
+to the home page (`app/utils/auth.ts: endRejectedSession`).
+
+The one way into the checkout is `app/middleware/checkout-admission.ts`: a cart that
+is empty or has a line the checkout refuses goes to the cart page. The same holds
+while the checkout is open, whichever read finds out, until there is an order
+(`app/composables/useCheckoutSubmit.ts`). A payment that was canceled or failed is
+said there, or in the checkout (`app/composables/usePaymentReturnNotice.ts`).
 
 Whatever writes a shopper's cart lines takes the cart's row before any line
 (`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
@@ -162,10 +191,9 @@ selling. Raising one is refused for both. Each line of the cart's answer says
 what the cart check judges it by: `isPurchasable`, whether the store still
 sells the product, and `availableQuantity`, how many units this cart can have.
 The orders are read for a line that the free units do not cover, so a line
-they cover is told those alone. The storefront does not read the two fields
-yet and judges a line by `stock` alone, so it shows the line of a
-shopper whose order took the last units as sold out; their way back is that
-order's own "Pay now". If any line is short the
+they cover is told those alone. The storefront judges a line by these two
+(section 1), so a shopper whose own unpaid order took the last units keeps a
+line that the checkout takes, when the next checkout resumes or replaces that order. If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
@@ -385,9 +413,12 @@ cards and the points cap read the quote as it came.
 `useQuotedPayWayOptions` (`app/composables/useQuotedPayWayOptions.ts`) lists
 the pay ways with the fee the quote priced for each; a pay way the quote has
 no row for shows no fee rather than a guessed one. The order sends the
-quote's `expectedTotal` (`useCheckoutSubmit.ts`): the submit waits for a quote
-in flight (`useCheckoutQuote.current`), places no order at a total the page
-did not show, and a 409 `total_changed` (told by `code`, `error.quote` the new
+quote's `expectedTotal` (`useCheckoutSubmit.ts`). While the page shows no total
+to accept, asks for one, an order is on its way, or an earlier one may be paid
+yet, a submit does nothing
+(`orderHeld`, which the order button shows without losing the focus). A
+quote that changes during the submit (`useCheckoutQuote.current`) is shown, not
+ordered at, and a 409 `total_changed` (told by `code`, `error.quote` the new
 quote) shows the new total for the shopper to accept with the next submit.
 `useCheckoutTotals` and `payWayCost.ts` are gone.
 
@@ -584,8 +615,8 @@ product the order touches (cart lines, the session's reservations,
 free-gift products) in one statement ordered by pk
 (`CheckoutStockConsumption._lock_order_products` calling
 `src/order/inventory/stock.py: StockManager.lock_products`), before the first
-`OrderItem` insert; the cart-item query locks only the cart lines
-(`of=("self",)`). Two carts holding the same products in different line
+`OrderItem` insert; the cart's own row lock guards its lines, which take
+none of their own. Two carts holding the same products in different line
 orders used to lock them in opposite orders, and PostgreSQL broke the
 cycle by aborting one checkout. The lock must precede the inserts because
 each insert takes `FOR KEY SHARE` on its product, which conflicts with
@@ -737,7 +768,8 @@ and the order it judges it in are in the Django reference,
 then `POST /api/v1/order/{id}/create_checkout_session` mints a Viva order
 code (`src/order/payments/viva_provider.py: VivaWalletPaymentProvider.create_checkout_session`)
 and the storefront sets `window.location.href` to the hosted page
-(`app/components/VivaWalletCheckout.vue`). Every issued code is appended
+(`app/components/Checkout/HostedPayment.vue`, one component for every
+provider). Every issued code is appended
 to `metadata["viva_order_codes"]` — a shopper can pay on an older
 session, and both the webhook and the return endpoint resolve by
 `viva_order_code_q`, which matches any code ever issued.
@@ -817,7 +849,7 @@ plain `/checkout/success`, so the uuid never reaches a tracker: see
 **Stripe — secondary, order-first like Viva.** The storefront creates the
 order first, then `POST /api/v1/order/{id}/create_checkout_session` opens a
 Stripe Checkout Session and the shopper pays on Stripe's hosted page
-(`app/components/StripeCheckout.vue`, `app/composables/useOrderCheckoutSession.ts`).
+(`app/components/Checkout/HostedPayment.vue`, `app/composables/useOrderCheckoutSession.ts`).
 The session settles on `checkout.session.completed`
 (`src/order/payments/stripe_settlement.py`). The session's PaymentIntent
 carries the order's binding metadata (`src/order/payments/payment_binding.py`:
@@ -862,7 +894,7 @@ never recorded, and Stripe never redelivers past an accepted event id.
 order-first, the cart is cleared immediately (nothing is owed online),
 and `ShippingService.dispatch_create_shipment_task` fires on commit. The voucher mint
 advances PENDING to PROCESSING
-(`AcsOrderStatus._advance_pending_order_to_processing`). Payment stays
+(`start_processing`, `src/shipping/parcel_reports.py`). Payment stays
 `PENDING` until ACS remits, which the nightly reconcile detects —
 measured lag is around four days. That is by design, not a stuck order.
 The reconcile settles the order through `OfflineSettlementService.settle_cod_payment`
@@ -884,11 +916,12 @@ reconcile.
 name there is no terminal: BoxNow emails a Viva payment link after
 pickup and activates the collection PIN when it clears. The `delivered`
 webhook event is therefore proof of payment, and
-`BoxNowTracking._mark_cod_order_paid_on_delivery` moves the order's
+`record_collected_cash` (`src/shipping/parcel_reports.py`) moves the order's
 payment status from PENDING to `COMPLETED` with
 `payment_method="boxnow_cod"`, through the same `settle_cod_payment`
-step and its `COD_COLLECTION` row. It leaves `Order.status` alone. There is
-no remittance reconcile on this path, and no multi-day wait.
+step and its `COD_COLLECTION` row. A `DELIVERED` order then becomes
+`COMPLETED`. There is no remittance reconcile on this path, and no
+multi-day wait.
 
 **Bank transfer.** Settlement `offline_transfer` exists (order creation
 stamps it an `offline_<uuid>` payment id like any non-online settlement,
@@ -907,7 +940,7 @@ without a second order. The storefront asks
 `create_checkout_session` action) as often as the order is payable, and each
 call opens a new provider page (Stripe Checkout or Viva Smart Checkout) for
 the same order (`app/composables/useOrderCheckoutSession.ts`, shared with
-`VivaWalletCheckout.vue` and `StripeCheckout.vue`). The body carries the
+`Checkout/HostedPayment.vue`). The body carries the
 success URL (the order's confirmation, with Stripe's `{CHECKOUT_SESSION_ID}`
 placeholder) and a cancel URL on this store.
 
@@ -1265,7 +1298,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/shipping/enum/refusal.py` | `ShippingRefusal`: the quote's coded delivery refusals |
 | `grooveshop-django-api/src/cart/throttles.py`, `src/giftcard/throttles.py` | `CartQuoteThrottle`, `CartQuoteAnonThrottle`; `gift_card_code_throttles`, `GiftCardCodeThrottle` |
 | `grooveshop-django-api/src/shipping_acs/live_quote.py` | `_fetch_live_quote`: the cached live price |
-| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus._advance_pending_order_to_processing`: a cash-on-delivery order moves to PROCESSING when its voucher is minted |
+| `grooveshop-django-api/src/shipping/parcel_reports.py` | `start_processing`: a cash-on-delivery order moves to PROCESSING when its voucher is minted |
 | `grooveshop-agent-gateway/internal/checkout/pricing.go` | The gateway's checkout pricing, from the quote |
 | `grooveshop-django-api/src/order/managers/order.py` | `holding_stock_for_online_payment`, the set the unpaid-order limit counts |
 | `grooveshop-django-api/src/order/exceptions.py` | `UnpaidOrderLimitError`, `ShippingAddressRefusedError` |
@@ -1333,7 +1366,11 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/attribution.client.ts` | Runs the capture once per page load |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | The cart state; adds, changes and coupon calls set the cart they answer with |
+| `grooveshop-storefront-ui-node-nuxt/server/api/cart/index.get.ts`, `app/plugins/setup.ts`, `app/utils/auth.ts` | The cart read and whom it calls a guest; the second read once the page is live; the end of a sign-in Django refuses |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useProductAddToCart.ts` | What the button of a product says and does by what the cart holds |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/HostedPayment.vue`, `app/composables/useOrderCheckoutSession.ts` | The payment page of every provider: asked for, opened, tried again |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/cartProblems.ts`, `app/components/Cart/LineProblem.vue`, `app/components/Cart/Problems.vue` | What is wrong with a line, on it and by name over the cart |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useFreshCart.ts`, `app/middleware/checkout-admission.ts`, `app/composables/usePaymentReturnNotice.ts` | When a cart on screen is read again, which cart the checkout opens for, and what a shopper back from a payment is told |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCartNotice.ts`, `app/plugins/cart-notice.client.ts`, `shared/constants/cartNotice.ts` | That products were left out of the cart, told once, and its way through the `cart-notice` cookie |
 | `grooveshop-django-api/src/cart/limits.py` | `CartLineLimit`, the refusal of a full cart |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAddToCart.ts`, `app/utils/toast.ts` | The add-to-cart click and its "Adding…" toast |

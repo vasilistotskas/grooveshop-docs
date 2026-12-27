@@ -378,7 +378,7 @@ the catalogue both say so, so Django refuses a save that breaks it.
   section stays, and the section's own default link does not take its place
   (`readyButtonAction`, `app/utils/buttonAction.ts`).
 - With a feature off, the resolver takes the target out before it reads
-  (`withoutDisabledActions`, `shared/builder/actions.ts`), so Django is asked
+  (`withoutRefusedActions`, `shared/builder/actions.ts`), so Django is asked
   nothing.
 - An offer is stored by its id, never by its code. The reference kind is
   `promotion`: Django publishes a page only while the offer is live and has a code
@@ -1091,9 +1091,8 @@ store that saved none has it (`standardPageDocument`,
 sections `standardPageTypes` names, in the order of the store's design.
 
 **The page draws it whatever was saved.** The three form pages mount one body,
-`Storefront/TemplatePage.vue`, in the design's `page_frame`, as the brand pages (`about`,
-`vision`, and webside's `what-is-microlearning` and `why-microlearning`) mount
-`Storefront/BrandPage.vue`, which has no anchor: it answers 404 until the store publishes
+`Storefront/TemplatePage.vue`, in the design's `page_frame`, as the brand pages (`about` and
+`vision`) mount `Storefront/BrandPage.vue`, which has no anchor: it answers 404 until the store publishes
 the page, and where no section draws an `h1` it hands the frame one from the search title,
 or its own words for `about` and `vision`.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
@@ -1246,14 +1245,15 @@ one difference: their preview is cached, so a purge of one drops that.
 | `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |
 | `not-found` | none (`preview`) | the 404's, always | none (a 404) | nothing |
 | `cart` | none (`preview`) | the cart's, always | none | its preview alone |
+| `checkout`, `checkout-success` | none (`preview`) | the page's own | none | its preview alone |
 | `account`, `account-page` | none (`preview`) | the page's, always | none | its preview alone |
 | `sign-in`, `sign-up` | none (`preview`) | the page's, always | none | its preview alone |
 
 #### The cart
 
 `template:cart` is the first template of a page that is somebody's own (`PRIVATE_PAGES`,
-`shared/utils/privatePreview.ts`: the cart, the checkout, the account's two, the
-sign-in's two; the checkout is only previewed). `app/pages/cart/index.vue` draws
+`shared/utils/privatePreview.ts`: the cart, the checkout, the order confirmation, the
+account's two, the sign-in's two). `app/pages/cart/index.vue` draws
 `app/components/Storefront/CartPage.vue` (the page body `cart-page`) in every design, around the design's own
 `Storefront/Cart.vue`.
 
@@ -1270,7 +1270,7 @@ sign-in's two; the checkout is only previewed). `app/pages/cart/index.vue` draws
   the page is open: a later document would mount the cart anew under whoever is using it.
 - **Nothing the store adds holds the cart.** On a saved one
   (`app/components/Storefront/SavedCart.vue`) the server draws the cart and the slot, and in
-  `app/components/Storefront/SectionsBelow.vue`, which the account and the sign-in use too, the browser draws the sections below, all together, in a place the server's HTML keeps for
+  `app/components/Storefront/SectionsBelow.vue`, which the other private pages use too, the browser draws the sections below, all together, in a place the server's HTML keeps for
   them (`app/composables/useKeptPlace.ts`), so nothing in sight moves. One that throws takes only itself
   away; one that is not done in `PRIVATE_SECTIONS_TOGETHER_MS` keeps the others waiting no longer.
 - **The suggestions** are part of an unsaved cart and a section of a saved one, drawn by
@@ -1293,6 +1293,44 @@ cached render, and a purge that names `template:cart` drops it, in every languag
 
 `test/browser/cartPage.spec.ts` holds these rules in every design.
 
+#### The checkout and the order confirmation
+
+Two templates more, `checkout` (anchor `checkout_main`) and `checkout-success` (anchor
+`order_confirmation`). Both anchors are outlets, first and without a setting, and take
+`PRIVATE_PAGE_SECTIONS` below them.
+
+- **What the law asks beside an order is the page's** (`app/components/Storefront/Checkout.vue`,
+  `app/components/variants/webside/Storefront/Checkout.vue`): where the store delivers and how it is
+  paid, the lines, the total and the delivery, the button's words, the terms, the legal guarantee,
+  the consents and the refusal of marketing. No document reaches it.
+- **The frame** (`app/components/Chrome/CheckoutFrame.vue`,
+  `app/components/variants/webside/Chrome/CheckoutFrame.vue`; the `checkout_frame` chrome, which
+  `app/layouts/checkout.vue` draws) holds the page's measure, the sections in the page's own column
+  and, last whatever the store adds, the withdrawal, the cookie settings and the seller's identity:
+  the checkout has no site footer.
+- **No button of a section changes the cart of the checkout** (`refusesActions` of the template,
+  `shared/utils/staticLayoutRoutes.ts`): neither `addToCart` nor `addToFavourites`, which signs a
+  guest in and so merges the account's cart. A cart that changes while an order's outcome is unknown
+  gets a new idempotency key, and the next try would place a second order. The server leaves such a
+  button without its target (`pageDocumentOf`, `server/utils/builderPage.ts`: the published page, the
+  preview and a share link), so it is not drawn, and the editor does not offer the action. The
+  confirmation takes both: a new cart is a new purchase, and it starts once the ordered cart is let
+  go, which happens once per order, at the checkout or at the confirmation
+  (`app/utils/orderedCart.ts`). Every read and change asked of the old cart ends with it
+  (`cleanCartState`, `app/stores/cart.ts`): its call is aborted, so no late answer brings it back.
+- **The browser alone draws the confirmation** (`app/components/Storefront/ConfirmationPage.vue`),
+  because the order is in the tab's storage (`app/utils/checkoutArrival.ts`). The server keeps the
+  sections' place and the browser draws them once the order is on the screen, never above it. They
+  are bands as wide as the page, as on the cart (`app/components/Storefront/SectionBands.vue`).
+- **The address a payment comes back to holds the order's key**
+  (`app/pages/checkout/success/[uuid].vue`). It draws nothing and forwards to `/checkout/success`,
+  which holds none, reports the purchase and has the sections.
+- Neither template has a trail of the builder's.
+
+`test/browser/checkoutOrder.spec.ts` places an order by the button of every step for each way a
+store can have saved the page and each way a section fails, and finds everything the law asks for on
+each step; `test/browser/checkoutPages.spec.ts` holds the rest. Both run in every design.
+
 #### The account
 
 Two templates, both private pages as the cart is: `account`, the overview (anchor
@@ -1304,8 +1342,8 @@ and take `PRIVATE_PAGE_SECTIONS` below them.
   (`app/components/Chrome/AccountShell.vue`,
   `app/components/variants/webside/Chrome/AccountShell.vue`) puts
   `app/components/Storefront/AccountPage.vue` around its slot. That picks the template, and
-  `app/components/Storefront/FramedPage.vue`, which the [sign-in](#the-sign-in-and-the-sign-up) uses
-  too, draws the page as it is and the sections under it, in the page's own column. A page of the
+  `app/components/Storefront/FramedPage.vue`, which the [checkout](#the-checkout-and-the-order-confirmation) and the
+  [sign-in](#the-sign-in-and-the-sign-up) use too, draws the page as it is and the sections under it, in the page's own column. A page of the
   account does nothing for them, and a new one has them by standing in the frame.
 - **What the law asks for is the page's**, such as the way out of the contract on an order's
   page (`app/components/Order/Withdrawal.vue`), so no document reaches it.
@@ -1364,7 +1402,16 @@ could not start, or whose form is what was lost, loads again. A newer build come
 page they open. Whoever keeps a page without one of its parts is told so, with a button that loads it
 again (`useLostPartNotice`, `app/composables/useLostPart.ts`), until they are on a page that
 misses nothing. An app that could not start a second time cannot say so: the server's page
-stays, and its links work. What the server drew of a layout, a page or a part whose script is
+stays, and its links work.
+
+A page with something under way on it stays too, whoever typed or not: loaded again, a checkout
+would forget the key of an order that is not answered yet, and the next press would place a second
+one. What needs it says so while it does (`app/composables/usePageHold.ts`): the checkout from the
+press until the order is answered and paid, a gift card's payment, a withdrawal not answered yet, a store's form
+being sent, the editor's unsaved work and its uploads. The notice then has no button. A newer build
+waits for the next page as for a typed one, and a consent taken back loads the page again as soon as
+that ends (`setupConsentWithdrawal`, `app/composables/setups.ts`). `test/browser/checkoutOrder.spec.ts`
+loses a script with the order on its way, in every design. What the server drew of a layout, a page or a part whose script is
 lost stays on the page: Vue hydrated it as nothing when the script came a moment later, which
 `patches/@vue__runtime-core@3.5.48.patch` stops. An error boundary
 about something else, such as the checkout's, never hears of a lost script
@@ -1449,10 +1496,18 @@ a new holder be decided. With none marked the element changes nothing: the top i
 be without it, so a place that does not show never takes the trail away, and a page never
 has two.
 
-Which pages have one is `pageTakesTrail` (`shared/builder/trail.ts`) with `pageHasTrail`
-(`shared/utils/pageTrail.ts`), by
+A page the store made has no trail at its top, and draws one only where that element
+stands: home, then the page by its first heading, else by its title
+(`app/composables/useCustomPage.ts`, for the body of every design).
+
+A free section that holds the trail alone is no band: it takes a trail's room, with no
+rule around it (`isTrailAlone`, `shared/pageSections.ts`), so a trail put first on a page
+stands where one at the top would.
+
+Which pages have one at their top is `pageHasTrail` (`shared/utils/pageTrail.ts`), by
 page type and design, whether the store saved the page as `template:<type>` or
-`page:<type>`: the server marks and the editor offers the switch by the same rule. The band
+`page:<type>`: the editor offers the switch by it. The server marks the element on
+those and on the store's own pages (`pageTakesTrail`, `shared/builder/trail.ts`). The band
 inside an article, the header and the footer have none. In the default design
 the contact, feedback and withdrawal pages (`app/components/Chrome/PageFrame.vue`) draw none at the top
 under a first section that has the page's heading; the element still shows it. The
@@ -1572,10 +1627,11 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts`, `test/unit/app/builder/labels.spec.ts`, `test/unit/app/utils/builderLibrary.spec.ts` | The library's groups, and what holds every offered block to a description, words and a group |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/trail.ts`, `shared/utils/pageTrail.ts`, `app/composables/usePageTrail.ts`, `app/components/Page/Trail.vue`, `app/components/PageSection/Element/PageTrail.vue`, `app/blocks/page_trail.block.ts` | The trail over a page: where it stands and which pages have one |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cart_main.block.ts`, `app/components/Storefront/CartPage.vue`, `app/components/Storefront/SavedCart.vue`, `app/components/Cart/Extras.vue`, `app/components/Cart/SuggestionsBand.vue`, `app/composables/useCartSuggestions.ts`, `app/composables/useKeptPlace.ts` | The cart's template |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/checkout_main.block.ts`, `app/blocks/order_confirmation.block.ts`, `app/components/Chrome/CheckoutFrame.vue`, `app/components/variants/webside/Chrome/CheckoutFrame.vue`, `app/layouts/checkout.vue`, `app/components/Storefront/ConfirmationPage.vue`, `app/components/Storefront/SectionBands.vue`, `app/utils/orderedCart.ts`, `test/browser/checkoutOrder.spec.ts`, `test/browser/checkoutPages.spec.ts` | The checkout's and the confirmation's templates, what stands around them, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/account_overview.block.ts`, `app/blocks/account_page.block.ts`, `app/components/Storefront/AccountPage.vue`, `app/components/Chrome/AccountShell.vue`, `app/components/variants/webside/Chrome/AccountShell.vue`, `test/browser/accountPages.spec.ts` | The account's two templates, the frames they stand in, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/auth_form.block.ts`, `app/components/Storefront/AuthPage.vue`, `app/layouts/auth-split.vue`, `app/layouts/auth.vue`, `app/layouts/default.vue`, `app/components/Chrome/AuthFrame.vue`, `app/components/variants/webside/Chrome/AuthFrame.vue`, `test/browser/signInPages.spec.ts` | The sign-in's two templates, the frames they stand in, and what holds them |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/FramedPage.vue`, `app/components/Storefront/FrameSections.vue` | A page in a frame of its design with the store's sections below it: the account and the sign-in |
-| `grooveshop-storefront-ui-node-nuxt/app/plugins/chunk-reload.client.ts`, `app/utils/typedHere.ts`, `app/composables/useLostPart.ts`, `app/components/ChunkFailureBoundary.vue`, `app/utils/loadAgain.ts` | When a page is loaded again for a script that is lost, and what is told when it stays |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/FramedPage.vue`, `app/components/Storefront/FrameSections.vue` | A page drawn as it is with the store's sections below it: the checkout, its confirmation, the account and the sign-in |
+| `grooveshop-storefront-ui-node-nuxt/app/plugins/chunk-reload.client.ts`, `app/utils/typedHere.ts`, `app/composables/useLostPart.ts`, `app/composables/usePageHold.ts`, `app/components/ChunkFailureBoundary.vue`, `app/utils/loadAgain.ts` | When a page is loaded again for a script that is lost, and what is told when it stays |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/SectionsBelow.vue` | The place of the store's sections under a private page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts` | Which cached renders a changed document drops |

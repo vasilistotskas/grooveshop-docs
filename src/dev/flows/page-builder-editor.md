@@ -82,6 +82,17 @@ tokens and font faces are left off its page: `isBuilderEditorPath`
 and nothing else. Staff leave the editor by a full page load, which gives the
 storefront its own look back. The store's design is what the preview shows.
 
+**The top bar on a phone** (`Builder/TopBar`). Below Tailwind's `sm`
+(`width < 40rem`) the bar keeps the exit, the outline, the page switcher, the
+language (its code only), Undo, Redo, the save status (a failed save's retry
+is an icon that stands for it), Publish and the settings button. The account
+menu's button becomes "More", which holds the assistant, "New page", "Share a
+preview", "Version history", the person's name and role, and "Sign out", each
+under the same conditions as its button on a wider screen. `Builder/NewPage`,
+`Builder/ShareDialog` and `Builder/VersionHistory` then take `inMenu`, draw no
+trigger and are opened through `v-model:open`, once the menu has closed and
+"More" has the focus, so that closing the window gives the focus back to it.
+
 ### 3. Reading and saving documents
 
 Three staff routes, each behind `requireBuilderStaff` (401 without a session),
@@ -486,7 +497,8 @@ button does.
 
 #### Private pages, on sample data
 
-The cart (`template:cart`), the account's two templates (`template:account`,
+The cart (`template:cart`), the checkout (`template:checkout`), the order confirmation
+(`template:checkout-success`), the account's two templates (`template:account`,
 `template:account-page`) and the sign-in's (`template:sign-in`, `template:sign-up`) are loaded at `/_builder/template/<key>` (`PRIVATE_PAGES`, `shared/utils/privatePreview.ts`), never at its own
 address, which would show the person's own. That address is an `alias` of the page's own
 file, so shell, layout and middleware are the page's. Nobody is behind it, by three rules:
@@ -510,6 +522,10 @@ file, so shell, layout and middleware are the page's. Nobody is behind it, by th
   each is a set of lines in `samples.ts`, and another page opened starts from `full`.
 - `account-page` is previewed on the orders, and `sign-in` and `sign-up` on their first page: one of
   the many pages each draws (`oneOfMany`). The pane says that the others have no preview of their own.
+- The confirmation reads its order from the tab's storage, so the preview puts the sample's there first
+  (`app/private-preview/browser.ts`), in the storage of its own that rule 2 gave the page.
+- A store without a page's features has no preview of it (`app/middleware/0.private-preview.global.ts`),
+  also where the page itself is there: a confirmation outlives the store's cart.
 - The share dialog is not offered (`builderDocumentPrivate`, `Builder/TopBar.vue`).
 - Publishing drops the preview's cached render
   ([The cart](/flows/page-builder#the-cart)).
@@ -620,7 +636,9 @@ strings are its components' `<i18n>` blocks.
 The panel shows the history of one of the documents the editor works on
 (`documentsWith`): the page being edited unless a section group or the theme is
 picked; opening another page shows that page's again. A theme version whose
-settings this editor cannot read is not offered to put back (`unreadable`).
+settings this editor cannot read is not offered to put back (`unreadable`), nor
+is a version that holds a block the builder no longer has: the list's
+`blockTypes` says so, and its row reads **Can't be opened here**.
 
 The top bar's history panel (`Builder/VersionHistory.vue`, store
 `useBuilderHistoryStore`) lists what Django keeps of the open document, newest
@@ -657,9 +675,15 @@ never as the live page; publishing is its own step. It asks first, then:
    document's undo history is dropped, because undoing into a copy that is no
    longer the base of anything would bring the old draft back as new changes.
 
-Django does not check the version against today's catalogue (the storefront
-may have moved on); the editor upgrades old blocks when it opens the draft and
-publishing validates.
+Django does not validate the version again: the editor upgrades old blocks when
+it opens the draft, and publishing validates. It refuses one with a block the
+storefront no longer has (`unknown_block_type`), here and wherever a stored
+version could be released again (`src/builder/services/review.py: stored_issues`).
+A whole release (`POST rollback`, which only the API offers) is refused when one of
+the versions it would bring back holds such a block, since that page would be served
+empty; an older release without one is brought back as ever. The way that is left is
+each document's own version, one at a time (`POST .../versions/<number>/publish`),
+where it holds only blocks the storefront has.
 
 ### 14. Sharing a preview
 
@@ -883,7 +907,7 @@ section heading (`sectionsTitle`), else the store's name.
 
 ### 19. The AI assistant
 
-The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the same component in the narrow screen's drawer). Entries: the top bar's labelled button (icon only below `xl`, with an avatar while it works), the section toolbar's "Ask the assistant", and Ctrl/Cmd+K (`defineShortcuts` in `Builder/Editor.vue`). The store's own search shortcut has no owner on the canvas surface (`useSearchShortcut`), and the canvas bridge forwards the key as its `assistant` message, so the assistant opens wherever the focus is. STAFF are offered none of it.
+The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the same component in the narrow screen's drawer). Entries: the top bar's labelled button (in "More" on a phone; icon only below `xl`, with an avatar while it works), the section toolbar's "Ask the assistant", and Ctrl/Cmd+K (`defineShortcuts` in `Builder/Editor.vue`). The store's own search shortcut has no owner on the canvas surface (`useSearchShortcut`), and the canvas bridge forwards the key as its `assistant` message, so the assistant opens wherever the focus is. STAFF are offered none of it.
 
 **The ask.** `useBuilderAssistantStore` (`app/stores/builderAssistant.ts`) holds the conversation (sent back with every ask: the gateway holds none), the stream and the result. `POST /api/builder/assistant` reads the body with `readCappedJson` (`server/utils/readCappedJson.ts`: at most `BUILDER_ASSISTANT_BODY_MAX_BYTES`, counted on the bytes that arrive from the request's stream and the read stopped past it with 413, whatever `Content-Length` says or omits; a body that is not JSON is 400), then validates it (`ZodBuilderAssistantRequest`: the working copy of the document with unsaved edits, the selected node or `null`, `mode` `change` or `ideas`, the message, the history, the editor's locale) and calls the agent gateway's `POST /builder/assistant` with `callGatewayAssistant` (`server/utils/builderAssistant.ts`): `node:http(s)`, because the gateway names the store by the real `Host` header and `fetch` cannot set it, with `Authorization: StaffBearer <token>`. The base URL is `NUXT_AGENT_GATEWAY_URL`, required at boot. The answer goes to the browser as it comes: a `text/event-stream` of `delta`, `tool`, `proposal`, `ideas`, `error`, `done` (`ZodBuilderAssistantPayloads`; a stream that ends without `done` or `error` is a failed turn), or a JSON refusal `{ error, code }` before it starts (`resetsAt` for `budget_exhausted`, `Retry-After` for `rate_limited`). A gateway 5xx never forwards its body, except the gateway's one documented 503, `{ error, code: 'unavailable' }` (Redis or Django could not be asked), which the panel says as "can't be reached right now, the page is unchanged"; a 5xx body cut off or of any other shape is dropped. Closing the response destroys the upstream request. What the assistant can do comes from `GET /api/builder/assistant` (Django's `builder/assistant`: `available`, `settingsUrl` for a role that may change the AI profile, `budget: { exhausted, resetsAt }`), which gives the panel its no-profile and budget states; the renewal date is printed as Django wrote it (`builderAssistantRenewalDate`).
 
@@ -902,7 +926,7 @@ The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the 
 The contact, feedback, withdrawal, product, products, category and search pages and
 the blog's five (`blog`, `blog-category`, `blog-categories`, `blog-author`,
 `blog-post`), and `offers`, `gift-cards`, `loyalty-program`, `content-page`, `message`,
-`cart`, `account`, `account-page`, `sign-in`, `sign-up` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
+`cart`, `checkout`, `checkout-success`, `account`, `account-page`, `sign-in`, `sign-up` and `not-found` hold one section they cannot be without, their [anchor](/flows/page-builder#_10-a-page-s-working-part). The
 editor's rules are in `app/utils/builderAnchor.ts`.
 
 - **A page saved before it had one** opens with it added after its sections (first,
@@ -920,7 +944,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   is an old one: Django refuses a new page named after a page type
   (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
   would be read in place of the template.
-- **It only moves**, and a message, the cart, the account's pages and the sign-in's not even that: they stay first
+- **It only moves**, and a message, the cart, the checkout, the order confirmation, the account's pages and the sign-in's not even that: they stay first
   (`withLeadingAnchor`; `moveBuilderNode` refuses the move, and `staysFirst` of
   `builderAnchorRule` picks the editor's words for it). The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A
@@ -1012,7 +1036,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/app/layouts/builder.vue` | The editor's palette |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Shell.vue` | Sign-in states |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Editor.vue` | Panes and document states |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/TopBar.vue` | Exit, page switcher, view-only notice, account |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/TopBar.vue` | Exit, page switcher, view-only notice, account, and the phone's "More" menu |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/DocumentSwitcher.vue` | The page switcher |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Outline.vue` | The outline |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/ThemePanel.vue` | The theme |
