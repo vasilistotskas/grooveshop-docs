@@ -52,10 +52,10 @@ provider and a password reset go on working. The storefront says so with
 `app/components/Auth/DailyLimit.vue`.
 
 To lift the limits of one address before the day ends, for a customer who asks, run
-this in a backend pod, for the store they shop at:
+this, for the store they shop at ([Running `manage.py`](/operations/deploying#running-manage-py)):
 
 ```bash
-python manage.py clear_address_limits customer@example.com --tenant <schema>
+uv run -q scripts/manage-pod.py production clear_address_limits customer@example.com --tenant <schema>
 ```
 
 It clears every count of the address
@@ -106,11 +106,11 @@ The token endpoint normally answers `429 throttled` before its view runs:
 `src/settings/api.py: REST_FRAMEWORK`, off under `DEBUG`) is `fail_closed`, so its
 strict-key cache error denies the request. Only where that rate is off does
 the view itself answer `503 staff_login_unavailable`. Nothing signs a staff
-member in while Redis is down: `manage.py changepassword <email>` (through
-`kubectl --context grooveshop exec` in a backend pod) sets a password without
-the cache, but the next sign-in is still refused, and `reset_staff_mfa`
-needs the cache to clear the counters. Restore Redis first. The full design is in
-[Staff identity](/django/reference/api-staff-identity).
+member in while Redis is down: `manage.py changepassword <email>` (run at a
+terminal, which its prompts need: [Running `manage.py`](/operations/deploying#running-manage-py))
+sets a password without the cache, but the next sign-in is still refused, and
+`reset_staff_mfa` needs the cache to clear the counters. Restore Redis first. The
+full design is in [Staff identity](/django/reference/api-staff-identity).
 
 ## Authorisation
 
