@@ -147,7 +147,7 @@ The platform's privacy text describes cart reminders by itself, and only while y
 
 The editor shows only the short note inside. Shoppers never see the note: they see the section on who gets reminders, what is kept and for how long, filled in from your settings. See [Pages](/admin/content/pages).
 
-### Good to know
+### Things to know about reminders
 
 - **Ordering ends the reminders.** So does ordering from another device.
 - **Only what can still be bought is shown.** A product you withdrew or that is short of stock is left out. If nothing is left, no email goes out.
