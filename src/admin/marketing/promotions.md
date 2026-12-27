@@ -97,7 +97,7 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 |---|---|
 | One piece gets it, for example "20% off with SUMMER10" | What one piece costs with it. When the law allows a reduction to be announced, also the lowest price of the 30 days before the reduction, struck through, and the percentage between the two. |
 | Another offer gives one piece as much or more, and the two do not combine | "Another offer gives one item as much or more", with no price and no percentage. |
-| It asks for more: a second piece, a minimum one piece does not reach, a first order. Or it is a gift, free shipping or an amount off the whole order | Its name, its own benefit ("-20%", "2+1 free") and its conditions. |
+| It asks for more: a second piece, a minimum one piece does not reach, a first order. Or it is a gift, free shipping or an amount off the whole order, or it takes nothing off one piece, such as a free product | Its name, its own benefit ("-20%", "2+1 free") and its conditions. |
 | The product cannot be bought now | Its code and its conditions, with no price. |
 
 **Example.** A lamp has cost €12.40 for two months, and today you publish the code `SUMMER10` for 20% off. The row says €9.92, "Lowest price in the 30 days before the reduction" €12.40, and -20%. Had the lamp cost €9.92 on one of those 30 days, the row would say €9.92 alone.
@@ -132,7 +132,7 @@ You cannot turn the percentage on by hand: under the EU rule on price reductions
 - **Business customers.** Carts with wholesale prices get no promotions unless you turn on `B2B_ALLOW_PROMOTIONS`. See [Customer groups & price lists](/admin/customers/groups-and-price-lists).
 - **An offer everybody can use counts as a price of the product.** A public code, or an amount off products or categories, lowers the earlier price of the reductions you announce in the 30 days after it. Personal and single-use codes, first-order offers and offers that ask for a second piece do not.
 - **The name of an offer is not shown beside its price.** A name such as "20% off chargers" announces a percentage of its own, and the row may state only the one measured from the earlier price. The offers page shows the name.
-- **An offer leaves the product page at the moment it ends**, also in a page a shopper already has open.
+- **An offer leaves the product page at the moment it ends**, also in a page a shopper already has open. When another promotion that is in its price ends first, the row gets its new price at that moment.
 - **A Per-customer Usage Limit is written on the row** ("Once per customer"). The page is the same for everybody, so it does not know who has already used it.
 - **What shoppers see.** The offers page and the offers panel on a product page show automatic promotions and those with a public code. The product page leaves out the ones its price already holds, so nobody reads them as a second discount. Personal and single-use codes never appear there.
 - The discount an order got is recorded in **Promotion Discount** on the **Payment Information** tab and does not change if you edit the promotion later.

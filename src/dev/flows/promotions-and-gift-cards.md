@@ -395,7 +395,7 @@ candidates and code identity):
 | `PRICE` | That cart gets the offer | `price`, `pricePerUnit`, and `priorPrice` with `announcedDiscountPercent` where a reduction may be announced |
 | `OUTDONE` | Another offer gives that cart as much or more, or does not combine with it | That another offer does; no price, percentage or name |
 | `UNAVAILABLE` | The product cannot be bought now | The code and the conditions |
-| `TERMS` | It asks for more, or is no price of a product (a gift, free shipping, an amount off the whole order) | Its name, benefit and conditions |
+| `TERMS` | It asks for more, takes nothing off one piece (a free product, less than a cent), or is no price of a product (a gift, free shipping, an amount off the whole order) | Its name, benefit and conditions |
 
 A reduction is announced **only for the offer whose price is the lowest one everybody can
 pay now, and only as the two price records prove it**: the page's own rule asked of that
@@ -408,11 +408,20 @@ read, are in [Offered prices](/django/reference/offered-prices).
 The storefront keeps the rule in one place for every design,
 `app/composables/usePromotionOffer.ts: onProduct`: a merchant's name ("20% off chargers"),
 its own percentage and its ceiling announce a reduction too, so they are said for `TERMS`
-only. `app/composables/usePublicPromotions.ts: useProductPromotions` drops an offer at its
-`endsAt` in an open page (`app/composables/useMomentPassed.ts`), and turns every row to
-`TERMS` without a price for a shopper with a wholesale price of the product. The proxy
-`server/api/promotions/product/[product_id].get.ts` is never served stale, and answers
-`no-store` when an offer ends within its cache time.
+only. `app/composables/usePublicPromotions.ts: useProductPromotions` turns every row to
+`TERMS` without a price for a shopper with a wholesale price of the product.
+
+**Until when a row holds** is `validUntil`: the first end among the promotions it rests on,
+the offer itself and those its cart gets. One of them can be in the page's price and have no
+row ("10% off everything", which combines with the code), so `endsAt` does not say it: that is
+the offer's own end, for the row's text. An answer that names such a moment, this one and the
+[delivery date](/flows/shipping), has one rule on each side:
+- `server/utils/cachedRoute.ts: defineCachedRoute` takes it as `validUntil`. The entry is
+  never served stale, and an answer that stops holding within `maxAge` says `no-store`,
+  which Nitro does not keep.
+- `app/composables/useAnswerExpiry.ts` hides what it covers at that moment in an open page and
+  asks again. The app's fetcher keeps the browser's cache out of every `/api` call
+  (`app/utils/api.ts: bypassBrowserCache`), so the question reaches Django.
 
 Rows sort most-specific-first (`PRODUCT`, `REWARD`, `CATEGORY`, `ORDER`) and
 are capped at `MAX_PRODUCT_OFFERS`, before any price is worked out. The panel is
@@ -647,6 +656,9 @@ it counts among the prices of the 30 days before a reduction.
   from one change to the next, written right after the change commits
   (`src/promotion/offer_periods.py: record_offer_periods`). A run that comes later
   replays them, so it records what was offered then and not what is offered now.
+- A reader that locks no product (`lowest_offer_now`, `preview_plans`) reads the periods
+  before the price records. A run that ends in between has put in the records what the
+  periods then no longer tell; the other way round a price would be in neither.
 - `began_after` on both is the last run over every product that compared all offers with
   the kept periods and did not find this one. The change that began an offer can be lost
   with its process, so the 30 days before it end there: a lost note makes them longer,
@@ -1006,7 +1018,7 @@ whose plan enables it, and Django still gates the data.
   and `/products` routes. A `starts_at` or `ends_at` that passes saves nothing: the window
   sweep, every 5 minutes, purges for it (`src/promotion/offer_sync.py:
   announce_listing_change`), so the offers page can show an ended offer until then. An open
-  product page does not: it drops the offer at its `endsAt`, and its proxy keeps no answer
+  product page does not: it drops the row at its `validUntil`, and its proxy keeps no answer
   past that moment.
 - **An admin-issued gift card is never emailed.** `src/giftcard/admin.py:
   save_model` routes a new card through `GiftCardService.issue`, which mints
@@ -1127,7 +1139,8 @@ whose plan enables it, and Django still gates the data.
 | `grooveshop-storefront-ui-node-nuxt/app/pages/offers/index.vue` | The offers page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Offers/Card.vue` | One offer card |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/usePromotionOffer.ts` | Headline, conditions, expiry, rejection copy — shared by all three surfaces; `onProduct`, what a product page's row may claim |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/usePublicPromotions.ts` | The offers of a page: ended ones and wholesale prices |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/usePublicPromotions.ts` | The offers of a page: rows that stopped holding, and wholesale prices |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useAnswerExpiry.ts`, `grooveshop-storefront-ui-node-nuxt/server/utils/cachedRoute.ts` | An answer that says until when it holds: in an open page, and in Nitro's cache |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Product/Offers.vue` | The product page's offer panel |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/CouponPicker.vue` | The checkout coupon picker |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Product/Card.vue` | The photograph's badge: sold out, announced reduction, new |
