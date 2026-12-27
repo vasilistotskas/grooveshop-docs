@@ -66,7 +66,7 @@ Work that is waiting. Each row opens its list already filtered to those records.
 | Row | What it counts |
 |---|---|
 | **Orders to process** | Orders in **Pending**. |
-| **Orders to follow up** | Orders placed `ORDER_FOLLOW_UP_DAYS` or more calendar days ago that are still **Pending**, **Processing** or **Shipped**: the customer is still waiting for the parcel. Also a **Pending** or **Processing** order whose BoxNow parcel was canceled, at any age. A card order still waiting for its payment is never counted. |
+| **Orders to follow up** | Orders placed `ORDER_FOLLOW_UP_DAYS` or more calendar days ago that are still **Pending**, **Processing** or **Shipped**: the customer is still waiting for the parcel. Also a **Pending** or **Processing** order whose BoxNow parcel was canceled, and an open order whose BoxNow parcel is late and may still arrive, at any age. A card order still waiting for its payment is never counted. |
 | **Closed orders to refund** | Canceled, or returned unpaid, and you still hold money of the customer. See [A closed order is still paid](/admin/sales/refunds-and-disputes#a-closed-order-is-still-paid). |
 | **Payments to review** | Card payments waiting for your decision, on orders still **Pending** whose payment you have not accepted: an amount that did not match the order's total, or a Viva Wallet payment refunded or disputed before it reached the order. Only you can decide them. See [A payment that does not match its order](/admin/sales/orders#a-payment-that-does-not-match-its-order). |
 | **Orders paid twice** | The customer paid more than the order is for: refund the extra payment. See [A customer paid twice](/admin/sales/orders#a-customer-paid-twice). |
