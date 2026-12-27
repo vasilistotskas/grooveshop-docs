@@ -1244,8 +1244,9 @@ when the shopper asks, asking which product they mean when several match
 (the colours of one model). A cart tool called before the shopper has a cart
 answers the tool error `no_cart`, whose hint says to pass the cart id the
 model holds, else what to do (for `apply_coupon`: ask for the product first,
-never add one only to try a code). Conversations live at `ag:{schema}:chat:{id}` with
-a configurable TTL and turn cap.
+never add one only to try a code). Conversations live at `ag:{schema}:chat:v2:{id}` with
+a configurable TTL and turn cap; the version moves with how they are written, and
+an id under an older one starts a fresh conversation.
 
 #### Request
 
@@ -1592,9 +1593,12 @@ restored volume's keys open only with it.
 customers' checkouts, the chat's conversations and the answers UCP's idempotency
 keys keep have `REDIS_ROOM_BYTES` each (20 MiB), of which one store, and one caller (an IPv4
 address or an IPv6 /64), may hold only a part. The script that writes a value
-counts it in the same step, so every pod counts in one place. Past the limit a new
-checkout, or an update that makes one longer, is `throttled`, and a chat turn is
-answered 429 `rate_limited`, each with the time to wait. The kept answers have a
+counts it in the same step, so every pod counts in one place. A new checkout, an
+update that makes one longer and a chat turn have their room reserved first, before
+a cart is written, another checkout replaced or the model called
+(`Ledger.Reserve`), so calls at the same moment never share the same room and no
+later step is refused for it. Without room the checkout is `throttled` and the chat
+turn answered 429 `rate_limited`, each with the time to wait. The kept answers have a
 room of their own because they live 24 hours and an open checkout half an hour:
 a day's refusals do not hold up new checkouts. Canceling other
 checkouts makes no room: a canceled one is kept as long as an open one. Open checkouts, placed
