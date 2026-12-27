@@ -76,7 +76,7 @@ If BoxNow created the parcel but its answer never reached your shop (for example
 
 - **Unknown locker:** click **Sync lockers from BoxNow API** on the locker list and check that the locker is active.
 - **BoxNow login details missing:** an Owner or Admin fills them in on the [Store profile](/admin/settings/store-profile). Nothing is retried until then.
-- Once the details are fixed, open the shipment and click **Create BoxNow parcel now**. For a card order that is not paid yet, the button does nothing: the shipment is sent by itself when the payment arrives.
+- Once the details are fixed, open the shipment and click **Create BoxNow parcel now**. For a card order that is not paid yet, the button does nothing: the shipment is sent by itself when the payment arrives. If the order is already **Shipped** and has no tracking number, the window asks you to confirm that **The parcel is still here**. With a number of another parcel on the order, no parcel is created.
 
 The email can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store); the note is always written.
 
