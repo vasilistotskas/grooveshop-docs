@@ -1314,12 +1314,12 @@ frame, those that ask a shopper to confirm it is them included. Both have the an
   own twin of it (`app/components/variants/webside/Chrome/AuthFrame.vue`). Each puts
   `app/components/Storefront/AuthPage.vue` around its slot. The picture and the line beside the
   form are the store setting `AUTH_PANEL`, not the template's.
-- **The form never moves.** In `auth-split` the page and the cookie settings under it fill the
-  window by themselves and the sections come after them, so the form is centred in the same place
-  with sections, without, and when they come late.
+- **The form never moves.** In `auth-split` the page fills what the window has left beside the bar
+  on a phone and the cookie settings at the foot, and the sections come after it, so the form is
+  centred in the same place with sections, without, and when they come late.
 - **An address that holds a key is told to nobody** (`isPrivateUrl`: a new password's link, a
-  provider's return, a `next` with one in it). No tracker runs there, the page's `referrer` is
-  `no-referrer`
+  provider's return, a `next` with one in it). No tracker runs there, whatever the page asks for
+  carries the store's origin and never the address
   ([Addresses that hold a secret](/flows/analytics-and-consent#addresses-that-hold-a-secret)), and
   no section is drawn that asks the store for something, such as the shopping promises
   (`sectionsUnder`, `shared/pageSections.ts`). A block added to `PRIVATE_PAGE_SECTIONS` that reads
@@ -1329,14 +1329,6 @@ frame, those that ask a shopper to confirm it is them included. Both have the an
 - Neither template has a trail of the builder's; the one webside's pages draw is their own.
 
 `test/browser/signInPages.spec.ts` holds these rules in every design.
-
-**A script that is lost never wipes what somebody typed.** A script the browser could not
-download loads the page again, once in five minutes for one address
-(`app/plugins/chunk-reload.client.ts`). Not a page somebody has typed in (`app/utils/typedHere.ts`)
-that works without it: any script once the page is live, and a section's before that
-(`lostBySection`, `app/utils/sectionFailure.ts`). A page that cannot start without the script
-loads again all the same. The reload for a newer build leaves a page with typed text alone too.
-`test/browser/failedChunk.spec.ts` holds it.
 
 **One `h1` on a page.** On a page that no fixed address names (a product, a category,
 an author, an article, a text, a message, the 404) the `h1` is the name, title or
@@ -1542,7 +1534,6 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/account_overview.block.ts`, `app/blocks/account_page.block.ts`, `app/components/Storefront/AccountPage.vue`, `app/components/Chrome/AccountShell.vue`, `app/components/variants/webside/Chrome/AccountShell.vue`, `test/browser/accountPages.spec.ts` | The account's two templates, the frames they stand in, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/auth_form.block.ts`, `app/components/Storefront/AuthPage.vue`, `app/layouts/auth-split.vue`, `app/layouts/auth.vue`, `app/components/Chrome/AuthFrame.vue`, `app/components/variants/webside/Chrome/AuthFrame.vue`, `test/browser/signInPages.spec.ts` | The sign-in's two templates, the frames they stand in, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/FramedPage.vue`, `app/components/Storefront/FrameSections.vue` | A page in a frame of its design with the store's sections below it: the account and the sign-in |
-| `grooveshop-storefront-ui-node-nuxt/app/plugins/chunk-reload.client.ts`, `app/utils/typedHere.ts`, `app/utils/sectionFailure.ts` | When a page is loaded again for a script that is lost |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/SectionsBelow.vue` | The place of the store's sections under a private page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts` | Which cached renders a changed document drops |

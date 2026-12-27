@@ -158,10 +158,11 @@ unsubscribe link, a data export, and a guest order's uuid, which opens the order
 without a login. `isPrivateUrl` (`shared/utils/privateUrls.ts`) names them,
 by path and by query, following a `next` or `redirect` that points at one.
 `useTrackingAllowed` in `app/composables/useStorageConsent.ts` blocks tracking
-on these addresses, so no tag loads, whatever the visitor chose. The page also says
-`no-referrer` there, ahead of everything it loads (`setupPageHeader`,
-`app/composables/setups.ts`), so nothing it asks for carries the address either, the
-store's own files included. Those pages are
+on these addresses, so no tag loads, whatever the visitor chose. Nor does a `Referer` tell
+one: every page of the store says `strict-origin` ahead of everything it loads (`app.head` in
+`nuxt.config.ts`), so whoever is asked for something, the store's own files included, and
+the page a visitor goes on to learn the store's origin and no path. It is on every page because
+one reached inside the store keeps the rule of the document it began with. Those pages are
 reached from outside in a new document, so nothing has loaded yet, and the
 trackers load once the visitor moves on. A new page with a secret in its address
 goes in that list, and `test/unit/source-rules/private-urls.spec.ts` fails for a
