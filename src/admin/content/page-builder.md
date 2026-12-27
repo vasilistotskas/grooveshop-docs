@@ -739,6 +739,14 @@ A **Text** section is as wide as your page, which makes long lines on a computer
 1. Open <span class="sidebar-path">Content → Edit storefront</span> and click the **Text** section in the outline.
 2. Set **Width** to **Narrow** and publish.
 
+## Put a table in a text
+
+1. Click the **Text** section in the outline and put the cursor in its text, where the table should go.
+2. Press **Table → Insert table** above the text. You can also paste a table from Word, a spreadsheet or a web page.
+3. With the cursor in a cell, the same button adds or deletes a row or a column, switches the **Header row** and deletes the table.
+
+On a phone a wide table scrolls sideways in its own box. For a table with more options, such as a size guide, add the [Table](/admin/content/tabs-tables-charts#table) element to a **Free section**.
+
 ## Add extra elements to a hero or Call to action
 
 **Hero with picture and search**, **Call to action**, **Product** on the [Product page](#the-product-page) and **Cart** on the [Cart page](#the-cart-page) have an **Extras** part, listed under the section in the outline. It starts empty and draws nothing. Add elements to it: a **Badge**, **Button**, **Separator**, **Alert**, **Avatar** or **Image**, up to six. They are drawn in a row in the order of the outline, wrapping to the next line when the row is full; move one up or down, copy it or remove it as any block. In the **Hero with picture and search** they sit under the buttons, in **Call to action** under the text, in **Product** under the shopping promises, in **Cart** under the products. **Hide from shoppers** on **Extras** hides them all. Pages saved before get an empty **Extras** automatically.

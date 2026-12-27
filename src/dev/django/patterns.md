@@ -56,9 +56,9 @@ that share the fields named in `ordering_scope`, such as a photo's product, or
 the whole table. Only the order of the places means anything: a deletion
 leaves a gap, and two rows added at the same moment can share a place. So
 order by `("sort_order", "pk")`, never by the place alone, and never show a
-place as a rank. A new row goes last in its list, and so does one given to
-another list; a `sort_order` passed to a factory is kept only by a model whose
-key is passed too (`Country`, `Region`). `put_in_order(pks)` is the one way to
+place as a rank. A new row without a place goes last in its list, one
+that brings a place keeps it, and a row given to another list goes last there.
+`put_in_order(pks)` is the one way to
 move rows, and the Unfold drag-and-drop goes through it. Every serializer that
 exposes the field lists `sort_order` in `read_only_fields`.
 

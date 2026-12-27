@@ -117,7 +117,7 @@ What changes:
 - The sale counts in your turnover in the month you pressed the button. The month in which the order closed stays as it was.
 - Units that had gone back into stock are taken off it again, except the ones that did come back to you: those you refunded by product, and those you name in the window.
 
-A note in the order's history names the first receipt and its credit document. If the credit document is in another VAT period than the new receipt, amend the VAT return of the credit document's period.
+A note in the order's history names the first receipt and its credit document. If the credit document is in another VAT period than the new receipt, the VAT is still due only once. Amend the VAT return of the credit document's period so that it does not take the credit document off, and leave the new receipt's VAT out of the return of its own period. Show your accountant the note.
 
 The window refuses, and says why, while a refund has no result yet, while a dispute is open, or when a return receipt for the parcel is registered in myDATA. It also refuses while myDATA has not answered whether it registered or cancelled a document of the order. The platform asks again by itself and writes the answer in the order's history, so try again later. If it cannot find out whether a document was cancelled, a note there says what to do. If you switched myDATA off, switch it on until the answer is there. If the credit document of an earlier refund is not registered, press **Issue credit documents (myDATA)**, correct what myDATA refuses, and try again. This cannot be undone: if the goods come back later, refund the order as usual.
 
