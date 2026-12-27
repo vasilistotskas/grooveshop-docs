@@ -342,7 +342,7 @@ table above. Its text says whether an order was placed and what to do next:
 | `order_placed` | The order was placed but the checkout could not be saved: track the order, never complete again |
 | `payment_link_failed` | The order is placed, but its payment link could not be opened. The same call sent again retries the link |
 | `checkout_closed` | The checkout is canceled or placed its order, or that order can no longer be paid here |
-| `unavailable` | The checkout records are down, with `retryAfterSeconds` |
+| `unavailable` | The checkout records are down, or did not confirm that the key keeps a refusal: send the same call again. With `retryAfterSeconds` |
 | `invalid` | A buyer or address text longer than the store takes, which the text names, or more than 10 discount codes; or other arguments the schema cannot refuse |
 | `throttled` | The caller, the store or all callers of its kind hold as much of the gateway's Redis as they may ([The gateway's own Redis](#the-gateway-s-own-redis)), or Django throttled the call; with `retryAfterSeconds`. No order was placed and no checkout made. A refused complete whose refusal there is no room to keep is `throttled` too, and names no wait: read the checkout with `get_checkout`, settle what it says, then send the complete again |
 
@@ -365,7 +365,8 @@ of the five checkout tools is never a tool error, and
 platform sends changes them, and the text says what to do.
 
 A refused `complete_checkout` shows its checkout only once its
-idempotency key can run nothing again (`refusedToPlace`). Showing one stores
+idempotency key keeps that answer, and the checkout stores the total it shows
+only after that (`refusedToPlace`). Showing one stores
 the total it shows, which the next order is placed at, so a call that
 could still run again never shows one: a platform that lost the answer
 and repeated the call would order at a total nobody saw. [Idempotency
@@ -879,9 +880,11 @@ with a key. One record and one rule serve both
   call again gets it, whatever has changed since, and does nothing. A
   new attempt takes a new key, and the refusal says so. After a lost answer the
   platform sends the same key, or reads the checkout first. A kept answer is what
-  the call was told, not the checkout's state: `get_checkout` tells that. While a
-  refused UCP complete still renders the checkout it will show, its key is fenced:
-  the same call is a `conflict`, and gets that answer afterwards.
+  the call was told, not the checkout's state: `get_checkout` tells that.
+- **A refused UCP complete is given only as its key keeps it.** When Redis does not
+  confirm that, the answer is `unavailable`, no total is shown or stored, and the
+  same call sent again is told what the key keeps, or runs once the first call's
+  time is over.
 - **What the keys keep for a caller has a limit.** An answer that placed no
   order takes the caller's room among the kept answers in Redis
   ([The gateway's own Redis](#the-gateway-s-own-redis)), and one checkout's keys
