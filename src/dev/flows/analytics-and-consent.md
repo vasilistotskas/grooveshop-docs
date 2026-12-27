@@ -251,7 +251,9 @@ as well. It waits for `afterNextPaint()`, by when the decision is in its
 cookies. `afterNextPaint()` resolves in the next task instead of waiting for an
 animation frame (which browsers pause in background tabs) when the tab is
 already hidden, and also when it hides before the frame, so a hidden tab
-reloads at once. A visitor answering the banner for the first time, or adding a
+reloads at once. A page with something under way on it (`usePageHold`: an order
+on its way or not answered yet) is reloaded as soon as that ends, and nothing on
+it is recorded meanwhile (`useRecordingHold`). A visitor answering the banner for the first time, or adding a
 category, is not reloaded.
 
 ### Microsoft Clarity
@@ -268,11 +270,12 @@ code and measuring it on webside:
   Microsoft requires both fields: `analytics_Storage` is `granted`, since the
   tag loads only then, and `ad_Storage` follows the shopper's `ad_storage`
   choice.
-- **Withdrawing erases its cookies, and the reload stops it.**
-  `clarity('consent', false)` deletes `_clck` and `_clsk`, but contrary to
-  Microsoft's documentation it does not stop tracking: clarity-js restarts
-  without cookies and keeps uploading, measured on webside at 8 uploads in the
-  40 s after withdrawing. `setupConsentWithdrawal` is what stops it.
+- **Withdrawing stops it, and the page erases its cookies.** The withdrawal holds
+  the recording (`setupConsentWithdrawal`), so Clarity gets `clarity('stop')` at
+  once, and the page itself erases `_clck` and `_clsk`; the reload follows.
+  `clarity('consent', false)` is not used: contrary to Microsoft's documentation
+  it does not stop tracking. clarity-js restarts without cookies and keeps
+  uploading, measured on webside at 8 uploads in the 40 s after withdrawing.
 - **It records the page, so private content is masked.** Clarity's default
   Balanced mode hides inputs, numbers and email addresses and uploads other
   text, a name or a street address included. `data-clarity-mask` masks an
@@ -285,8 +288,7 @@ code and measuring it on webside:
   chosen or where a press lands, so the page of a post with a quiz holds the
   recording (`useRecordingHold`, called by `useBlogPostPage`). While it is held
   Clarity is stopped with `clarity('stop')`, and started again once the page is
-  gone, so the rest of the visit is recorded. Consent withdrawn while it is
-  stopped erases `_clck` and `_clsk` from the page itself.
+  gone, so the rest of the visit is recorded.
 
 Beyond loading and consent, the storefront tells Clarity two things so that a
 recording can be found by what the shopper did, through `useClarity`. Both are

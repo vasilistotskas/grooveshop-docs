@@ -1317,7 +1317,7 @@ Two templates more, `checkout` (anchor `checkout_main`) and `checkout-success` (
   preview and a share link), so it is not drawn, and the editor does not offer the action. The
   confirmation takes both: a new cart is a new purchase, and it starts once the ordered cart is let
   go, which happens once per order, at the checkout or at the confirmation
-  (`app/utils/orderedCart.ts`). Every change asked of the old cart ends with it
+  (`app/utils/orderedCart.ts`). Every read and change asked of the old cart ends with it
   (`cleanCartState`, `app/stores/cart.ts`): its call is aborted, so no late answer brings it back.
 - **The browser alone draws the confirmation** (`app/components/Storefront/ConfirmationPage.vue`),
   because the order is in the tab's storage (`app/utils/checkoutArrival.ts`). The server keeps the
