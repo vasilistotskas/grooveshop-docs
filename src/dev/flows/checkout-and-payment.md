@@ -86,26 +86,30 @@ included, which then adds nothing. The storefront counts nothing itself: every
 way of adding shows that sentence as it shows any refusal
 (`app/composables/useApiError.ts`).
 
-`mergeWarning` of a cart says that a merge left products out, in one answer and
+`mergeWarning` of a cart tells that a merge left products out, in one answer and
 in no other (`grooveshop-django-api/src/cart/services.py: CartService.take_merge_warning`),
-so the storefront tells it as an answer arrives, before the cart store may drop
-that answer for a newer one (`app/composables/useCartNotice.ts`). The browser
-shows it until it is closed. While the server draws a page it goes in the
-`cart-notice` cookie instead, since the page may still turn out to be a
-redirect, and so does that of a link to a cart (`server/utils/cartLink.ts`); the
-first page that is live shows it and drops the cookie
-(`app/plugins/cart-notice.client.ts`).
+so the storefront takes it as an answer arrives, before the cart store may drop
+that answer for a newer one (`app/composables/useCartNotice.ts`). It reads the
+fact alone: the sentence is its own, in the language of the page that says it,
+which need not be the one Django was asked in. The browser says it at once,
+until it is closed. While the server draws a page the fact goes in the
+`cart-notice` cookie instead, since the page may still turn out to be a redirect,
+and so does that of a link to a cart (`server/utils/cartLink.ts`); the first page
+that is live says it and drops the cookie (`app/plugins/cart-notice.client.ts`).
+The cookie has one value, never a text.
 
-What is wrong with a cart line is one rule on the storefront too
-(`app/utils/cartProblems.ts: cartLineProblem`), the one checkout judges by
-(`grooveshop-django-api/src/order/checkout/validation.py`): the product was
-switched off (`product.active`), there is none left, or fewer than the line asks
-for. In every design the line says it (`app/components/Cart/LineProblem.vue`),
-the top of the cart names the products (`app/components/Cart/Problems.vue`), the
-buttons to the checkout wait, and a checkout opened with such a cart leads back
-to it. A line whose product is switched off offers no more units. The cart's
-answer does not say that a product was deleted, so such a line looks sound until
-checkout refuses it.
+What is wrong with a cart line is one rule on the storefront
+(`app/utils/cartProblems.ts: cartLineProblem`), read off the cart's answer: the
+product is switched off (`product.active`), there is none in stock, or fewer than
+the line asks for (`product.stock`). In every design the line says it
+(`app/components/Cart/LineProblem.vue`), the top of the cart names the products
+(`app/components/Cart/Problems.vue`), the buttons to the checkout wait, and a
+checkout opened with such a cart leads back to it. A line whose product is
+switched off offers no more units. Checkout judges by more
+(`grooveshop-django-api/src/order/checkout/validation.py`): what other carts hold,
+what the cart's own unpaid order holds (section 2) and whether the product was
+deleted. An order it refuses for a line makes the storefront read the cart again.
+Django's own word on each line is grooveshop-django-api#1472.
 
 Whatever writes a shopper's cart lines takes the cart's row before any line
 (`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
@@ -1319,7 +1323,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | The cart state; adds, changes and coupon calls set the cart they answer with |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/cartProblems.ts`, `app/components/Cart/LineProblem.vue`, `app/components/Cart/Problems.vue` | What is wrong with a line, on it and by name over the cart |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useCartNotice.ts`, `app/plugins/cart-notice.client.ts`, `shared/constants/cartNotice.ts` | What an answer says of the cart once, and its way through the `cart-notice` cookie |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCartNotice.ts`, `app/plugins/cart-notice.client.ts`, `shared/constants/cartNotice.ts` | That products were left out of the cart, told once, and its way through the `cart-notice` cookie |
 | `grooveshop-django-api/src/cart/limits.py` | `CartLineLimit`, the refusal of a full cart |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAddToCart.ts`, `app/utils/toast.ts` | The add-to-cart click and its "Adding…" toast |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/items/index.post.ts`, `server/api/cart/items/[id]/index.put.ts` | Add and change proxies; they return the cart |

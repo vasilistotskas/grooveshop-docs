@@ -81,7 +81,7 @@ one whose id is the single letter **`n`** (it lists the real cookie ids
 `i18n_redirected`, `ncc_c`, `ncc_e`, `ncc_s`, the invitation cookie and
 `marketing-opt-out`, the visitor's own refusal of marketing email while they
 sign up through a provider, the language a shopper left for the payment page in,
-and `cart-notice`, one sentence about their cart until a page shows it) and `functionality_storage` — and five
+and `cart-notice`, that products did not fit in their cart, until a page says so) and `functionality_storage` — and five
 optional ones that mirror
 Google Consent Mode v2: `ad_storage`, `ad_user_data`,
 `ad_personalization`, `analytics_storage`, `personalization_storage`.
