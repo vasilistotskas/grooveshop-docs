@@ -99,7 +99,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 
 - **You deliver it yourself.** Leave **Courier** and **Tracking Number** empty and press **Ship**. No shipping email goes out; a customer with an account gets a message there.
 - **One without the other is refused.** A number needs its courier, and a courier needs its number.
-- **The courier has already issued a voucher** (ACS or BoxNow). The window shows its number and asks for nothing: just press **Ship**.
+- **The courier has already issued a voucher** (ACS or BoxNow). The window shows its number and asks for nothing: just press **Ship**. If the voucher cannot be cancelled any more, for example because it is on ACS's pickup list, its number is filled in for you: press **Ship**, or write another parcel's courier and number if you send that one in its place.
 - **The courier was asked for a voucher and has not answered yet.** There is nothing to fill in either. The number is added to the order when it comes, and the email waits for it.
 - **It is not known whether the courier issued a voucher.** Do not ship yet: press **Open the shipment** and settle it there first. See [ACS Courier](/admin/shipping/acs#a-voucher-request-that-got-no-answer).
 - **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it again for the same courier, and is never emailed to the customer. Write the number of the parcel you are sending now. If a new voucher was asked for in the meantime, there is nothing to write: its number comes by itself.
@@ -218,7 +218,9 @@ The file has one row per order, oldest purchase first, with these columns: **Ord
 2. Fill in **Tracking Number** and **Shipping Carrier**, and save.
 3. The "your order has shipped" email goes out once the order is also **Shipped**, whichever of the two happens second. The number of a voucher that was canceled does not count: no email leaves with it.
 
-While the order has a voucher of ACS or BoxNow, or one was asked for and has not come yet, another number is refused, and the message says what to do: cancel the voucher, wait a few minutes for the answer, or settle it on the shipment's page.
+While the order has a voucher of ACS or BoxNow that can still be cancelled, or one was asked for and has not come yet, another number is refused, and the message says what to do: cancel the voucher, wait a few minutes for the answer, or settle it on the shipment's page.
+
+**You send another parcel in place of one that was lost or came back.** Its voucher cannot be cancelled any more, so write the new parcel's number and courier over it. A customer who already had an email with the first number gets no second one by itself: [send it again](#send-an-email-again) while the order is **Shipped**. If it is already **Returned**, write or call them yourself.
 
 If the order has not left yet, use **Ship** instead: it takes the number and moves the order in one step. See [Ship an order](#ship-an-order).
 
