@@ -567,8 +567,8 @@ stock (staff say how many came back where no refund by lines names them). A stor
 issues by hand finds the order through `receipt_rules.put_back_without_receipt`.
 The step waits while a cancel in myDATA has no answer
 (`mydata_cancel_unanswered_at`), which `order.tasks.decide_unanswered_cancel` finds
-out. It is the one way
-back from RETURNED or CANCELED. The cases and the law's words are in
+out, or leaves to staff after `MYDATA_CANCEL_ASK_HOURS`
+(`cancel_held_for_staff_at`). It is the one way back from RETURNED or CANCELED. The cases and the law's words are in
 [the reference's "kept goods"](/django/reference/order/kept-goods).
 
 #### Refund by lines
