@@ -91,7 +91,8 @@ of model labels and `related` surfaces. `src/core/cache/surfaces.py` registers
 only the core ones, `settings`, `store_pages` and `sitemap_seo`, and collects the
 others: each app declares its own in `src/<app>/cache_surfaces.py` (a `SURFACES`
 tuple; two modules declaring one code stop the boot):
-`pay_way`, `recommendations`, `shipping`, `products` and `categories`, `blog`,
+`pay_way`, `recommendations`, `shipping`, `products` and `categories`, `blog` (and
+`blog_posts`),
 `regions_countries`, `loyalty`, `page_config`, `store_texts`, `builder` (and
 `builder_documents`), `promotions` and `tags`. Parler's
 translation cache is off (`PARLER_ENABLE_CACHING`), so there is no
@@ -137,6 +138,31 @@ sign-in. A full save of an account (a signup, a profile or password change, an
 avatar import) purges both. A Nitro handler name in a surface must be
 the handler's exact `name:`; a shorter pattern once purged zero keys and
 reported success, which is why the surface file carries the exact names.
+
+**A save of a blog post purges the pages that show it, not the blog.** A
+store with hundreds of posts has thousands of cached blog pages, and each one
+dropped is a render for the next reader or crawler. So the saves of a post, its
+quiz and its comments go to the `blog_posts` surface (`src/blog/page_purge.py`):
+the lists of posts, the post's own page, the pages of the posts it can be
+related to (its category's, and those that share a tag) and those of its
+series. The app says which pages those are by registering the save
+(`register_exact_save` in `src/core/cache/invalidation.py`) and queues them by
+address (`src/core/cache/queue.py: PurgeQueue`, which the page builder's
+documents use too). Whatever it cannot name purges the whole blog through the
+`blog` surface, as before: a post moved to another category or series, a comment
+moved to another post, a tag taken off, a delete, a bulk write, a post that goes
+live at its date, any change to a category, an author, a tag or a series, and a
+save whose pages could not be worked out. Purged by hand, `blog_posts` clears the
+lists alone; `blog` is the one that clears the posts' pages too.
+
+Three things on the other posts' pages wait for the page's own lifetime (fresh
+for 600 s, then served as they are while the page renders again): the number of
+posts a menu gives a category, as on every page outside the blog; the number of
+comments on the cards of a band of posts in the post template; and, for a post
+of another category, which posts of its own category it relates first, since a
+new title makes its words a little more or less rare in the whole store.
+A store whose post template holds a band that lists posts gains nothing: such a
+save names `template:blog-post`, which purges every post page.
 
 A **store feature switch** purges `store_pages`: the storefront's
 settings read (`settingsPublic`) and every page it has rendered for the
@@ -476,9 +502,9 @@ patterns are `nuxt_functions("sitemap", "rss")` (so
 the `nuxt-ai-ready` handlers, and its `invalidated_by` names the blog post,
 blog category, product, product category and content page models and their
 translations, with `ignored_update_fields` `stock` and `updated_at` so an
-order's stock decrement does not purge it. It is the surface itself that
-lists the blog models, not the `blog` surface: a post save marks both. A
-feed answer carries `edgeCacheHeaders(schema)` (`server/utils/edgeCache.ts`:
+order's stock decrement does not purge it. It lists the blog models itself,
+apart from the blog's own surfaces, so a post save marks it beside
+`blog_posts`. A feed answer carries `edgeCacheHeaders(schema)` (`server/utils/edgeCache.ts`:
 the edge directive and the store's `Cache-Tag`), and because the surface
 has a route pattern (`/sitemap.xml`), `CacheService.purge` queues the
 store's edge purge after it, which clears Cloudflare's copy of the feeds
@@ -852,6 +878,7 @@ PageSpeed runs while Traefik's counters never moved.
 | `grooveshop-storefront-ui-node-nuxt/server/utils/queryCacheKey.ts` | `queryCacheKey`: a cached list's key from every parameter it forwards |
 | `grooveshop-django-api/src/product/availability.py`, `src/builder/data_purge.py`, `src/core/cache/invalidation.py` (`register_significant_save`), `src/core/cache/service.py` (`_documents_last`) | The stock-flip rule shared by the surfaces and the builder purge |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts`, `server/api/admin/cache/purge.post.ts`, `server/plugins/builder-render-epoch.ts` | `builderRecordDataMatchers`, `moveBuilderEpoch` and `builderDocumentMatchers`, run in order; a render the epoch overtook answers `no-store` |
+| `grooveshop-django-api/src/blog/page_purge.py`, `src/core/cache/queue.py`, `src/core/cache/invalidation.py` (`register_exact_save`) | Which blog pages show a post, and the queue that names them to the purge |
 | `grooveshop-django-api/src/core/publication.py`, `src/core/sweeps.py`, `src/core/tasks.py` (`release_due_publications_task`), `src/blog/signals.py`, `src/indexnow/signals.py`, `src/builder/data_purge.py` | The go-live sweep and what `went_live` triggers |
 | `grooveshop-django-api/src/tenant/media_flush.py`, `src/tenant/tasks.py` | Media flush |
 | `grooveshop-django-api/src/tenant/lifecycle.py` (`suspend_tenant`, `activate_tenant`), `grooveshop-django-api/src/tenant/offboarding.py` (`purge_tenant_files`) | The flush and purge a suspension and a reactivation queue; erasing the uploads on destroy |
