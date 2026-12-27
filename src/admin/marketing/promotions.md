@@ -91,13 +91,13 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 
 ## What an offer says on the product page
 
-"Offers for this product" has a row for each offer that covers the product. The store writes the row by itself, from what a cart with **one** piece of the product gets at the checkout. There is nothing to fill in.
+"Offers for this product" has a row for each running offer shoppers may be told about that covers the product, at most eight. One the price already includes has no row. The store writes the row by itself, from what a cart with **one** piece of the product gets at the checkout. There is nothing to fill in.
 
 | The offer | What its row says |
 |---|---|
 | One piece gets it, for example "20% off with SUMMER10" | What one piece costs with it. When the law allows a reduction to be announced, also the lowest price of the 30 days before the reduction, struck through, and the percentage between the two. |
 | Another offer gives one piece as much or more, and the two do not combine | "Another offer gives one item as much or more", with no price and no percentage. |
-| It asks for more: a second piece, a minimum one piece does not reach, a first order. Or it is a gift, free shipping or an amount off the whole order, or it takes nothing off one piece, such as a free product | Its name, its own benefit ("-20%", "2+1 free") and its conditions. |
+| It asks for more: a second piece, a minimum one piece does not reach, a first order. Or it is a gift, free shipping or an amount off the whole order, or it takes nothing off one piece, such as a free product | An automatic offer: its name, benefit ("-20%", "2+1 free") and conditions. A code: the code, name and conditions; the standard design does not repeat the benefit, so say it in the name. |
 | The product cannot be bought now | Its code and its conditions, with no price. |
 
 **Example.** A lamp has cost €12.40 for two months, and today you publish the code `SUMMER10` for 20% off. The row says €9.92, "Lowest price in the 30 days before the reduction" €12.40, and -20%. Had the lamp cost €9.92 on one of those 30 days, the row would say €9.92 alone.
@@ -106,18 +106,18 @@ Open the promotion and click **Duplicate**. The copy has the same settings and p
 
 - **Another offer gives one piece a lower price.** Only the offer with the lowest price everybody can get announces a reduction.
 - **The product was as cheap, or cheaper, in the 30 days before.** An earlier offer counts, also one with a public code. So does a better offer that ran beside this one and has ended.
-- **You made the offer smaller, or raised the product's price.** The reduction then counts from that day.
-- **The product was on sale for less than 30 days** before the offer.
+- **You made the offer smaller, or raised the product's price.** It is then a new reduction, and the cheaper price just before counts.
+- **The product could be bought for less than 30 days** before the offer, or was unavailable for 30 days or more and came back.
 - **The store has no record of when the offer began.** This is so for an offer that already ran when the store began to keep that date. Its next start is recorded.
 
-You cannot turn the percentage on by hand: under the EU rule on price reductions the store must be able to prove the earlier price.
+You cannot turn the percentage on by hand: the store states a percentage only when its own price history supports it, as the EU rule on price reductions asks. The percentage can be smaller than the offer's: it is measured from the earlier price.
 
 ## Things to know
 
 - **Two switches.** Promotions work only if your plan includes them and `PROMOTIONS_ENABLED` is on under <span class="sidebar-path">Settings → Store Settings</span> (off by default). While it is off, **Promotions** is in the last group of the menu, **Rarely used or off**, marked **Off**, and you can prepare promotions without shoppers seeing them.
 - **New promotions start inactive.** Nothing applies until you tick **Active**.
 - **A promotion is switched on only when it is complete.** One for specific products or categories names at least one, a free gift names exactly one gift product, and a coupon promotion has an active code. You can save it without them while it is off. The bulk action that switches promotions on leaves the incomplete ones off and says how many.
-- **The storefront updates on its own.** Saving, the bulk activate or deactivate actions, and changes to coupon codes refresh the offers within about ten seconds. A promotion that starts or ends on its dates follows within about five minutes; the cart applies it, or refuses it, from the exact moment. You do not need to clear the cache.
+- **The storefront updates on its own.** Saving, the bulk activate or deactivate actions, and changes to coupon codes refresh the offers within about ten seconds. A promotion that starts or ends on its dates follows within about five minutes; the cart applies it, or refuses it, from the exact moment. You do not need to clear the cache. An ended offer's row leaves the product page at once.
 - **How they combine.** Each product in the cart gets what saves the customer most: one promotion that is not **Stackable**, or all the stackable ones that cover it, added up in **Priority** order (lower number first). So "20% off mugs" and "50% off lamps" are both given in one cart, each on its own product, even when neither is stackable. Between two that save the same, the lower **Priority** number wins.
 - **An amount off is given once per order**: a **Fixed amount off**, or a percentage with a **Maximum Discount Amount**. It goes to products that no better promotion holds. Of the amounts off the whole order that are not stackable, an order gets one.
 - **What the product page shows.** An automatic percentage with no conditions and no **Maximum Discount Amount** shows in the product's price, whether it covers products, categories or the **Entire order**. No cart charges more than that price. An order-wide one reaches the price of every product it does not exclude a few minutes after you save it. It does not put every product under the **On offer** filter, which lists products with a discount of their own or with a promotion on products or categories. A **Fixed amount off**, or a percentage with a **Maximum Discount Amount**, stays out of the price, because an order gets it once.
@@ -130,7 +130,8 @@ You cannot turn the percentage on by hand: under the EU rule on price reductions
 - **Limits count orders.** **Total Usage Limit** and **Per-customer Usage Limit** count orders that got the discount. An order canceled before it was paid does not count, so its use comes back; one that was paid and then canceled still counts.
 - **First order and per-customer limits** are checked by account and by checkout email, so a guest who later opens an account does not get the discount twice.
 - **Business customers.** Carts with wholesale prices get no promotions unless you turn on `B2B_ALLOW_PROMOTIONS`. See [Customer groups & price lists](/admin/customers/groups-and-price-lists).
-- **An offer everybody can use counts as a price of the product.** A public code, or an amount off products or categories, lowers the earlier price of the reductions you announce in the 30 days after it. Personal and single-use codes, first-order offers and offers that ask for a second piece do not.
+- **An offer everybody can use counts as a price of the product.** A percentage off, or an amount off products or categories, that everybody can get on one item counts, with a public code too, and can lower the earlier price of later reductions. An amount off the whole order, free shipping, gifts, buy X get Y, personal or single-use codes, first-order offers and minimums one item does not meet do not.
+- **Wholesale customers see no offer prices on these rows.**
 - **The name of an offer is not shown beside its price.** A name such as "20% off chargers" announces a percentage of its own, and the row may state only the one measured from the earlier price. The offers page shows the name.
 - **An offer leaves the product page at the moment it ends**, also in a page a shopper already has open. When another promotion that is in its price ends first, the row gets its new price at that moment.
 - **A Per-customer Usage Limit is written on the row** ("Once per customer"). The page is the same for everybody, so it does not know who has already used it.

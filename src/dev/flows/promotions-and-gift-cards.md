@@ -395,7 +395,7 @@ candidates and code identity):
 | `PRICE` | That cart gets the offer | `price`, `pricePerUnit`, and `priorPrice` with `announcedDiscountPercent` where a reduction may be announced |
 | `OUTDONE` | Another offer gives that cart as much or more, or does not combine with it | That another offer does; no price, percentage or name |
 | `UNAVAILABLE` | The product cannot be bought now | The code and the conditions |
-| `TERMS` | It asks for more, takes nothing off one piece (a free product, less than a cent), or is no price of a product (a gift, free shipping, an amount off the whole order) | Its name, benefit and conditions |
+| `TERMS` | It asks for more, takes nothing off one piece (a free product, less than a cent), or is no price of a product (a gift, free shipping, an amount off the whole order) | Its name, benefit and conditions; the default design leaves the benefit out of a row with a code (`Product/OfferRow.vue`) |
 
 A reduction is announced **only for the offer whose price is the lowest one everybody can
 pay now, and only as the two price records prove it**: the page's own rule asked of that
@@ -658,7 +658,8 @@ A code every shopper is shown, a fixed amount off products or categories and a
 percentage with a ceiling do not lower the page's price: a second piece would cost more
 than the page says, or a cart without the code would. But one piece did cost less, so
 `ProductOfferSpell` (`src/product/models/offer_spell.py`) records that lower price, and
-it counts among the prices of the 30 days before a reduction.
+it counts among the prices of the 30 days before a reduction. A minimum one piece meets
+still counts; an amount off the whole order records nothing.
 - `OfferPeriod` (`src/promotion/models/offer_period.py`) keeps the terms of each offer
   from one change to the next, written right after the change commits
   (`src/promotion/offer_periods.py: record_offer_periods`). A run that comes later

@@ -719,7 +719,8 @@ and the order it judges it in are in the Django reference,
   shopper's next click is the new acceptance: a new attempt, since Django's refusal ended
   the one before, that sends the versions in force. What stays open of an attempt is one
   rule for the order and the withdrawal (`openAfter`, `app/utils/apiError.ts`): nothing after
-  a refusal, the key after no answer, a 5xx or one that could not be read (422, where the
+  a refusal, the key after no answer, a 5xx, the 409 `idempotency_in_flight` (the same key is still being
+  answered) or one that could not be read (422, where the
   shopper reads that the order may have been placed), and after a 401 or 425 whatever was open
   before that send.
 - **Unavailable is never retried.** A 409 `legal_document_unavailable` is
