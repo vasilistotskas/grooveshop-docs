@@ -1309,11 +1309,13 @@ Two more templates on the account's rules: `sign-up` for the four pages that mak
 frame, those that ask a shopper to confirm it is them included. Both have the anchor `auth_form`
 (`app/blocks/auth_form.block.ts`), an outlet as the account's are.
 
-- **The frame** is `app/layouts/auth-split.vue` in the shared design; a store with a design of
-  its own keeps `app/layouts/auth.vue` and `app/components/Chrome/AuthFrame.vue`, or the design's
-  own twin of it (`app/components/variants/webside/Chrome/AuthFrame.vue`). Each puts
-  `app/components/Storefront/AuthPage.vue` around its slot. The picture and the line beside the
-  form are the store setting `AUTH_PANEL`, not the template's.
+- **The frame** is `app/layouts/auth-split.vue` in the shared design. webside keeps the layout
+  each page file names: `app/layouts/default.vue`, which puts the design's `auth_frame` chrome
+  (`app/components/variants/webside/Chrome/AuthFrame.vue`; the platform's is
+  `app/components/Chrome/AuthFrame.vue`) around the sign-in and sign-up pages, and
+  `app/layouts/auth.vue` for the six that confirm it is the shopper. `auth-split`, `auth.vue` and
+  each `AuthFrame` put `app/components/Storefront/AuthPage.vue` around their slot. The picture and
+  the line beside the form are the store setting `AUTH_PANEL`, not the template's.
 - **The form never moves.** In `auth-split` the page fills what the window has left beside the bar
   on a phone and the cookie settings at the foot, and the sections come after it, so the form is
   centred in the same place with sections, without, and when they come late.
@@ -1532,7 +1534,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/trail.ts`, `shared/utils/pageTrail.ts`, `app/composables/usePageTrail.ts`, `app/components/Page/Trail.vue`, `app/components/PageSection/Element/PageTrail.vue`, `app/blocks/page_trail.block.ts` | The trail over a page: where it stands and which pages have one |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cart_main.block.ts`, `app/components/Storefront/CartPage.vue`, `app/components/Storefront/SavedCart.vue`, `app/components/Cart/Extras.vue`, `app/components/Cart/SuggestionsBand.vue`, `app/composables/useCartSuggestions.ts`, `app/composables/useKeptPlace.ts` | The cart's template |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/account_overview.block.ts`, `app/blocks/account_page.block.ts`, `app/components/Storefront/AccountPage.vue`, `app/components/Chrome/AccountShell.vue`, `app/components/variants/webside/Chrome/AccountShell.vue`, `test/browser/accountPages.spec.ts` | The account's two templates, the frames they stand in, and what holds them |
-| `grooveshop-storefront-ui-node-nuxt/app/blocks/auth_form.block.ts`, `app/components/Storefront/AuthPage.vue`, `app/layouts/auth-split.vue`, `app/layouts/auth.vue`, `app/components/Chrome/AuthFrame.vue`, `app/components/variants/webside/Chrome/AuthFrame.vue`, `test/browser/signInPages.spec.ts` | The sign-in's two templates, the frames they stand in, and what holds them |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/auth_form.block.ts`, `app/components/Storefront/AuthPage.vue`, `app/layouts/auth-split.vue`, `app/layouts/auth.vue`, `app/layouts/default.vue`, `app/components/Chrome/AuthFrame.vue`, `app/components/variants/webside/Chrome/AuthFrame.vue`, `test/browser/signInPages.spec.ts` | The sign-in's two templates, the frames they stand in, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/FramedPage.vue`, `app/components/Storefront/FrameSections.vue` | A page in a frame of its design with the store's sections below it: the account and the sign-in |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/SectionsBelow.vue` | The place of the store's sections under a private page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
