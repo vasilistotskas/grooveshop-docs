@@ -83,7 +83,7 @@ wraps each file into the ConfigMap the Grafana sidecar loads.
 | Rule file | Covers |
 |---|---|
 | `grooveshop-infrastructure/manifests/app-constructs/victoria-metrics/rules/vmrule-grooveshop.yaml` | 5xx on the storefront and API, load shedding, certificates (cert-manager not Ready, served certificate near expiry), Celery task failures, no Celery workers, a queue with work and no consumer, a RabbitMQ memory or disk alarm (`GrooveShopBrokerAlarm`: publishers are blocked; a task queued after a commit (`dispatch_on_commit`) is kept as a `DeferredDispatch` row, and a task published by a running task waits for the broker, so workers stall; [Celery](/django/celery)), no PostgreSQL primary, PostgreSQL unreachable, connection saturation, a transaction idle for over 5 minutes, deadlocks, Redis down or failing to persist, an unhealthy Longhorn volume, Argo CD applications unhealthy or auto-synced and stuck OutOfSync, log ingestion stopped |
-| `grooveshop-infrastructure/manifests/app-constructs/victoria-metrics/logs-alerting/vmrule-grooveshop-logs.yaml` | Any ERROR, CRITICAL or FATAL log line in production, by container; the storefront rejecting a Django response; a switched-off feature still being called; repeated 5xx with one error code on one route; a checkout or payment flow failing; ACS rejecting tracking polls |
+| `grooveshop-infrastructure/manifests/app-constructs/victoria-metrics/logs-alerting/vmrule-grooveshop-logs.yaml` | Any ERROR, CRITICAL or FATAL log line in production, by container; the storefront rejecting a Django response; a switched-off feature still being called; repeated 5xx with one error code on one route; a checkout or payment flow failing; ACS rejecting tracking polls; a store's sitemap near the size one file may have |
 | chart (`vmks-rule-*`) | Kubernetes itself, including `TargetDown` for any scrape that fails |
 
 The log rules exist because some failures produce no metric: the tasks
@@ -100,6 +100,7 @@ is where it is.
 | `GrooveShopApiServerErrorCode` | Three or more 5xx with the same `log.code` on the same `log.route` in 10 minutes (`none` when Django's own 500 page answered) |
 | `GrooveShopCheckoutFlowFailing` | Two or more of one flow-breaking checkout or payment code (provider and verification failures, unserved payment methods, refused order bodies, broken stock reservations) per store and route in 30 minutes |
 | `GrooveShopAcsTrackingRejected` | ACS answering HTTP 406 to 10% or more of the tracking polls over 6 hours, with at least 10 rejections |
+| `GrooveShopSitemapNearLimit` | A store's sitemap at 80% or more of the 50,000 addresses or 50 MB one file may hold, in the last two days (a sitemap is built about once a day). Told once a day; `grooveshop-infrastructure/docs/sitemap-size.md` says what to do |
 
 ## Attributing traffic to an environment and a store
 
