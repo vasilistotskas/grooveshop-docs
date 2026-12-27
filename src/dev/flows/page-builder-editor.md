@@ -668,6 +668,11 @@ Django does not validate the version again: the editor upgrades old blocks when
 it opens the draft, and publishing validates. It refuses one with a block the
 storefront no longer has (`unknown_block_type`), here and wherever a stored
 version could be released again (`src/builder/services/review.py: stored_issues`).
+So a whole release from before a block was retired cannot be brought back
+(`POST rollback`, which only the API offers): one such version refuses all of
+it, since that page would be served empty. The way that is left is each document's own
+version, one at a time (`POST .../versions/<number>/publish`), where it holds only
+blocks the storefront has.
 
 ### 14. Sharing a preview
 
