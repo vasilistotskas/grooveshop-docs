@@ -70,7 +70,7 @@ add or a quantity change (`POST /cart/item`, `PUT` and `PATCH
 /cart/item/{id}`) answers with the line and the cart beside it as `cart`, and
 a coupon apply or remove answers with the cart. The Nuxt proxy returns that
 cart, and the cart store sets it (`createCartItem`, `updateCartItem` and
-`setCart` in `app/stores/cart.ts`). Removing a line answers 204 with no body,
+`takeCart` in `app/stores/cart.ts`). Removing a line answers 204 with no body,
 so `deleteCartItem` reads the cart once. A click on an add-to-cart button
 is answered at once: an "Adding…" toast opens before the request and the
 answer replaces it in place with "Added" or the failure
@@ -78,6 +78,34 @@ answer replaces it in place with "Added" or the failure
 to judge, so "Added" never shows before it answers. The cart payload carries
 no suggestions: the cart page and drawer ask for them
 ([Recommendations](/flows/recommendations#the-storefront-strip)).
+
+A cart holds up to `CART_MAX_LINES` different products (100). A new one beyond
+it is refused with 400 `cart_line_limit`, a sentence and `limit`
+(`grooveshop-django-api/src/cart/limits.py: CartLineLimit`), "order again"
+included, which then adds nothing. The storefront counts nothing itself: every
+way of adding shows that sentence as it shows any refusal
+(`app/composables/useApiError.ts`).
+
+`mergeWarning` of a cart says that a merge left products out, in one answer and
+in no other (`grooveshop-django-api/src/cart/services.py: CartService.take_merge_warning`),
+so the storefront tells it as an answer arrives, before the cart store may drop
+that answer for a newer one (`app/composables/useCartNotice.ts`). The browser
+shows it until it is closed. While the server draws a page it goes in the
+`cart-notice` cookie instead, since the page may still turn out to be a
+redirect, and so does that of a link to a cart (`server/utils/cartLink.ts`); the
+first page that is live shows it and drops the cookie
+(`app/plugins/cart-notice.client.ts`).
+
+What is wrong with a cart line is one rule on the storefront too
+(`app/utils/cartProblems.ts: cartLineProblem`), the one checkout judges by
+(`grooveshop-django-api/src/order/checkout/validation.py`): the product was
+switched off (`product.active`), there is none left, or fewer than the line asks
+for. In every design the line says it (`app/components/Cart/LineProblem.vue`),
+the top of the cart names the products (`app/components/Cart/Problems.vue`), the
+buttons to the checkout wait, and a checkout opened with such a cart leads back
+to it. A line whose product is switched off offers no more units. The cart's
+answer does not say that a product was deleted, so such a line looks sound until
+checkout refuses it.
 
 Whatever writes a shopper's cart lines takes the cart's row before any line
 (`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
@@ -1290,6 +1318,9 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/attribution.client.ts` | Runs the capture once per page load |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckout.ts` | Reserve / release calls |
 | `grooveshop-storefront-ui-node-nuxt/app/stores/cart.ts` | The cart state; adds, changes and coupon calls set the cart they answer with |
+| `grooveshop-storefront-ui-node-nuxt/app/utils/cartProblems.ts`, `app/components/Cart/LineProblem.vue`, `app/components/Cart/Problems.vue` | What is wrong with a line, on it and by name over the cart |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useCartNotice.ts`, `app/plugins/cart-notice.client.ts`, `shared/constants/cartNotice.ts` | What an answer says of the cart once, and its way through the `cart-notice` cookie |
+| `grooveshop-django-api/src/cart/limits.py` | `CartLineLimit`, the refusal of a full cart |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useAddToCart.ts`, `app/utils/toast.ts` | The add-to-cart click and its "Adding…" toast |
 | `grooveshop-storefront-ui-node-nuxt/server/api/cart/items/index.post.ts`, `server/api/cart/items/[id]/index.put.ts` | Add and change proxies; they return the cart |
 | `grooveshop-storefront-ui-node-nuxt/server/api/orders/index.post.ts` | Order proxy, Meta context injection, shopper identity headers, upstream error forwarding |
