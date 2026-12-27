@@ -925,7 +925,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
   is an old one: Django refuses a new page named after a page type
   (`Catalogue.takes_page`, `grooveshop-django-api/src/builder/storefront.py`), as it
   would be read in place of the template.
-- **It only moves**, and a message, the cart, the account's pages and the sign-in's not even that: they stay first
+- **It only moves**, and a message, the cart, the checkout, the order confirmation, the account's pages and the sign-in's not even that: they stay first
   (`withLeadingAnchor`; `moveBuilderNode` refuses the move, and `staysFirst` of
   `builderAnchorRule` picks the editor's words for it). The outline marks it with a lock, the toolbar and the
   settings pane say why, and hide, duplicate and remove are not offered. A

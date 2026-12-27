@@ -61,7 +61,7 @@ flowchart TD
   GDec -- "yes" --> GA["gtag, told through consent.update"]
   Banner --> Clar{"analytics_storage granted?"}
   Clar -- "yes" --> Clarity["Microsoft Clarity, told through consentv2"]
-  Clar -- "withdrawn" --> Erase["clarity consent false"]
+  Clar -- "withdrawn" --> Erase["clarity stop, _clck and _clsk erased, reload"]
 
   Checkout["Checkout submit"] --> Build["buildMetaPayload"]
   Build -- "no consent" --> Null["meta omitted"]
