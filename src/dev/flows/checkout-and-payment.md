@@ -584,8 +584,8 @@ product the order touches (cart lines, the session's reservations,
 free-gift products) in one statement ordered by pk
 (`CheckoutStockConsumption._lock_order_products` calling
 `src/order/inventory/stock.py: StockManager.lock_products`), before the first
-`OrderItem` insert; the cart-item query locks only the cart lines
-(`of=("self",)`). Two carts holding the same products in different line
+`OrderItem` insert; the cart's own row lock guards its lines, which take
+none of their own. Two carts holding the same products in different line
 orders used to lock them in opposite orders, and PostgreSQL broke the
 cycle by aborting one checkout. The lock must precede the inserts because
 each insert takes `FOR KEY SHARE` on its product, which conflicts with
