@@ -82,6 +82,17 @@ tokens and font faces are left off its page: `isBuilderEditorPath`
 and nothing else. Staff leave the editor by a full page load, which gives the
 storefront its own look back. The store's design is what the preview shows.
 
+**The top bar on a phone** (`Builder/TopBar`). Below Tailwind's `sm`
+(`width < 40rem`) the bar keeps the exit, the outline, the page switcher, the
+language (its code only), Undo, Redo, the save status (a failed save's retry
+is an icon that stands for it), Publish and the settings button. The account
+menu's button becomes "More", which holds the assistant, "New page", "Share a
+preview", "Version history", the person's name and role, and "Sign out", each
+under the same conditions as its button on a wider screen. `Builder/NewPage`,
+`Builder/ShareDialog` and `Builder/VersionHistory` then take `inMenu`, draw no
+trigger and are opened through `v-model:open`, once the menu has closed and
+"More" has the focus, so that closing the window gives the focus back to it.
+
 ### 3. Reading and saving documents
 
 Three staff routes, each behind `requireBuilderStaff` (401 without a session),
@@ -883,7 +894,7 @@ section heading (`sectionsTitle`), else the store's name.
 
 ### 19. The AI assistant
 
-The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the same component in the narrow screen's drawer). Entries: the top bar's labelled button (icon only below `xl`, with an avatar while it works), the section toolbar's "Ask the assistant", and Ctrl/Cmd+K (`defineShortcuts` in `Builder/Editor.vue`). The store's own search shortcut has no owner on the canvas surface (`useSearchShortcut`), and the canvas bridge forwards the key as its `assistant` message, so the assistant opens wherever the focus is. STAFF are offered none of it.
+The settings pane has a second tab, **Assistant** (`Builder/Assistant.vue`; the same component in the narrow screen's drawer). Entries: the top bar's labelled button (in "More" on a phone; icon only below `xl`, with an avatar while it works), the section toolbar's "Ask the assistant", and Ctrl/Cmd+K (`defineShortcuts` in `Builder/Editor.vue`). The store's own search shortcut has no owner on the canvas surface (`useSearchShortcut`), and the canvas bridge forwards the key as its `assistant` message, so the assistant opens wherever the focus is. STAFF are offered none of it.
 
 **The ask.** `useBuilderAssistantStore` (`app/stores/builderAssistant.ts`) holds the conversation (sent back with every ask: the gateway holds none), the stream and the result. `POST /api/builder/assistant` reads the body with `readCappedJson` (`server/utils/readCappedJson.ts`: at most `BUILDER_ASSISTANT_BODY_MAX_BYTES`, counted on the bytes that arrive from the request's stream and the read stopped past it with 413, whatever `Content-Length` says or omits; a body that is not JSON is 400), then validates it (`ZodBuilderAssistantRequest`: the working copy of the document with unsaved edits, the selected node or `null`, `mode` `change` or `ideas`, the message, the history, the editor's locale) and calls the agent gateway's `POST /builder/assistant` with `callGatewayAssistant` (`server/utils/builderAssistant.ts`): `node:http(s)`, because the gateway names the store by the real `Host` header and `fetch` cannot set it, with `Authorization: StaffBearer <token>`. The base URL is `NUXT_AGENT_GATEWAY_URL`, required at boot. The answer goes to the browser as it comes: a `text/event-stream` of `delta`, `tool`, `proposal`, `ideas`, `error`, `done` (`ZodBuilderAssistantPayloads`; a stream that ends without `done` or `error` is a failed turn), or a JSON refusal `{ error, code }` before it starts (`resetsAt` for `budget_exhausted`, `Retry-After` for `rate_limited`). A gateway 5xx never forwards its body, except the gateway's one documented 503, `{ error, code: 'unavailable' }` (Redis or Django could not be asked), which the panel says as "can't be reached right now, the page is unchanged"; a 5xx body cut off or of any other shape is dropped. Closing the response destroys the upstream request. What the assistant can do comes from `GET /api/builder/assistant` (Django's `builder/assistant`: `available`, `settingsUrl` for a role that may change the AI profile, `budget: { exhausted, resetsAt }`), which gives the panel its no-profile and budget states; the renewal date is printed as Django wrote it (`builderAssistantRenewalDate`).
 
@@ -1012,7 +1023,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/app/layouts/builder.vue` | The editor's palette |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Shell.vue` | Sign-in states |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Editor.vue` | Panes and document states |
-| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/TopBar.vue` | Exit, page switcher, view-only notice, account |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Builder/TopBar.vue` | Exit, page switcher, view-only notice, account, and the phone's "More" menu |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/DocumentSwitcher.vue` | The page switcher |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/Outline.vue` | The outline |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/ThemePanel.vue` | The theme |

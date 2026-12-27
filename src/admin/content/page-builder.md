@@ -27,6 +27,15 @@ In the editor you can:
 
 If the preview says **Some content didn't load**, a section could not be read just then and may look empty. Nothing you made has changed: press **Try again**. A preview link you send to somebody says the same.
 
+### On a phone
+
+On a phone the bar at the top of the editor keeps **Undo**, **Redo**, the state of your saving, **Publish** and the settings button (the page's and the section's settings), beside the page you are editing and the language. Everything else is behind **More**, the button with three dots at the end of the bar:
+
+- **Assistant**, **New page**, **Share a preview** and **Version history**;
+- your name and role, and **Sign out**.
+
+**Staff** see no Undo, Redo or Publish there, and no Assistant, New page or Share a preview.
+
 ## Add a section or an element
 
 Press a **+** where you want something new: beside a page in the outline, between two sections of the preview, or **Add an element** under **What it holds** of a section or element. A window opens with everything you can add there.
@@ -90,7 +99,7 @@ Choose one to carry on. If the saved version cannot be read, the dialog says so 
 If your store has AI set up, the editor has an **Assistant**. It suggests changes to the section you picked, and you decide what to keep. It never changes your page by itself.
 
 1. Open <span class="sidebar-path">Content → Edit storefront</span> and click a section in the outline.
-2. Press **Assistant** in the top bar (or **Ask the assistant** on the section's toolbar), or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
+2. Press **Assistant** in the top bar (on a phone, under **More**; or **Ask the assistant** on the section's toolbar), or press Ctrl+K (Cmd+K on a Mac). The **Assistant** tab opens beside the settings.
 3. Press one of the suggestions, such as **Shorter text**, **Warmer tone** or **3 ideas for this section**, or write your own request. The suggestions depend on what the section holds: text, images, links, or items that can be put in another order.
 4. The page shows how it would look with the changes, marked **The assistant's preview**, and the panel lists every change, field by field, with the new text in each language of your store. A move shows as, for example, **Move: Question 1**. Press **Keep** to apply one change or **Undo** to drop it; **Keep all** and **Undo all** do the same for the rest. Nothing is saved before you keep it.
    - A change that puts something into a new section says, for example, **Needs Newsletter sign-up first**, and its **Keep** stays off until you have kept that section. **Keep all** keeps both.
@@ -399,7 +408,7 @@ There are two entries in the page list at the top of the editor:
 
 ## Make a page of your own
 
-1. Open <span class="sidebar-path">Content → Edit storefront</span> and press **New page** (the page icon beside the page you are editing). Only the Owner and the Administrator see it.
+1. Open <span class="sidebar-path">Content → Edit storefront</span> and press **New page** (the page icon beside the page you are editing; on a phone, under **More**). Only the Owner and the Administrator see it.
 2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
 3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design).
 4. Press **Create**. The page opens as a draft: add its sections like on any page, or change the ones the design brought.
