@@ -1300,6 +1300,19 @@ and take `PRIVATE_PAGE_SECTIONS` below them.
 
 `test/browser/accountPages.spec.ts` holds these rules in every design.
 
+**A script that is lost never wipes what somebody typed.** A script the browser could not
+download loads the page again, once in five minutes for one address
+(`app/plugins/chunk-reload.client.ts`). A page somebody has typed in (`app/utils/typedHere.ts`)
+stays once it is live and the form with it, whichever script is missing; one that could not
+start, or whose form is what was lost, loads again. A newer build comes with the next page they
+open. Whoever keeps a page without one of its parts is told so, with a button that loads it
+again (`useLostPartNotice`, `app/composables/useLostPart.ts`): after what they typed, after a
+second loss, and once their connection is back. What the server drew of a part whose script is
+lost stays on the page (`lazyComponent`, `app/utils/asyncComponent.ts`), and an error boundary
+about something else, such as the checkout's, never hears of a lost script
+(`app/components/ChunkFailureBoundary.vue`). `test/browser/typedText.spec.ts` holds it in every
+design.
+
 **One `h1` on a page.** On a page that no fixed address names (a product, a category,
 an author, an article, a text, a message, the 404) the `h1` is the name, title or
 message, wherever the store's sections stand: the page calls
@@ -1502,6 +1515,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/trail.ts`, `shared/utils/pageTrail.ts`, `app/composables/usePageTrail.ts`, `app/components/Page/Trail.vue`, `app/components/PageSection/Element/PageTrail.vue`, `app/blocks/page_trail.block.ts` | The trail over a page: where it stands and which pages have one |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cart_main.block.ts`, `app/components/Storefront/CartPage.vue`, `app/components/Storefront/SavedCart.vue`, `app/components/Cart/Extras.vue`, `app/components/Cart/SuggestionsBand.vue`, `app/composables/useCartSuggestions.ts`, `app/composables/useKeptPlace.ts` | The cart's template |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/account_overview.block.ts`, `app/blocks/account_page.block.ts`, `app/components/Storefront/AccountPage.vue`, `app/components/Storefront/AccountSections.vue`, `app/components/Chrome/AccountShell.vue`, `app/components/variants/webside/Chrome/AccountShell.vue`, `test/browser/accountPages.spec.ts` | The account's two templates, the frames they stand in, and what holds them |
+| `grooveshop-storefront-ui-node-nuxt/app/plugins/chunk-reload.client.ts`, `app/utils/typedHere.ts`, `app/composables/useLostPart.ts`, `app/components/ChunkFailureBoundary.vue`, `app/utils/asyncComponent.ts` | When a page is loaded again for a script that is lost, and what is told when it stays |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/SectionsBelow.vue` | The place of the store's sections under a private page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts` | Which cached renders a changed document drops |
