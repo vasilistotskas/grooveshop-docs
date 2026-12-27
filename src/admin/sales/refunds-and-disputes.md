@@ -95,12 +95,30 @@ No payment provider holds this money, so you pay the customer back yourself and 
 ### A closed order is still paid
 This happens when the refund of a cancelled order did not go through, or when a payment arrived after the order had closed: a card payment after the cancellation, or the cash on delivery that a courier paid out after the order was cancelled or came back. Your team gets an email about a payment that came late, and a note in the order's history says which one it is.
 
-If the customer kept the products of a late cash on delivery, do not refund it: ask your customer first. The sale was taken back when the order closed, and the new receipt it needs cannot be issued from the platform yet.
+If the customer kept the products of a late cash on delivery, do not refund it: [put the sale back](#the-customer-kept-the-goods).
 
 1. In the order list, open the filters and choose **Refund → Closed but still paid**. The dashboard line **Closed orders to refund** opens the same list.
 2. Open the order and press **Return and refund**.
 3. Enter all the units of every product and switch on **Refund the shipping too**, or enter the whole amount in **Goodwill amount**. For late cash on delivery use **Goodwill amount**: the receipt was credited in full when the order closed.
 4. Choose a **Reason** and confirm.
+
+### The customer kept the goods
+Sometimes an order closes unpaid although the sale did happen. You sent a second parcel, the customer received the first one after all and refused the second, and you marked the order **Returned**. Days later the courier pays you the cash of the first parcel. Ask the customer if you are not sure.
+
+1. Open the order and press **The customer kept the goods**. The button is there while you hold cash that a courier collected for an order that closed unpaid.
+2. Read the window: how much you hold, which receipt the sale gets, and what the customer already has back, for example money on their gift card. Nothing is taken from the card or the points again.
+3. Press **Yes, put the sale back**.
+
+What changes:
+
+- The order becomes **Completed** and paid, or **Delivered** if you had paid part of the money back. It leaves **Closed orders to refund**, and the customer earns their points.
+- If the platform issues your receipts, the sale gets a new receipt for the money you keep, and the customer gets it by email. The first receipt and its credit document stay in myDATA as they are. If you issue receipts yourself, issue the new one yourself.
+- The sale counts in your turnover in the month you pressed the button. The month in which the order closed stays as it was.
+- Units that had gone back into stock are taken off it again.
+
+A note in the order's history names the first receipt and its credit document. If the credit document is in another VAT period than the new receipt, amend the VAT return of the credit document's period.
+
+The window refuses, and says why, while a refund has no result yet, while a dispute is open, or when a return receipt was issued for the parcel. This cannot be undone: if the goods come back later, refund the order as usual.
 
 ### Put returned goods back in stock
 A refund changes the stock only when you ask it to, and marking the order **Returned** does not change it at all. Check the parcel first: only put back what can be sold again.

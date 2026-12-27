@@ -233,8 +233,8 @@ If the order has not left yet, use **Ship** instead: it takes the number and mov
 | **Shipped** | The courier reports the parcel on its way. Set automatically by ACS or BoxNow, or by you with **Ship**. | Delivered, Returned |
 | **Delivered** | The courier reports delivery, or you press **Delivered**. | Completed, Returned |
 | **Completed** | Delivered and paid. Set automatically once a delivered order is paid, or by you with **Completed**. Final. | — |
-| **Canceled** | Closed before shipping; the stock went back. Final. | — |
-| **Returned** | The parcel came back to you. Stock does not go back by itself. | Refunded |
+| **Canceled** | Closed before shipping; the stock went back. Final, unless [the customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods). | Completed, only then |
+| **Returned** | The parcel came back to you. Stock does not go back by itself. | Refunded, or Completed when [the customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods) |
 | **Refunded** | A returned order whose money has all gone back. Final. | — |
 
 A **Completed** order cannot be marked **Returned**. A card order usually becomes **Completed** as soon as it is delivered, so for a return you simply refund it with **Return and refund** and switch on **Put the returned units back in stock**.
