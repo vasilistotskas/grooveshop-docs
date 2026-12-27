@@ -1461,6 +1461,10 @@ A page the store made has no trail at its top, and draws one only where that ele
 stands: home, then the page by its first heading, else by its title
 (`app/composables/useCustomPage.ts`, for the body of every design).
 
+A free section that holds the trail alone is no band: it takes a trail's room, with no
+rule around it (`isTrailAlone`, `shared/pageSections.ts`), so a trail put first on a page
+stands where one at the top would.
+
 Which pages have one at their top is `pageHasTrail` (`shared/utils/pageTrail.ts`), by
 page type and design, whether the store saved the page as `template:<type>` or
 `page:<type>`: the editor offers the switch by it. The server marks the element on
