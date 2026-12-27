@@ -70,7 +70,9 @@ add or a quantity change (`POST /cart/item`, `PUT` and `PATCH
 /cart/item/{id}`) answers with the line and the cart beside it as `cart`, and
 a coupon apply or remove answers with the cart. The Nuxt proxy returns that
 cart, and the cart store sets it (`createCartItem`, `updateCartItem` and
-`setCart` in `app/stores/cart.ts`). Removing a line answers 204 with no body,
+`setCart` in `app/stores/cart.ts`). `PUT /cart/item` sets the whole list in one
+call, or changes no line, and answers with the cart too; it is for a caller
+that holds the list it wants, and the storefront does not call it. Removing a line answers 204 with no body,
 so `deleteCartItem` reads the cart once. A click on an add-to-cart button
 is answered at once: an "Adding…" toast opens before the request and the
 answer replaces it in place with "Added" or the failure
@@ -119,9 +121,11 @@ replaceable unpaid orders count as available to the cart here and in the cart
 check, so the last units pass to the order that replaces them
 (`src/order/payments/unpaid_orders.py: ReplaceableOrders`); what an order left
 alone or an agent's order holds does not. The cart's own quantity check counts
-them too (`src/cart/serializers/item.py`): a line may go past the product's
+them too (`grooveshop-django-api/src/cart/lines.py: CartLines`, the rules of
+every write through `cart/item`): a line may go past the product's
 `stock` by what those replaceable orders hold, and keeping or lowering a
-quantity is never refused for stock. The storefront still judges a
+quantity is never refused, for stock or for a product the store has stopped
+selling. Raising one is refused for both. The storefront still judges a
 line by `stock` alone, which leaves those units out, so it shows the line of a
 shopper whose order took the last units as sold out; their way back is that
 order's own "Pay now". If any line is short the
@@ -1268,6 +1272,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/pay_way/enum/settlement.py` | `PaySettlement` and why the old booleans were replaced |
 | `grooveshop-django-api/src/pay_way/migrations/0019_seed_default_pay_ways.py` | Which pay-ways a fresh tenant gets |
 | `grooveshop-django-api/src/cart/views/cart.py` | `reserve_stock`, `release_reservations`, `quote` |
+| `grooveshop-django-api/src/cart/lines.py` | `CartLines`: `add`, `change`, `remove` and `replace` (the whole list) |
 | `grooveshop-django-api/src/order/payments/payment_binding.py` | `PaymentPurpose` (`order`, `giftcard`), the binding metadata every intent carries |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutForm.ts` | Zod step schemas, shippable countries, shipping options (quoted on `freeThresholdValue`) and their error state, pay-way loading |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useCheckoutQuote.ts` | The checkout's one pricing path: asks the quote, `current()` for the order button, the refusal in the page's language |
