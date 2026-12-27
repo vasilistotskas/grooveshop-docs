@@ -132,11 +132,12 @@ ingress step has not happened yet.
 Two entry points, one implementation. Both end in
 `src/tenant/provisioning.py` so they cannot drift.
 
-**CLI** (`src/tenant/management/commands/tenant_create.py`):
+**CLI** (`src/tenant/management/commands/tenant_create.py`; see
+[Running `manage.py`](/operations/deploying#running-manage-py)):
 
 ```bash
-kubectl --context grooveshop exec -n grooveshop deploy/backend -- \
-  .venv/bin/python manage.py tenant_create \
+# from a grooveshop-infrastructure checkout
+uv run -q scripts/manage-pod.py production tenant_create \
     --name "Example Store" \
     --slug example \
     --schema example \
