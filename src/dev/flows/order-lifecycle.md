@@ -93,16 +93,16 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | From → To | Moved by | Code path |
 |---|---|---|
 | PENDING → PROCESSING | Online payment webhook | `PaymentSettlementService.handle_payment_succeeded`, `viva_settlement.handle_payment_created`, `handle_stripe_checkout_completed`, all through `PaymentSettlementService.settle_paid` |
-| PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `AcsOrderStatus._advance_pending_order_to_processing`, `BoxNowTracking._advance_pending_order_to_processing` |
+| PENDING → PROCESSING | Carrier voucher mint (collected-on-delivery) | `start_processing` (`src/shipping/parcel_reports.py`), from both carriers |
 | PENDING/PROCESSING → SHIPPED | Carrier event (`in_transit`, `at_destination`, `out_for_delivery`, `attempted`; or a `new` shipment whose tracking history holds a non-print checkpoint) | `AcsOrderStatus._apply_order_status_transition`, `_has_left_sender` (a function in `src/shipping_acs/services/tracking.py`), `BoxNowTracking._apply_order_status_transition` |
 | PENDING/PROCESSING → SHIPPED | Admin attaching tracking, or the order page's **Ship** button | `add_tracking_info`, `advance_to_shipped` (`src/order/lifecycle/tracking.py`), `POST /api/v1/order/{id}/add_tracking`, `src/order/admin/order_next_step.py: OrderNextStepMixin` |
 | Any step forward | The order page's step buttons. `staff_steps` decides which are offered: none for an order whose online payment went back in full or was canceled (`why_not_sent`). The answer is judged again under the row lock and changes nothing if the order moved since the dialog opened | `src/order/lifecycle/next_steps.py`, `src/order/admin/order_next_step.py: OrderNextStepMixin` |
-| SHIPPED → DELIVERED | Carrier event | Both carriers' `_apply_order_status_transition` |
+| SHIPPED → DELIVERED | Carrier event | Both carriers, through `move_order` (`src/shipping/parcel_reports.py`): only while the order follows that parcel. A parcel whose number was replaced on the order leaves a note and moves nothing, until its number is written on the order again: then its last report counts (`catch_up_with_the_parcel`) |
 | DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
 | SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsOrderStatus.order_status_for_shipment_state` |
 | → CANCELED | Customer, staff, the cleanup task, a changed checkout of the same cart (`order.checkout.supersede`), or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderCancellation.cancel_order`, `OrderCancellation.cancel_for_dead_shipment` |
 | RETURNED → REFUNDED | Staff, manually; refused with `RefundOutstandingError` while `PaymentLedger.refund_open` holds. The admin action reports the refusal; `update_status` answers `409 refund_outstanding` naming what is left | `POST /api/v1/order/{id}/update_status`, the `mark_as_refunded` admin action |
-| Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it) | `OrderViewSet.update_status` (`src/order/views/order/fulfilment.py`), admin bulk actions in `src/order/admin/order_status_actions.py` |
+| Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it). SHIPPED while the order's courier voucher is still to be requested answers 409 `voucher_request_waiting` until it is sent `dropVoucherRequest` | `OrderViewSet.update_status` (`src/order/views/order/fulfilment.py`), admin bulk actions in `src/order/admin/order_status_actions.py` |
 
 Carriers can skip steps. A parcel that goes from PROCESSING straight to
 DELIVERED or RETURNED between two polls is bridged through SHIPPED first,
@@ -548,11 +548,13 @@ while `PaymentLedger.refund_open` holds (`update_order_status`): the status
 drives the loyalty reversal and a "refund processed" status email, which
 must not go out with money still held.
 
-**Cancelled but still paid.** A cancel whose refund was refused or
+**Closed but still paid.** A cancel whose refund was refused or
 declined leaves the order CANCELED with its payment COMPLETED, or
-PARTIALLY_REFUNDED part-way, and the reason in a staff NOTE. The order
-list's **Refund** filter, value "Cancelled but still paid"
-(`src/order/admin/order_filters.py: RefundOwedFilter`, `OrderQuerySet.refund_owed`), lists
+PARTIALLY_REFUNDED part-way, and the reason in a staff NOTE. Money that comes
+after an order closed unpaid is owed back too: a late online payment, and the
+cash of a courier's payout, for which the payment stays CANCELED and
+`Order.overcharged_at` is set. The order list's **Refund** filter, value "Closed
+but still paid" (`src/order/admin/order_filters.py: RefundOwedFilter`, `OrderQuerySet.refund_owed`), lists
 exactly those orders, and the staff **Return and refund** action refunds them.
 
 #### Refund by lines
@@ -882,8 +884,11 @@ edited. So no surface edits one:
   lines. `shipping_price` and `amount_due` are read-only on the order form,
   like the discounts and the gift-card amount (`src/order/admin/order.py`).
 - **Nothing deletes an order.** The API has no `DELETE /order/{id}` (405 for
-  everyone), the admin no delete, and erasure clears the personal data and
-  keeps the row. An order that is not to go on is canceled.
+  everyone), the admin no delete, and erasure keeps the row: it clears the
+  personal data on it, except the billing details of an order whose invoice was
+  issued or is still owed (`src/order/privacy.py`; for the store owner,
+  <a href="/admin/customers/data-exports" target="_self">what deletion does</a>).
+  An order that is not to go on is canceled.
 - **The API.** The staff write routes of `order-items` (`POST`, `PUT`,
   `PATCH`, `DELETE`) were removed; `src/order/urls.py` mounts only `GET` list and
   detail and `POST order-items/{id}/restock`. The one change made to a line
@@ -1302,10 +1307,10 @@ shown while the store's newsletter feature is on).
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/order/enum/status.py` | `OrderStatus`, `PaymentStatus`, `SETTLED_PAYMENT_STATUSES`, `RETURN_HANDLING_STATUSES` |
-| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: `order_status_for_shipment_state`, `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
+| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: `order_status_for_shipment_state`, `_apply_order_status_transition`, the carrier-driven order transitions |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `_has_left_sender`: whether a `new` shipment's tracking history shows it has left the sender |
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs.can_cancel_voucher`, the cancellation guard |
-| `grooveshop-django-api/src/shipping_boxnow/services/tracking.py` | `BoxNowTracking`: `_apply_order_status_transition`, `_advance_pending_order_to_processing`, the carrier-driven order transitions |
+| `grooveshop-django-api/src/shipping_boxnow/services/tracking.py` | `BoxNowTracking`: `_apply_order_status_transition`, the carrier-driven order transitions |
 | `grooveshop-django-api/src/shipping_boxnow/services/cancellation.py` | `BoxNowCancellation.can_cancel_shipment`, the cancellation guard |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger` (reads): `captured`, `refunded`, `refundable`, `refundable_value`, `refund_open`, `refund_status`, `plan_refund`, `fully_returned` |
 | `grooveshop-django-api/src/order/payments/stored_value.py` | `StoredValues`: `stored_value`, `stored_value_refundable`, `split_stored_value` |
