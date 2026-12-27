@@ -496,7 +496,7 @@ not fetched as an HTTP source. A sitemap built while one of its reads fails
 layout is marked incomplete (`server/utils/sitemapIncomplete.ts:
 markSitemapIncomplete`): it answers 503 with `Retry-After:
 SITEMAP_RETRY_AFTER_SECONDS`, so the route rule keeps the last good sitemap
-it holds, the edge and the browser keep nothing, and a crawler retries
+it holds (none past a day: storefront #981), the edge and the browser keep nothing, and a crawler retries
 rather than reading the store's pages as gone. `test/e2e/sitemapOutage.ts`
 holds it on a real server.
 
@@ -799,7 +799,7 @@ PageSpeed runs while Traefik's counters never moved.
 | A post missing from or stale in `/rss.xml` or `/blog/rss.xml` | Nitro `nitro:functions:rss*`, or the edge copy of the feed | `clear_cache sitemap_seo` (purges the functions and queues the store's edge purge) |
 | A scheduled post not live a few minutes after its date | not saved with `is_published` (a draft never goes live), or the go-live sweep failed | the post's **Is Published**; Celery log for `release_due_publications_task`, whose run repeats its window once it succeeds |
 | A post live everywhere but missing from a page-builder list (a blog post grid or list) | the builder purge was not queued (`src/builder/data_purge.py: record` logged "could not be queued for a purge"); the sweep does not retry it | Django log for that message; `clear_cache builder` |
-| `/sitemap.xml` answers 503 | a read the sitemap needs failed; the route rule keeps the last good sitemap | Django's health; the crawler retries after `Retry-After` |
+| `/sitemap.xml` answers 503 | a read the sitemap needs failed, and the last good sitemap is a day old or was purged | Django's health; the crawler retries after `Retry-After` |
 | `/sitemap.xml` answers 503 at every build, with `sitemap-too-large` in the storefront's log | the file is past what one may hold | `grooveshop-infrastructure/docs/sitemap-size.md` |
 | Purge reports 0 keys | wrong pattern | `dryRun: true` with `*` to see the real key shapes |
 
