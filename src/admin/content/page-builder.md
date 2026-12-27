@@ -370,7 +370,7 @@ There are two entries in the page list at the top of the editor:
 - **Write for every step.** What you put under **Checkout** stands below the details, the delivery and the payment alike.
 - **A link takes the customer out of the checkout**, and what they typed is lost. Under the checkout, prefer an answer to a link.
 - **No button adds to the cart or the favourites under the checkout.** The cart must stay as it is while the customer orders, or the same order could be placed twice. The editor does not offer these two choices there, and such a button you paste from another page does not show. Under **Order confirmation** both work: what the customer adds starts a new cart.
-- **They never hold an order up.** If one fails or is slow, the customer still orders. A video in a text shows as a link.
+- **Your sections never hold an order up.** If one fails or is slow, the customer still orders. A video in a text shows as a link.
 - **Start again from the standard page**, in the page settings, takes your sections out.
 
 ## The customer's account
@@ -920,7 +920,7 @@ The store footer can be moved, but not hidden, copied or removed. The law asks f
 Press the **+** beside **Footer, on every page** and choose **Free section**. It takes any [element](/admin/content/free-section), such as pictures, buttons, cards or the newest posts. Drag it above or below **Store footer**.
 
 - A section that shows something from your store, such as the newest posts, makes every page of the store be built again each time that changes, for example when you save a post. Pages open a little slower right after. In a footer, prefer things that rarely change.
-- Your added sections do not show on pages opened from a link in an email or after a payment, such as unsubscribing or the thank-you page after an order, nor on error pages other than "page not found". The footer itself stays.
+- Your added sections do not show on pages opened from a link in an email, such as unsubscribing, on the thank-you page after buying a gift card or while a payment is still being checked, nor on error pages other than "page not found". On the order confirmation they do show. The footer itself stays.
 - The editor's assistant and [your AI app](/admin/getting-started/ai-apps) can add such a section too, around the footer or the header. For the AI app, save the footer or the header once in the editor first.
 
 ## Your store's header
@@ -955,7 +955,7 @@ Press the **+** beside **Header, on every page** and choose **Free section**. It
 - **Keep it short.** It pushes every page of the store down. Above the header, use a heading that fits on one line, on a phone too: a longer one may move the page as it loads.
 - A button in it can open a window that stands in another section around the header, not one of the page or the footer.
 - As around [the footer](#add-your-own-sections-above-or-below), a section that shows something from your store makes all pages be built again each time that changes.
-- Your sections do not show on pages opened from a link in an email or after a payment, nor on error pages other than "page not found". The checkout has a short header of its own, and so may the sign-in page.
+- Your sections do not show on pages opened from a link in an email, on the thank-you page after buying a gift card or while a payment is still being checked, nor on error pages other than "page not found". On the order confirmation they do show. The checkout has a short header of its own, and so may the sign-in page.
 
 ### Give the phone a menu of its own
 

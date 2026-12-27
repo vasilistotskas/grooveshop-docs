@@ -39,7 +39,7 @@ You give money back from the order itself: for products that came back, a goodwi
 | **Other** | Anything else; say what in **Note**. |
 
 - The **Payment Transactions** tab of the order: every charge, refund and chargeback, with its amount and reason. The reason is written as the reason you chose, then your note.
-- The **Refund → Cancelled but still paid** filter in the order list, and **Canceled orders to refund** on the [Dashboard](/admin/getting-started/dashboard).
+- The **Refund → Closed but still paid** filter in the order list, and **Closed orders to refund** on the [Dashboard](/admin/getting-started/dashboard).
 - The **Overcharge → Paid more than the order is for** filter, and **Orders paid twice** on the Dashboard: orders the customer paid twice. See [A customer paid twice](/admin/sales/orders#a-customer-paid-twice).
 - **Record refund outcome**, a button on the order page once a refund has had no answer from Viva Wallet or Stripe and the hourly check could not settle it. See [A refund's result is unknown](#a-refund-s-result-is-unknown).
 - **Settle chargeback (goods)**, a button on the order page after you lost a card dispute, and the **Chargeback → Goods not yet settled** filter. See [Card disputes](#card-disputes).
@@ -92,12 +92,14 @@ No payment provider holds this money, so you pay the customer back yourself and 
 
 **How it was paid back** is required only when the refund reaches that cash: an order paid partly by card is refunded to the card first. Each refund needs its own reference: the same reference cannot be used twice on one order. Until the courier has paid you for the parcel, the payment is still **Pending** and there is nothing to refund yet.
 
-### An order was cancelled but is still paid
-This happens when the refund of a cancelled order did not go through, or when a card payment arrived after the order was cancelled.
+### A closed order is still paid
+This happens when the refund of a cancelled order did not go through, or when a payment arrived after the order had closed: a card payment after the cancellation, or the cash on delivery that a courier paid out after the order was cancelled or came back. Your team gets an email about a payment that came late, and a note in the order's history says which one it is.
 
-1. In the order list, open the filters and choose **Refund → Cancelled but still paid**. The dashboard line **Canceled orders to refund** opens the same list.
+Before you refund cash on delivery that came late, find out from the customer whether they kept the products. If they did, do not refund it. The sale was taken back when the order closed, and the new receipt it needs cannot be issued from the platform yet.
+
+1. In the order list, open the filters and choose **Refund → Closed but still paid**. The dashboard line **Closed orders to refund** opens the same list.
 2. Open the order and press **Return and refund**.
-3. Enter all the units of every product and switch on **Refund the shipping too**, or enter the whole amount in **Goodwill amount**.
+3. Enter all the units of every product and switch on **Refund the shipping too**, or enter the whole amount in **Goodwill amount**. For late cash on delivery use **Goodwill amount**: the receipt was credited in full when the order closed.
 4. Choose a **Reason** and confirm.
 
 ### Put returned goods back in stock

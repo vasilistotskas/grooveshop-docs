@@ -584,8 +584,8 @@ product the order touches (cart lines, the session's reservations,
 free-gift products) in one statement ordered by pk
 (`CheckoutStockConsumption._lock_order_products` calling
 `src/order/inventory/stock.py: StockManager.lock_products`), before the first
-`OrderItem` insert; the cart-item query locks only the cart lines
-(`of=("self",)`). Two carts holding the same products in different line
+`OrderItem` insert; the cart's own row lock guards its lines, which take
+none of their own. Two carts holding the same products in different line
 orders used to lock them in opposite orders, and PostgreSQL broke the
 cycle by aborting one checkout. The lock must precede the inserts because
 each insert takes `FOR KEY SHARE` on its product, which conflicts with
@@ -862,7 +862,7 @@ never recorded, and Stripe never redelivers past an accepted event id.
 order-first, the cart is cleared immediately (nothing is owed online),
 and `ShippingService.dispatch_create_shipment_task` fires on commit. The voucher mint
 advances PENDING to PROCESSING
-(`AcsOrderStatus._advance_pending_order_to_processing`). Payment stays
+(`start_processing`, `src/shipping/parcel_reports.py`). Payment stays
 `PENDING` until ACS remits, which the nightly reconcile detects —
 measured lag is around four days. That is by design, not a stuck order.
 The reconcile settles the order through `OfflineSettlementService.settle_cod_payment`
@@ -884,11 +884,12 @@ reconcile.
 name there is no terminal: BoxNow emails a Viva payment link after
 pickup and activates the collection PIN when it clears. The `delivered`
 webhook event is therefore proof of payment, and
-`BoxNowTracking._mark_cod_order_paid_on_delivery` moves the order's
+`record_collected_cash` (`src/shipping/parcel_reports.py`) moves the order's
 payment status from PENDING to `COMPLETED` with
 `payment_method="boxnow_cod"`, through the same `settle_cod_payment`
-step and its `COD_COLLECTION` row. It leaves `Order.status` alone. There is
-no remittance reconcile on this path, and no multi-day wait.
+step and its `COD_COLLECTION` row. A `DELIVERED` order then becomes
+`COMPLETED`. There is no remittance reconcile on this path, and no
+multi-day wait.
 
 **Bank transfer.** Settlement `offline_transfer` exists (order creation
 stamps it an `offline_<uuid>` payment id like any non-online settlement,
@@ -1265,7 +1266,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-django-api/src/shipping/enum/refusal.py` | `ShippingRefusal`: the quote's coded delivery refusals |
 | `grooveshop-django-api/src/cart/throttles.py`, `src/giftcard/throttles.py` | `CartQuoteThrottle`, `CartQuoteAnonThrottle`; `gift_card_code_throttles`, `GiftCardCodeThrottle` |
 | `grooveshop-django-api/src/shipping_acs/live_quote.py` | `_fetch_live_quote`: the cached live price |
-| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus._advance_pending_order_to_processing`: a cash-on-delivery order moves to PROCESSING when its voucher is minted |
+| `grooveshop-django-api/src/shipping/parcel_reports.py` | `start_processing`: a cash-on-delivery order moves to PROCESSING when its voucher is minted |
 | `grooveshop-agent-gateway/internal/checkout/pricing.go` | The gateway's checkout pricing, from the quote |
 | `grooveshop-django-api/src/order/managers/order.py` | `holding_stock_for_online_payment`, the set the unpaid-order limit counts |
 | `grooveshop-django-api/src/order/exceptions.py` | `UnpaidOrderLimitError`, `ShippingAddressRefusedError` |
