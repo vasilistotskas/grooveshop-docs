@@ -378,7 +378,7 @@ the catalogue both say so, so Django refuses a save that breaks it.
   section stays, and the section's own default link does not take its place
   (`readyButtonAction`, `app/utils/buttonAction.ts`).
 - With a feature off, the resolver takes the target out before it reads
-  (`withoutDisabledActions`, `shared/builder/actions.ts`), so Django is asked
+  (`withoutRefusedActions`, `shared/builder/actions.ts`), so Django is asked
   nothing.
 - An offer is stored by its id, never by its code. The reference kind is
   `promotion`: Django publishes a page only while the offer is live and has a code
@@ -1245,7 +1245,7 @@ one difference: their preview is cached, so a purge of one drops that.
 | `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |
 | `not-found` | none (`preview`) | the 404's, always | none (a 404) | nothing |
 | `cart` | none (`preview`) | the cart's, always | none | its preview alone |
-| `checkout`, `checkout-success` | none (`preview`) | the page's own (webside's checkout has none) | none | its preview alone |
+| `checkout`, `checkout-success` | none (`preview`) | the page's own | none | its preview alone |
 | `account`, `account-page` | none (`preview`) | the page's, always | none | its preview alone |
 | `sign-in`, `sign-up` | none (`preview`) | the page's, always | none | its preview alone |
 
@@ -1306,8 +1306,16 @@ Two templates more, `checkout` (anchor `checkout_main`) and `checkout-success` (
 - **The frame** (`app/components/Chrome/CheckoutFrame.vue`,
   `app/components/variants/webside/Chrome/CheckoutFrame.vue`; the `checkout_frame` chrome, which
   `app/layouts/checkout.vue` draws) holds the page's measure, the sections in the page's own column
-  and, last whatever the store adds, the line with the withdrawal and the cookie settings: the
-  checkout has no site footer.
+  and, last whatever the store adds, the withdrawal, the cookie settings and the seller's identity:
+  the checkout has no site footer.
+- **No button of a section changes the cart of the checkout** (`refusesActions` of the template,
+  `shared/utils/staticLayoutRoutes.ts`): neither `addToCart` nor `addToFavourites`, which signs a
+  guest in and so merges the account's cart. A cart that changes while an order's outcome is unknown
+  gets a new idempotency key, and the next try would place a second order. The server leaves such a
+  button without its target (`pageDocumentOf`, `server/utils/builderPage.ts`: the published page, the
+  preview and a share link), so it is not drawn, and the editor does not offer the action. The
+  confirmation takes both: a new cart is a new purchase, and it starts once the ordered cart is let
+  go (`cleanCartState`, `app/stores/cart.ts`).
 - **The browser alone draws the confirmation** (`app/components/Storefront/ConfirmationPage.vue`),
   because the order is in the tab's storage (`app/utils/checkoutArrival.ts`). The server keeps the
   sections' place and the browser draws them once the order is on the screen, never above it. They
@@ -1378,6 +1386,26 @@ frame, those that ask a shopper to confirm it is them included. Both have the an
 - Neither template has a trail of the builder's; the one webside's pages draw is their own.
 
 `test/browser/signInPages.spec.ts` holds these rules in every design.
+
+**A script that is lost never wipes what somebody typed.** A script the browser could not
+download loads the page again, once in five minutes for one address
+(`app/plugins/chunk-reload.client.ts`), and only where the tab can note that it did
+(`app/utils/loadAgain.ts`): a browser that refuses `sessionStorage` would load it without end.
+A connection that is gone puts the decision off until it is back, and it ends with the page it was
+about. A link always opens its page: when a script of that page is lost on the way there, or the
+page they leave had lost the layout or the frame the next one would stand in, the browser opens it
+as a document, however often and whatever the tab can note. A page somebody has typed in
+(`app/utils/typedHere.ts`) stays once it is live and the form with it, whichever script is missing; one that
+could not start, or whose form is what was lost, loads again. A newer build comes with the next
+page they open. Whoever keeps a page without one of its parts is told so, with a button that loads it
+again (`useLostPartNotice`, `app/composables/useLostPart.ts`), until they are on a page that
+misses nothing. An app that could not start a second time cannot say so: the server's page
+stays, and its links work. What the server drew of a layout, a page or a part whose script is
+lost stays on the page: Vue hydrated it as nothing when the script came a moment later, which
+`patches/@vue__runtime-core@3.5.48.patch` stops. An error boundary
+about something else, such as the checkout's, never hears of a lost script
+(`app/components/ChunkFailureBoundary.vue`). `test/browser/typedText.spec.ts` holds it in every
+design.
 
 **One `h1` on a page.** On a page that no fixed address names (a product, a category,
 an author, an article, a text, a message, the 404) the `h1` is the name, title or
@@ -1592,6 +1620,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/account_overview.block.ts`, `app/blocks/account_page.block.ts`, `app/components/Storefront/AccountPage.vue`, `app/components/Chrome/AccountShell.vue`, `app/components/variants/webside/Chrome/AccountShell.vue`, `test/browser/accountPages.spec.ts` | The account's two templates, the frames they stand in, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/auth_form.block.ts`, `app/components/Storefront/AuthPage.vue`, `app/layouts/auth-split.vue`, `app/layouts/auth.vue`, `app/layouts/default.vue`, `app/components/Chrome/AuthFrame.vue`, `app/components/variants/webside/Chrome/AuthFrame.vue`, `test/browser/signInPages.spec.ts` | The sign-in's two templates, the frames they stand in, and what holds them |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/FramedPage.vue`, `app/components/Storefront/FrameSections.vue` | A page drawn as it is with the store's sections below it: the checkout, its confirmation, the account and the sign-in |
+| `grooveshop-storefront-ui-node-nuxt/app/plugins/chunk-reload.client.ts`, `app/utils/typedHere.ts`, `app/composables/useLostPart.ts`, `app/components/ChunkFailureBoundary.vue`, `app/utils/loadAgain.ts` | When a page is loaded again for a script that is lost, and what is told when it stays |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/SectionsBelow.vue` | The place of the store's sections under a private page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts` | Which cached renders a changed document drops |
