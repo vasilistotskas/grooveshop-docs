@@ -51,13 +51,22 @@ take a base class, spreads `**SeoTranslationModel.translated_fields()`
 The API ships the fields inside `translations` like any other translated
 field.
 
-**`SortableModel`** adds `sort_order` plus `move_up()` / `move_down()`.
-Concurrent appends are serialised with a transaction-scoped advisory lock
-(`_lock_ordering_scope`). The field is editable so the Unfold drag-and-drop
-reorder works; every serializer that exposes it must list `sort_order` in
-`read_only_fields`. Note that `SortableModel.save()` assigns a value when
-none is set, so an explicit `sort_order` passed to a factory can be
-overwritten.
+**`SortableModel`** gives a row a place (`sort_order`) in a list: the rows
+that share the fields named in `ordering_scope`, such as a photo's product, or
+the whole table. Only the order of the places means anything: a deletion
+leaves a gap, and two rows added at the same moment can share a place. So
+order by `("sort_order", "pk")`, never by the place alone, and never show a
+place as a rank. A new row goes last in its list, and so does one given to
+another list; a `sort_order` passed to a factory is kept only by a model whose
+key is passed too (`Country`, `Region`). `put_in_order(pks)` is the one way to
+move rows, and the Unfold drag-and-drop goes through it. Every serializer that
+exposes the field lists `sort_order` in `read_only_fields`.
+
+**`TreeModel`** is the base of the MPTT trees: both kinds of category, and
+blog comments. A node that comes, goes or moves writes the tree numbers of
+others, so such writers take turns with one lock for each model and store.
+Code that locks a row and may then move or delete it calls
+`lock_trees_of(model)` first.
 
 **`PublishableModel`** adds `is_published` / `published_at` and a manager
 whose `published()` filter is the one rule for "visible now":
@@ -408,7 +417,8 @@ factory, resolved by name.
 - A filter mixin that declares filters subclasses `FilterSet`
   (`src/core/filters/core.py`).
 - `sort_order` is read-only on the API even though the model field is
-  editable (serializer `read_only_fields`).
+  editable (serializer `read_only_fields`). The blog categories'
+  `reorder` action takes it to say which comes first.
 - Language codes come from `settings.PARLER_DEFAULT_LANGUAGE_CODE`, never
   literals (`src/core/api/serializers.py`).
 - Staff checks go through `is_store_staff`, never `is_staff`
@@ -430,4 +440,5 @@ factory, resolved by name.
 | `grooveshop-django-api/src/core/fields/` | `ImageAndSvgField`, `MeasurementField`, `PlainTextField` |
 | `grooveshop-django-api/src/core/api/permissions.py`, `src/tenant/membership.py` | Permission classes and `is_store_staff` |
 | `grooveshop-django-api/src/meili/models.py` | `IndexMixin`, `MeiliMeta` |
+| `grooveshop-django-api/src/admin/base.py`, `src/blog/views/category.py` | Two callers of `put_in_order`: the drag in the admin's lists, the blog categories' `reorder` |
 | `grooveshop-django-api/src/devtools/factories.py` | `CustomDjangoModelFactory` |
