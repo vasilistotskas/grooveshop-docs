@@ -1245,9 +1245,11 @@ and two questions about them have different answers:
 `manage.py repair_early_returns` sets right the orders that releases before this
 rule returned at `expired`, `missing` or `lost`, and whose parcel was then delivered.
 It books the courier's cash and takes the step "The customer kept the goods"
-(`src/order/lifecycle/kept_goods.py`). An order with units that staff restocked, or
+(`src/order/lifecycle/kept_goods.py`). An order with units that staff restocked and
+no refund by lines names, or
 that was paid before it was returned, is listed with what to do and left alone. The
-customer was told that the order was returned and the repair tells them nothing else,
+customer was told that the order was returned and the repair sends no email about that
+(a new receipt is still emailed, and a review request as after any delivery),
 so its note gives staff the day: they may want to write to them. A dry run unless
 `--apply`. Run it before `book_collected_cash`. The cases are in
 [the reference's "replaced parcel"](/django/reference/order/replaced-parcel).

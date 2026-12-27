@@ -136,7 +136,7 @@ Then the platform asks myDATA to close the movement. myDATA accepts this only af
 
 Some parcels need your decision. The order gets a note, and you record the parcel once you have it in the store:
 
-- an ACS or BOX NOW parcel that is still on its way back to you. The order is already **Returned**, but the return receipt waits until you have the parcel;
+- an ACS or BOX NOW parcel that is still on its way back to you. The order is already **Returned**, but the return receipt waits until the courier reports the parcel back, or you have it and record it;
 - a BOX NOW parcel that was not collected in time or that BOX NOW is looking for, when you marked its order as **Returned** yourself. BOX NOW may still deliver it, so wait until you have it;
 - an ACS voucher that was cancelled, which can happen before the pickup or on the road: decide whether the parcel ever left.
 

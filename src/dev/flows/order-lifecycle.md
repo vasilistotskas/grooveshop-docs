@@ -567,7 +567,8 @@ stock (staff say how many came back where no refund by lines names them). A stor
 issues by hand finds the order through `receipt_rules.put_back_without_receipt`.
 The step waits while a cancel in myDATA has no answer
 (`mydata_cancel_unanswered_at`), which `order.tasks.decide_unanswered_cancel` finds
-out, or leaves to staff after `MYDATA_CANCEL_ASK_HOURS`
+out, or leaves to staff once AADE did not list the
+document, or refused the store's credentials, for `MYDATA_CANCEL_ASK_HOURS`
 (`cancel_held_for_staff_at`). So does everything else that credits, sends or hands
 over that document: one question goes before each
 (`src/order/accounting/open_cancel.py: why_wait`), and what waited goes on once the
