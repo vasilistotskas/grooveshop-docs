@@ -1658,7 +1658,8 @@ yourself, then bumping the pin in the infrastructure repo.
   browser cart, which a cart the model created would never replace, so every
   cart tool answers `cart_unreachable`: nothing changed, tell the shopper to
   reload the page and try again. A refused cart token is the same answer. A
-  checkout whose cart is gone is `not_found` on UCP and 404 `not_found` on ACP.
+  checkout whose cart is gone is `not_found` on UCP and 404 `not_found` on ACP,
+  whether it is read, updated or completed (`checkout.ErrCartGone`).
   Both say that an order may exist and to check before starting another: the
   shopper may have checked the cart out on the store's own site.
 - **No fallback or backward-compatibility code paths.** Environment
