@@ -1202,8 +1202,9 @@ and the button that pays, for the same reason.
 **Templates no link can name.** `message` and `not-found` have a `preview` in
 `STATIC_LAYOUT_ROUTES` in place of a `path`: an address the editor shows them at.
 They are in no sitemap and no cache, a purge of them drops nothing
-(`builderDocumentOutlet`), and they have no search-engine copy. The [cart](#the-cart) is a third,
-with one difference: its preview is cached, so a purge of it drops that.
+(`builderDocumentOutlet`), and they have no search-engine copy. The [cart](#the-cart) and the
+[account's pages](#the-account) are too, with one difference: their preview is cached, so a
+purge of one drops that.
 
 - `message` is drawn by `app/components/Storefront/MessagePage.vue` around the body of
   the address the visitor is on (`newsletter/confirm`, `alerts/confirm`,
@@ -1226,12 +1227,13 @@ with one difference: its preview is cached, so a purge of it drops that.
 | `message` | none (`preview`) | the message's, always | none, `noindex` | nothing |
 | `not-found` | none (`preview`) | the 404's, always | none (a 404) | nothing |
 | `cart` | none (`preview`) | the cart's, always | none | its preview alone |
+| `account`, `account-page` | none (`preview`) | the page's, always | none | its preview alone |
 
 #### The cart
 
 `template:cart` is the first template of a page that is somebody's own (`PRIVATE_PAGES`,
-`shared/utils/privatePreview.ts`: the cart, the checkout, the account, the sign-in; the
-others are only previewed). `app/pages/cart/index.vue` draws
+`shared/utils/privatePreview.ts`: the cart, the checkout, the account's two, the
+sign-in; the checkout and the sign-in are only previewed). `app/pages/cart/index.vue` draws
 `app/components/Storefront/CartPage.vue` (the page body `cart-page`) in every design, around the design's own
 `Storefront/Cart.vue`.
 
@@ -1247,8 +1249,8 @@ others are only previewed). `app/pages/cart/index.vue` draws
   one that could not be read and one that is late are the design's own, for as long as
   the page is open: a later document would mount the cart anew under whoever is using it.
 - **Nothing the store adds holds the cart.** On a saved one
-  (`app/components/Storefront/SavedCart.vue`) the server draws the cart and the slot, and
-  the browser draws the sections below, all together, in a place the server's HTML keeps for
+  (`app/components/Storefront/SavedCart.vue`) the server draws the cart and the slot, and in
+  `app/components/Storefront/SectionsBelow.vue`, which the account uses too, the browser draws the sections below, all together, in a place the server's HTML keeps for
   them (`app/composables/useKeptPlace.ts`), so nothing in sight moves. One that throws takes only itself
   away; one that is not done in `PRIVATE_SECTIONS_TOGETHER_MS` keeps the others waiting no longer.
 - **The suggestions** are part of an unsaved cart and a section of a saved one, drawn by
@@ -1270,6 +1272,33 @@ cached render, and a purge that names `template:cart` drops it, in every languag
 (`builderDocumentMatchers`, `server/utils/builderDocumentPurge.ts`).
 
 `test/browser/cartPage.spec.ts` holds these rules in every design.
+
+#### The account
+
+Two templates, both private pages as the cart is: `account`, the overview (anchor
+`account_overview`), and `account-page`, which every other page inside the account's frame
+shares (anchor `account_page`). Both anchors always stay first, have no setting and no part,
+and take `PRIVATE_PAGE_SECTIONS` below them.
+
+- **The sections belong to the frame, not to a page.** Each design's `AccountShell`
+  (`app/components/Chrome/AccountShell.vue`,
+  `app/components/variants/webside/Chrome/AccountShell.vue`) puts
+  `app/components/Storefront/AccountPage.vue` around its slot, which draws the page as it is
+  and the sections under it, in the page's own column. A page of the account does nothing for
+  them, and a new one has them by standing in the frame. The sign-in pages stand outside it
+  (`app/layouts/default.vue`).
+- **What the law asks for is the page's**, such as the way out of the contract on an order's
+  page (`app/components/Order/Withdrawal.vue`), so no document reaches it.
+- **The document is the store's**, the same for every customer, and holds nothing of one.
+- **Nothing waits for it but the server**, for `PRIVATE_SECTIONS_WITHIN_MS`, so that the
+  sections' place is in its HTML; the browser draws the page without it
+  (`app/components/Storefront/AccountSections.vue`, `hold: false`). A document that is absent,
+  late or cannot be read is no section, and an account no store saved loads none of their
+  scripts.
+- Going from one page to the next keeps the sections that are drawn; the overview has its own.
+- Neither template has a trail (`shared/utils/pageTrail.ts`).
+
+`test/browser/accountPages.spec.ts` holds these rules in every design.
 
 **One `h1` on a page.** On a page that no fixed address names (a product, a category,
 an author, an article, a text, a message, the 404) the `h1` is the name, title or
@@ -1472,6 +1501,8 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderLibrary.ts`, `test/unit/app/builder/labels.spec.ts`, `test/unit/app/utils/builderLibrary.spec.ts` | The library's groups, and what holds every offered block to a description, words and a group |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/trail.ts`, `shared/utils/pageTrail.ts`, `app/composables/usePageTrail.ts`, `app/components/Page/Trail.vue`, `app/components/PageSection/Element/PageTrail.vue`, `app/blocks/page_trail.block.ts` | The trail over a page: where it stands and which pages have one |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/cart_main.block.ts`, `app/components/Storefront/CartPage.vue`, `app/components/Storefront/SavedCart.vue`, `app/components/Cart/Extras.vue`, `app/components/Cart/SuggestionsBand.vue`, `app/composables/useCartSuggestions.ts`, `app/composables/useKeptPlace.ts` | The cart's template |
+| `grooveshop-storefront-ui-node-nuxt/app/blocks/account_overview.block.ts`, `app/blocks/account_page.block.ts`, `app/components/Storefront/AccountPage.vue`, `app/components/Storefront/AccountSections.vue` | The account's two templates |
+| `grooveshop-storefront-ui-node-nuxt/app/components/Storefront/SectionsBelow.vue` | The place of the store's sections under a private page |
 | `grooveshop-storefront-ui-node-nuxt/app/components/PageSection/OpenSlot.vue`, `app/components/PageSection/OpenSlotElements.vue` | The open slot of the product and the cart |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocumentPurge.ts` | Which cached renders a changed document drops |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/sectionGroups.ts`, `shared/utils/standardHeader.ts`, `shared/utils/standardFooter.ts`, `app/components/Chrome/SectionGroup.vue`, `app/components/Chrome/GroupSections.vue` | The working part of the header and of the footer, their standard links and the store's sections around them |
