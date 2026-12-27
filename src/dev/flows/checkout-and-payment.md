@@ -673,25 +673,26 @@ and the order it judges it in are in the Django reference,
   version is read again by the next render.
 - **Complete sends them.** `Flow.admit` (`internal/checkout/flow.go`) accepts
   an order only for a session that recorded both texts (`Shown.accepted`): one
-  that recorded none is `ErrTermsNotShown`, answered as the UCP tool error
+  that recorded none is `ErrTermsNotShown`, answered as the UCP refusal
   `missing` and ACP 400 `missing` (read the checkout, present its links, then
   complete), and one with a text missing in the language is
   `legal_document_unavailable` without asking Django. `Flow.place` sends the
   recorded versions (`Shown.documents`).
 - **Django's two codes.** `legal_document_changed` is
-  `django.ErrLegalDocumentChanged` (`internal/django/errors.go`): the UCP
-  tool error `legal_document_changed` (`legalChangedErr`,
+  `django.ErrLegalDocumentChanged` (`internal/django/errors.go`): the
+  UCP refusal `legal_document_changed` (`legalChangedErr`,
   `internal/mcpsrv/ucp_checkout.go`) and ACP 400 with that code
-  (`Handler.completeError`, `internal/acp/handler.go`). The session goes back
-  to ready for complete and forgets the versions it recorded, so it places no
-  order until a read has linked, and stored, the texts in force. Django's
+  (`Handler.completeError`, `internal/acp/handler.go`). The session goes
+  back to ready for complete and forgets the versions it recorded, so it
+  places no order until an answer has linked, and stored, the texts in
+  force: UCP's refusal does, ACP's needs a read. Django's
   `legal_document_unavailable` drops them the same way, and is answered,
-  like the gateway's own finding, as the UCP tool error and ACP 400
-  `legal_document_unavailable`, which tell the agent not to complete again:
-  only the store can correct it.
-- **The session key is `cs:v9`** (`sessionKey`, `internal/checkout/store.go`):
-  a pod on the previous key would save a session without its recorded
-  versions, and it would place no order until read again.
+  like the gateway's own finding, as the UCP refusal and ACP 400
+  `legal_document_unavailable`, which tell the agent not to complete
+  again: only the store can correct it.
+- **The session key is versioned** (`sessionKey`, `internal/checkout/store.go`):
+  a pod from before the versions were recorded would save a session without
+  them, and it would place no order until read again, so it never shares one.
 
 ### 6. Payment paths
 
@@ -1284,7 +1285,7 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
 | `grooveshop-storefront-ui-node-nuxt/app/components/Checkout/LegalTextsChanged.vue` | The one alert linking the changed texts, drawn by both notices |
 | `grooveshop-storefront-ui-node-nuxt/app/utils/api.ts` | `pageLocaleHeader`: the page's `X-Language`, unless a call names its own |
 | `grooveshop-agent-gateway/internal/checkout/legal.go` | `Present`, `readLegal`, `ShownText`, `ErrTermsNotShown`, `Shown.accepted`, `Shown.documents` |
-| `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/checkout/session.go`, `grooveshop-agent-gateway/internal/checkout/store.go` | `Flow.admit`, `Flow.place` (sends the versions, forgets them on Django's legal codes); `Shown.Legal`; `sessionKey` (`cs:v9`) |
+| `grooveshop-agent-gateway/internal/checkout/flow.go`, `grooveshop-agent-gateway/internal/checkout/session.go`, `grooveshop-agent-gateway/internal/checkout/store.go` | `Flow.admit`, `Flow.place` (sends the versions, forgets them on Django's legal codes); `Shown.Legal`; `sessionKey` |
 | `grooveshop-agent-gateway/internal/ucp/payload.go`, `grooveshop-agent-gateway/internal/acp/render.go` | The UCP and ACP renders, through `checkout.Present` |
 | `grooveshop-agent-gateway/internal/mcpsrv/ucp_checkout.go`, `grooveshop-agent-gateway/internal/acp/handler.go` | `legalChangedErr`, `legalUnavailableErr`; `Handler.completeError`, `Handler.renderBody` |
 | `grooveshop-agent-gateway/internal/django/errors.go`, `grooveshop-agent-gateway/internal/django/client_store.go` | `ErrLegalDocumentChanged`, `ErrLegalDocumentUnavailable`; `Client.ContentPages` |
