@@ -1091,9 +1091,8 @@ store that saved none has it (`standardPageDocument`,
 sections `standardPageTypes` names, in the order of the store's design.
 
 **The page draws it whatever was saved.** The three form pages mount one body,
-`Storefront/TemplatePage.vue`, in the design's `page_frame`, as the brand pages (`about`,
-`vision`, and webside's `what-is-microlearning` and `why-microlearning`) mount
-`Storefront/BrandPage.vue`, which has no anchor: it answers 404 until the store publishes
+`Storefront/TemplatePage.vue`, in the design's `page_frame`, as the brand pages (`about` and
+`vision`) mount `Storefront/BrandPage.vue`, which has no anchor: it answers 404 until the store publishes
 the page, and where no section draws an `h1` it hands the frame one from the search title,
 or its own words for `about` and `vision`.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
@@ -1458,10 +1457,14 @@ a new holder be decided. With none marked the element changes nothing: the top i
 be without it, so a place that does not show never takes the trail away, and a page never
 has two.
 
-Which pages have one is `pageTakesTrail` (`shared/builder/trail.ts`) with `pageHasTrail`
-(`shared/utils/pageTrail.ts`), by
+A page the store made has no trail at its top, and draws one only where that element
+stands: home, then the page by its first heading, else by its title
+(`app/composables/useCustomPage.ts`, for the body of every design).
+
+Which pages have one at their top is `pageHasTrail` (`shared/utils/pageTrail.ts`), by
 page type and design, whether the store saved the page as `template:<type>` or
-`page:<type>`: the server marks and the editor offers the switch by the same rule. The band
+`page:<type>`: the editor offers the switch by it. The server marks the element on
+those and on the store's own pages (`pageTakesTrail`, `shared/builder/trail.ts`). The band
 inside an article, the header and the footer have none. In the default design
 the contact, feedback and withdrawal pages (`app/components/Chrome/PageFrame.vue`) draw none at the top
 under a first section that has the page's heading; the element still shows it. The

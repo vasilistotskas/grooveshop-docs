@@ -625,7 +625,9 @@ strings are its components' `<i18n>` blocks.
 The panel shows the history of one of the documents the editor works on
 (`documentsWith`): the page being edited unless a section group or the theme is
 picked; opening another page shows that page's again. A theme version whose
-settings this editor cannot read is not offered to put back (`unreadable`).
+settings this editor cannot read is not offered to put back (`unreadable`), nor
+is a version that holds a block the builder no longer has: the list's
+`blockTypes` says so, and its row reads **Can't be opened here**.
 
 The top bar's history panel (`Builder/VersionHistory.vue`, store
 `useBuilderHistoryStore`) lists what Django keeps of the open document, newest
@@ -662,9 +664,10 @@ never as the live page; publishing is its own step. It asks first, then:
    document's undo history is dropped, because undoing into a copy that is no
    longer the base of anything would bring the old draft back as new changes.
 
-Django does not check the version against today's catalogue (the storefront
-may have moved on); the editor upgrades old blocks when it opens the draft and
-publishing validates.
+Django does not validate the version again: the editor upgrades old blocks when
+it opens the draft, and publishing validates. It refuses one with a block the
+storefront no longer has (`unknown_block_type`), here and wherever a stored
+version could be released again (`src/builder/services/review.py: stored_issues`).
 
 ### 14. Sharing a preview
 
