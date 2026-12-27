@@ -234,7 +234,10 @@ A section or block is a default-exported `defineBlock({...})` in
     `app/components/PageSection/HeroBannerLayout.vue`, which draws the
     block's `layout` values (`split`, `ring`, `card`, `type`). `split` is the
     whole picture beside the copy, on the side `imagePosition` names, and keeps
-    the paragraphs of a `subheading` of up to 1,500 characters. A storefront
+    the paragraphs of a `subheading` of up to 1,500 characters. The other
+    layouts take 500: the block states it for its own parse, which the
+    editor's form shows beside the field, and as `if` / `else` in its JSON
+    Schema, by which Django refuses the save, a translation included. A storefront
     from before a layout leaves a section that names it out, so roll the pages
     back before the storefront.
   - `hero_slide` (version 3 to 4, `app/blocks/hero_slide.block.ts`): the
