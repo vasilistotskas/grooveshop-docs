@@ -589,7 +589,7 @@ A **Hero banner** has a **Layout** setting. Open <span class="sidebar-path">Cont
 | Layout | What it draws |
 |---|---|
 | **Default** | The text over the picture. |
-| **Picture beside the text** | The whole picture beside the text, on your page's own background. It stands on the right, or on the left with **Image position: Left**, and under the text on a phone. The **Subheading** takes up to 1,500 characters here and keeps its paragraphs, so the page can open with more than a line. In every other layout it takes up to 500, and a longer one is not saved. |
+| **Picture beside the text** | The whole picture beside the text, on your page's own background. It stands on the right, or on the left with **Image position: Left**, and under the text on a phone or a tablet. The **Subheading** takes up to 1,500 characters here and keeps its paragraphs, so the page can open with more than a line. In every other layout it takes up to 500, and a longer one is not saved. |
 | **Picture in a ring** | The picture in a dashed ring beside the text, on a tint of your primary colour. **Letter in the background** draws one letter very large and faint behind the text. |
 | **Card** | The text on a card over the lower edge of the picture. |
 | **Large type only** | The text alone, with no picture. |

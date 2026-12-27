@@ -205,7 +205,8 @@ A section or block is a default-exported `defineBlock({...})` in
   `app/utils/bandGround.ts`). Unset, nothing is written and a band is painted with
   the page's own surfaces.
 - **One rule between two sections.** A band on the plain ground has a hairline
-  above and below it, the class `band-ruled` (`app/assets/css/main.css`); under
+  above and below it, the class `band-ruled` (`app/assets/css/main.css`; a bold
+  band in an open run, as on webside, has it on the muted ground instead). Under
   another such band it draws none above. The stylesheet asks the page as it is
   drawn, since only then is it known whether a section draws rules, or anything.
   It holds on the editor's preview too, where each section stands in a box
@@ -1090,9 +1091,11 @@ store that saved none has it (`standardPageDocument`,
 sections `standardPageTypes` names, in the order of the store's design.
 
 **The page draws it whatever was saved.** The three form pages mount one body,
-`Storefront/TemplatePage.vue`, in the design's `page_frame`, as the about and vision
-pages mount `Storefront/BrandPage.vue`, which has no anchor: it answers 404 until the
-store publishes the page, and hands the frame an `h1` where no section draws one.
+`Storefront/TemplatePage.vue`, in the design's `page_frame`, as the brand pages (`about`,
+`vision`, and webside's `what-is-microlearning` and `why-microlearning`) mount
+`Storefront/BrandPage.vue`, which has no anchor: it answers 404 until the store publishes
+the page, and where no section draws an `h1` it hands the frame one from the search title,
+or its own words for `about` and `vision`.
 `providePageAnchor` (`app/composables/usePageAnchor.ts`) passes the published
 sections through `withPageAnchor`: the first anchor the store placed stays in
 its place, a second is dropped, and with none it goes at the end, or first on a page marked
