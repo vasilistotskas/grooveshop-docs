@@ -80,8 +80,8 @@ nothing to staging while a refresh runs, because the deploy's PreSync hook would
 migrate the database the swap is about to replace.
 
 The script passes `--context grooveshop` on every `kubectl` call, so the shell's
-current context does not matter. It runs on Linux (it needs `flock`) and takes
-these steps:
+current context does not matter. It runs on Linux (it needs `flock` and `uv`) and
+takes these steps:
 
 1. Checks that staging's database volume has room for a second copy (three times
    production's database plus `max_wal_size`) and refuses otherwise. Then it
@@ -132,11 +132,11 @@ leaves out (`manage.py refresh_youtube_videos --all-tenants`), runs
 and the frontend (so the Nuxt pods drop any half-warm tenant-resolve state from
 before the database was swapped underneath them).
 
-Steps 3 to 5 run `manage.py` in the `celery-worker` pod with `DB_NAME` set to the
-scratch database, not in the backend. On a staging whose database does not know
-its hostname the backend's startup probe fails and the kubelet restarts that
-container every 160 seconds, too soon for the anonymiser to finish. So a refresh
-also works from a staging with an empty database, or with none.
+Every `manage.py` command of the refresh runs in a pod of its own
+([Running `manage.py`](/operations/deploying#running-manage-py)), steps 3 to 5 with `DB_NAME`
+set to the scratch database. Such a pod has no probes and needs no serving
+backend, so a refresh also works from a staging with an empty database, or with
+none.
 
 A run takes about 17 minutes (25 December 2026, one repeated media upload
 included), growing with the data volume; the anonymiser and the two media
@@ -307,10 +307,9 @@ PreSync hook runs the same steps as production. Watch it with
   non-zero on operator-owned objects (step 3; the exclude flags in step 1 exist
   for it), a production host without a staging twin (step 3) and a refusal of the
   anonymiser (step 4).
-- **The refresh was killed while anonymising**: steps 3 to 5 share the
-  `celery-worker` container's memory limit with the worker. If they outgrow it,
-  raise it in
-  `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/celery-worker-deployment-patch.yaml`.
+- **The refresh was killed while anonymising**: its pods have the staging
+  backend's memory limit. If a command outgrows it, raise it in
+  `grooveshop-infrastructure/manifests/app-constructs/grooveshop/overlays/staging/patches/backend-deployment-patch.yaml`.
 - **Refresh exited 3**: staging serves the new database, or the script could not
   ask which one it serves. The last lines name what is unfinished and the
   commands to go on with (see [When a run stops](#when-a-run-stops)).
