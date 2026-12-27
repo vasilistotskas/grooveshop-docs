@@ -90,8 +90,10 @@ def test_list_is_not_n_plus_one(api_client, count_queries):
 Every factory extends `CustomDjangoModelFactory` (`src/devtools/factories.py`);
 see [Base classes & patterns](/django/patterns). Parler models get a
 translation per configured language automatically. `SortableModel.save()`
-assigns `sort_order` when none is set, so pass one explicitly only if the
-test asserts on ordering, and expect the model to renumber on collisions.
+puts a new row last in its list, whatever `sort_order` the factory was given
+(a model with a typed key, such as `Country`, keeps it). A test that needs
+other places sets them with `update()`, or moves the rows with
+`put_in_order()`.
 
 ## Parallelism and isolation
 
