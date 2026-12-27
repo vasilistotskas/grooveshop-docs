@@ -103,6 +103,7 @@ ACS and BoxNow move their orders by themselves. For the rest, such as an order y
 - **The courier was asked for a voucher and has not answered yet.** There is nothing to fill in either. The number is added to the order when it comes, and the email waits for it.
 - **It is not known whether the courier issued a voucher.** Do not ship yet: press **Open the shipment** and settle it there first. See [ACS Courier](/admin/shipping/acs#a-voucher-request-that-got-no-answer).
 - **The order's voucher was canceled.** Its number is not filled in for you, is refused if you type it again for the same courier, and is never emailed to the customer. Write the number of the parcel you are sending now. If a new voucher was asked for in the meantime, there is nothing to write: its number comes by itself.
+- **The voucher was never made.** Once the order is **Shipped**, no voucher is requested for it any more, so the number stays the one you wrote. The order's history and the shipment's page say so. If you pressed **Ship** too early and the parcel is still with you, make the voucher on the courier's own site and write its number on the **Shipping & Tracking** tab.
 - **Receipts issued by the platform.** The window also reminds you that the order's receipt can be issued and sent to myDATA when it ships.
 
 **Has the customer been told?**
