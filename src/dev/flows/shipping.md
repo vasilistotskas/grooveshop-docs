@@ -1243,8 +1243,10 @@ and two questions about them have different answers:
 rule returned at `expired`, `missing` or `lost`, and whose parcel was then delivered.
 It books the courier's cash and takes the step "The customer kept the goods"
 (`src/order/lifecycle/kept_goods.py`). An order with units that staff restocked, or
-that was paid before it was returned, is listed with what to do and left alone. A dry
-run unless `--apply`. Run it before `book_collected_cash`. The cases are in
+that was paid before it was returned, is listed with what to do and left alone. The
+customer was told that the order was returned and the repair tells them nothing else,
+so its note gives staff the day: they may want to write to them. A dry run unless
+`--apply`. Run it before `book_collected_cash`. The cases are in
 [the reference's "replaced parcel"](/django/reference/order/replaced-parcel).
 
 ### A returned parcel and its myDATA return receipt
