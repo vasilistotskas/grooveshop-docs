@@ -49,7 +49,7 @@ The promotion page has four tabs:
 4. On the **Conditions & Limits** tab set a **Minimum Subtotal** (for example €50) if you want one.
 5. Set **Starts At** and **Ends At**, tick **Active** and save.
 
-The promotion shows on the storefront within about ten seconds.
+If its start has come, the promotion shows on the storefront within about ten seconds of saving. One with a later start shows within about five minutes of it.
 
 ### A coupon-code campaign
 
