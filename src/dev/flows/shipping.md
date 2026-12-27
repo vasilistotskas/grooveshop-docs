@@ -1138,7 +1138,10 @@ been unknown (`tracking_unknown_since`), at most every 6 hours. A run
 dispatches no more polls than the poll slot serves before the next run
 (`batch_capacity`, 254 at 3.5 s a poll), each `expires` at the next run,
 and a poll the slots refuse is deferred to the next run rather than
-retried through Celery. `AcsTracking.poll_shipment_tracking` is split into
+retried through Celery. A shipment whose order is over is left alone, unless
+where its parcel ends still matters: for a return receipt (`watched_return_q`),
+or because the order follows another parcel (`watched_replaced_q`), each for
+`RETURNED_PARCEL_WATCH_DAYS`. `AcsTracking.poll_shipment_tracking` is split into
 read, API call and persist so a slow response cannot lose `next_poll_at`.
 
 `order_status_for_shipment_state` is the pure mapping from carrier state
@@ -1521,8 +1524,9 @@ move `Order.status`, which the carrier events drive separately.
   skips an order that is paid but unrecorded, and two callers settle one
   order once.
 - **A carrier's report moves an order only while the order follows that
-  parcel** (`move_order`), and collected cash is booked whichever parcel it
-  follows. The table of cases is
+  parcel** (`order_follows`, `src/shipping/followed_parcel.py`), and collected cash is
+  booked whichever parcel it follows, in one transaction with its note and alert
+  (`record_collected_cash`). The table of cases is
   [the reference's "replaced parcel"](/django/reference/order/replaced-parcel).
 
 ## Failure modes
@@ -1660,7 +1664,7 @@ move `Order.status`, which the carrier events drive separately.
 | `grooveshop-django-api/src/shipping_acs/services/voucher_repairs.py` | `AcsVoucherRepairs`: `cancel_voucher`, `can_cancel_voucher`, `adopt_voucher`, `reset_shipment_for_remint` |
 | `grooveshop-django-api/src/shipping_acs/services/pickup_lists.py` | `AcsPickupLists.issue_daily_pickup_list` |
 | `grooveshop-django-api/src/shipping_acs/services/tracking.py` | `AcsTracking.poll_shipment_tracking` |
-| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: status mapping, `_apply_order_status_transition`, `_advance_pending_order_to_processing` |
+| `grooveshop-django-api/src/shipping_acs/services/order_status.py` | `AcsOrderStatus`: status mapping, `_apply_order_status_transition` |
 | `grooveshop-django-api/src/shipping_acs/services/cod.py` | `AcsCod`: COD reconcile (`record_cod_received_outside_acs`, `reconcile_cod_payout`) |
 | `grooveshop-django-api/src/shipping_acs/services/documents.py` | `AcsDocuments.fetch_label_bytes` / `fetch_labels_pdf` |
 | `grooveshop-django-api/src/shipping_acs/services/stations.py` | `AcsStations.sync_stations` |

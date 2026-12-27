@@ -40,7 +40,7 @@ The filters panel lets you combine:
 - **Status** and **Payment Status** (you may pick several values)
 - **Document Type** (receipt or invoice) and **Wholesale**
 - **Payment review**: **Charge waiting for a decision** (see [A payment that does not match its order](#a-payment-that-does-not-match-its-order))
-- **Refund**: **Cancelled but still paid** (see [Refunds and disputes](/admin/sales/refunds-and-disputes))
+- **Refund**: **Closed but still paid** (see [Refunds and disputes](/admin/sales/refunds-and-disputes))
 - **Overcharge**: **Paid more than the order is for** (see [A customer paid twice](#a-customer-paid-twice))
 - **Refund books**: **Receipt waiting for a refund** and **Beyond or short of the receipt** (see [Receipts and credit documents](/admin/sales/receipts#clear-a-receipt-difference))
 - **Chargeback**: **Goods not yet settled** (see [Settle a lost dispute](/admin/sales/refunds-and-disputes#settle-a-lost-dispute))
@@ -127,7 +127,7 @@ If the courier does not cancel the parcel (for example, it is already on a picku
 
 If the courier gives no answer at all (its system is down or too slow), the order is cancelled anyway and a yellow message tells you so. The parcel is still live and the courier may still collect it, so call the courier if it must not ship. Meanwhile a check that runs every 15 minutes sends the cancel again, for up to 24 hours after you cancelled (both are the platform's defaults). If the courier still never answers, a note in the order's history says so, and the parcel's return is yours to arrange.
 
-If the refund does not go through, the order stays cancelled and the money stays with you. See [Refunds and disputes](/admin/sales/refunds-and-disputes#an-order-was-cancelled-but-is-still-paid).
+If the refund does not go through, the order stays cancelled and the money stays with you. See [Refunds and disputes](/admin/sales/refunds-and-disputes#a-closed-order-is-still-paid).
 
 ### Refund a customer
 Use **Return and refund** on the order page: choose the products that came back and put their units back in stock in the same step, or give a goodwill amount. A goodwill amount cannot restock: put the units back with **Restock returned items**. The whole process, including cash on delivery and card disputes, is on [Refunds and disputes](/admin/sales/refunds-and-disputes).
@@ -220,7 +220,7 @@ The file has one row per order, oldest purchase first, with these columns: **Ord
 
 While the order has a voucher of ACS or BoxNow that can still be cancelled, or one was asked for and has not come yet, another number is refused, and the message says what to do: cancel the voucher, wait a few minutes for the answer, or settle it on the shipment's page.
 
-**You send another parcel in place of one that was lost or came back.** Its voucher cannot be cancelled any more, so write the new parcel's number and courier over it. From then on the order follows the new parcel: whatever becomes of the first one, its status stays, and a note in the order's history tells you. If the courier collected cash on delivery with the first parcel, the order counts as paid and the note says so: the new parcel must collect nothing. A customer who already had an email with the first number gets no second one by itself: [send it again](#send-an-email-again) while the order is **Shipped**. If it is already **Returned**, write or call them yourself.
+**You send another parcel in place of one that was lost or came back.** Its voucher cannot be cancelled any more, so write the new parcel's number and courier over it. From then on the order follows the new parcel: whatever becomes of the first one, its status stays, and a note in the order's history tells you. If the courier collected cash on delivery with the first parcel, the order counts as paid and the note says so: the new parcel must collect nothing. If you find that the customer kept the first parcel after all, write its number back on the order: the order then takes the status its courier last reported. Correct the stock yourself when two parcels left and only one came back, because the order counts one. A customer who already had an email with the first number gets no second one by itself: [send it again](#send-an-email-again) while the order is **Shipped**. If it is already **Returned**, write or call them yourself.
 
 If the order has not left yet, use **Ship** instead: it takes the number and moves the order in one step. See [Ship an order](#ship-an-order).
 
