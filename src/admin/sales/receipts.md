@@ -99,7 +99,7 @@ Both buttons first show a confirmation: it cancels the document at AADE, it cann
 
 A credit document that AADE has not registered yet (it has no MARK), or one already cancelled in myDATA, is refused with a message, and nothing is sent.
 
-If myDATA does not answer a cancellation, it may have made it all the same. The platform asks by itself and writes in the order's history whether the document was cancelled or still stands.
+If myDATA does not answer a cancellation, it may have made it all the same. The platform asks by itself and writes in the order's history whether the document was cancelled or still stands. If it cannot find out within a day, it stops asking and leaves it to you: a note in the order's history says what to check and which button to press.
 
 A receipt whose parcel came back and has a return receipt cannot be cancelled until the return receipt is cancelled first (see [When a parcel comes back undelivered](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered)).
 
