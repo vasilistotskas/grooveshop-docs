@@ -102,17 +102,22 @@ that is live says it and drops the cookie (`app/plugins/cart-notice.client.ts`).
 The cookie has one value, never a text.
 
 What is wrong with a cart line is one rule on the storefront
-(`app/utils/cartProblems.ts: cartLineProblem`), read off the cart's answer: the
-product is switched off (`product.active`), there is none in stock, or fewer than
-the line asks for (`product.stock`). In every design the line says it
-(`app/components/Cart/LineProblem.vue`), the top of the cart names the products
-(`app/components/Cart/Problems.vue`), the buttons to the checkout wait, and a
-checkout opened with such a cart leads back to it. A line whose product is
-switched off offers no more units. Checkout judges by more
-(`grooveshop-django-api/src/order/checkout/validation.py`): what other carts hold,
-what the cart's own unpaid order holds (section 2) and whether the product was
-deleted. An order it refuses for a line makes the storefront read the cart again.
-Django's own word on each line is grooveshop-django-api#1472.
+(`app/utils/cartProblems.ts: cartLineProblem`), read off Django's own word on the
+line (`isPurchasable` and `availableQuantity`, which the cart check of section 2
+judges by too): the store no longer sells the product, switched off or deleted;
+the cart can have none of it; or fewer than the line asks for. The product's
+`active` and `stock` play no part in it: they leave out a deleted product, what
+other carts hold and what the shopper's own unpaid order gives back. In every
+design the line says it (`app/components/Cart/LineProblem.vue`), the top of the
+cart names the products (`app/components/Cart/Problems.vue`), the buttons to the
+checkout wait, and a checkout opened with such a cart leads back to it. The
+line's quantity stepper and the "Available" number of a short line stop at
+`availableQuantity`. A buy button goes by it once the product is in the cart: it
+is off when the line and the quantity asked for would pass it
+(`app/composables/useProductAddToCart.ts: useProductAddToCart`), as it is when
+the product itself is switched off, has none in stock or fewer than asked. An
+order the checkout refuses for a line makes the storefront read the cart again:
+stock can move after the cart was read.
 
 Whatever writes a shopper's cart lines takes the cart's row before any line
 (`grooveshop-django-api/src/cart/models/cart.py: Cart.lock_row`), as checkout,
@@ -162,10 +167,9 @@ selling. Raising one is refused for both. Each line of the cart's answer says
 what the cart check judges it by: `isPurchasable`, whether the store still
 sells the product, and `availableQuantity`, how many units this cart can have.
 The orders are read for a line that the free units do not cover, so a line
-they cover is told those alone. The storefront does not read the two fields
-yet and judges a line by `stock` alone, so it shows the line of a
-shopper whose order took the last units as sold out; their way back is that
-order's own "Pay now". If any line is short the
+they cover is told those alone. The storefront judges a line by these two
+(section 1), so a shopper whose own unpaid order took the last units keeps a
+line that the checkout takes. If any line is short the
 transaction rolls back, the cart keeps the holds it had, and the endpoint
 answers 409 `insufficient_stock` with every short line in `failed_items`.
 The `reservation_ids` in the answer are informational: the ids from an
