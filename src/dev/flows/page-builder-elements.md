@@ -95,7 +95,7 @@ of work for an update.
 Run it after a Nuxt UI upgrade, a theme change or a changed decision, and read
 the diff: it is what the change brings. The tool stops, naming them all, on a
 part no decision covers and on a decision about a part that is gone.
-`test/unit/app/builder/nuxt-ui-table.spec.ts` fails until the four files are
+`test/unit/app/builder/nuxtUiTable.spec.ts` fails until the four files are
 what it writes.
 
 ### 3. From data to blocks
@@ -408,7 +408,7 @@ taking the answers of one the page no longer shows.
 
 | Symptom | Cause |
 |---|---|
-| `nuxt-ui-table.spec.ts` fails after an upgrade | The package changed: run `generate.ts`, and decide in `classify.ts` about what it names |
+| `nuxtUiTable.spec.ts` fails after an upgrade | The package changed: run `generate.ts`, and decide in `classify.ts` about what it names |
 | The generator stops with "is offered, but the table has no element or container of that name" | `OFFERED` names a component that is gone, or is classed as something else |
 | The generator stops with "which no block takes yet" | The component has a prop of a kind (a list of texts, a date) no field exists for |
 | An element is missing from a published page | It has nothing to show: see its `needs` |
@@ -438,7 +438,7 @@ taking the answers of one the page no longer shows.
 | `grooveshop-storefront-ui-node-nuxt/app/utils/builderSchematics.ts`, `app/utils/builderLibrary.ts` | The library's drawings and the groups of its elements |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/labels/el.json`, `app/builder/labels/en.json`, `app/utils/builderSettingText.ts` | What a merchant reads |
 | `grooveshop-storefront-ui-node-nuxt/app/components/Builder/StyleField.vue`, `app/components/Builder/HeldList.vue` | The style control and "What it holds" in the settings form |
-| `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxt-ui-table.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |
+| `grooveshop-storefront-ui-node-nuxt/test/unit/app/builder/nuxtUiTable.spec.ts`, `test/unit/shared/builder/nuxtUiBlocks.spec.ts` | The generated files are current; the blocks nest to the eighth level and take a style by step only |
 | `grooveshop-storefront-ui-node-nuxt/test/nuxt/components/PageSection/FreeSection.spec.ts`, `test/nuxt/components/Builder/ElementForm.spec.ts`, `test/browser/freeSection.spec.ts` | Drawing, the form, and a section made in the editor in every design |
 | `grooveshop-storefront-ui-node-nuxt/test/browser/listElements.spec.ts`, `test/browser/dataElements.spec.ts`, `test/browser/icons.spec.ts` | The elements with lists and the icons, in every design |
 | `grooveshop-storefront-ui-node-nuxt/test/browser/freeSectionPage.spec.ts` | The page at its limits in every design: long texts on a phone, one picture for both modes, an upright line, every text colour on every ground, a rule for every style step |
