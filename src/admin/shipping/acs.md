@@ -296,7 +296,7 @@ The ACS contract is cash on delivery only, so every voucher goes out as cash on 
 
 ### Cash on delivery that never arrived
 
-If a cash-on-delivery parcel was delivered more than ten days ago and ACS has not paid the money out, you receive an email. The filter **Needs attention: Delivered COD never paid out by ACS** lists the same parcels.
+If a cash-on-delivery parcel was delivered more than ten days ago and ACS has not paid the money out, you receive an email. Their orders are on the [Dashboard](/admin/getting-started/dashboard#needs-attention) too, in **Cash on delivery not received**, with those of every other courier.
 
 1. Give ACS the voucher numbers and ask when they will pay.
 2. If you were paid another way, for example by bank transfer, open the shipment and click **Record COD received outside ACS**. Write in the note how the money came. The order becomes paid and the alert stops.

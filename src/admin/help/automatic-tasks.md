@@ -109,7 +109,7 @@ The emails that tell you something needs a person are not store settings. Each o
 
 Emails your customers or the law need, such as the order confirmation, show **Required** instead of a switch. An email marked **Off:** followed by a reason, for example a feature you have not turned on, is not sent whatever its switch says. The alerts go to the **Contact Email** and the owner's email on the [Store profile](/admin/settings/store-profile); a store with neither gets none of them.
 
-Even with an email off, some of the work stays in **Needs attention** on the [Dashboard](/admin/getting-started/dashboard): ACS parcels that are not moving, cash on delivery ACS has not paid out, ACS payouts that match no shipment, ACS voucher requests that got no answer, ACS vouchers that match no order, canceled orders that still hold a payment, and reviews waiting for approval. The other emails are the only warning.
+Even with an email off, some of the work stays in **Needs attention** on the [Dashboard](/admin/getting-started/dashboard): ACS parcels that are not moving, cash on delivery you have not received, ACS payouts that match no shipment, ACS voucher requests that got no answer, ACS vouchers that match no order, canceled orders that still hold a payment, and reviews waiting for approval. The other emails are the only warning.
 
 | The email comes when |
 |---|

@@ -23,7 +23,7 @@ For ACS and BoxNow the voucher (the courier's shipping label) is issued by itsel
 
 ### 1. Start from the Dashboard
 
-Open the [Dashboard](/admin/getting-started/dashboard) and look at the **Needs attention** section, for example **Stale ACS shipments** and **COD cash ACS has not paid out**. Each line opens the list of parcels. At 09:00 an email also arrives about ACS parcels that are not moving.
+Open the [Dashboard](/admin/getting-started/dashboard) and look at the **Needs attention** section, for example **Stale ACS shipments** and **Cash on delivery not received**. Each line opens its list. At 09:00 an email also arrives about ACS parcels that are not moving.
 
 Two rows ask you to look in ACS's own portal before you press anything. **ACS voucher requests to check** counts orders whose voucher request got no answer: ACS may already hold a voucher for them, so the shop sends nothing more until you adopt that voucher, ask again or close the check. **ACS vouchers matching no order** counts vouchers ACS named on a refused pickup list that match none of your shipments. Both are explained in [ACS Courier](/admin/shipping/acs#a-voucher-request-that-got-no-answer).
 
