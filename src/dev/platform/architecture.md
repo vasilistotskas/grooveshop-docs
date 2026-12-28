@@ -161,7 +161,7 @@ freed by a deletion is never given to the next file called the same, whose
 address would show the old picture from every cache that still holds it. Files
 stored before that keep their names, and the demo store's images keep theirs
 because the store finds them by name. The storefront's `mediaStream` image provider
-(`app/providers/media-stream.ts`) appends the processing parameters:
+(`app/providers/mediaStream.ts`) appends the processing parameters:
 
 ```
 /{src}/{width}/{height}/{fit}/{position}/{background}/{trimThreshold}/{quality}.{format}
@@ -242,7 +242,7 @@ Purging procedures are in [Caches & purging](/operations/caches).
 | `grooveshop-storefront-ui-node-nuxt/server/utils/cacheKey.ts` | `tenantCacheKey`, `hashedCacheKey` |
 | `grooveshop-storefront-ui-node-nuxt/nuxt.config.ts` | `routeRules` (`CACHED_PAGE_VARIES`), `runtimeConfig`, Nitro Redis storage |
 | `grooveshop-storefront-ui-node-nuxt/server/middleware/1.tenant-epoch.ts` | The `x-tenant-epoch` request header the page cache varies on |
-| `grooveshop-storefront-ui-node-nuxt/app/providers/media-stream.ts` | Image URL builder |
+| `grooveshop-storefront-ui-node-nuxt/app/providers/mediaStream.ts` | Image URL builder |
 | `grooveshop-storefront-ui-node-nuxt/openapi-ts.config.ts` | Type and Zod generation |
 | `grooveshop-django-api/src/settings/env.py`, `grooveshop-django-api/src/settings/security.py`, `grooveshop-django-api/src/settings/api.py`, `grooveshop-django-api/src/settings/cache.py` | `USE_X_FORWARDED_HOST` (env), `SECURE_PROXY_SSL_HEADER` (security), `SPECTACULAR_SETTINGS` (api), `CACHES` (cache) |
 | `grooveshop-django-api/src/tenant/cache.py` | `make_tenant_key`, `tenant_resolve_key` |
