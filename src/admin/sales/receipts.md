@@ -108,7 +108,7 @@ If the customer was given the receipt or its credit document, cancel neither. Th
 AADE allows it only for a document that never reached the customer. The platform emails each document as soon as AADE registers it, except a receipt for a courier or locker order, which waits until the parcel leaves. Before that, such a receipt has not reached the customer yet. In practice the right tool is almost always a credit document.
 
 ### Issue another receipt after a cancellation
-Once the receipt is cancelled in myDATA, the sale has none. The order's history says whether it can have another.
+Once the receipt is cancelled in myDATA, the sale has none. The order's history says whether it can have another. If it can and the parcel has left, the order waits under **Sales without a receipt** on the Dashboard, and under the order list's filter **Refund books → Sale without a receipt**, until you issue it.
 
 1. Open the order and press **Invoicing & myDATA → Issue receipt (myDATA)**.
 2. Read the message. If a receipt is on its way, it says that it is scheduled. If not, it says why.

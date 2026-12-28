@@ -98,7 +98,7 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | PENDING/PROCESSING → SHIPPED | Admin attaching tracking, or the order page's **Ship** button | `add_tracking_info`, `advance_to_shipped` (`src/order/lifecycle/tracking.py`), `POST /api/v1/order/{id}/add_tracking`, `src/order/admin/order_next_step.py: OrderNextStepMixin` |
 | Any step forward | The order page's step buttons. `staff_steps` decides which are offered: none for an order whose online payment went back in full or was canceled (`why_not_sent`). The answer is judged again under the row lock and changes nothing if the order moved since the dialog opened | `src/order/lifecycle/next_steps.py`, `src/order/admin/order_next_step.py: OrderNextStepMixin` |
 | SHIPPED → DELIVERED | Carrier event | Both carriers, through `move_order` (`src/shipping/parcel_reports.py`): only while the order follows that parcel. A parcel whose number was replaced on the order leaves a note and moves nothing, until its number is written on the order again: then its last report counts (`catch_up_with_the_parcel`) |
-| DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
+| DELIVERED → COMPLETED | Automatic, when paid (`confirmation.payment_went_through`, so also when part of it was given back): inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
 | SHIPPED/DELIVERED → RETURNED | The parcel is on its way back, or back (`ParcelOutcome.COMING_BACK`, `RETURNED`); never one that is late and may still arrive | `src/shipping/parcel_reports.py: ORDER_STATUS_OF_OUTCOME` |
 | → CANCELED | Customer, staff, the cleanup task, a changed checkout of the same cart (`order.checkout.supersede`), or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderCancellation.cancel_order`, `OrderCancellation.cancel_for_dead_shipment` |
 | RETURNED → REFUNDED | Staff, manually; refused with `RefundOutstandingError` while `PaymentLedger.refund_open` holds. The admin action reports the refusal; `update_status` answers `409 refund_outstanding` naming what is left | `POST /api/v1/order/{id}/update_status`, the `mark_as_refunded` admin action |
@@ -564,7 +564,7 @@ a receipt that was credited or canceled gives way to a new one
 (`Invoice.superseded_at`), the turnover takes the sale in again at
 `Order.sale_restored_at`, and restocked units that the customer kept leave the
 stock (staff say how many came back where no refund by lines names them). A store that
-issues by hand finds the order through `receipt_rules.put_back_without_receipt`.
+issues by hand finds the order through `receipt_rules.sales_without_receipt`.
 The step waits while a cancel in myDATA has no answer
 (`mydata_cancel_unanswered_at`), which `order.tasks.decide_unanswered_cancel` finds
 out, or leaves to staff once AADE did not list the

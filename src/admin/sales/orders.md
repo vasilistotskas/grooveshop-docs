@@ -42,7 +42,7 @@ The filters panel lets you combine:
 - **Payment review**: **Charge waiting for a decision** (see [A payment that does not match its order](#a-payment-that-does-not-match-its-order))
 - **Refund**: **Closed but still paid** (see [Refunds and disputes](/admin/sales/refunds-and-disputes))
 - **Overcharge**: **Paid more than the order is for** (see [A customer paid twice](#a-customer-paid-twice))
-- **Refund books**: **Receipt waiting for a refund** and **Beyond or short of the receipt** (see [Receipts and credit documents](/admin/sales/receipts#clear-a-receipt-difference)), and **Sale put back, no receipt yet** (see [The customer kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods))
+- **Refund books**: **Receipt waiting for a refund** and **Beyond or short of the receipt** (see [Receipts and credit documents](/admin/sales/receipts#clear-a-receipt-difference)), and **Sale without a receipt** (see [Issue another receipt after a cancellation](/admin/sales/receipts#issue-another-receipt-after-a-cancellation))
 - **Chargeback**: **Goods not yet settled** (see [Settle a lost dispute](/admin/sales/refunds-and-disputes#settle-a-lost-dispute))
 - **Needs follow-up** and **Recent Orders**
 - the order source and cart source filters
@@ -250,7 +250,7 @@ If the order has not left yet, use **Ship** instead: it takes the number and mov
 | **Processing** | Confirmed and being prepared. Set automatically when a card payment succeeds or the courier voucher is created, or by you with **Start processing**. | Shipped, Canceled |
 | **Shipped** | The courier reports the parcel on its way. Set automatically by ACS or BoxNow, or by you with **Ship**. | Delivered, Returned |
 | **Delivered** | The courier reports delivery, or you press **Delivered**. | Completed, Returned |
-| **Completed** | Delivered and paid. Set automatically once a delivered order is paid, or by you with **Completed**. Final. | — |
+| **Completed** | Delivered and paid. Set automatically once a delivered order is paid, also when you had given part of it back, or by you with **Completed**. Final. | — |
 | **Canceled** | Closed before shipping; the stock went back. Final, unless [the customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods). | Delivered or Completed, only then |
 | **Returned** | The parcel is on its way back to you, or came back. Stock does not go back by itself. | Refunded, or Delivered or Completed when [the customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods) |
 | **Refunded** | A returned order whose money has all gone back. Final. | — |
