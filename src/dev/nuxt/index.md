@@ -26,7 +26,7 @@ all data calls to the Django API.
   `server/api/admin/cache/purge.post.ts`).
 - Build image URLs for the media stream, emit the CSP, sitemap, RSS, PWA
   manifest and the `.well-known` metadata that points agents at the
-  gateway and the OAuth server (`app/providers/media-stream.ts`,
+  gateway and the OAuth server (`app/providers/mediaStream.ts`,
   `shared/utils/csp.ts`, `server/routes/**`).
 - Connect to Django's notifications WebSocket on the client
   (`app/plugins/websocket.client.ts`).

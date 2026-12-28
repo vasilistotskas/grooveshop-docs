@@ -1659,7 +1659,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/shared/types/navigation.ts` | `NavLink`, `NavColumn` |
 | `grooveshop-storefront-ui-node-nuxt/test/unit/server/utils/builderRealBlocks.spec.ts` | The rules every real block keeps |
 | `grooveshop-storefront-ui-node-nuxt/test/fixtures/builder/seeds/` | The documents a new store starts with (`{key, document, i18n}`), vendored by Django |
-| `grooveshop-storefront-ui-node-nuxt/shared/builder-blocks.d.ts` | The `#builder-blocks` virtual module type |
+| `grooveshop-storefront-ui-node-nuxt/shared/builderBlocks.d.ts` | The `#builder-blocks` virtual module type |
 | `grooveshop-storefront-ui-node-nuxt/modules/builder-blocks/index.ts` | Collects `app/blocks/**/*.block.ts` into the virtual module |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderCatalogue.ts` | `buildBlockCatalogue`, the served document |
 | `grooveshop-storefront-ui-node-nuxt/server/utils/builderDocument.ts` | `parseDocument` |
