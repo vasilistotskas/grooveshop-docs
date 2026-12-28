@@ -1174,9 +1174,8 @@ signup `SocialAccountAdapter.save_user`), as guest newsletter subscriptions are
 (`claim_guest_subscriptions`).
 
 - **Only a verified address**, only orders with no account (an owned order never
-  moves), the store's own table, soft-deleted rows too, the address compared
-  ASCII case aside. Staff marking an address verified in the admin attaches
-  nothing.
+  moves), the store's own table, the address compared ASCII case aside. Staff
+  marking an address verified in the admin attaches nothing.
 - **An address added to an account that already has a verified one** brings its
   guest orders only when that account's own signed-in session added it and now
   verifies it. Until then it opens no account (`mailbox_proof.opens_account`: no
