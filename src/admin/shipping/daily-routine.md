@@ -72,8 +72,8 @@ The voucher keeps the address it was issued with. If you change the **Shipping A
 
 ### The customer did not collect the parcel
 
-- **ACS:** when the parcel comes back to you, the shipment becomes **Returned** and the order **Returned**, automatically.
-- **BoxNow:** if the customer does not open the compartment in time, the parcel becomes **Expired** and the order **Returned**, automatically.
+- **ACS:** when the parcel starts its way back to you, the shipment becomes **Returned** and the order **Returned**, automatically.
+- **BoxNow:** if the customer does not open the compartment in time, the parcel becomes **Expired** and the order is flagged **Needs follow-up**. The customer may still collect it for a short while: if they want it, tell them to do so now. Once the parcel is on its way back to you, the order becomes **Returned**, automatically.
 - **Standard delivery:** run **Mark selected orders as returned**.
 
 Then:

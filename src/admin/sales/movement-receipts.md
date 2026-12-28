@@ -100,7 +100,7 @@ A locker or station whose address the platform does not know yet is also marked 
 The receipt never reached the customer, so it is **cancelled in myDATA**, and no credit document is issued for it. This happens once the courier's answer is known: the parcel was stopped, or there was none to stop.
 
 - If the courier could not stop the parcel, or did not answer, the goods may be on their way. The receipt then stands, reaches the customer, and any refund is credited as usual.
-- If myDATA does not answer, the cancellation is tried again by itself.
+- If myDATA does not answer, or refuses the store's credentials, the cancellation is tried again by itself.
 - If myDATA had refused the receipt before, a note on the order asks you to correct it and press **Send receipt to myDATA**. Once it is registered it is cancelled in myDATA, with no credit document.
 - A receipt that is still waiting to be cancelled more than 15 minutes after the order was cancelled shows on the platform staff's Dashboard as **Receipts of canceled orders not canceled in myDATA**, and the order's notes say why.
 
@@ -110,7 +110,7 @@ The cancel and the refund never wait for any of this.
 
 Sometimes myDATA does not find the receipt at all with the store's current myDATA credentials. It may be registered, or already cancelled, under other credentials, for example after a change of VAT number or of credentials, or between the test and the real system. Cancelling it again changes nothing, and a credit document could count the same tax document twice, so the platform does not decide for you.
 
-- The receipt is held for you. One note on the order says so, and nothing is done automatically after that. The note reads: "myDATA cannot see receipt … with the store's current myDATA credentials: it answers its cancel with 301 (not found) and does not list it. Check with your accountant whether it was registered or canceled under other credentials, then press "Cancel receipt in myDATA (issued in error)" or "Issue credit documents (myDATA)". It is not settled automatically."
+- The receipt is held for you: at once when myDATA answers that it does not find it, or after a day when myDATA keeps refusing the store's credentials. One note on the order says so, and nothing is done automatically after that. The note starts with "It is not known whether … is canceled in myDATA", says why, and names the two buttons below.
 - It stays on the platform staff's Dashboard as **Receipts of canceled orders not canceled in myDATA**. Store owners find it from the order's notes.
 - Check with your accountant whether it was registered or cancelled under other credentials. Then on the order press **Cancel receipt in myDATA (issued in error)** once myDATA sees it, or **Issue credit documents (myDATA)** to release it to the normal credit path: the receipt stands, reaches the customer, and its credit document is issued.
 
@@ -136,7 +136,8 @@ Then the platform asks myDATA to close the movement. myDATA accepts this only af
 
 Some parcels need your decision. The order gets a note, and you record the parcel once you have it in the store:
 
-- an ACS parcel that is still on its way back, or an ACS or BOX NOW parcel that is lost, not collected in time or not yet back;
+- an ACS or BOX NOW parcel that is still on its way back to you. The order is already **Returned**, but the return receipt waits until the courier reports the parcel back, or you have it and record it;
+- a BOX NOW parcel that was not collected in time or that BOX NOW is looking for, when you marked its order as **Returned** yourself. BOX NOW may still deliver it, so wait until you have it;
 - an ACS voucher that was cancelled, which can happen before the pickup or on the road: decide whether the parcel ever left.
 
 ### Record the returned parcel yourself

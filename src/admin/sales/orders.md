@@ -42,7 +42,7 @@ The filters panel lets you combine:
 - **Payment review**: **Charge waiting for a decision** (see [A payment that does not match its order](#a-payment-that-does-not-match-its-order))
 - **Refund**: **Closed but still paid** (see [Refunds and disputes](/admin/sales/refunds-and-disputes))
 - **Overcharge**: **Paid more than the order is for** (see [A customer paid twice](#a-customer-paid-twice))
-- **Refund books**: **Receipt waiting for a refund** and **Beyond or short of the receipt** (see [Receipts and credit documents](/admin/sales/receipts#clear-a-receipt-difference))
+- **Refund books**: **Receipt waiting for a refund** and **Beyond or short of the receipt** (see [Receipts and credit documents](/admin/sales/receipts#clear-a-receipt-difference)), and **Sale put back, no receipt yet** (see [The customer kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods))
 - **Chargeback**: **Goods not yet settled** (see [Settle a lost dispute](/admin/sales/refunds-and-disputes#settle-a-lost-dispute))
 - **Needs follow-up** and **Recent Orders**
 - the order source and cart source filters
@@ -233,8 +233,8 @@ If the order has not left yet, use **Ship** instead: it takes the number and mov
 | **Shipped** | The courier reports the parcel on its way. Set automatically by ACS or BoxNow, or by you with **Ship**. | Delivered, Returned |
 | **Delivered** | The courier reports delivery, or you press **Delivered**. | Completed, Returned |
 | **Completed** | Delivered and paid. Set automatically once a delivered order is paid, or by you with **Completed**. Final. | — |
-| **Canceled** | Closed before shipping; the stock went back. Final. | — |
-| **Returned** | The parcel came back to you. Stock does not go back by itself. | Refunded |
+| **Canceled** | Closed before shipping; the stock went back. Final, unless [the customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods). | Delivered or Completed, only then |
+| **Returned** | The parcel is on its way back to you, or came back. Stock does not go back by itself. | Refunded, or Delivered or Completed when [the customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods) |
 | **Refunded** | A returned order whose money has all gone back. Final. | — |
 
 A **Completed** order cannot be marked **Returned**. A card order usually becomes **Completed** as soon as it is delivered, so for a return you simply refund it with **Return and refund** and switch on **Put the returned units back in stock**.
@@ -299,14 +299,21 @@ An order is flagged when it was placed at least 7 days ago and is still **Pendin
 
 An order is also flagged at once, however recent, when its BoxNow parcel was canceled and the order is still **Pending** or **Processing**, unless it is a card order still waiting for its payment: that one is not flagged until it is paid. The parcel is then marked **Canceled**, but the order keeps its status, its stock and its payment: nothing is cancelled or refunded for you. The reason reads "Needs follow-up: the parcel was canceled while the order is still open. Create a new parcel or cancel the order." See [Cancel a parcel](/admin/shipping/boxnow#cancel-a-parcel).
 
+An order that is **Pending**, **Processing** or **Shipped** is flagged at once also when its BoxNow parcel is late and may still arrive:
+
+- **It was not collected in time.** The reason reads "Needs follow-up: the parcel was not collected in time. The customer may still collect it for a short while." If the customer still wants it, tell them to collect it now. If they do not, it comes back to you and the order becomes **Returned** by itself.
+- **BoxNow cannot find it.** The reason reads "Needs follow-up: the carrier cannot find the parcel and is looking for it." Check that it left your store. If it is not found, send another parcel. Otherwise, mark the order as **Returned** if it is **Shipped**, or cancel it if it is not **Shipped** yet, and give back what was paid.
+
+If you sent another parcel and wrote its number on the order, the flag is about that one.
+
 You see the flag in the **Follow-up** column, in the **Needs follow-up** filter, on the **Order Information** tab with the reason and the courier's last update, and on the [Dashboard](/admin/getting-started/dashboard) as **Orders to follow up**.
 
-The flag disappears by itself once the order is delivered, completed, returned, cancelled or refunded. The canceled-parcel reason also goes when you click **Create BoxNow parcel now** on the shipment. That happens at the click, before BoxNow has accepted the new parcel, so open the shipment afterwards and check that it has a new parcel; if BoxNow refuses it (for example because the order number was already used), you get an alert and the parcel is not created. An order placed longer ago than the follow-up period stays flagged for its age even then. There is nothing to tick off.
+The flag disappears by itself once the order is delivered, completed, returned, cancelled or refunded. The late-parcel reason also goes when BoxNow finds the parcel. The canceled-parcel reason also goes when you click **Create BoxNow parcel now** on the shipment. That happens at the click, before BoxNow has accepted the new parcel, so open the shipment afterwards and check that it has a new parcel; if BoxNow refuses it (for example because the order number was already used), you get an alert and the parcel is not created. An order placed longer ago than the follow-up period stays flagged for its age even then. There is nothing to tick off.
 
 ### Change the follow-up period
 1. Open <span class="sidebar-path">Settings → Store Settings</span> and search for `ORDER_FOLLOW_UP_DAYS`.
 2. Enter the number of days and save. The list, the filter and the dashboard follow at once.
-3. Enter `0` to stop flagging orders for their days. An order whose BoxNow parcel was canceled is still flagged.
+3. Enter `0` to stop flagging orders for their days. An order whose BoxNow parcel was canceled, or is late, is still flagged.
 
 ## A customer could not pay
 

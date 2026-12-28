@@ -99,7 +99,7 @@ read payment "Pending" forever (`0058_settle_returned_unpaid_orders`).
 | Any step forward | The order page's step buttons. `staff_steps` decides which are offered: none for an order whose online payment went back in full or was canceled (`why_not_sent`). The answer is judged again under the row lock and changes nothing if the order moved since the dialog opened | `src/order/lifecycle/next_steps.py`, `src/order/admin/order_next_step.py: OrderNextStepMixin` |
 | SHIPPED → DELIVERED | Carrier event | Both carriers, through `move_order` (`src/shipping/parcel_reports.py`): only while the order follows that parcel. A parcel whose number was replaced on the order leaves a note and moves nothing, until its number is written on the order again: then its last report counts (`catch_up_with_the_parcel`) |
 | DELIVERED → COMPLETED | Automatic, when paid: inline on the carrier DELIVERED and the COD reconcile, and hourly for anything paid outside those two moments | `OrderLifecycleService.maybe_advance_to_completed`, `order.tasks.complete_paid_delivered_orders` |
-| SHIPPED/DELIVERED → RETURNED | Carrier event (`returned`, `lost`) | `AcsOrderStatus.order_status_for_shipment_state` |
+| SHIPPED/DELIVERED → RETURNED | The parcel is on its way back, or back (`ParcelOutcome.COMING_BACK`, `RETURNED`); never one that is late and may still arrive | `src/shipping/parcel_reports.py: ORDER_STATUS_OF_OUTCOME` |
 | → CANCELED | Customer, staff, the cleanup task, a changed checkout of the same cart (`order.checkout.supersede`), or the ACS status sync for a voucher retired before dispatch (a BoxNow `canceled` parcel does not cancel the order). Only `cancel_order` does it | `OrderCancellation.cancel_order`, `OrderCancellation.cancel_for_dead_shipment` |
 | RETURNED → REFUNDED | Staff, manually; refused with `RefundOutstandingError` while `PaymentLedger.refund_open` holds. The admin action reports the refusal; `update_status` answers `409 refund_outstanding` naming what is left | `POST /api/v1/order/{id}/update_status`, the `mark_as_refunded` admin action |
 | Any pair the table allows | Staff, manually. A CANCELED request is refused: `update_status` answers 400 `cancel_through_cancel_action` (`update_order_status` raises `InvalidStatusTransitionError` for it). SHIPPED while the order's courier voucher is still to be requested answers 409 `voucher_request_waiting` until it is sent `dropVoucherRequest` | `OrderViewSet.update_status` (`src/order/views/order/fulfilment.py`), admin bulk actions in `src/order/admin/order_status_actions.py` |
@@ -556,6 +556,25 @@ cash of a courier's payout, for which the payment stays CANCELED and
 `Order.overcharged_at` is set. The order list's **Refund** filter, value "Closed
 but still paid" (`src/order/admin/order_filters.py: RefundOwedFilter`, `OrderQuerySet.refund_owed`), lists
 exactly those orders, and the staff **Return and refund** action refunds them.
+
+**The customer kept the goods.** When the cash came because the sale did happen,
+staff put it back instead (`src/order/lifecycle/kept_goods.py:
+customer_kept_the_goods`): in one transaction the order is DELIVERED and paid,
+a receipt that was credited or canceled gives way to a new one
+(`Invoice.superseded_at`), the turnover takes the sale in again at
+`Order.sale_restored_at`, and restocked units that the customer kept leave the
+stock (staff say how many came back where no refund by lines names them). A store that
+issues by hand finds the order through `receipt_rules.put_back_without_receipt`.
+The step waits while a cancel in myDATA has no answer
+(`mydata_cancel_unanswered_at`), which `order.tasks.decide_unanswered_cancel` finds
+out, or leaves to staff once AADE did not list the
+document, or refused the store's credentials, for `MYDATA_CANCEL_ASK_HOURS`
+(`cancel_held_for_staff_at`). So does everything else that credits, sends or hands
+over that document: one question goes before each
+(`src/order/accounting/open_cancel.py: why_wait`), and what waited goes on once the
+document stands. The step is the one way back from RETURNED or CANCELED. The cases
+and the law's words are in
+[the reference's "kept goods"](/django/reference/order/kept-goods).
 
 #### Refund by lines
 
