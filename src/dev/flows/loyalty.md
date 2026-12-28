@@ -274,12 +274,12 @@ Django repo's `docs/loyalty-referrals.md`; `src/loyalty/referrals.py` holds them
   (`loyalty.signals.record_referral_at_signup`).
 - **The reward** is decided in `process_order_points` by `referrals.settle`:
   one `ReferralReward` row per referral, unique, on the earliest completed
-  order, with the terms in force then. Both sides are `BONUS` rows: no XP, no
+  order (`_first_order`, which passes over one part of which went back), with the terms in force then. Both sides are `BONUS` rows: no XP, no
   expiry, no order named. The referrer is capped by
   `LOYALTY_REFERRAL_MAX_FRIENDS`, the friend is not.
 - **Refused** for a friend who had ordered before, no verified email, the
   referrer's own email or address, an already rewarded friend's address, an order
-  refunded before the decision, a wholesale order without
+  refunded in full or charged back before the decision, a wholesale order without
   `B2B_LOYALTY_ENABLED`, or a referrer gone or at the limit. An address means
   country, postcode, street and number; a pickup point and an address without a
   house number are never compared.
@@ -416,7 +416,9 @@ storefront never advertises a reward the backend will not grant.
 
 - **Points never arrive.** The award runs on `order_completed`, not on order
   creation, and skips guest orders. Then check both gate tiers, then the
-  wholesale marker in `order.metadata`.
+  wholesale marker in `order.metadata`. An order part of which went back before
+  it completed earns none (`reversal_due`), unless that refund fails:
+  `order_refund_reversed` runs the award again.
 - **A partial refund left the earned points alone.** Expected: they go
   with the refund that makes the payment REFUNDED, or with the REFUNDED
   order status. Spent points come back only from the part of a refund

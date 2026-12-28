@@ -65,7 +65,7 @@ Change the tier's **Required Level**. Two tiers cannot share a level. The tier t
 
 **Cancellation or full refund.** The customer gets back the points they spent on the order, and loses the points and XP they earned from it, plus the new-customer bonus if it came from this order.
 
-**Partial refund.** If the order was partly paid with points, some of them may be given back to the customer. The points they earned are not taken off until all of the order's money has been returned. If part of an order goes back before it becomes **Completed**, that order earns no points.
+**Partial refund.** If the order was partly paid with points, some of them may be given back to the customer. The points they earned are not taken off until all of the order's money has been returned. If part of an order goes back before it becomes **Completed**, that order earns no points. If that refund then fails and no other part went back, the points are given.
 
 **Lost payment dispute (chargeback).** The customer loses the points they earned but does not get back the ones they spent. If you want to give them back, ask the platform team. See [Refunds & disputes](/admin/sales/refunds-and-disputes).
 
@@ -108,7 +108,7 @@ Open <span class="sidebar-path">Customers → Loyalty → Friend referrals</span
 | The friend and the referrer use the same email address | One person, not two. |
 | The order went to an address the referrer uses | The same country, postcode, street and number as an address the referrer saved or had an order delivered to. |
 | The order went to the address of another friend already rewarded | So one household does not become a row of new friends. Neither side is paid. |
-| The order was refunded or charged back | In full or in part, before the points were given. |
+| The order was refunded or charged back | Refunded in full, or charged back in full or in part, before the points were given. |
 | The order was wholesale and earns no points | While wholesale orders earn no points. |
 | The referrer deleted their account | Nobody left to pay. |
 | The referrer had already been rewarded for as many friends as the store allows | The friend is still paid; the referrer is not. |
@@ -119,6 +119,8 @@ Open <span class="sidebar-path">Customers → Loyalty → Friend referrals</span
 
 When the order that paid the reward has all its money returned (refunds or a lost payment dispute), both rewards are taken back. With `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` off, only what each account still has. A partial refund after the points were given leaves them.
 
+When part of the friend's first order goes back before it is completed, that order gives no reward, and the invitation stays open: their next completed order can give it.
+
 ### Write your programme terms
 
 Tell customers on your terms or programme page:
@@ -126,7 +128,7 @@ Tell customers on your terms or programme page:
 - how many points each side gets, and that they are given when the friend's first order is completed (for cash on delivery, when the courier pays the money over), at the amounts set at that moment;
 - that it is for new customers who sign up through the link and confirm their email;
 - how many friends one customer is rewarded for;
-- that no reward is given for an order sent to an address the referrer or a rewarded friend already uses (pickup points, lockers and addresses without a house number are not compared), or for an order with a refund before the points are given;
+- that no reward is given for an order sent to an address the referrer or a rewarded friend already uses (pickup points, lockers and addresses without a house number are not compared), or for an order with a refund before the points are given (after a partial refund, the friend's next order can still give it);
 - that points from invitations are taken back if the order is refunded in full.
 
 Referral points add no XP and do not expire.
