@@ -95,7 +95,7 @@ A receipt is cancelled from its order, a credit document from its own page, one 
 - **Receipt:** open the order and press **Cancel receipt in myDATA (issued in error)**.
 - **Credit document:** open it from <span class="sidebar-path">Sales → Credit Documents</span> and press **Cancel in myDATA (issued in error)**. There is no button on the list, so a filter or a selection can never cancel several documents at once.
 
-Both buttons first show a confirmation: it cancels the document at AADE, it cannot be undone, and it is only for a document issued in error and never used. Nothing is sent to AADE until you confirm.
+Both buttons first show a confirmation: it cancels the document at AADE, it cannot be undone, and it is only for a document issued in error and never used. Nothing is sent to AADE until you confirm. For a receipt, the window also names which one: if the order has got another receipt since you opened it, nothing is cancelled and a message says so.
 
 A credit document that AADE has not registered yet (it has no MARK), or one already cancelled in myDATA, is refused with a message, and nothing is sent.
 
