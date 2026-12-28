@@ -274,12 +274,12 @@ Django repo's `docs/loyalty-referrals.md`; `src/loyalty/referrals.py` holds them
   (`loyalty.signals.record_referral_at_signup`).
 - **The reward** is decided in `process_order_points` by `referrals.settle`:
   one `ReferralReward` row per referral, unique, on the earliest completed
-  order (`_first_order`, which passes over one part of which went back), with the terms in force then. Both sides are `BONUS` rows: no XP, no
+  order (`_first_order`, which passes over a refunded one), with the terms in force then. Both sides are `BONUS` rows: no XP, no
   expiry, no order named. The referrer is capped by
   `LOYALTY_REFERRAL_MAX_FRIENDS`, the friend is not.
 - **Refused** for a friend who had ordered before, no verified email, the
   referrer's own email or address, an already rewarded friend's address, an order
-  refunded in full or charged back before the decision, a wholesale order without
+  charged back before the decision, a wholesale order without
   `B2B_LOYALTY_ENABLED`, or a referrer gone or at the limit. An address means
   country, postcode, street and number; a pickup point and an address without a
   house number are never compared.
