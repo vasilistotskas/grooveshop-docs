@@ -302,7 +302,7 @@ An order is also flagged at once, however recent, when its BoxNow parcel was can
 An order that is **Pending**, **Processing** or **Shipped** is flagged at once also when its BoxNow parcel is late and may still arrive:
 
 - **It was not collected in time.** The reason reads "Needs follow-up: the parcel was not collected in time. The customer may still collect it for a short while." If the customer still wants it, tell them to collect it now. If they do not, it comes back to you and the order becomes **Returned** by itself.
-- **BoxNow cannot find it.** The reason reads "Needs follow-up: the carrier cannot find the parcel and is looking for it." Check that it left your store. If it is not found, send another parcel, or mark the order as **Returned** and give back what was paid.
+- **BoxNow cannot find it.** The reason reads "Needs follow-up: the carrier cannot find the parcel and is looking for it." Check that it left your store. If it is not found, send another parcel. Otherwise, mark the order as **Returned** if it is **Shipped**, or cancel it if it is not **Shipped** yet, and give back what was paid.
 
 If you sent another parcel and wrote its number on the order, the flag is about that one.
 
