@@ -81,6 +81,8 @@ If BoxNow created the parcel but its answer never reached your shop (for example
 The email can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store); the note is always written.
 
 ### A delivered BoxNow order is still unpaid
+This is about orders paid on delivery (PAY ON THE GO). For one paid by bank transfer, press **Confirm payment received** once the money is in your account.
+
 BoxNow takes the money before the locker opens, so the payment is recorded when BoxNow reports the parcel as **Delivered**. If you marked the order as delivered yourself and that report has not come, the order stays unpaid, and after 10 days it is in **Cash on delivery not received** on the [Dashboard](/admin/getting-started/dashboard#needs-attention). It has no **Confirm payment received** button while it follows the BoxNow parcel.
 
 1. Look up the parcel number at BoxNow.
