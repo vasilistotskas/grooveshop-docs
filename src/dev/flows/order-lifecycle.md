@@ -358,8 +358,8 @@ delivery the provider repeats records nothing the second time, and the
 | Kind | Writers |
 |---|---|
 | CHARGE | `PaymentSettlementService.handle_payment_succeeded` (the event's `amount_received`), `handle_stripe_checkout_completed` (`amount_total`), `viva_settlement.handle_payment_created` (the verified amount); each books it through `settle_paid`, and `LedgerEntries.ensure_charge`, which reads a capture the ledger lacks from the provider once, when a refund first needs it |
-| COD_COLLECTION | `OfflineSettlementService.settle_cod_payment` (`src/order/payments/offline_settlement.py`), in the same atomic step as the payment status (see [Shipping](/flows/shipping)) |
-| OFFLINE_COLLECTION | `OfflineSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order_payment_actions.py`, offered by `has_confirm_payment_permission` only on a PENDING `PaySettlement.OFFLINE_TRANSFER` order), through `LedgerEntries.record_offline_collection`. Under the order lock it refuses any other settlement, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
+| COD_COLLECTION | `OfflineSettlementService.settle_cod_payment` (`src/order/payments/offline_settlement.py`), in the same atomic step as the payment status (see [Shipping](/flows/shipping)); a courier's own proof reaches it through `record_collected_cash`, and staff's word for a courier company the platform does not talk to through `confirm_offline_payment` (provider `other_courier`, keyed on the order and its parcel's number, only on a DELIVERED or COMPLETED order that `why_not_confirmed` lets through) |
+| OFFLINE_COLLECTION | `OfflineSettlementService.confirm_offline_payment`, the admin's **Confirm payment received** detail action (`src/order/admin/order_payment_actions.py`, offered by `has_confirm_payment_permission`) of a PENDING `PaySettlement.OFFLINE_TRANSFER` order, through `LedgerEntries.record_offline_collection`. Under the order lock it refuses an online order, a payment not PENDING, an empty reference and an amount other than `amount_due`; it writes the row, marks the order paid, adds an `OrderHistory` entry and an admin log entry, and moves PENDING to PROCESSING |
 | REFUND | `RefundService.refund_order` (step 3 through `RefundBooking.book_share`, which the reconciliation and the admin's **Record refund outcome** also use), `handle_stripe_refund_made` and `viva._handle_reversal_created`, through `LedgerEntries.record_refund`; cash or a confirmed transfer the merchant paid back through `LedgerEntries.record_cod_refund` (`is_cash_collection` covers both) |
 | REFUND_REVERSAL | `handle_stripe_refund_failed` (`refund.failed`, `refund.updated`, `charge.refund.updated`), through `LedgerEntries.record_refund_reversal` |
 | CHARGEBACK | `LedgerEntries.record_chargeback`, from `handle_stripe_dispute_closed` (a lost dispute) and `viva._record_viva_chargeback` (a 1797 of a Refund Claimed type, or a lost-dispute status) |
@@ -1174,9 +1174,8 @@ signup `SocialAccountAdapter.save_user`), as guest newsletter subscriptions are
 (`claim_guest_subscriptions`).
 
 - **Only a verified address**, only orders with no account (an owned order never
-  moves), the store's own table, soft-deleted rows too, the address compared
-  ASCII case aside. Staff marking an address verified in the admin attaches
-  nothing.
+  moves), the store's own table, the address compared ASCII case aside. Staff
+  marking an address verified in the admin attaches nothing.
 - **An address added to an account that already has a verified one** brings its
   guest orders only when that account's own signed-in session added it and now
   verifies it. Until then it opens no account (`mailbox_proof.opens_account`: no
@@ -1364,7 +1363,7 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/lifecycle/shipment_cancel.py` | `ShipmentCancellation`: `_ask_courier_to_cancel`, `_note_shipment_canceled_without_order`, `cancel_attached_shipment` |
 | `grooveshop-django-api/src/order/lifecycle/reorder.py` | `OrderReorder.reorder_to_cart` |
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: `settle_paid`, `handle_payment_succeeded`, `handle_payment_failed`, `_bound_order_uuid` |
-| `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: `confirm_offline_payment`, `settle_cod_payment` |
+| `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: `why_not_confirmed`, `confirm_offline_payment`, `settle_cod_payment`, `follow_collection` |
 | `grooveshop-django-api/src/order/payments/payment_poll.py` | `PaymentPollService._apply_polled_payment_status` |
 | `grooveshop-django-api/src/order/lifecycle/tracking.py` | `add_tracking_info` |
 | `grooveshop-django-api/src/order/checkout/order_fields.py` | `CheckoutOrderFields._snapshot_line_discounts`, the line discounts frozen at creation |

@@ -65,7 +65,9 @@ A delivered COD order that stays payment-pending is the merchant's side
 of the same question. The store-side **Record COD received outside ACS**
 action on an ACS shipment settles an order paid some other way; the
 unremitted-COD email (03:00, after `ACS_COD_REMITTANCE_ALERT_DAYS`, default
-10) lists the vouchers to chase with ACS.
+10) lists the vouchers to chase with ACS. An order that went with a courier
+company the platform does not talk to is settled on its own page, with
+**Confirm payment received**.
 
 ## Receipt Counter and Credit Counter
 

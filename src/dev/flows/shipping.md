@@ -1347,7 +1347,13 @@ overnight payout is already recorded. It finds COD parcels delivered more
 than `ACS_COD_REMITTANCE_ALERT_DAYS` (default 10) days ago with no payout
 row. Nothing else looks for these: the poller and the staleness digest
 both exclude terminal states, and a delivered-but-unpaid parcel is
-precisely a delivered parcel.
+precisely a delivered parcel. The dashboard counts them with every other
+courier's: `orders_without_their_cash`
+(`src/order/payments/cash_not_received.py`) adds the DELIVERED and COMPLETED
+orders paid on delivery whose payment is still PENDING the same days after the
+delivery. Cash that a
+courier company the platform does not talk to collected is recorded by staff on
+the order (`OfflineSettlementService.confirm_offline_payment`).
 
 ## BoxNow
 

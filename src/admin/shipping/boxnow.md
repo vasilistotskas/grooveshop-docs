@@ -80,6 +80,16 @@ If BoxNow created the parcel but its answer never reached your shop (for example
 
 The email can be [switched off](/admin/help/automatic-tasks#stop-an-email-to-the-store); the note is always written.
 
+### A delivered BoxNow order is still unpaid
+This is about orders paid on delivery (PAY ON THE GO). For one paid by bank transfer, press **Confirm payment received** once the money is in your account.
+
+BoxNow takes the money before the locker opens, so the payment is recorded when BoxNow reports the parcel as **Delivered**. If you marked the order as delivered yourself and that report has not come, the order stays unpaid, and after 10 days it is in **Cash on delivery not received** on the [Dashboard](/admin/getting-started/dashboard#needs-attention). It has no **Confirm payment received** button while it follows the BoxNow parcel.
+
+1. Look up the parcel number at BoxNow.
+2. **It was delivered there:** the platform missed the report. [Send the parcel number](/admin/help/contact-support) to the platform team.
+3. **It is still on its way:** you have nothing to do. The platform keeps asking BoxNow, and records the payment once the parcel is delivered.
+4. **The goods went another way:** write the number and the courier of the parcel you sent on the order. Then [record the cash](/admin/sales/orders#another-courier-company-collected-the-cash) that company collected.
+
 ### Cancel a parcel
 
 1. A parcel in state **New** can be cancelled. So can a shipment that is still **Pending creation**. If your shop never sent it to BoxNow (for example, a card order that is not paid yet), it is cancelled in your shop only. If it did send it, the shop first asks BoxNow whether a parcel exists for the order: it cancels a **New** parcel it finds there, and cancels in your shop only when BoxNow holds none. The cancel is refused with a message, and the shipment stays as it is, when BoxNow does not answer, when the parcel is still being created or its creation has not settled yet (cancel again in a few minutes), or when BoxNow holds a parcel that can no longer be cancelled. For anything later, contact BoxNow.

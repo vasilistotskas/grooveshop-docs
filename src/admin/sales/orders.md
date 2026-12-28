@@ -135,12 +135,30 @@ Use **Return and refund** on the order page: choose the products that came back 
 ### A bank transfer has arrived
 When the money for a bank-transfer order is in your account:
 
-1. Open the order and press **Confirm payment received**. The button is there only while a bank-transfer order is still waiting for its payment.
+1. Open the order and press **Confirm payment received**. A bank-transfer order has the button only while it is still waiting for its payment.
 2. **Amount received** must be exactly what the order costs.
 3. In **Bank transaction reference**, enter the bank's id for the transfer. One transfer cannot pay two orders, so a reference that is already recorded is refused.
 4. Confirm. The order is marked paid, and a **Pending** order moves to **Processing**.
 
 The order's history keeps who confirmed it, when, and how much. Card payments are never confirmed by hand: the payment provider records them. If you later refund this order, you pay the money back yourself, as for cash on delivery; see [Refunds and disputes](/admin/sales/refunds-and-disputes).
+
+### Another courier company collected the cash
+You sent an order that is paid on delivery with a company other than ACS and BoxNow, or with your own driver, and you now have the money:
+
+1. Open the order and mark it **Delivered**, if it is not yet. Its page then shows **Confirm payment received** as its next step.
+2. **Amount received** must be exactly what the order costs.
+3. In **Courier company**, write who collected the cash. If the order has a courier, its name is already there. For your own driver, write their name.
+4. In **Payout reference**, write the number on the company's payout. One payout often covers many orders: write the same number on each. For your own driver, write the date or your receipt's number.
+5. Confirm. The order is marked paid and becomes **Completed**, with the customer's loyalty points as for any completed order. The customer gets no message about the payment.
+
+You had already pressed **Completed**? The button is there too, as long as the payment is pending. The order stays **Completed** and is marked paid; its points were given when you completed it.
+
+- **There is no such button** while the order follows an ACS or BoxNow parcel that is paid on delivery: that courier reports the cash itself.
+- **You sent this parcel in place of one of ACS or BoxNow.** The window names that parcel if its cash may still come. If it does, the order shows as paid twice: see [A customer paid twice](#a-customer-paid-twice).
+- **The window names another order.** Cash for the same tracking number is already recorded there, and the window says which company collected it. If that was another parcel, or both orders went in one, go on. If not, one of the two tracking numbers is wrong: check that this order's cash came too, and correct the wrong number.
+- **ACS or BoxNow has paid the order already, and the other company collected too.** The payment is recorded once, so the button is no longer there. The customer paid twice: give the second amount back to them yourself.
+
+The cash you have not received yet, from any courier, is on the [Dashboard](/admin/getting-started/dashboard#needs-attention), in **Cash on delivery not received**.
 
 ### Print the voucher or the receipt
 - **Download shipping voucher (PDF)**, on the row or on the order page, fetches the label from the courier. The order page shows the button only once the courier has issued a voucher; the one on the row tells you if there is none yet.
