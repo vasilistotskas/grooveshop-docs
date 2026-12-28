@@ -149,13 +149,14 @@ You sent an order that is paid on delivery with a company other than ACS and Box
 2. **Amount received** must be exactly what the order costs.
 3. In **Courier company**, write who collected the cash. If the order has a courier, its name is already there. For your own driver, write their name.
 4. In **Payout reference**, write the number on the company's payout. One payout often covers many orders: write the same number on each. For your own driver, write the date or your receipt's number.
-5. Confirm. The order is marked paid and becomes **Completed**, with the customer's loyalty points as for any completed order. The customer gets no message about it.
+5. Confirm. The order is marked paid and becomes **Completed**, with the customer's loyalty points as for any completed order. The customer gets no message about the payment.
 
 You had already pressed **Completed**? The button is there too, as long as the payment is pending. The order stays **Completed** and is marked paid; its points were given when you completed it.
 
 - **There is no such button** while the order follows an ACS or BoxNow parcel that is paid on delivery: that courier reports the cash itself.
 - **You sent this parcel in place of one of ACS or BoxNow.** The window names that parcel if its cash may still come. If it does, the order shows as paid twice: see [A customer paid twice](#a-customer-paid-twice).
-- **The cash of the parcel is already recorded on another order.** Each parcel's cash pays one order, so the message names the other one. Find out which order the parcel belongs to, and correct the tracking number of the other.
+- **The window names another order.** Cash of the same company and tracking number is already recorded there. If both orders went in one parcel, go on. If not, one of the two tracking numbers is wrong: check that this order's cash came too, and correct the wrong number.
+- **ACS or BoxNow has paid the order already, and the other company collected too.** The payment is recorded once, so the button is no longer there. The customer paid twice: give the second amount back to them yourself.
 
 The cash you have not received yet, from any courier, is on the [Dashboard](/admin/getting-started/dashboard#needs-attention), in **Cash on delivery not received**.
 
