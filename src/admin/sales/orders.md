@@ -151,7 +151,7 @@ You sent an order that is paid on delivery with a company other than ACS and Box
 4. In **Payout reference**, write the number on the company's payout. One payout often covers many orders: write the same number on each. For your own driver, write the date or your receipt's number.
 5. Confirm. The order is marked paid and becomes **Completed**, with the customer's loyalty points as for any completed order. The customer gets no message about it.
 
-Do this before you press **Completed**: once the order is completed, its cash can no longer be recorded.
+You had already pressed **Completed**? The button is there too, as long as the payment is pending. The order stays **Completed** and is marked paid; its points were given when you completed it.
 
 - **There is no such button** while the order follows an ACS or BoxNow parcel that is paid on delivery: that courier reports the cash itself.
 - **You sent this parcel in place of one of ACS or BoxNow.** The window names that parcel if its cash may still come. If it does, the order shows as paid twice: see [A customer paid twice](#a-customer-paid-twice).
