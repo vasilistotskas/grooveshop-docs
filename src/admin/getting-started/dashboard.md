@@ -80,7 +80,7 @@ Work that is waiting. Each row opens its list already filtered to those records.
 | **Receipts rejected by myDATA** | Receipts to correct and send again. |
 | **Returned parcels to check in myDATA** | Return receipts myDATA refused, or still open. See [When a parcel comes back undelivered](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered). |
 | **Returned parcels not recorded in myDATA** | Parcels that came back with no return receipt, and parcels sent back that the courier has not reported as arrived after 10 days; check you have each and record it from its order. |
-| **Sales put back without a receipt** | Orders whose [customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods) and that have no receipt since; press **Issue receipt (myDATA)** on each. |
+| **Sales without a receipt** | Orders whose receipt you canceled in myDATA [without issuing another](/admin/sales/receipts#issue-another-receipt-after-a-cancellation), or whose [customer had kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods) and that have no receipt since; press **Issue receipt (myDATA)** on each. |
 | **Reviews to approve** | Reviews customers cannot see yet. |
 | **Blog comments to approve** | Comments readers cannot see yet. |
 | **New messages** | Contact-form messages from the last 7 days. |
