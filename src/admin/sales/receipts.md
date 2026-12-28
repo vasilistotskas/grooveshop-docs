@@ -101,9 +101,26 @@ A credit document that AADE has not registered yet (it has no MARK), or one alre
 
 If myDATA does not answer a cancellation, it may have made it all the same. The platform asks by itself and writes in the order's history whether the document was cancelled or still stands. If it is a receipt, nothing else is done with it until then: a refund gets no credit document yet, no return receipt is issued, and the customer is neither emailed the receipt nor offered it for download. A credit document is only not emailed until then. If it turns out that the document stands, all of that goes on by itself. If your store issues its documents by hand, press **Issue credit documents (myDATA)** or **Record returned parcel (myDATA)** on the order. While myDATA just does not answer, the platform goes on asking. If for a day myDATA does not show the document to your store, or refuses its credentials, it stops asking and leaves it to you: a note in the order's history says what to check and which button to press.
 
-A receipt whose parcel came back and has a return receipt cannot be cancelled until the return receipt is cancelled first (see [When a parcel comes back undelivered](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered)).
+**What you cancel first.** A receipt is not cancelled while another document of it is in force in myDATA: a credit document, or the return receipt of a parcel that came back (see [When a parcel comes back undelivered](/admin/sales/movement-receipts#when-a-parcel-comes-back-undelivered)). A message names each one. Cancel it from its own page, then cancel the receipt. If AADE has not said yet whether it registered such a document, the message says whether the platform asks again by itself or the order's history tells you what to do. A document that AADE never registered does not stop you: it is withdrawn together with the receipt.
+
+If the customer was given the receipt or its credit document, cancel neither. The credit document already corrects the receipt, and your books are right as they stand.
 
 AADE allows it only for a document that never reached the customer. The platform emails each document as soon as AADE registers it, except a receipt for a courier or locker order, which waits until the parcel leaves. Before that, such a receipt has not reached the customer yet. In practice the right tool is almost always a credit document.
+
+### Issue another receipt after a cancellation
+Once the receipt is cancelled in myDATA, the sale has none. The order's history says whether it can have another.
+
+1. Open the order and press **Invoicing & myDATA → Issue receipt (myDATA)**.
+2. Read the message. If a receipt is on its way, it says that it is scheduled. If not, it says why.
+
+The new receipt has today's date and a new number, and the customer gets it by email. It is for the money you keep: what you had paid back is taken off it, and needs no credit document. The cancelled receipt stays in the list, as **Canceled in myDATA**.
+
+You get no new receipt when:
+
+- the order was refunded in full, was cancelled, or closed unpaid: there is no sale to put on a receipt;
+- a credit document of the cancelled receipt is still in force: cancel it first, or the refund would count twice.
+
+Only you can have another receipt issued. The platform never replaces one that you cancelled, not even when the order ships. If the parcel has left already, the new receipt does not declare its movement, and the order's history says so. If it left in an earlier month, the history also says in which VAT return the sale belongs. Show that note to your accountant.
 
 ### A receipt is waiting for a refund
 A receipt is due when the order ships. A refund still waiting for the provider's answer does not hold the receipt back on its own: its place on the receipt was fixed when you made it. The receipt waits only when another refund reached the order meanwhile, for example one made in your Viva Wallet or Stripe account, whose share depends on that answer: until the first refund is settled, the receipt cannot know how much to show. The [Dashboard](/admin/getting-started/dashboard#alerts) lists these orders as **Receipts waiting for a refund**, each with the refund it waits for.
@@ -143,7 +160,7 @@ Stripe can report a refund failed days after it went through. If its credit docu
 - **One closing credit document** when an order ends without a sale after its receipt, such as a cash-on-delivery parcel that came back.
 - **Orders cancelled before shipping** never get a receipt that reaches the customer. For a courier or locker order whose receipt was already issued, it is cancelled in myDATA (see [Receipts for courier and locker orders](/admin/sales/movement-receipts)).
 
-With `MYDATA_AUTO_SUBMIT` off, nothing is issued on its own: use **Issue receipt (myDATA)** and **Issue credit documents (myDATA)** on the order. Pressing them twice never issues twice.
+With `MYDATA_AUTO_SUBMIT` off, nothing is issued on its own: use **Issue receipt (myDATA)** and **Issue credit documents (myDATA)** on the order. Pressing them twice never issues twice: if the order has its receipt already, a message says which one.
 
 ## Receipts for courier and locker orders
 

@@ -200,7 +200,7 @@ What a product has had back is counted in value, so the dialog always offers wha
 - **A notification in their account**, for customers who have one.
 - **Gift card and points.** What goes back onto a gift card or onto the points sends no email; the order's history notes it.
 - **Points earned on the order** are taken back once the whole order has been refunded. If the customer has already spent them, their balance can go below zero; see [Loyalty](/admin/customers/loyalty).
-- **A credit document**, when the platform issues your receipts. See [Receipts and credit documents](/admin/sales/receipts).
+- **A credit document**, when the platform issues your receipts. See [Receipts and credit documents](/admin/sales/receipts). While it is in force, the receipt it credits cannot be [cancelled in myDATA](/admin/sales/receipts#cancel-a-document-issued-in-error).
 
 ## Card disputes
 
