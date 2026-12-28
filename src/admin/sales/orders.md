@@ -155,7 +155,7 @@ You had already pressed **Completed**? The button is there too, as long as the p
 
 - **There is no such button** while the order follows an ACS or BoxNow parcel that is paid on delivery: that courier reports the cash itself.
 - **You sent this parcel in place of one of ACS or BoxNow.** The window names that parcel if its cash may still come. If it does, the order shows as paid twice: see [A customer paid twice](#a-customer-paid-twice).
-- **The window names another order.** Cash of the same company and tracking number is already recorded there. If both orders went in one parcel, go on. If not, one of the two tracking numbers is wrong: check that this order's cash came too, and correct the wrong number.
+- **The window names another order.** Cash for the same tracking number is already recorded there, and the window says which company collected it. If that was another parcel, or both orders went in one, go on. If not, one of the two tracking numbers is wrong: check that this order's cash came too, and correct the wrong number.
 - **ACS or BoxNow has paid the order already, and the other company collected too.** The payment is recorded once, so the button is no longer there. The customer paid twice: give the second amount back to them yourself.
 
 The cash you have not received yet, from any courier, is on the [Dashboard](/admin/getting-started/dashboard#needs-attention), in **Cash on delivery not received**.
