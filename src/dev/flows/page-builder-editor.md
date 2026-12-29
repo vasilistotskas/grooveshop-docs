@@ -180,8 +180,9 @@ Every change goes through `useBuilderEditorStore().change`, which records it
 for undo (`BUILDER_HISTORY_LIMIT` steps, across every open document, kept
 through saves) and hands the document to the autosave. Undo and redo are in the
 top bar and on Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z and Cmd/Ctrl+Y, never while a text
-field has focus, which keeps its own undo. Undoing a change of another page
-opens that page. STAFF get none of this.
+field has focus, which keeps its own undo. Every shortcut of the editor on a letter answers
+the Greek letter of the same key too (Ctrl+ζ; `app/utils/greekKeys.ts`), in the editor and in
+the page it frames. Undoing a change of another page opens that page. STAFF get none of this.
 
 ### 7. Adding sections and blocks
 
@@ -623,6 +624,13 @@ and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEdit
   without a translation is drawn in Greek. Only the working copy tells those apart, and it
   is ahead of the page by the preview's delay. The canvas shows what was drawn as a hint
   while the text is empty.
+- **Reached by keyboard.** The texts of the selected node are Tab stops of the page
+  (`placeStops`, `bridge.ts`); the words of a link or a button have its own. Enter types
+  over the one that has the focus, which it gets back.
+- **At the limit** only what is typed, pasted or composed gives way, never the text around
+  it. What the browser inserts by itself stays in its own undo. A paste cut at the limit or
+  with its line breaks changed is written by the canvas, and the browser's undo goes no
+  further back than that; Esc still takes back everything.
 - **The editor judges what comes back.** `builderTextField` (`app/utils/builderText.ts`)
   takes a pointer only when the block lists it as translatable and its control is a plain
   text; `builderTextTaken` refuses one past the schema's length, or with a line break where
@@ -632,7 +640,8 @@ and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEdit
   `contentEditable = 'plaintext-only'`; Vue's nodes go back before the next redraw.
 - **The redraw is held while a text is typed over.** The newest answer is kept, and drawn at
   once when nothing was typed. It ends with Enter (in a text of one line), Esc, the focus
-  leaving it, another node selected, the theme changed, the page taking the text away, and
+  leaving it (Tab), another node selected, the theme changed (a save of the same settings
+  is not sent, `Canvas.vue`), the page taking the text away, and
   with `null` from the editor when the node was moved or removed. The editor answers every
   end with the documents as they are now; what was typed stays drawn until the page draws
   that answer, and an answer to an earlier pause is dropped. If the last redraw fails, the
