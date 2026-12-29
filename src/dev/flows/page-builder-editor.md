@@ -604,6 +604,44 @@ no split, the post still loads, so neither notice appears.
   (`BUILDER_PREVIEW_DEVICES`, `?device=`); a width wider than the pane is
   scaled down, so a desktop page keeps its desktop layout.
 
+#### Typing over a text
+
+A double click on a marked text (`useBuilderMark().text`,
+[Page builder](/flows/page-builder)), or Enter on the selected one, types over it
+where it stands. The canvas's half is `app/builder/canvas/textEdit.ts` (the page)
+and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEditing.ts`.
+
+| Message | From | What it says |
+|---|---|---|
+| `editing` `{ node, pointer, state }` | canvas | `begin` asks for the text; `full` and `room` say that nothing more fits, and that it does again; `end` and `cancel` that it is over; `panel` that this browser cannot take plain text alone, so the editor opens the setting in the panel |
+| `text` `{ node, pointer, value, maxLength, multiline, name }` or `null` | editor | What is stored, to be typed over; `null` ends it |
+| `edit` `{ node, pointer, value }` | canvas | What was typed, at a pause (`BUILDER_CANVAS_EDIT_PAUSE_MS`) and at the end, never on each key |
+| `history` `{ step }` | canvas | Undo or redo was pressed in the page, outside a field |
+
+- **The editor says what is stored.** What the page draws is not always the setting: an
+  empty button draws the section's own words, a body is drawn as paragraphs, and a text
+  without a translation is drawn in Greek. Only the working copy tells those apart, and it
+  is ahead of the page by the preview's delay. The canvas shows what was drawn as a hint
+  while the text is empty.
+- **The editor judges what comes back.** `builderTextField` (`app/utils/builderText.ts`)
+  takes a pointer only when the block lists it as translatable and its control is a plain
+  text; `builderTextTaken` refuses one past the schema's length, or with a line break where
+  the control has one line. It is written with `writeNodeSetting`, as the settings form
+  writes it, in the language edited when the typing began.
+- **The page's own nodes are set aside whole.** The box is a `span` of the canvas with
+  `contentEditable = 'plaintext-only'`; Vue's nodes go back before the next redraw.
+- **The redraw is held while a text is typed over.** The newest answer is kept, and drawn at
+  once when nothing was typed. It ends with Enter (in a text of one line), Esc, the focus
+  leaving it, another node selected, the theme changed, the page taking the text away, and
+  with `null` from the editor when the node was moved or removed. The editor answers every
+  end with the documents as they are now; what was typed stays drawn until the page draws
+  that answer, and an answer to an earlier pause is dropped. If the last redraw fails, the
+  newest one held is drawn. A frame that starts anew (`ready`) has no text open.
+- **One typing is one step of the undo history** (`change` with `whole`). Esc takes the step
+  back as if it was never made (`forget`): the text, the history and what could be redone.
+- While it lasts the editor draws no outline, insert point or toolbar over the page, and
+  says how it ends.
+
 The editor and the canvas are the page builder's own pages, not a shopper's
 visit (`useBuilderSurface`, `app/plugins/builder-surface.ts`, read once from
 the address the page loaded at): no analytics, ad pixels, consent banner,
@@ -1062,6 +1100,7 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/pageAnchor.ts` | `withPageAnchor`, `freeNodeId` |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/standardPage.ts` | `standardPageDocument`, `standardNode` |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/bridge.ts` | The framed page's half of the preview |
+| `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/textEdit.ts`, `app/composables/useBuilderTextEditing.ts`, `app/utils/builderText.ts` | Typing over a text: in the page, in the editor, and what may be typed over |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderCanvas.ts` | `useBuilderSurface`, `useBuilderCanvasPreview` |
