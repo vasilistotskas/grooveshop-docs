@@ -360,7 +360,7 @@ views (`src/settings/api.py: DEFAULT_THROTTLE_RATES`).
 | `grooveshop-django-api/src/tenant/api_tokens.py`, `src/tenant/staff_api.py` | Staff tokens |
 | `grooveshop-django-api/src/core/api/throttling.py` | `StaffLoginThrottle`, `ResilientThrottleMixin`: the token endpoint's fail-closed throttle |
 | `grooveshop-django-api/src/tenant/staff_login_limits.py` | Staff sign-in attempt counters, `StaffLoginLocked`, `StaffLoginUnavailable` |
-| `grooveshop-django-api/src/admin/staff_mfa.py` | The enrolment, the second-factor check and its lockout, shared by the admin and the token login |
+| `grooveshop-django-api/src/admin/staff_mfa.py` | The enrolment (the admin login only), and the second-factor check with its lockout, which the admin and the token login share |
 | `grooveshop-django-api/src/tenant/management/commands/reset_staff_mfa.py` | Removes a lost authenticator and clears the account's attempt counts |
 | `grooveshop-django-api/src/tenant/middleware.py`, `src/tenant/signals.py` | CSRF and CORS origin rule, cookie domains |
 | `grooveshop-django-api/src/tenant/views.py`, `src/tenant/internal.py` | Internal-token checks |
