@@ -5,7 +5,7 @@ description: What the store admin is, who signs in, what each role sees and how 
 
 # Welcome
 
-The admin is your store's back office. From here you manage products, orders, customers, shipping and settings. It opens at your store's address with `/admin/` at the end and only ever shows your own store's data.
+The admin is your store's back office. From here you manage products, orders, customers, shipping and settings. It opens at an address of its own (`https://api.your-store.gr/admin/` for a store at `your-store.gr`) and only ever shows your own store's data.
 
 If you are just starting, go to [First steps](/admin/getting-started/first-steps).
 
