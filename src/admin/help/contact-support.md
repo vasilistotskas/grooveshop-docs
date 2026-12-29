@@ -13,7 +13,7 @@ Screens that only the platform team opens do not appear in your menu. For each c
 
 | Case | Try first | Ask the platform team |
 |---|---|---|
-| Someone on your team lost the phone with their admin sign-in code, or has a new phone | If they kept recovery codes, they sign in with one of them, see [Sign-in & password](/admin/getting-started/sign-in). | To reset the second step of their account. The Owner asks, and sends the person's email address. |
+| Someone on your team lost the phone with their admin sign-in code, or has a new phone | If they kept recovery codes, they sign in with one of them, see [Sign-in & password](/admin/getting-started/sign-in). | To reset the second step of their account. The Owner asks, after making sure it really is that person, and sends their email address. If the phone was stolen, the person also changes their password. |
 | A customer lost the phone with their sign-in code (two-step verification) | If they kept recovery codes, they sign in with one of them. | To remove two-step verification from their account, after you have made sure it really is the customer. |
 | A customer does not receive the confirmation code for their email | They ask for a new code on the page and check their spam folder. If they closed the page during a sign-up, they sign up again. | For an account that exists: to confirm the email address, after you have made sure it is theirs. |
 | The page tells a customer that codes for their email work again tomorrow | If they have an account, they sign in with their password or another way. Otherwise they wait for the next day. | To lift the limit of that email today, after you have made sure it is theirs. Send us the email address. |

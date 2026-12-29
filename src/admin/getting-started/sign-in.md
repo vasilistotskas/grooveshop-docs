@@ -35,6 +35,7 @@ At your first sign-in, after the password, the page asks you to connect an authe
 
 - **You have your recovery codes:** sign in with your password and enter one of them in place of the app's code. Each works once.
 - **You have neither the app nor a recovery code, or you want to connect a new phone:** ask the platform team to reset your second step. At your next sign-in the page asks you to set it up again.
+- **Your phone was stolen:** also [change your password](#change-your-password). That signs out every other device.
 
 ### Change your password
 
