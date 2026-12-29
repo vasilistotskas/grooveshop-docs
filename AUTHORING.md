@@ -84,7 +84,7 @@ say it in the owner's terms and drop the citation.
 | It is built by `admin/dashboard.py` and rendered by `core/templates/admin/index.html`. | (delete — the reader gains nothing) |
 | refreshed on every write (`admin/signals.py`) | refreshed whenever an order, payment or stock change is saved |
 | Sessions expire after two weeks (`SESSION_COOKIE_AGE` in `settings.py`) | Sessions expire two weeks after you sign in, and using the panel does not extend them |
-| `settings.py` declares `DJANGO_ADMIN_FORCE_ALLAUTH`, but nothing reads it | The admin sign-in has no second factor today |
+| `StaffPasswordResetForm` never looks the address up (`src/admin/password_reset.py`) | The page says the same thing whether or not the address has an account |
 | only fields in the merchant allowlist are editable (`tenant/role_scopes.py`, `TENANT_SELF_EDITABLE_FIELDS`) | you can edit only some fields; plan, billing and feature switches are set by the platform and shown read-only |
 | The rules come from `tenant/role_scopes.py` and `tenant/auth_backends.py`: Staff gets view, add and change… | Staff can view, add and edit everything in the store except its settings… |
 
