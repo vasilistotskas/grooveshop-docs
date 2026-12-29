@@ -9,7 +9,7 @@ You sign in to the admin with the account the platform team gave you. It is sepa
 
 ## What you see
 
-The sign-in page has two fields, **Email Address** and **Password**, and a **Log in** button. After signing in you land on the [Dashboard](/admin/getting-started/dashboard).
+The sign-in page has two fields, **Email Address** and **Password**, and a **Log in** button. A second step then asks for a six-digit code from an app on your phone. After signing in you land on the [Dashboard](/admin/getting-started/dashboard).
 
 ## Tasks
 
@@ -18,8 +18,24 @@ The sign-in page has two fields, **Email Address** and **Password**, and a **Log
 1. Open your store's address with `/admin/` at the end.
 2. Enter your email and password.
 3. Click **Log in**.
+4. Enter the six-digit code your authenticator app shows and click **Verify and log in**.
 
-Signing in works only if your account is a member of this store's team and your membership is **Active**. See [Roles & team](/admin/getting-started/roles-and-team).
+Every account needs the code, whatever its role. Signing in works only if your account is a member of this store's team and your membership is **Active**. See [Roles & team](/admin/getting-started/roles-and-team).
+
+### Set up the second step, once
+
+At your first sign-in, after the password, the page asks you to connect an authenticator app: an app on your phone that shows a new six-digit code every 30 seconds, such as Google Authenticator, Microsoft Authenticator or the password manager you already use.
+
+1. Open the app on your phone and scan the code on the page. If you cannot scan it, type the secret shown below it into the app.
+2. Enter the six-digit code the app shows and click **Verify and continue**.
+3. The page shows ten recovery codes, once. Copy or download them, and keep them somewhere other than your phone.
+4. Click **I have saved them, continue**. You are signed in.
+
+### I lost my phone, or I have a new one
+
+- **You have your recovery codes:** sign in with your password and enter one of them in place of the app's code. Each works once.
+- **You have neither the app nor a recovery code, or you want to connect a new phone:** ask the platform team to reset your second step. At your next sign-in the page asks you to set it up again.
+- **Your phone was stolen:** also [change your password](#change-your-password). That signs out every other device.
 
 ### Change your password
 
@@ -39,7 +55,7 @@ The change signs out every other device you use. The device you are on stays sig
 
 The page says the same thing whether or not the address has an account, so it reveals nothing to a stranger. It sends a link only to an active team account that may sign in to this store. A link that was used, has expired or is for another store is refused; ask for a new one. Asking too often in a short time is refused for a while.
 
-The reset does not sign you in. Platform team accounts are still asked for their authenticator code afterwards.
+The reset does not sign you in, and it does not change your authenticator app: the code is asked for afterwards as usual.
 
 ### Too many wrong passwords
 
@@ -68,8 +84,8 @@ Change your password. That signs out every other device.
 ## Things to know
 
 - A session ends two weeks after you sign in, even if you keep working in the admin.
-- The store's sign-in asks your team (Owner, Admin, Staff) only for email and password. Use a strong password you do not use anywhere else, and give every person their own account.
-- Platform team accounts, which can open every store, also need a second step: after the password, the same page asks for a six-digit code from an authenticator app, or a recovery code. If the sign-in page asks you for a code, the account you used is a platform team account, not a store account. After five wrong codes, further tries are refused (**Too many wrong codes. Try again in a few minutes.**) until 15 minutes have passed since the first code you tried. A platform team account that signs in to the API with a token gives the same code there, and must first set up its authenticator by signing in to the admin once.
+- Use a strong password you do not use anywhere else, and give every person their own account: a shared account would need one phone for everybody.
+- After five wrong codes, further tries are refused (**Too many wrong codes. Try again in a few minutes.**) until 15 minutes have passed since the first code you tried.
 - A customer account cannot get into the admin, even with the same email as yours.
 - When a colleague leaves, untick **Active** on their membership. They lose access on their next click.
 - You change the admin language from your account menu (Greek or English). It changes only your own view.

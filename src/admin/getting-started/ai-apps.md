@@ -113,7 +113,7 @@ Turning it off again blocks every app from its next question. It pauses the conn
 You need the address of your store's admin connector. It is your store's web address followed by `/mcp/admin`, for example `https://your-store.gr/mcp/admin`.
 
 1. In your AI app, add a custom connector (some apps call it an "MCP server"). Paste the address above. In Claude Code, for example: `claude mcp add --transport http my-store-admin https://your-store.gr/mcp/admin`.
-2. The app opens a sign-in page on `connect.grooveshop.space`, showing your store's name and logo. Sign in with the **same email and password you use for your store's admin**. If you sign in to the admin with an authenticator code, you give it here too.
+2. The app opens a sign-in page on `connect.grooveshop.space`, showing your store's name and logo. Sign in with the **same email and password you use for your store's admin**. Then enter the code from your authenticator app, as in the admin. If you have not set one up yet, sign in to the admin once first.
 3. The next page lists what the app asks to see, limited to what your role allows. Untick anything you do not want it to see, then click **Authorize**.
 4. Back in your app, ask your question.
 
