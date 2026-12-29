@@ -28,7 +28,7 @@ A member's form has three fields:
 1. If the person has no platform account, ask the platform team to create one. A store cannot create accounts.
 2. Open <span class="sidebar-path">Settings → Team</span> and click **Add**.
 3. Type the person's **Email address** exactly as their account has it, and choose the **Role**. Leave **Active** ticked.
-4. Click **Save**. The person can sign in straight away.
+4. Click **Save**. The person can sign in straight away. At the first sign-in they [set up an authenticator app](/admin/getting-started/sign-in#set-up-the-second-step-once): ask them to do it the same day.
 
 The form does not list people to choose from. An address with no platform account is refused, and so is someone who is already on the team.
 

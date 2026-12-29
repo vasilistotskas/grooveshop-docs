@@ -31,7 +31,7 @@ Only the platform team can appoint a new one. Ask them, then appoint a second Ow
 
 ### Does the admin ask for a code from a phone app?
 
-Not for the store's team: sign-in asks for email and password. Use a strong password and give every person their own account. See [Sign-in & password](/admin/getting-started/sign-in).
+Yes, for every account: after the password, sign-in asks for a six-digit code from an authenticator app. You set it up once, at your first sign-in. Give every person their own account. See [Sign-in & password](/admin/getting-started/sign-in).
 
 ## The sidebar
 
