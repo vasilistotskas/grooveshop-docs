@@ -522,7 +522,16 @@ prop `childList` names, and each static part under the prop of its slot, with
 the part's node id added as `nodeId` (`{ ...sectionProps(part, partId, registry),
 nodeId: partId }`) so `useBuilderMark` (`app/composables/useBuilderMark.ts`)
 marks a part on the canvas at any depth — a section's part or a list child's
-part such as a `hero_slide`'s buttons and picture. The same function feeds the page-heading rules
+part such as a `hero_slide`'s buttons and picture. Its `text` marks the element
+that draws a text setting with the setting's pointer
+(`:data-builder-text="mark.text('/heading')"`), for the text to be typed over on
+the canvas ([Typing over a text](/flows/page-builder-editor#typing-over-a-text)). A
+band takes the pointers of its heading row in its `texts` prop
+(`app/utils/bandTexts.ts`). It is one attribute and never a `v-bind`, which would
+put the element's classes in another order in a shopper's page too.
+`test/nuxt/builder/canvasTexts.spec.ts` draws every section of a home page in every
+design and look and fails on a text outside its mark; it names the texts that have
+none and the blocks that still wait for theirs. The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
 
 The home's sections, block by block. Two of them, `hero_showcase` and
@@ -1612,7 +1621,7 @@ design is a file and its name in both label files (`pageDesigns.<name>`).
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/nuxt-ui/blocks.ts`, `app/composables/useButtonElement.ts` | The blocks of the Nuxt UI elements ([Page builder elements](/flows/page-builder-elements)), and how a section reads its button parts |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/image.block.ts`, `app/composables/useImageElement.ts`, `app/utils/builderImage.ts` | The `image` element, `useImageElement`, `readyImage`, `imagePartShown`, `imagePartAlt` |
 | `grooveshop-storefront-ui-node-nuxt/app/blocks/search.block.ts`, `app/composables/useSearchElement.ts` | The `search` element and how a section reads it |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth; `buildEditorBlocks` validating `editor.partSettings` |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderMark.ts`, `app/utils/builderEditorBlocks.ts` | Canvas marking of static parts from `nodeId` at any depth, and of the texts of a section; `buildEditorBlocks` validating `editor.partSettings` |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkPointers.ts` | `linkPointers`: the link settings of a schema, as `linkRefs` |
 | `grooveshop-storefront-ui-node-nuxt/shared/builder/linkSettings.ts` | `mapLinkSettings`: rewrite the link settings of a node |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/entityPaths.ts` | The routes of the records a link names |
