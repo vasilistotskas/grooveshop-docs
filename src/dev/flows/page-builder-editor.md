@@ -634,6 +634,8 @@ and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEdit
   browser does by itself stays, so a press elsewhere takes the focus and ends it.
 - **Not everything marked takes words.** A mark on a picture or a field opens nothing
   (`textAt`, `app/builder/canvas/marks.ts`).
+- **What shows one of its items at a time opens the one that is picked** (`useElementItems`
+  for an accordion, tabs and steps, `Faq.vue`), since the canvas keeps the press from it.
 - **The phone menu is open while it, or one of its links, is picked**, at a width that
   shows its button, and shut by any other pick (`usePhoneMenuOpen`,
   `app/composables/usePhoneMenu.ts`), in every design. Its closing button picks the
