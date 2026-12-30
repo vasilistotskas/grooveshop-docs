@@ -156,8 +156,8 @@ While the programme is on, your store can give points to customers who read your
 | Setting | What it does | Default |
 |---|---|---|
 | **Points for daily reading** (`LOYALTY_STREAK_POINTS`) | What a customer earns each time they complete a run. At 0, daily reading is off. | Off |
-| **Reading days for a reward** (`LOYALTY_STREAK_DAYS`) | How many days of reading make a run. A change applies from the customer's next reading day. | 7 days |
-| **Days a reader can miss** (`LOYALTY_STREAK_GRACE_DAYS`) | How many days a customer can miss in one run without starting over. Missed days do not count towards the reward. | 1 day |
+| **Reading days for a reward** (`LOYALTY_STREAK_DAYS`) | How many days of reading make a run, from 1 to 31. A change applies from the customer's next reading day. | 7 days |
+| **Days a reader can miss** (`LOYALTY_STREAK_GRACE_DAYS`) | How many days a customer can miss in one run without starting over, from 0 to 7. Missed days do not count towards the reward. | 1 day |
 | **Reading badge in Greek** (`LOYALTY_STREAK_BADGE_EL`) | The badge's name on the Greek store. Empty shows no badge there. | Διαβάζω καθημερινά |
 | **Reading badge in English** (`LOYALTY_STREAK_BADGE_EN`) | The badge's name on the English store. Empty shows no badge there. | Daily reader |
 
@@ -180,7 +180,7 @@ The card also has a switch to show the badge beside their comments. It is **off*
 
 ### The privacy policy section
 
-The platform's privacy text describes daily reading by itself, and only while daily reading is on. If your privacy page still has the platform's text, you have nothing to do. Where you changed that text, the platform's update is [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform): add the section from there. If you wrote your own privacy policy, add the section to it once:
+The platform's privacy text describes daily reading by itself, for as long as daily reading is on or your store still keeps a reading record: a record is deleted 90 days after the customer's last read. If your privacy page still has the platform's text, you have nothing to do. Where you changed that text, the platform's update is [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform): add the section from there. If you wrote your own privacy policy, add the section to it once:
 
 1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
 2. In the **Body**, open **View → Source code**.
@@ -193,7 +193,7 @@ The platform's privacy text describes daily reading by itself, and only while da
 4. Click **Save** in the code window.
 5. Do the same in every language tab, then save the page.
 
-The editor shows only the short note inside. Shoppers see the section on what is kept and why, and only while daily reading is on.
+The editor shows only the short note inside. Shoppers see the section on what is kept, why and for how long, while daily reading is on or a reading record is still kept.
 
 ## Settings
 
@@ -218,7 +218,7 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 
-`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved. So do **Points for daily reading** and **Days a reader can miss**; **Reading days for a reward** takes a whole number from 1 up.
+`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved. So does **Points for daily reading**. **Reading days for a reward** takes 1 to 31 and **Days a reader can miss** 0 to 7; anything else is refused when saved.
 
 On each product's page, the **Points Coefficient** multiplies its points (0 = no points) and **Bonus Points** adds a fixed number. See [Products](/admin/catalog/products).
 
