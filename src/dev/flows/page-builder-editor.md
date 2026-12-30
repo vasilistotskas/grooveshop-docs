@@ -628,6 +628,18 @@ and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEdit
 - **Reached by keyboard.** The texts of the selected node are Tab stops of the page
   (`placeStops`, `bridge.ts`); the words of a link or a button have its own. Enter types
   over the one that has the focus, which it gets back.
+- **The pointer is for the text alone.** While it lasts the canvas stops every pointer,
+  mouse and touch event before the page hears it (`POINTER_EVENTS`, `bridge.ts`): a menu
+  gives the focus to the entry the pointer is on, which would end the typing. What the
+  browser does by itself stays, so a press elsewhere takes the focus and ends it.
+- **Not everything marked takes words.** A mark on a picture or a field opens nothing
+  (`textAt`, `app/builder/canvas/marks.ts`).
+- **What shows one of its items at a time opens the one that is picked** (`useElementItems`
+  for an accordion, tabs and steps, `Faq.vue`), since the canvas keeps the press from it.
+- **The phone menu is open while it, or one of its links, is picked**, at a width that
+  shows its button, and shut by any other pick (`usePhoneMenuOpen`,
+  `app/composables/usePhoneMenu.ts`), in every design. Its closing button picks the
+  header. In a design whose phone menu follows the header, the header's links open it too.
 - **At the limit** only what is typed, pasted or composed gives way, never the text around
   it. What the browser inserts by itself stays in its own undo. A paste cut at the limit or
   with its line breaks changed is written by the canvas, and the browser's undo goes no
@@ -1115,7 +1127,9 @@ editor's rules are in `app/utils/builderAnchor.ts`.
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/pageAnchor.ts` | `withPageAnchor`, `freeNodeId` |
 | `grooveshop-storefront-ui-node-nuxt/shared/utils/standardPage.ts` | `standardPageDocument`, `standardNode` |
 | `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/bridge.ts` | The framed page's half of the preview |
-| `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/textEdit.ts`, `app/composables/useBuilderTextEditing.ts`, `app/utils/builderText.ts` | Typing over a text: in the page, in the editor, and what may be typed over |
+| `grooveshop-storefront-ui-node-nuxt/app/builder/canvas/textEdit.ts`, `app/builder/canvas/marks.ts`, `app/composables/useBuilderTextEditing.ts`, `app/utils/builderText.ts` | Typing over a text: in the page, which text a place is, in the editor, and what may be typed over |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/usePhoneMenu.ts` | When the phone menu is open on the canvas |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useElementItems.ts`, `app/components/PageSection/Faq.vue` | The picked item of an accordion, tabs, steps or the questions opens |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-canvas.client.ts` | Starts the bridge on the canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/plugins/builder-surface.ts` | Whether a page is the editor or its canvas |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useBuilderCanvas.ts` | `useBuilderSurface`, `useBuilderCanvasPreview` |
