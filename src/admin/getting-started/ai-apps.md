@@ -136,6 +136,7 @@ Every person on your team connects with their own account, so each one sees only
 ## Disconnect
 
 - Remove the connector in your AI app. Some apps only forget the connection on your device and do not end it at the store, so the connection can keep working for whoever still holds it. To be sure, use one of the store's own controls below.
+- To end every app you connected yourself, in every store, [change your password](/admin/getting-started/sign-in#change-your-password) or [connect another authenticator app](/admin/getting-started/sign-in#connect-a-new-phone-or-another-app). Then connect again the ones you use.
 - To stop every app at once, turn `STAFF_AI_ACCESS_ENABLED` off.
 - To cut off someone else, untick **Active** for them or remove them in <span class="sidebar-path">Settings → Team</span>. Their app stops reading your store from its next question. Lowering their role takes effect from the next question too.
 
