@@ -147,6 +147,7 @@ Unsaved edits stay in the panel if you switch to the **Assistant** or another pa
 - **If a colleague saved in the meantime.** A dialog opens naming who saved and when, saying your changes were not saved. Press **Load the saved one** to replace your edits with theirs, or **Cancel** to keep your edits on screen (saving them again opens the dialog again).
 - **History.** Under **History**, each saved version is listed with its date and who saved it. Point at an icon to see its name: the eye (**View**) opens an older version read-only, and the undo arrow (**Restore**) asks you to confirm, then saves a new version with its contents.
 - **What uses it.** Once a brand voice is saved, the editor's assistant writes in this voice and shows **Uses your brand voice** under its input with an **Edit** link to the panel. AI apps connected to your store can also read it and are told to follow it for wording and style only.
+- **The chat assistant on your store** follows it too once you turn on **Brand guide in the chat assistant** in the [store settings](/admin/settings/store-settings), all but **What to avoid**, which stays with your team.
 
 ## Change the colours, corners and fonts
 
