@@ -633,7 +633,9 @@ and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEdit
   further back than that; Esc still takes back everything.
 - **The editor judges what comes back.** `builderTextField` (`app/utils/builderText.ts`)
   takes a pointer only when the block lists it as translatable and its control is a plain
-  text; `builderTextTaken` refuses one past the schema's length, or with a line break where
+  text, and asks the block's own schema how long it may be in the node as it is now (a hero's
+  subheading takes more in one layout than in the others); `builderTextTaken` refuses one
+  past that length, or with a line break where
   the control has one line. It is written with `writeNodeSetting`, as the settings form
   writes it, in the language edited when the typing began.
 - **The page's own nodes are set aside whole.** The box is a `span` of the canvas with
@@ -642,12 +644,15 @@ and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEdit
   once when nothing was typed. It ends with Enter (in a text of one line), Esc, the focus
   leaving it (Tab), another node selected, the theme changed (a save of the same settings
   is not sent, `Canvas.vue`), the page taking the text away, and
-  with `null` from the editor when the node was moved or removed. The editor answers every
+  with `null` from the editor when the node was moved or removed, or takes another length now. The editor answers every
   end with the documents as they are now; what was typed stays drawn until the page draws
   that answer, and an answer to an earlier pause is dropped. If the last redraw fails, the
   newest one held is drawn. A frame that starts anew (`ready`) has no text open.
 - **One typing is one step of the undo history** (`change` with `whole`). Esc takes the step
   back as if it was never made (`forget`): the text, the history and what could be redone.
+  Once it ends it is a step like any other (`commit`).
+- **A text is given once.** One asked for again before the answer came is open already, and
+  an answer to a request before the last opens and ends nothing.
 - While it lasts the editor draws no outline, insert point or toolbar over the page, and
   says how it ends.
 
