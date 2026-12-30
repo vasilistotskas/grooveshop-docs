@@ -15,7 +15,7 @@ The sign-in page has two fields, **Email Address** and **Password**, and a **Log
 
 ### Sign in
 
-1. Open your store's address with `/admin/` at the end.
+1. Open your store's admin address. For a store at `your-store.gr` it is `https://api.your-store.gr/admin/`. Keep it as a bookmark: the store's own address does not open the admin.
 2. Enter your email and password.
 3. Click **Log in**.
 4. Enter the six-digit code your authenticator app shows and click **Verify and log in**.
