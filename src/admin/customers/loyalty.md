@@ -150,7 +150,7 @@ While the programme is on, your store can give points to customers who read your
 ### Turn daily reading on
 
 1. Name the reward in the published terms of your loyalty programme: what a run gives, that one read a day counts and needs a verified email address, how many days make a run, how many of them can be missed, and that the badge shows only if the customer turns it on.
-2. Add the section about it to your privacy policy (see [below](#the-privacy-policy-section)).
+2. If your privacy policy is not the platform's text, check that it has the section about it (see [below](#the-privacy-policy-section)).
 3. Under <span class="sidebar-path">Settings → Store Settings</span>, set the settings in this table. Turn the points on last.
 
 | Setting | What it does | Default |
@@ -180,7 +180,7 @@ The card also has a switch to show the badge beside their comments. It is **off*
 
 ### The privacy policy section
 
-The platform's privacy text does **not** include daily reading by itself, so add its section once, even if your page still has the platform's text:
+The platform's privacy text describes daily reading by itself, and only while daily reading is on. If your privacy page still has the platform's text, you have nothing to do. Where you changed that text, the platform's update is [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform): add the section from there. If you wrote your own privacy policy, add the section to it once:
 
 1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
 2. In the **Body**, open **View → Source code**.
@@ -193,7 +193,7 @@ The platform's privacy text does **not** include daily reading by itself, so add
 4. Click **Save** in the code window.
 5. Do the same in every language tab, then save the page.
 
-The editor shows only the short note inside. Shoppers see the section on what is kept and why, and only while daily reading is on. A page you have changed is yours: later changes to the platform's text are [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform) instead of applied by themselves.
+The editor shows only the short note inside. Shoppers see the section on what is kept and why, and only while daily reading is on.
 
 ## Settings
 

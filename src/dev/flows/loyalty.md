@@ -323,9 +323,10 @@ sequenceDiagram
    `BLOG_READ_MIN_TIME_MS`. `app/composables/useBlogPostPage.ts` passes it, so
    every design's post page reports.
 2. `app/composables/useReadingStreak.ts: report` asks nothing for a guest, in
-   the builder's preview or while the public `loyaltyStreakPoints` is 0. It
-   asks once per shop day per account in a tab, stops for the visit after a 403
-   or a 404, and tries again with the next article after any other failure.
+   the builder's preview or while the public `loyaltyStreakPoints` is 0; a
+   session not read yet is waited for (`useSignedIn`). It asks once per shop
+   day per account in a tab: a 403 or a 404 stands for that day, and after any
+   other failure it tries again with the next article.
 3. `app/composables/useLoyalty.ts: reportReadingDay` calls
    `server/api/loyalty/streak/read.post.ts`, which forwards to Django with no
    body.
@@ -352,9 +353,9 @@ turned it on and the run could still go on
 purges the `blog` cache surface (`src/blog/cache_surfaces.py`).
 
 The privacy section is the generated block `reading-streak`
-(`src/page_config/legal_disclosures.py`). The platform's default privacy text
-(`src/page_config/legal_texts.py`) holds no marker for it, so a merchant adds
-it to the page by hand.
+(`src/page_config/legal_disclosures.py`), filled only while the reward is on.
+The platform's default privacy text (`src/page_config/legal_texts.py`) holds
+its marker; a store that wrote its own policy adds the marker by hand.
 
 ### Scheduling
 
