@@ -236,7 +236,7 @@ Declared in `grooveshop-django-api/src/settings/domain.py`:
 
 ## The page editor's assistant
 
-The editor's own AI assistant ([The AI assistant](/flows/page-builder-editor#_19-the-ai-assistant) on the storefront side) is served by the gateway's `POST /builder/assistant` (`grooveshop-agent-gateway/internal/builderassistant/service.go`). It is not an outside AI app, so neither `staff_ai_access` nor a staff OAuth token is involved: the store's AI profile gates it, and the person's builder session authorizes it.
+The editor's own AI assistant ([The AI assistant](/flows/page-builder-editor#_19-the-ai-assistant) on the storefront side, where [a page from a design](/flows/page-builder-editor#_19-the-ai-assistant) is planned and built too) is served by the gateway's `POST /builder/assistant`, and its plan of a page from a design by `POST /builder/assistant/plan` (`grooveshop-agent-gateway/internal/builderassistant/service.go`). It is not an outside AI app, so neither `staff_ai_access` nor a staff OAuth token is involved: the store's AI profile gates it, and the person's builder session authorizes it.
 
 ```mermaid
 sequenceDiagram

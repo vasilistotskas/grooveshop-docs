@@ -132,13 +132,36 @@ Once you keep a change it is saved like any other edit of yours, you can undo it
 Good to know:
 
 - **You can carry on editing while the assistant works.** If you change the same section meanwhile, its suggestions are marked **Out of date** and cannot be kept; press **Try again on the current version** to ask again. A change somewhere else on the page does not matter.
-- **No AI set up, or the month's budget used up.** The panel says so. The Owner and the Administrator get a button to the admin page where AI is set up; others are asked to have it set up. When the budget is used up, the panel says the day it renews. Everything you made is safe.
+- **No AI set up, or the month's budget used up.** The panel says so. The Owner and the Administrator get a button to the admin page where AI is set up; others are asked to have it set up. When the budget is used up, the panel says the day it renews; a plan or a design you had given stays there, and **Try again** looks whether the budget is back. Everything you made is safe.
 - **The changes belong to the page you asked about.** If you open another page, the panel says which page they are for and offers **Open** followed by that page's name, for example **Open Home page**; **Keep** is off until you are back on it. **Undo** still works from anywhere.
 - **Nothing is kept while your own earlier changes are not saved.** If the page could not be saved a moment ago, the panel says **Nothing was kept**; the save is retried, and you can press **Keep** once it has gone through.
 - **The assistant may be unreachable.** The panel then says it can't be reached right now and that the page is unchanged. Try again in a moment.
+- **A very large page or a long conversation may be too much for it.** The panel says so and offers a new conversation. If that is not enough, split the content over two pages.
 - **Only the Owner and the Administrator can use it.** Staff, who can only look, are not offered it.
 - **It knows your store.** It can look up your products, blog posts and pages, and summarise your approved product reviews with customers' personal details removed. It is told to take facts from these lookups rather than make them up, and never to present a review as a named customer's words. It is an AI, so it can still get something wrong: read what it writes before you publish. Reviews are used only when your store has product reviews switched on.
 - **It writes in your store's voice.** Once you have saved a [brand voice](#set-your-brand-voice), the assistant follows it and shows **Uses your brand voice** under its input with an **Edit** link to open the panel.
+
+### Build a page from a picture or an HTML file
+
+Do you have a picture of the page you want, such as a screenshot of a design? The assistant reads it, proposes the page's sections, and builds them once you agree.
+
+1. Start from one of two places:
+   - **A new page:** press **New page**, write its **Title** and **Address**, and under **Start from** pick **A picture or an HTML file**.
+   - **The page you have open:** open the **Assistant** and press **A page from a design**.
+2. Add up to 3 pictures (PNG, JPEG or WebP), in order from the top of the page to the bottom, one HTML file of up to 512 KB, or both. Press the box to choose them, drop them on it, or paste them.
+3. Tick **These texts are mine** only if they are: the texts are then copied as they are. Left unticked, the assistant writes new ones in your store's voice.
+4. Press **Create** for a new page, or **Read the design** in the assistant. A new page opens empty, and the assistant shows **The page's plan**. If you closed the assistant, a notice tells you when the plan waits, and the **Assistant** button is marked.
+5. Read the plan: each section by the name it has in the library, what it is for, and the texts seen in the design. Move a section with the arrows or take it out with the **×**. What no section can show is listed at the end and is not built.
+6. Press **Build the page**. Building may take a few minutes. The page shows how it would look, and you keep or undo the changes [as with any other request](#ask-the-assistant-to-change-a-section). If nothing comes of it, the plan returns.
+
+- **Nothing is built before you approve the plan**, nothing is saved before you keep it, and nothing shows on the store before you publish. A new page itself is created, empty, when you press **Create**.
+- **A tall page may not fit.** Under each picture you see whether it is **Sent whole**, or how much of it is left out at the bottom. Crop it to the part you want.
+- **The design goes to your store's AI provider.** Give one that shows nobody's personal data. Your browser draws each picture again before it is sent, so where and with which camera it was taken is not sent. From an HTML file only its texts are read, not its look. We keep neither the pictures nor the file.
+- **If the design is not read**, a new page stays there, empty, and the panel says why. Where asking again can help, **Try again** reads it for the same page; **Another design** lets you give a different one.
+- **"The store's AI model does not read pictures".** The Owner or the Administrator chooses a model that does, in the admin's AI settings. An HTML file alone does not need such a model.
+- **A plan or changes you have not kept on another page** are lost when you create a new page from a design. The dialog says so beside **Create**, with the name of that page.
+- If the page already has sections, the plan's sections are added to them.
+- You are not offered this while your store has no AI set up or the month's budget is used up. An AI app you have connected to your store can [build a page from a design](/admin/getting-started/ai-apps#build-a-page-from-a-design) too.
 
 ## Set your brand voice
 
@@ -456,7 +479,7 @@ There are two entries in the page list at the top of the editor:
 
 1. Open <span class="sidebar-path">Content → Edit storefront</span> and press **New page** (the page icon beside the page you are editing; on a phone, under **More**). Only the Owner and the Administrator see it.
 2. Give the page a **Title**, which search engines show, and an **Address**: lowercase Latin letters, digits and hyphens, for example `summer-sale` for `/summer-sale`. An address the store already uses (such as `blog` or `products`) or another page's address is refused, with the reason under the field.
-3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design).
+3. Under **Start from**, leave **An empty page**, or pick a [ready design](#start-from-a-ready-design). If your store has AI set up, you can also start from [a picture or an HTML file](#build-a-page-from-a-picture-or-an-html-file).
 4. Press **Create**. The page opens as a draft: add its sections like on any page, or change the ones the design brought.
 5. It shows on the store once you publish it. Until then only you and your colleagues see it, in the editor. While it has no section that shows, the publish dialog does not tick it for you: shoppers would find an empty page at its address.
 
@@ -464,7 +487,7 @@ To delete one of your own pages, open it, open its page settings and press **Del
 
 ### Start from a ready design
 
-In **New page**, **Start from** offers **An empty page**, which is chosen to begin with, and four designs:
+In **New page**, **Start from** offers **An empty page**, which is chosen to begin with, four designs, and, if your store has AI set up, [a picture or an HTML file](#build-a-page-from-a-picture-or-an-html-file) of your own. The designs:
 
 | Design | What is on it |
 |---|---|
