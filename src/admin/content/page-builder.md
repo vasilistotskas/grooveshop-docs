@@ -132,7 +132,7 @@ Once you keep a change it is saved like any other edit of yours, you can undo it
 Good to know:
 
 - **You can carry on editing while the assistant works.** If you change the same section meanwhile, its suggestions are marked **Out of date** and cannot be kept; press **Try again on the current version** to ask again. A change somewhere else on the page does not matter.
-- **No AI set up, or the month's budget used up.** The panel says so. The Owner and the Administrator get a button to the admin page where AI is set up; others are asked to have it set up. When the budget is used up, the panel says the day it renews. Everything you made is safe.
+- **No AI set up, or the month's budget used up.** The panel says so. The Owner and the Administrator get a button to the admin page where AI is set up; others are asked to have it set up. When the budget is used up, the panel says the day it renews; a plan or a design you had given stays there, and **Try again** looks whether the budget is back. Everything you made is safe.
 - **The changes belong to the page you asked about.** If you open another page, the panel says which page they are for and offers **Open** followed by that page's name, for example **Open Home page**; **Keep** is off until you are back on it. **Undo** still works from anywhere.
 - **Nothing is kept while your own earlier changes are not saved.** If the page could not be saved a moment ago, the panel says **Nothing was kept**; the save is retried, and you can press **Keep** once it has gone through.
 - **The assistant may be unreachable.** The panel then says it can't be reached right now and that the page is unchanged. Try again in a moment.
