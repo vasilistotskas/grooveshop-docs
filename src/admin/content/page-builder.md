@@ -65,8 +65,10 @@ A title, a text or a button of a section can be written where it stands in the p
 - **Some buttons and titles start empty.** While you have written none, the section shows its own words there, such as **All products**. They are the hint, and they come back when you delete yours.
 - **Only plain text goes in.** What you paste loses its colours, links and pictures. When the text has no more room the preview says so, with how many characters it takes.
 - **With the keyboard alone:** choose the section in the outline with **Enter**, then press **Tab** until you are in the preview and on the text. **Enter** starts the writing. A button of the preview is reached with **Tab** too: **Enter** chooses it, and **Enter** once more writes its label.
-- **Where it works:** the titles and texts of **Hero banner**, **Hero with picture and search**, **Product grid**, **Featured products**, **Product categories**, **Offers**, **Loyalty programme**, **Blog post grid**, **Blog categories**, **Feature grid**, **Image with text**, **Pull quote**, **Our story**, **Partners**, **Contact**, **Questions and answers**, **Customer reviews**, **Trust badges**, **Shopping promises**, **Newsletter sign-up** and **Recently viewed**, on any page that has them, and the buttons of every section, except the send button of a form and a button that opens a window, a box, a menu or more text. The texts of the other sections, and of the elements you add inside a section, are written in the settings.
-- **What is written in the settings, as before:** the items of a list (questions, slides but for their buttons, cards, badges, reviews, figures), long texts with formatting, the menus, a picture's description, the hint of a field, the **Title** of **Partners** (only a screen reader says it) and the **Emphasis** of **Image with text** (the words of its text set in bold).
+- **Where it works:** in every section, in what it lists (questions, slides, cards, badges, reviews, figures) and in the elements you add to it (tables, forms, tabs, charts), in the header, the footer and the phone menu.
+- **The phone menu** opens in the preview when you set its width to **Phone** and choose **Mobile menu**, or one of its links, in the outline. When the phone shows the header's links, choosing one of those opens it too. It closes when you choose something else.
+- **A question, a tab or a step** opens in the preview when you choose it, so what it holds is written there too.
+- **What is written in the settings:** long texts with formatting, a picture's description, the hint of an empty field, the answers of **One choice from a list**, the message after a form is sent, the names of a chart's axes, the label of a button that opens a window, a box, a menu or more text, the letters of **Avatar for light and dark pages**, the **Emphasis** of **Image with text**, and names that only a screen reader says, such as the **Title** of **Partners**.
 
 ## Choose a picture
 
@@ -103,7 +105,9 @@ To take an icon off, press the **✕** beside its button.
 
 Your changes save by themselves as you work. When someone else on your team has the same content open in the editor, a notice appears: **Others are editing the same content**. It names who, and what: the page, the parts shown on every page (**Header, on every page**, **Mobile menu, on every page**, **Footer, on every page**) and the theme (**Theme: colours, corners, fonts**), each by its name. The notice is only a hint. It does not stop either of you from editing.
 
-If a colleague has saved one of those since your last save, the editor cannot save yours over it without asking. A dialog opens, titled with their name and what they saved ("Anna saved Home page in the meantime"), saying your latest changes were not saved. It lists when they saved and which sections differ between the two versions, and offers two choices:
+An AI app that writes to one of them shows there too, by its name and whose it is ("The AI app Claude is writing to Home page for Anna"), your own app as well. When your own app is the only one there, the notice is titled **Your AI app is writing to the same content**. An app is listed for about three minutes after its last change.
+
+If a colleague, or an AI app, has saved one of those since your last save, the editor cannot save yours over it without asking. A dialog opens, titled with their name and what they saved ("Anna saved Home page in the meantime", or "Your AI app Claude saved Home page in the meantime"), saying your latest changes were not saved. It lists when they saved and which sections differ between the two versions, and offers two choices:
 
 - **Keep mine** saves your version over theirs. Their changes to that page, part or theme are replaced by yours.
 - **Load the saved one** replaces your version with the one your colleague saved. Your unsaved changes to it are lost, and so is the undo history you had for it.
@@ -161,7 +165,7 @@ Do you have a picture of the page you want, such as a screenshot of a design? Th
 
 ## Set your brand voice
 
-Your store's brand voice tells the editor's assistant and any connected AI apps how to write for your shop.
+Your store's brand voice tells the editor's assistant, any connected AI apps and, if you turn it on, the chat assistant on your store how to write for your shop.
 
 The Owner and the Administrator can edit, save and restore it. Staff see it **Read-only** and cannot make changes.
 
@@ -186,6 +190,7 @@ Unsaved edits stay in the panel if you switch to the **Assistant** or another pa
 - **If a colleague saved in the meantime.** A dialog opens naming who saved and when, saying your changes were not saved. Press **Load the saved one** to replace your edits with theirs, or **Cancel** to keep your edits on screen (saving them again opens the dialog again).
 - **History.** Under **History**, each saved version is listed with its date and who saved it. Point at an icon to see its name: the eye (**View**) opens an older version read-only, and the undo arrow (**Restore**) asks you to confirm, then saves a new version with its contents.
 - **What uses it.** Once a brand voice is saved, the editor's assistant writes in this voice and shows **Uses your brand voice** under its input with an **Edit** link to the panel. AI apps connected to your store can also read it and are told to follow it for wording and style only.
+- **The chat assistant on your store** follows it too once you turn on **Brand guide in the chat assistant** in the [store settings](/admin/settings/store-settings), all but **What to avoid**, which stays with your team.
 
 ## Change the colours, corners and fonts
 
