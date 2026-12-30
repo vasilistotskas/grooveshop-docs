@@ -47,7 +47,7 @@ An Admin or Owner can ask the app in plain words to create a new page as a draft
 - Each change is kept in the page's history as **AI via** and the app's name, so you can always go back to the page as it was.
 - If you or a colleague saved the page in the meantime, the app's change is refused and it is told to read the page again. It never saves over someone else's work.
 - To see the change, ask the app for a preview link. It opens the draft as visitors would see it, and expires soon.
-- To publish, open the page in <span class="sidebar-path">Content → Page builder</span> and publish it yourself.
+- To publish, open the page in <span class="sidebar-path">Content → Edit storefront</span> and publish it yourself.
 - It can look up your store's own products, blog posts and pages, and summarise your approved product reviews with customers' personal details removed. Reviews are available only when your store has product reviews switched on. The page editor's [assistant](/admin/content/page-builder#ask-the-assistant-to-change-a-section) can do the same.
 - It can read your store's [brand voice](/admin/content/page-builder#set-your-brand-voice) and follows it when it writes texts.
 
@@ -56,7 +56,7 @@ An Admin or Owner can ask the app in plain words to create a new page as a draft
 Some apps can show the change right in the conversation. Under each change they then offer **Show preview**, which shows the draft page there (each preview is a new link, so it is made only when you ask), and two buttons:
 
 - **Keep** leaves the change in the draft. Nothing is published.
-- **Undo** puts the draft back to how it was just before that change. If the page changed since (you or a colleague saved it, or it was published), Undo does nothing and says so: go back through the page's history in the page builder instead. If Undo fails for another reason, nothing changes, it says so, and you can press it again.
+- **Undo** puts the draft back to how it was just before that change. If the page changed since (you or a colleague saved it, or it was published), Undo does nothing and says so: go back through the page's history in the page builder instead. If Undo fails for another reason, nothing changes, it says so, and you can press it again. A page the app has just created has no **Undo**: nobody sees it until you publish it, and you can delete it in the editor.
 
 After an Undo, press **Show preview** again to see the restored draft. An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Προβολή προεπισκόπησης**, **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
 
@@ -64,7 +64,7 @@ After an Undo, press **Show preview** again to see the restored draft. An app th
 
 An Admin or Owner can give the connected app a screenshot, an HTML file or a design it can open, and ask it to build a new page from it using your store's own sections. For example: *"Build a new page from this design using our store's sections, in Greek and English, and share a preview link."*
 
-The app creates the new page as a draft, adds its sections one after another and checks the page before sharing a preview link. Review the preview, adjust anything you like and publish the page yourself in <span class="sidebar-path">Content → Page builder</span>.
+The app creates the new page as a draft, adds its sections one after another and checks the page before sharing a preview link. Review the preview, adjust anything you like and publish the page yourself in <span class="sidebar-path">Content → Edit storefront</span>.
 
 - **Design links on `claude.ai`.** A `claude.ai` design or artifact link opens only in a Claude app that is connected to your store and signed in as someone who has access to that link; your store itself cannot open such a link. In other apps, attach a screenshot or a file instead.
 - **Your store's own sections and look.** The page is built from your store's sections in your store's design, so it stays close to the design rather than copying it pixel for pixel. Anything no section can show is left out, and the app tells you so.
