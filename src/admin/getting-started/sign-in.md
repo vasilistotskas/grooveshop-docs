@@ -40,7 +40,7 @@ Do this yourself, from the admin. Keep the old phone until you are done, or have
 3. Scan the code on the page with the new app, enter the six-digit code it shows and click **Verify and continue**.
 4. Keep the new recovery codes the page shows, and click **I have saved them, continue**.
 
-The old app and the old recovery codes stop working when step 3 succeeds, and not before: if you leave earlier, or click **Cancel**, nothing has changed (a recovery code you entered in step 2 is used up). From then on you are signed out on every other device. The one you are on stays signed in. You have ten minutes for each step.
+The old app and the old recovery codes stop working when step 3 succeeds, and not before: if you leave earlier, or click **Cancel**, nothing has changed (a recovery code you entered in step 2 is used up). From then on you are signed out on every other device, and the [AI apps](/admin/getting-started/ai-apps) you had connected to a store are disconnected: connect again the ones you use. The device you are on stays signed in. You have ten minutes for each step.
 
 ### Get new recovery codes
 
@@ -55,13 +55,13 @@ When three or fewer are left, the **Two-step verification** page says so.
 
 - **You have your recovery codes:** sign in with your password and enter one of them in place of the app's code. Each works once. Then [connect your new phone](#connect-a-new-phone-or-another-app) with another of them.
 - **You have neither the app nor a recovery code:** ask the platform team to reset your second step. At your next sign-in the page asks you to set it up again.
-- **Your phone was stolen:** do one of the two at once. Either ends the app on the stolen phone and signs out every other device. Then [change your password](#change-your-password) too, if it was saved on the phone.
+- **Your phone was stolen:** at once, connect a new phone with a recovery code, or ask the platform team for the reset. Either ends the app on the stolen phone, signs out every other device and disconnects your AI apps. Then [change your password](#change-your-password) too, if it was saved on the phone.
 
 ### An email says your two-step verification changed
 
 You get one every time an app is connected to your account, new recovery codes are made, or the platform team removes your app. It says what changed, when and in which store's admin. If it was you, there is nothing to do. If not:
 
-1. Choose a new password at once, with the link in the email. That signs out every device.
+1. Choose a new password at once, with the link in the email. That signs out every device and disconnects every AI app.
 2. Contact the platform team, so that they remove the app someone else connected.
 
 ### Change your password
@@ -70,7 +70,7 @@ You get one every time an app is connected to your account, new recovery codes a
 2. Click **Change password**.
 3. Enter the old password and the new one twice.
 
-The change signs out every other device you use. The device you are on stays signed in.
+The change signs out every other device you use and disconnects your [AI apps](/admin/getting-started/ai-apps). The device you are on stays signed in.
 
 ### I forgot my password
 
@@ -112,7 +112,7 @@ Change your password, or [connect another authenticator app](#connect-a-new-phon
 
 - A session ends two weeks after you sign in, even if you keep working in the admin.
 - Use a strong password you do not use anywhere else, and give every person their own account: a shared account would need one phone for everybody.
-- After five wrong codes, further tries are refused (**Too many wrong codes. Try again in a few minutes.**) until 15 minutes have passed since the first code you tried.
+- After five wrong codes, further tries are refused (**Too many wrong codes. Try again in a few minutes.**) until 15 minutes have passed since the first code you tried. While you set up an app, the page takes ten tries a minute.
 - A customer account cannot get into the admin, even with the same email as yours.
 - When a colleague leaves, untick **Active** on their membership. They lose access on their next click.
 - You change the admin language from your account menu (Greek or English). It changes only your own view.
