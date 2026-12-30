@@ -537,6 +537,9 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-storefront-ui-node-nuxt/server/middleware/7.referral.ts`, `server/utils/referral.ts`, `app/composables/useReferral.ts` | Keeping the invitation and the loyalty page card |
 | `grooveshop-django-api/src/loyalty/reading.py`, `grooveshop-django-api/src/loyalty/streak.py`, `grooveshop-django-api/src/loyalty/models/streak.py` | Daily reading: the terms, the read, the badge preference, the run's rules, the stored run |
 | `grooveshop-storefront-ui-node-nuxt/app/composables/useReadingStreak.ts`, `app/components/Loyalty/ReadingStreak.vue` | Reporting the day's read and the loyalty page card |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useArticleRead.ts`, `app/composables/useBlogPostPage.ts` | When an article counts as read, and who hears of it |
+| `grooveshop-django-api/src/blog/serializers/comment.py`, `grooveshop-django-api/src/blog/cache_surfaces.py`, `grooveshop-storefront-ui-node-nuxt/app/components/Blog/Post/Comments/ReadingBadge.vue` | The badge beside a comment and the cache it lives in |
+| `grooveshop-django-api/src/page_config/legal_disclosures.py`, `grooveshop-django-api/src/page_config/legal_texts.py` | The privacy policy's section on daily reading |
 | `grooveshop-django-api/src/loyalty/services.py` | `is_enabled`, award, `reverse_order_points`, `restore_spent_points`, redeem, tiers, expiry, bonus |
 | `grooveshop-django-api/src/loyalty/signals.py` | Order hooks (reversal on cancel, on REFUNDED through `order_refunded` or `order_stored_value_returned`, on a chargeback that completes the return, and on the REFUNDED status), tier-change detection, tier-up notification |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |

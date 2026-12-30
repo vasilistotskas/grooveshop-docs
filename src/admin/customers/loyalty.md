@@ -214,7 +214,7 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_REFERRAL_MAX_FRIENDS` | How many friends one customer is rewarded for. | 20 |
 | `LOYALTY_QUIZ_POINTS` | Points for finishing the quiz of a blog post, once per customer and post. At 0, none. | 0 |
 | `LOYALTY_QUIZ_DAILY_LIMIT` | How many quizzes a customer is rewarded for in one day. At 0, none. | 1 |
-| `LOYALTY_STREAK_*` | The reward for reading your Blog every day: see [Daily reading](#daily-reading). | Off |
+| The five settings of daily reading | The reward for reading your Blog every day: see [Daily reading](#daily-reading). | Off |
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 
