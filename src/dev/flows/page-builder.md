@@ -535,7 +535,7 @@ the node, which stays outlined where its own mark is. A heading a Nuxt UI compon
 draws is marked on its own tag (`mark.tag`, for `as.title`), another text of one through
 its slot, dressed as the component dresses it, and words that stand bare among others
 through `app/components/PageSection/Words.vue`. A copy in a moving row
-(`Element/Copy.vue`) keeps the mark of its node and has none for its texts.
+(`app/components/PageSection/Element/Copy.vue`) keeps the mark of its node and has none for its texts.
 `test/nuxt/builder/canvasTexts.spec.ts` draws every block with a text, in every design
 and look, and the menus of the header, the phone and the footer. It fails on a text
 outside its mark, on one its block no longer draws, and on an element that looks other
