@@ -20,7 +20,7 @@ own `tasks.py`), `src/settings/schedule.py`
 `src/shipping_acs/voucher_hold.py`, `src/shipping_boxnow/tasks.py`,
 `src/recommendation/tasks.py`, `src/order/tasks/periodic.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
 `src/emails/tasks.py`, `src/builder/tasks.py`,
-`src/search/tasks.py`, `src/search/middleware.py`, `src/videos/youtube.py`, `src/videos/tasks.py`, `src/blog/tasks.py`.
+`src/search/tasks.py`, `src/search/middleware.py`, `src/videos/youtube.py`, `src/videos/tasks.py`, `src/blog/tasks.py`, `src/loyalty/tasks.py`.
 
 ## What is deleted
 
@@ -55,6 +55,7 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 | What an import did with each picture (`CatalogueImportPicture`: its address, what became of it) | per store, suspended stores included | with the import's rows, 7 days after Apply | the same `purge`. A replaced picture's file is left to the sweep of unused files (next row) |
 | Uploaded public files nothing names any more (`core.UnreferencedFile` records since when; `src/core/unreferenced_files.py`) | per store, suspended stores included | 60 days unnamed (`UNREFERENCED_FILE_GRACE_DAYS`), checked weekly | store setting `UNREFERENCED_FILES_DELETE_ENABLED`, off by default: such files are counted, not deleted. Private files (invoices, attachments, exports) are never touched |
 | What YouTube says about the videos a store's texts embed (`videos.YouTubeVideo`: title, description, thumbnail address, publish date, length; `videos.EmbeddedVideo`: whether it is Made For Kids; a public video's details, no personal data) | per store, suspended stores included | 28 days after the last fetch (YouTube allows 30): the details are deleted and the Made For Kids answer is emptied. The daily 03:00 run fetches them again for the active stores and drops the videos no text embeds any more (`src/videos/youtube.py`, the Django repo's `docs/youtube-videos.md`). Database dumps leave these rows out (`DATABASE_DUMP_EXCLUDED_DATA`); a dump made before that rule, and its off-site copy, still holds them until it is pruned | code (`YOUTUBE_DETAILS_MAX_AGE_DAYS`) |
+| Reading records of the daily reading reward (`loyalty.ReadingStreak`: the last read's date, the run, the badge's choice) | per store, suspended stores included | 90 days after the last read or the last change of the badge, whichever is later | env `LOYALTY_STREAK_RETENTION_DAYS`; startup fails when it is not longer than the longest run a store may set |
 | Meta Conversions API delivery log | per store | 90 days | env `META_CAPI_EVENT_LOG_RETENTION_DAYS` |
 | Cache purge log (`CachePurgeLog`) | public, every store's purges | 90 days | env `CACHE_PURGE_LOG_RETENTION_DAYS` |
 | ACS API calls, successful tracking reads | per store | 14 days | env `ACS_API_CALL_POLL_RETENTION_DAYS` |

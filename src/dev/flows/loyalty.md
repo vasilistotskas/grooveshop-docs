@@ -355,7 +355,8 @@ day purges nothing, and a run can lapse at midnight without a write, so a cached
 comment can lag until its entry in the storefront's cache expires.
 
 The privacy section is the generated block `reading-streak`
-(`src/page_config/legal_disclosures.py`), filled only while the reward is on.
+(`src/page_config/legal_disclosures.py`), filled while the reward is on or the
+store still keeps a reading record.
 The platform's default privacy text (`src/page_config/legal_texts.py`) holds
 its marker; a store that wrote its own policy adds the marker by hand.
 
