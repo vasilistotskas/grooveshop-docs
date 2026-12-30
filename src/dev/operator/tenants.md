@@ -347,7 +347,7 @@ strings. The keys come from `FIELD_ENCRYPTION_KEYS` (first encrypts, all
 decrypt), the empty string is stored empty, and a lookup on a non-empty
 value can never match, so filter on a plain column and compare in Python.
 Key rotation, the loss of a key and the `rotate_tenant_secrets` command are
-in [Encryption of merchant secrets at rest](/django/reference/secret-encryption).
+in [Encryption of secrets at rest](/django/reference/secret-encryption).
 Never print a credential value into a ticket, a log, a shell history or a
 document.
 

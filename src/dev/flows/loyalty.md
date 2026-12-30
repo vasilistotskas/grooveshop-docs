@@ -293,6 +293,72 @@ The storefront card is `app/components/Loyalty/Referral.vue` (webside has its
 own), the signup line `app/components/Account/Signup/ReferralNote.vue`, and both
 read the terms from the public settings (`shared/utils/referral.ts`).
 
+### Daily reading
+
+A small bonus for reading the Blog on enough days, with an optional badge
+beside the reader's comments. The rule, the endpoints and the badge are the
+Django repo's `docs/store-features.md`. It is off while
+`LOYALTY_STREAK_POINTS` is 0 (the default), the store has no Blog or the
+programme is off (`src/loyalty/reading.py: current_terms`): the endpoints then
+answer 404 and the summary's `streak` is null.
+
+The read travels from the article to the ledger like this:
+
+```mermaid
+sequenceDiagram
+  participant Page as Post page
+  participant Nitro as Storefront server
+  participant Django
+  participant Ledger as PointsTransaction
+  Page->>Page: end of text seen, 10 s on the post
+  Page->>Nitro: POST /api/loyalty/streak/read
+  Nitro->>Django: POST /api/v1/loyalty/streak/read
+  Django->>Django: lock the account, advance the run
+  Django->>Ledger: BONUS row, only when the run completes
+  Django-->>Page: the streak
+```
+
+1. `app/composables/useArticleRead.ts` calls `onRead` once per view, when the
+   end of the text has been seen and the page has been visible for
+   `BLOG_READ_MIN_TIME_MS`. `app/composables/useBlogPostPage.ts` passes it, so
+   every design's post page reports.
+2. `app/composables/useReadingStreak.ts: report` asks nothing for a guest, in
+   the builder's preview or while the public `loyaltyStreakPoints` is 0; a
+   session not read yet is waited for (`useSignedIn`). It asks once per shop
+   day per account in a tab: a 403 or a 404 stands for that day, and after any
+   other failure it tries again with the next article.
+3. `app/composables/useLoyalty.ts: reportReadingDay` calls
+   `server/api/loyalty/streak/read.post.ts`, which forwards to Django with no
+   body.
+4. `src/loyalty/views/loyalty.py` answers 403 `unverified_email` without a
+   verified address, and `src/loyalty/throttles.py: ReadingThrottle` limits how
+   often one account may ask.
+5. `src/loyalty/reading.py: record_read` locks the account and counts one read
+   per local date; `src/loyalty/streak.py: advance` applies the grace days. A
+   completed run calls `LoyaltyService.grant_bonus`: a `BONUS` row (no XP, no
+   expiry) whose transaction id is derived from the account and the date, so
+   one date cannot pay twice.
+
+The read is the browser's word: nothing on the server can tell that a person
+read the post, so the reward is meant to stay small. The rate limit and one
+read per date are the only bounds.
+
+The loyalty page draws `app/components/Loyalty/ReadingStreak.vue` in every
+design from the summary it already loads. Its switch sends
+`PUT /api/loyalty/streak/badge` (`server/api/loyalty/streak/badge.put.ts`).
+The badge is opt-in: a comment carries `readingBadge` only while its author
+turned it on and the run could still go on
+(`src/blog/serializers/comment.py: get_reading_badge`), drawn by
+`app/components/Blog/Post/Comments/ReadingBadge.vue`. Changing the preference
+purges the `blog` cache surface (`src/blog/cache_surfaces.py`). A new reading
+day purges nothing, and a run can lapse at midnight without a write, so a cached
+comment can lag until its entry in the storefront's cache expires.
+
+The privacy section is the generated block `reading-streak`
+(`src/page_config/legal_disclosures.py`), filled only while the reward is on.
+The platform's default privacy text (`src/page_config/legal_texts.py`) holds
+its marker; a store that wrote its own policy adds the marker by hand.
+
 ### Scheduling
 
 The expiry sweep is a per-tenant fanout, because beat runs in the public
@@ -365,7 +431,7 @@ It is enforced in two places:
 | Account page | `app/pages/account/loyalty/` |
 | Route gate | `app/middleware/loyalty-enabled.ts` |
 | Data | `app/composables/useLoyalty.ts` |
-| Proxies | `server/api/loyalty/summary.get.ts`, `transactions.get.ts`, `tiers.get.ts`, `settings.get.ts`, `product/` |
+| Proxies | `server/api/loyalty/summary.get.ts`, `transactions.get.ts`, `tiers.get.ts`, `settings.get.ts`, `product/`, `streak/` |
 
 The route gate is `createFeatureGate('loyalty')` (`app/utils/routeGate.ts`):
 it reads the `loyalty` store feature synchronously from `TenantConfig.features`,
@@ -469,13 +535,18 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/loyalty/enum.py` | `TransactionType`, `PriceBasis` |
 | `grooveshop-django-api/src/loyalty/referrals.py`, `src/loyalty/models/referral.py` | Referral codes, the signup record, `settle`, `take_back`, the three tables |
 | `grooveshop-storefront-ui-node-nuxt/server/middleware/7.referral.ts`, `server/utils/referral.ts`, `app/composables/useReferral.ts` | Keeping the invitation and the loyalty page card |
+| `grooveshop-django-api/src/loyalty/reading.py`, `grooveshop-django-api/src/loyalty/streak.py`, `grooveshop-django-api/src/loyalty/models/streak.py` | Daily reading: the terms, the read, the badge preference, the run's rules, the stored run |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useReadingStreak.ts`, `app/components/Loyalty/ReadingStreak.vue` | Reporting the day's read and the loyalty page card |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useArticleRead.ts`, `app/composables/useBlogPostPage.ts` | When an article counts as read, and who hears of it |
+| `grooveshop-django-api/src/blog/serializers/comment.py`, `grooveshop-django-api/src/blog/cache_surfaces.py`, `grooveshop-storefront-ui-node-nuxt/app/components/Blog/Post/Comments/ReadingBadge.vue` | The badge beside a comment and the cache it lives in |
+| `grooveshop-django-api/src/page_config/legal_disclosures.py`, `grooveshop-django-api/src/page_config/legal_texts.py` | The privacy policy's section on daily reading |
 | `grooveshop-django-api/src/loyalty/services.py` | `is_enabled`, award, `reverse_order_points`, `restore_spent_points`, redeem, tiers, expiry, bonus |
 | `grooveshop-django-api/src/loyalty/signals.py` | Order hooks (reversal on cancel, on REFUNDED through `order_refunded` or `order_stored_value_returned`, on a chargeback that completes the return, and on the REFUNDED status), tier-change detection, tier-up notification |
 | `grooveshop-django-api/src/order/payments/payment_ledger.py` | `PaymentLedger.refund_status`, which decides when an order is REFUNDED |
 | `grooveshop-django-api/src/order/payments/stored_value.py` | `StoredValues.stored_value`, what the order's points are still owed |
 | `grooveshop-django-api/src/loyalty/tasks.py` | `process_order_points`, `reverse_order_points`, expiry, tier-up notification |
 | `grooveshop-django-api/src/order/refunds/service.py` | `RefundService.refund_order`: the refund that pays back the provider first and returns the excess to gift cards and spent points |
-| `grooveshop-django-api/src/loyalty/views/loyalty.py` | Summary, transactions, redeem, product points, tiers |
+| `grooveshop-django-api/src/loyalty/views/loyalty.py` | Summary, transactions, redeem, product points, tiers, the reading streak's read and badge |
 | `grooveshop-django-api/src/loyalty/urls.py` | Endpoint paths |
 | `grooveshop-django-api/src/core/monitored_task.py` | `MonitoredTask`, which extends `TenantTask` |
 | `grooveshop-django-api/src/tenant/tasks.py` | `fanout_process_points_expiration` |
@@ -488,5 +559,5 @@ storefront never advertises a reward the backend will not grant.
 | `grooveshop-django-api/src/cart/views/cart.py` | `quote`: the redemption priced before the order |
 | `grooveshop-django-api/src/settings/store_settings.py`, `grooveshop-django-api/src/settings/schedule.py` | `LOYALTY_*` defaults (`LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` included), beat schedule |
 | `grooveshop-storefront-ui-node-nuxt/app/middleware/loyalty-enabled.ts` | Fail-open two-tier gate |
-| `grooveshop-storefront-ui-node-nuxt/app/composables/useLoyalty.ts` | Summary, transactions, tiers, settings |
+| `grooveshop-storefront-ui-node-nuxt/app/composables/useLoyalty.ts` | Summary, transactions, tiers, settings, the reading streak's two writes |
 | `grooveshop-storefront-ui-node-nuxt/server/api/loyalty/` | Storefront proxies |
