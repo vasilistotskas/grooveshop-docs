@@ -609,7 +609,8 @@ no split, the post still loads, so neither notice appears.
 
 A double click on a marked text (`useBuilderMark().text`,
 [Page builder](/flows/page-builder)), or Enter on the selected one, types over it
-where it stands. The canvas's half is `app/builder/canvas/textEdit.ts` (the page)
+where it stands. Only someone who may edit can, and never in a stored version or an
+assistant's proposal that is being looked at (`writable`, `app/components/Builder/Canvas.vue`). The canvas's half is `app/builder/canvas/textEdit.ts` (the page)
 and `bridge.ts` (the messages), the editor's `app/composables/useBuilderTextEditing.ts`.
 
 | Message | From | What it says |
