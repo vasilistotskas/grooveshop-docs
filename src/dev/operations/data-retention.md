@@ -20,6 +20,7 @@ own `tasks.py`), `src/settings/schedule.py`
 `src/shipping_acs/voucher_hold.py`, `src/shipping_boxnow/tasks.py`,
 `src/recommendation/tasks.py`, `src/order/tasks/periodic.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
 `src/emails/tasks.py`, `src/builder/tasks.py`,
+`src/notification/tasks.py`, `src/notification/models/push.py`, `src/core/api/tokens.py`, `src/user/models/login_token.py`,
 `src/search/tasks.py`, `src/search/middleware.py`, `src/videos/youtube.py`, `src/videos/tasks.py`, `src/blog/tasks.py`, `src/loyalty/tasks.py`.
 
 ## What is deleted
@@ -63,7 +64,8 @@ to the public schema; see [Suspend, export & destroy](/operator/lifecycle#destro
 | ACS tracking events and BoxNow parcel events | per store | 730 days, only for a shipment in a terminal state | env `CARRIER_TRACKING_EVENT_RETENTION_DAYS` |
 | Expired Django sessions | public and per store | session expiry | none (weekly Monday 04:00) |
 | allauth user-session rows whose Django session is gone | public and per store | by state | none (same task as above) |
-| Expired knox API tokens | per store | the token's own expiry | none (same task as above) |
+| Customers' API tokens (knox), and the `user.LoginToken` rows that tie each to its session | per store | the token's own expiry, or until its session is gone (the token is refused from that moment) | none (same task as above, weekly) |
+| Push devices (`notification.PushSubscription`) | per store, suspended stores included | while the login that added it exists; and until 180 days with neither a delivery nor a new registration | env `PUSH_SUBSCRIPTION_RETENTION_DAYS`; `fanout_purge_stale_push_subscriptions`, daily 04:00. A sign-out, password change, deactivation and account deletion remove the rows at once, see [Web push](/flows/notifications-and-email#web-push) |
 | Expired OAuth tokens and authorization codes (`allauth_idp_oidc.Token`) | public and per store | the token's own expiry | none (same task as above) |
 | Notifications | per store, suspended stores included | 365 days | code (`fanout_clear_expired_notifications`, `include_suspended=True`) |
 | Simple-history rows (every audited model) | per store | 365 days, plus a nightly sweep of identical consecutive rows | code (`fanout_clear_old_history`, `fanout_clear_duplicate_history`); the history of a store's answer to a review goes earlier, with the review or its customer's account (`forget_answers_of_deleted_review` in `src/product/signals.py`) |
@@ -102,10 +104,13 @@ meets its row, because a row lives at least that period from the event.
 The sessions task (`core.tasks.clear_expired_sessions_task`) runs
 `clearsessions`, then deletes allauth `UserSession` rows with no
 `django_session` row (allauth purges them only when the same user signs in
-again), then expired tokens (`core.retention.purge_expired_auth_tokens`): the
-identity provider's, which allauth never deletes (an authorization code is a
-row of the same table), and knox's, which knox deletes only when that user
-authenticates again. Knox exists in the store schemas only, so the public pass
+again), then tokens (`core.retention.purge_expired_auth_tokens`): the expired
+ones of the identity provider, which allauth never deletes (an authorization
+code is a row of the same table), and in each store the customers' knox tokens
+that expired or lost their session, with the `LoginToken` rows of sessions that
+are gone. A customer token works only while its session signs the customer in
+(`core.api.tokens.BoundedTokenAuthentication`), so the sweep only removes rows
+that are refused already. It runs weekly (Monday 04:00). Knox exists in the store schemas only, so the public pass
 skips it.
 
 ## What is never deleted

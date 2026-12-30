@@ -32,7 +32,8 @@ authenticators, in this order:
 1. `core.api.tokens.BoundedTokenAuthentication`: Knox tokens with the
    `Bearer` keyword. Settings: 7-day TTL, auto-refresh after one day,
    a 30-day absolute wall (`AUTO_REFRESH_MAX_TTL` and
-   `KNOX_ABSOLUTE_MAX_AGE`, kept in sync), 10 tokens per user. `knox` is a
+   `KNOX_ABSOLUTE_MAX_AGE`, kept in sync), 10 tokens per user. A token works only
+   while the session it was given to signs its customer in. `knox` is a
    tenant app, so a token is a per-schema row and `request.user` is a
    customer of the store being served.
 2. `tenant.api_tokens.PlatformStaffTokenAuthentication`: platform staff
