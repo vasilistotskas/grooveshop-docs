@@ -246,8 +246,9 @@ The full contract, with the requests and the retry table, is
   (429 and 5xx honour `Retry-After`); other answers are logged once and dropped.
 - **Service worker.** `public/push-sw.js` shows the notice and opens its address,
   never another origin's. It has no `fetch` handler and no cache. The storefront
-  registers it only when the customer switches notices on, or to send again a
-  subscription the browser already holds. On iPhone and iPad web push needs the
+  registers it only when the customer switches notices on, or to replace a key the
+  store has changed. A browser Django no longer lists drops its subscription when the
+  settings page opens. No page load asks for the permission. On iPhone and iPad web push needs the
   store on the home screen. At sign-out the storefront also tells Django and ends
   the browser's subscription (`app/utils/webPush.ts`).
 
