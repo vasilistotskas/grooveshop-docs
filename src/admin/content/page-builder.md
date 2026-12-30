@@ -138,7 +138,7 @@ Good to know:
 
 ## Set your brand voice
 
-Your store's brand voice tells the editor's assistant and any connected AI apps how to write for your shop.
+Your store's brand voice tells the editor's assistant, any connected AI apps and, if you turn it on, the chat assistant on your store how to write for your shop.
 
 The Owner and the Administrator can edit, save and restore it. Staff see it **Read-only** and cannot make changes.
 
