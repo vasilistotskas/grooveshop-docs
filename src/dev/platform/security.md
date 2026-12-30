@@ -309,7 +309,7 @@ views (`src/settings/api.py: DEFAULT_THROTTLE_RATES`).
   encrypted at rest (`src/core/db/encrypted_fields.py: EncryptedCharField`,
   Fernet with the keys in `FIELD_ENCRYPTION_KEYS`); key handling and
   rotation are in
-  [Encryption of merchant secrets at rest](/django/reference/secret-encryption).
+  [Encryption of secrets at rest](/django/reference/secret-encryption).
 - **Comparisons are constant-time** (`secrets.compare_digest` in Django,
   the media stream's `InternalSecretGuard`), and internal endpoints fail
   closed when the secret is empty.
