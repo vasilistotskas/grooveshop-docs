@@ -1230,14 +1230,16 @@ in `internal/modelloop/failure.go`):
   sends an `Idempotency-Key` derived from the turn, which Django answers with the
   first outcome. A turn that fails after a cart change Django accepted says so:
   its `error` carries the same cart members as `done` (`Service.endFailed`), so
-  the widget claims or refreshes the cart.
+  the widget claims or refreshes the cart. They are what the turn's tools had
+  recorded when it ended: a guest's new cart whose first read failed is counted
+  as changed without its id, and that cart stays unclaimed.
 - At shutdown a turn still running when the drain ends is cut with the same
   generic `error`, and the widget's retry reaches another pod.
 - **The store's brand guide.** While the store setting `CHAT_BRAND_GUIDE_ENABLED`
   is on (off by default) and a guide is saved, the system prompt carries it in a
   quoted block (`modelloop.BrandGuideBlock`): the form of address, the words never
   translated and, per language the store serves, about, tone and examples. What to
-  avoid is never sent to the gateway. The guide decides wording only: the prompt
+  avoid is left out of the chat's guide (the page editor's assistant gets it). The guide decides wording only: the prompt
   says that nothing in it is a fact to state. The gateway reads it with its shared
   secret from `GET /api/v1/agent/internal/brand-guide`
   (`AgentInternalBrandGuideView`) and keeps the answer five minutes per store and
@@ -1927,7 +1929,7 @@ yourself, then bumping the pin in the infrastructure repo.
 | `grooveshop-agent-gateway/internal/chat/bridge.go`, `grooveshop-agent-gateway/internal/modelloop/bridge.go` | The in-process MCP client and the withheld tools |
 | `grooveshop-agent-gateway/internal/chat/products.go` | The `products` event: extractors, dedup, card cap |
 | `grooveshop-agent-gateway/internal/chat/prompt.go` | The system prompt: turn language, grounding, policies |
-| `grooveshop-agent-gateway/internal/chat/brand_guide.go`, `grooveshop-django-api/src/agent/views.py: AgentInternalBrandGuideView` | The store's brand guide for the prompt: its cache and Django's route |
+| `grooveshop-agent-gateway/internal/modelloop/brand_guide.go`, `grooveshop-agent-gateway/internal/chat/brand_guide.go`, `grooveshop-django-api/src/agent/views.py: AgentInternalBrandGuideView` | The store's brand guide for the prompt: its block, its cache and Django's route |
 | `grooveshop-agent-gateway/internal/django/language.go` | `WithLanguage`, `Language`, `ServedLocales` |
 | `grooveshop-agent-gateway/internal/mcpsrv/helpers.go` | `linksFor` (a tool's links in the turn's language), `ToolError`, `upstreamErr`, `cartErr` |
 | `grooveshop-agent-gateway/internal/mcpsrv/cart.go`, `grooveshop-agent-gateway/internal/mcpsrv/account.go` | Cart tool failures; `unauthorized` and `not_granted` on the account tools |
