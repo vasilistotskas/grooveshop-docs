@@ -149,7 +149,7 @@ While the programme is on, your store can give points to customers who read your
 
 ### Turn daily reading on
 
-1. Name the reward in the published terms of your loyalty programme: what a run gives, that one read a day counts and needs a verified email address, how many days make a run, how many of them can be missed, and that the badge shows only if the customer turns it on.
+1. Name the reward in the published terms of your loyalty programme: what a run gives, that one read a day counts and needs a verified email address, how many days of reading make a run, how many days can be missed in it, and that the badge shows only if the customer turns it on.
 2. If your privacy policy is not the platform's text, check that it has the section about it (see [below](#the-privacy-policy-section)).
 3. Under <span class="sidebar-path">Settings → Store Settings</span>, set the settings in this table. Turn the points on last.
 
@@ -176,7 +176,7 @@ The customer's browser is what tells the store that a post was read. Someone wit
 
 On their loyalty page, a **Daily reading** card: how many days of the run they have, their longest run if it is longer, what a completed run gives, how many days they can miss, and whether today already counts (otherwise a link to the Blog).
 
-The card also has a switch to show the badge beside their comments. It is **off** until the customer turns it on, and turning it on needs a verified email address. While it is on, everyone who reads the comments sees the badge next to their name, for as long as their run can still go on. They can turn it off at any time.
+The card also has a switch to show the badge beside their comments. It is **off** until the customer turns it on, and turning it on needs a verified email address. While it is on, everyone who reads the comments sees the badge next to their name while they keep reading, also right after a completed run: until they have missed more days than that run still allowed. A recent change can take a few minutes to show. They can turn it off at any time.
 
 ### The privacy policy section
 
@@ -218,7 +218,7 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 
-`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved. **Reading days for a reward** takes a whole number from 1 up.
+`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved. So do **Points for daily reading** and **Days a reader can miss**; **Reading days for a reward** takes a whole number from 1 up.
 
 On each product's page, the **Points Coefficient** multiplies its points (0 = no points) and **Bonus Points** adds a fixed number. See [Products](/admin/catalog/products).
 

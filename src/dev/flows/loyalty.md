@@ -350,7 +350,9 @@ The badge is opt-in: a comment carries `readingBadge` only while its author
 turned it on and the run could still go on
 (`src/blog/serializers/comment.py: get_reading_badge`), drawn by
 `app/components/Blog/Post/Comments/ReadingBadge.vue`. Changing the preference
-purges the `blog` cache surface (`src/blog/cache_surfaces.py`).
+purges the `blog` cache surface (`src/blog/cache_surfaces.py`). A new reading
+day purges nothing, and a run can lapse at midnight without a write, so a cached
+comment can lag until its entry in the storefront's cache expires.
 
 The privacy section is the generated block `reading-streak`
 (`src/page_config/legal_disclosures.py`), filled only while the reward is on.
