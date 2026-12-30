@@ -180,7 +180,7 @@ The card also has a switch to show the badge beside their comments. It is **off*
 
 ### The privacy policy section
 
-The platform's privacy text describes daily reading by itself, for as long as daily reading is on or your store still keeps a reading record: a record is deleted 90 days after the customer's last read. If your privacy page still has the platform's text, you have nothing to do. Where you changed that text, the platform's update is [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform): add the section from there. If you wrote your own privacy policy, add the section to it once:
+The platform's privacy text describes daily reading by itself, for as long as daily reading is on or your store still keeps a reading record: a record is deleted 90 days after the customer's last read or last change of the badge, whichever is later. If your privacy page still has the platform's text, you have nothing to do. Where you changed that text, the platform's update is [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform): add the section from there. If you wrote your own privacy policy, add the section to it once:
 
 1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
 2. In the **Body**, open **View → Source code**.
