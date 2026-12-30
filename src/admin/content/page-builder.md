@@ -139,7 +139,7 @@ Do you have a picture of the page you want, such as a screenshot of a design? Th
 - **If the design is not read**, a new page stays there, empty, and the panel says why. **Try again** reads it for the same page; **Another design** lets you give a different one.
 - **"The store's AI model does not read pictures".** The Owner or the Administrator chooses a model that does, in the admin's AI settings. An HTML file alone does not need such a model.
 - If the page already has sections, the plan's sections are added to them.
-- You are not offered this while your store has no AI set up or the month's budget is used up.
+- You are not offered this while your store has no AI set up or the month's budget is used up. An AI app you have connected to your store can [build a page from a design](/admin/getting-started/ai-apps#build-a-page-from-a-design) too.
 
 ## Set your brand voice
 
