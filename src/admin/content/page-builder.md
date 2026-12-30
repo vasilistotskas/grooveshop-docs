@@ -52,6 +52,22 @@ Each row has a small picture, the name and a line that says what it is. You can 
 
 What cannot be added at the moment stays in the list, with the reason: the feature it needs is off for your store, the page already has as many as it may, or there is no room for more.
 
+## Write a text on the page itself
+
+A title, a text or a button of a section can be written where it stands in the preview, with the page around it.
+
+1. Double-click the text. A line goes around it and the cursor is in it.
+2. Type. What you type shows in the settings on the right as well. The heading of a section, in Greek, is also its name in the outline.
+3. Press **Enter** to finish. In a longer text **Enter** makes a new line, so press **Tab** or click outside the text to finish.
+
+- **Esc** leaves the text as it was before you started. After you finish, **Undo** takes back everything you typed in one step.
+- **It is written in the language you are editing.** Where a text has no translation yet, the box is empty and shows the Greek text as a hint, until you type.
+- **Some buttons and titles start empty.** While you have written none, the section shows its own words there, such as **All products**. They are the hint, and they come back when you delete yours.
+- **Only plain text goes in.** What you paste loses its colours, links and pictures. When the text has no more room the preview says so, with how many characters it takes.
+- **With the keyboard alone:** choose the section in the outline with **Enter**, then press **Tab** until you are in the preview and on the text. **Enter** starts the writing. A button of the preview is reached with **Tab** too: **Enter** chooses it, and **Enter** once more writes its label.
+- **Where it works:** the titles and texts of **Hero banner**, **Hero with picture and search**, **Product grid**, **Featured products**, **Product categories**, **Offers**, **Loyalty programme**, **Blog post grid**, **Blog categories**, **Feature grid**, **Image with text**, **Pull quote**, **Our story**, **Partners**, **Contact**, **Questions and answers**, **Customer reviews**, **Trust badges**, **Shopping promises**, **Newsletter sign-up** and **Recently viewed**, on any page that has them, and the buttons of every section, except the send button of a form and a button that opens a window, a box, a menu or more text. The texts of the other sections, and of the elements you add inside a section, are written in the settings.
+- **What is written in the settings, as before:** the items of a list (questions, slides but for their buttons, cards, badges, reviews, figures), long texts with formatting, the menus, a picture's description, the hint of a field, the **Title** of **Partners** (only a screen reader says it) and the **Emphasis** of **Image with text** (the words of its text set in bold).
+
 ## Choose a picture
 
 A picture lives in your image library, so you store it once and can use it on as many pages as you like.
