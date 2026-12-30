@@ -20,7 +20,7 @@ own `tasks.py`), `src/settings/schedule.py`
 `src/shipping_acs/voucher_hold.py`, `src/shipping_boxnow/tasks.py`,
 `src/recommendation/tasks.py`, `src/order/tasks/periodic.py`, `src/meta_capi/tasks.py`, `src/contact/tasks.py`,
 `src/emails/tasks.py`, `src/builder/tasks.py`,
-`src/notification/tasks.py`, `src/user/models/login_token.py`,
+`src/notification/tasks.py`, `src/notification/models/push.py`, `src/core/api/tokens.py`, `src/user/models/login_token.py`,
 `src/search/tasks.py`, `src/search/middleware.py`, `src/videos/youtube.py`, `src/videos/tasks.py`, `src/blog/tasks.py`, `src/loyalty/tasks.py`.
 
 ## What is deleted
