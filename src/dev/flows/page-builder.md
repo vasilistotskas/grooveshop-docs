@@ -529,9 +529,18 @@ the canvas ([Typing over a text](/flows/page-builder-editor#typing-over-a-text))
 band takes the pointers of its heading row in its `texts` prop
 (`app/utils/bandTexts.ts`). It is one attribute and never a `v-bind`, which would
 put the element's classes in another order in a shopper's page too.
-`test/nuxt/builder/canvasTexts.spec.ts` draws every section of a home page in every
-design and look and fails on a text outside its mark; it names the texts that have
-none and the blocks that still wait for theirs. The same function feeds the page-heading rules
+A text drawn outside what marks its node (the name over a progress bar, an avatar's
+letters beside a tab's name) names the node itself (`mark.textOf`): a press on it picks
+the node, which stays outlined where its own mark is. A heading a Nuxt UI component
+draws is marked on its own tag (`mark.tag`, for `as.title`), another text of one through
+its slot, dressed as the component dresses it, and words that stand bare among others
+through `app/components/PageSection/Words.vue`. A copy in a moving row
+(`Element/Copy.vue`) keeps the mark of its node and has none for its texts.
+`test/nuxt/builder/canvasTexts.spec.ts` draws every block with a text, in every design
+and look, and the menus of the header, the phone and the footer. It fails on a text
+outside its mark, on one its block no longer draws, and on an element that looks other
+than on the page; it names the texts that have no mark, with the reason (`UNMARKED`).
+The same function feeds the page-heading rules
 (`HEADING_SECTION_TYPES`, `HEADING_FROM_PROPS`, `heroCarouselHeading`).
 
 The home's sections, block by block. Two of them, `hero_showcase` and
