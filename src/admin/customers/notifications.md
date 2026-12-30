@@ -1,6 +1,6 @@
 ---
 title: Notifications
-description: "The messages in the storefront's bell: which are sent automatically, how to send an announcement to customers, how to see whether they read it and how to withdraw it."
+description: "The messages in the storefront's bell: which are sent automatically, how to send an announcement to customers, how to see whether they read it, how to withdraw it, and the notices a customer can get on their own device."
 ---
 
 # Notifications
@@ -63,6 +63,50 @@ The customer sees it at once if signed in, otherwise the next time they visit. T
 ### Withdraw a notification
 
 Delete the notification. It disappears from every recipient's bell at once.
+
+## Notices on the customer's own device
+
+A signed-in customer who asks for it also gets news on their phone or computer while the store is closed. It is off until you switch it on, and it needs customer accounts.
+
+### Switch it on
+
+1. Open <span class="sidebar-path">Settings → Store Settings</span> and open `WEB_PUSH_ENABLED` (**Web push notifications**).
+2. Turn **Value** on and click **Save**.
+
+### What the customer sees
+
+- On the **Notifications** page of their account: **Notifications on your device**, with the switch **Notifications on this device** and the list of their devices, where they can remove any of them.
+- After an order, on the thank-you page: one offer, **Know when your order arrives**, if that device does not have the notices on. It can be closed.
+- When they switch it on, the browser asks for their permission. Each device is switched on separately. An account keeps ten devices by default; one more takes the place of the one that has gone longest without a notice.
+
+### What is sent
+
+- **Sent:** news about their orders (placed, paid, shipped, delivered, cancelled, refunded), their ACS or BoxNow parcels, and a favourite that is back in stock.
+- **Never sent:** offers or news of the store, price drops, Loyalty tiers, comment likes, or the announcements you write yourself.
+
+The notice is a short title in the language the customer was using when they switched it on. It carries no name, address or amount. Pressing it opens the matching page of the store.
+
+### When the notices stop
+
+They belong to the sign-in on that device. They stop when the customer signs out there or ends that sign-in from their account, changes or resets their password (every device), or when the account is deactivated or deleted. After a change of email, the other devices stop. A sign-in also runs out when the customer does not come back for about two weeks, and even a regular visitor has to sign in again from time to time. The customer then switches the notices on again on that device.
+
+### iPhone and iPad
+
+They work only once the store has been added to the home screen: in the browser, **Share** → **Add to Home Screen**, then open the store from the new icon, sign in and return to the **Notifications** page. In a normal tab that page shows these steps instead of the switch.
+
+### A customer says no notices arrive
+
+1. Is the setting on, and is the customer signed in on that device?
+2. Do they see the switch on? If they see the steps for the home screen, follow them.
+3. If the page says notifications are blocked, they allow them in the site's permissions, from the icon beside the address (on iPhone and iPad: **Settings**, **Notifications**), and reload the page. Their device's own settings must also let the browser show notices.
+4. Is it one of the kinds above? Price drops and your announcements stay in the bell.
+5. Look under <span class="sidebar-path">Rarely used or off → Notifications → Push subscriptions</span>: each device with its **Account**, **Browser**, **Language**, **Created** and **Last delivered**. If theirs is missing, they switch it on again. You cannot add or remove a device here.
+
+A device that stays offline for more than a day may miss a notice. The bell still has it.
+
+### Your privacy policy
+
+While this is on, the recipients table in the platform's privacy text names the browsers' notification services (Google, Mozilla, Apple, Microsoft) by itself. If you wrote your own privacy policy, add them yourself.
 
 ## Things to know
 
