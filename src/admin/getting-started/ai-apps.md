@@ -27,8 +27,8 @@ Each person sees and does only what their [role](/admin/getting-started/roles-an
 | Sales and turnover, as in the **Turnover** report | no | yes | yes |
 | Profit and costs, as in the **Profit** report | no | no | yes |
 | Your pages, their drafts, the store's brand voice and the media library | yes | yes | yes |
-| Edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
-| Write and edit blog posts | yes | yes | yes |
+| Create and edit drafts of your pages and share previews that expire soon (never publish them) | no | yes | yes |
+| See, write and edit blog posts | yes | yes | yes |
 | Add and edit products, categories and tags | yes | yes | yes |
 | Approve or reject product reviews | yes | yes | yes |
 | Move an order forward and add its tracking number | yes | yes | yes |
@@ -42,7 +42,7 @@ If you connected the app before 12 Dec 2026, disconnect it and connect it again 
 
 ## Edit your pages from the app
 
-Ask the app for a change in plain words, for example "add a questions section to the About page, in Greek and English". It changes the page's **draft**, never what visitors see:
+An Admin or Owner can ask the app in plain words to create a new page as a draft or change an existing one, for example "add a questions section to the About page, in Greek and English". Everything stays in the page's **draft**, never what visitors see:
 
 - Each change is kept in the page's history as **AI via** and the app's name, so you can always go back to the page as it was.
 - If you or a colleague saved the page in the meantime, the app's change is refused and it is told to read the page again. It never saves over someone else's work.
@@ -60,12 +60,26 @@ Some apps can show the change right in the conversation. Under each change they 
 
 After an Undo, press **Show preview** again to see the restored draft. An app that cannot show the page inside the conversation shows an **Open preview** button that opens it in your browser. The buttons follow the app's language, so in Greek they read **Προβολή προεπισκόπησης**, **Διατήρηση**, **Αναίρεση** and **Άνοιγμα προεπισκόπησης**. Apps that show none of this answer in words, with a preview link when you ask for one.
 
+## Build a page from a design
+
+An Admin or Owner can give the connected app a screenshot, an HTML file or a design it can open, and ask it to build a new page from it using your store's own sections. For example: *"Build a new page from this design using our store's sections, in Greek and English, and share a preview link."*
+
+The app creates the new page as a draft, adds its sections one after another and checks the page before sharing a preview link. Review the preview, adjust anything you like and publish the page yourself in <span class="sidebar-path">Content → Page builder</span>.
+
+- **Design links on `claude.ai`.** A `claude.ai` design or artifact link opens only in a Claude app that is connected to your store and signed in as someone who has access to that link; your store itself cannot open such a link. In other apps, attach a screenshot or a file instead.
+- **Your store's own sections and look.** The page is built from your store's sections in your store's design, so it stays close to the design rather than copying it pixel for pixel. Anything no section can show is left out, and the app tells you so.
+- **Texts.** Ask the app to keep your texts word for word, or to write new ones in your store's [brand voice](/admin/content/page-builder#set-your-brand-voice).
+- **Pictures.** Images come from your store's media library: the app cannot upload or add files to it, so upload any new images first in the page builder if you want the app to use them.
+- **Privacy.** The design, screenshot or file you share goes to the company behind your AI app as well, so make sure it shows no one's personal data.
+
 ## What it can prepare for your store
 
 Ask in plain words, for example "add these five products, not on sale yet" or "approve the reviews that wait and have no personal details in them". The first column happens at once, because customers see none of it. The second waits for a person.
 
 | | At once | Waits for approval |
 |---|---|---|
+| **Pages** | Create a new page as a draft, change a draft, share a preview | |
+| **Blog** | Create a draft post, change a draft | Change a published or scheduled post |
 | **Categories** | Create a category, hidden, also under another one | Change its name, description, footer text or SEO texts; show it or hide it |
 | **Tags** | | Create a tag; change its label |
 | **Reviews** | | Approve or reject a review |
@@ -82,9 +96,9 @@ Ask in plain words, for example "add these five products, not on sale yet" or "a
 - **Prices under a promotion.** If an automatic promotion is running on the product, the page also says what customers will pay with it. If a promotion that changes that price starts or ends before you approve, the approval is refused and the app has to ask again.
 - **Products customers still see.** A customer keeps seeing a product you took off sale if they bought it, saved it, have it in a cart, reviewed it or set an alert on it. The app cannot change such a product at once: its texts, category, tags, price and stock wait for your approval, and its other fields and photos are yours to change.
 - **Who is told.** Customers who saved the product or set an alert on it can be told of a lower price, or that it is back in stock, while it is on sale. When it returns to sale, they can be told then, compared with what they last saw: when, is in [Favourites](/admin/customers/favourites#things-to-know) and [Product alerts](/admin/customers/product-alerts). The proposal's page says so.
-- **Orders.** The proposal's page says first what is known of the payment: received, paid on delivery and not collected yet, or not received. An order that is not paid, or was refunded, can still be moved, so read that line. If the payment changes before you approve, for example with a refund, the approval is refused. The page also says what the customer receives, by email and, for a customer with an account, as a message there, and, when the order ships, that its receipt can be issued and sent to myDATA. Completing an order can also give the customer its loyalty points and pay a referral reward. A tracking number goes in with the courier's name, and moves an order in **Processing** to **Shipped**. It is refused for an order in any other state than those two, and for one that already has a courier voucher from your store. The shipping email goes out once, when the order is shipped and has its tracking number: a number you change after it has gone is not emailed again. Delivery and completion are emailed too. An email your store has turned off is not sent. Cancellations, returns and refunds stay with you, in the admin.
+- **Orders.** The proposal's page says first what is known of the payment: received, paid on delivery and not collected yet, or not received. An order that is not paid, or was partially refunded, can still be moved, so read that line (one whose online payment was refunded in full or canceled before shipping cannot be prepared or shipped). If the payment changes before you approve, for example with a refund, the approval is refused. The page also says what the customer receives, by email and, for a customer with an account, as a message there, and, when the order ships, that its receipt can be issued and sent to myDATA. Completing an order can also give the customer its loyalty points and pay a referral reward. A tracking number goes in with the courier's name, and moves an order in **Processing** to **Shipped**. It is refused for an order in any other state than those two, and for one that already has a courier voucher from your store. The shipping email goes out once, when the order is shipped and has its tracking number: a number you change after it has gone is not emailed again. Delivery and completion are emailed too. An email your store has turned off is not sent. Cancellations, returns and refunds stay with you, in the admin.
 - **Promotions.** Before you switch one on, the proposal's page lists what it gives, to which products, its conditions, dates and codes. If any of them changes in the meantime, the approval is refused. Where no usage limit is set, it says **No limit**. **A code the app makes is not a secret**: once the promotion is on, every customer can see a code of it on the offers page and at checkout, and the page says so. The app adds no code to a promotion that already has 20. The page also says when switching on an automatic promotion changes the prices customers see, and names the other promotions switched on in the same period. Bulk codes and codes for one customer stay in the admin.
-- **It never touches** the cost price, wholesale price lists or a customer's loyalty balance directly, and it never deletes a category, a tag, a review, a product, a promotion or an order.
+- **It never touches** the cost price, wholesale price lists or a customer's loyalty balance directly, never uploads to the media library, never publishes a page or a post, and never deletes a page, a post, a category, a tag, a review, a product, a promotion or an order.
 
 A category, tag or product action needs the catalog turned on for your store, a review action the product reviews, and a promotion action the promotions.
 
