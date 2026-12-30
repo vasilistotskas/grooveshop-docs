@@ -240,8 +240,8 @@ role may call it, so a read-only editor previews too.
 (every ~15 s) and answers `{documents: {key: [{id, name, since, agent}]}}`: who
 else sent one for each document, the caller left out; `DELETE` on sign-out. An AI
 app that writes a draft is listed too, for `BUILDER_AGENT_PRESENCE_TTL_SECONDS`
-after its last write, under keys of its own: `agent` is its name (`null` for a
-person) and `id` and `name` are the staff member's it writes for, the caller's own
+after its last draft write or heartbeat (an app need not send one), under keys of its
+own: `agent` is its name (`null` for a person) and `id` and `name` are the staff member's it writes for, the caller's own
 apps included. A document and a `409 revision_conflict` carry `agent` beside
 `updatedBy` for the same reason: nobody is told that they saved what their app did. It is a
 hint, not a lock: `If-Match` still decides a save. The state is in Redis

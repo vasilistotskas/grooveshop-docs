@@ -103,7 +103,7 @@ To take an icon off, press the **✕** beside its button.
 
 Your changes save by themselves as you work. When someone else on your team has the same content open in the editor, a notice appears: **Others are editing the same content**. It names who, and what: the page, the parts shown on every page (**Header, on every page**, **Mobile menu, on every page**, **Footer, on every page**) and the theme (**Theme: colours, corners, fonts**), each by its name. The notice is only a hint. It does not stop either of you from editing.
 
-An AI app that writes to one of them shows there too, by its name and whose it is ("The AI app Claude is writing to Home page for Anna"), your own app as well. It is listed for about three minutes after its last change.
+An AI app that writes to one of them shows there too, by its name and whose it is ("The AI app Claude is writing to Home page for Anna"), your own app as well. When your own app is the only one there, the notice is titled **Your AI app is writing to the same content**. An app is listed for about three minutes after its last change.
 
 If a colleague, or an AI app, has saved one of those since your last save, the editor cannot save yours over it without asking. A dialog opens, titled with their name and what they saved ("Anna saved Home page in the meantime", or "Your AI app Claude saved Home page in the meantime"), saying your latest changes were not saved. It lists when they saved and which sections differ between the two versions, and offers two choices:
 
