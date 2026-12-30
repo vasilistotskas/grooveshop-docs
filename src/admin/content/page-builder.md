@@ -148,16 +148,16 @@ Do you have a picture of the page you want, such as a screenshot of a design? Th
 1. Start from one of two places:
    - **A new page:** press **New page**, write its **Title** and **Address**, and under **Start from** pick **A picture or an HTML file**.
    - **The page you have open:** open the **Assistant** and press **A page from a design**.
-2. Add up to 3 pictures (PNG, JPEG or WebP), in order from the top of the page to the bottom, one HTML file of up to 512 KB, or both. Press the box to choose them, drop them on it, or paste them while you are not writing in a field.
+2. Add up to 3 pictures (PNG, JPEG or WebP), in order from the top of the page to the bottom, one HTML file of up to 512 KB, or both. Press the box to choose them, drop them on it, or paste them.
 3. Tick **These texts are mine** only if they are: the texts are then copied as they are. Left unticked, the assistant writes new ones in your store's voice.
 4. Press **Create** for a new page, or **Read the design** in the assistant. A new page opens empty, and the assistant shows **The page's plan**. If you closed the assistant, a notice tells you when the plan waits, and the **Assistant** button is marked.
 5. Read the plan: each section by the name it has in the library, what it is for, and the texts seen in the design. Move a section with the arrows or take it out with the **×**. What no section can show is listed at the end and is not built.
-6. Press **Build the page**. Building may take a few minutes. The page shows how it would look, and you keep or undo the changes [as with any other request](#ask-the-assistant-to-change-a-section).
+6. Press **Build the page**. Building may take a few minutes. The page shows how it would look, and you keep or undo the changes [as with any other request](#ask-the-assistant-to-change-a-section). If nothing comes of it, the plan returns.
 
-- **Nothing is built before you approve the plan**, nothing is saved before you keep it, and nothing shows on the store before you publish.
+- **Nothing is built before you approve the plan**, nothing is saved before you keep it, and nothing shows on the store before you publish. A new page itself is created, empty, when you press **Create**.
 - **A tall page may not fit.** Under each picture you see whether it is **Sent whole**, or how much of it is left out at the bottom. Crop it to the part you want.
-- **The design goes to your store's AI provider.** Give one that shows nobody's personal data. Your browser draws each picture again before it is sent, so where and with which camera it was taken is not sent. We keep neither the pictures nor the file.
-- **If the design is not read**, a new page stays there, empty, and the panel says why. **Try again** reads it for the same page; **Another design** lets you give a different one.
+- **The design goes to your store's AI provider.** Give one that shows nobody's personal data. Your browser draws each picture again before it is sent, so where and with which camera it was taken is not sent. From an HTML file only its texts are read, not its look. We keep neither the pictures nor the file.
+- **If the design is not read**, a new page stays there, empty, and the panel says why. Where asking again can help, **Try again** reads it for the same page; **Another design** lets you give a different one.
 - **"The store's AI model does not read pictures".** The Owner or the Administrator chooses a model that does, in the admin's AI settings. An HTML file alone does not need such a model.
 - **A plan or changes you have not kept on another page** are lost when you create a new page from a design. The dialog says so beside **Create**, with the name of that page.
 - If the page already has sections, the plan's sections are added to them.
