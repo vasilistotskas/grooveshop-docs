@@ -143,6 +143,58 @@ While the programme is on, a signed-in customer with a verified email address ca
 
 If either setting is 0, or the programme is off, no points are given and readers see nothing about points. Otherwise, a guest who finishes a quiz is told what a customer earns and can sign in there. A customer who gets no points is told why: they already have them, their email is not verified, or they reached the day's limit. Someone who signs up with a second email address can earn again, so keep the points low.
 
+## Daily reading
+
+While the programme is on, your store can give points to customers who read your Blog every day. It is **off** until you set **Points for daily reading** above 0, and it needs both the Blog and Loyalty on. The points are a bonus: they do not raise the customer's level or tier and do not expire.
+
+### Turn daily reading on
+
+1. Name the reward in the published terms of your loyalty programme: what a run gives, that one read a day counts and needs a verified email address, how many days of reading make a run, how many days can be missed in it, and that the badge shows only if the customer turns it on.
+2. If your privacy policy is not the platform's text, check that it has the section about it (see [below](#the-privacy-policy-section)).
+3. Under <span class="sidebar-path">Settings → Store Settings</span>, set the settings in this table. Turn the points on last.
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Points for daily reading** (`LOYALTY_STREAK_POINTS`) | What a customer earns each time they complete a run. At 0, daily reading is off. | Off |
+| **Reading days for a reward** (`LOYALTY_STREAK_DAYS`) | How many days of reading make a run. A change applies from the customer's next reading day. | 7 days |
+| **Days a reader can miss** (`LOYALTY_STREAK_GRACE_DAYS`) | How many days a customer can miss in one run without starting over. Missed days do not count towards the reward. | 1 day |
+| **Reading badge in Greek** (`LOYALTY_STREAK_BADGE_EL`) | The badge's name on the Greek store. Empty shows no badge there. | Διαβάζω καθημερινά |
+| **Reading badge in English** (`LOYALTY_STREAK_BADGE_EN`) | The badge's name on the English store. Empty shows no badge there. | Daily reader |
+
+::: warning Keep the points small
+The customer's browser is what tells the store that a post was read. Someone with the technical knowledge can report a read without reading anything, so the reward should not be worth the trouble.
+:::
+
+### When a day counts
+
+- The customer is signed in, has a verified email address, reaches the end of a post's text and has spent at least 10 seconds on it.
+- One day counts once, however many posts they read. Days are counted in Greek time.
+- After completing a run, the next one starts with the next day they read.
+- Each missed day uses up one of the days a reader can miss. Once a run's allowance is used up, the next missed day starts a new run. Every run has the full allowance again.
+
+### What customers see of daily reading
+
+On their loyalty page, a **Daily reading** card: how many days of the run they have, their longest run if it is longer, what a completed run gives, how many days they can miss, and whether today already counts (otherwise a link to the Blog).
+
+The card also has a switch to show the badge beside their comments. It is **off** until the customer turns it on, and turning it on needs a verified email address. While it is on, everyone who reads the comments sees the badge next to their name while they keep reading, also right after a completed run: until they have missed more days than that run still allowed. A recent change can take a few minutes to show. They can turn it off at any time.
+
+### The privacy policy section
+
+The platform's privacy text describes daily reading by itself, and only while daily reading is on. If your privacy page still has the platform's text, you have nothing to do. Where you changed that text, the platform's update is [offered to you to review](/admin/content/pages#review-a-legal-text-update-from-the-platform): add the section from there. If you wrote your own privacy policy, add the section to it once:
+
+1. Open <span class="sidebar-path">Content → Pages</span> and the `privacy` page.
+2. In the **Body**, open **View → Source code**.
+3. Paste this where the section belongs:
+
+   ```html
+   <div id="reading-streak"><p>Filled in automatically: daily reading.</p></div>
+   ```
+
+4. Click **Save** in the code window.
+5. Do the same in every language tab, then save the page.
+
+The editor shows only the short note inside. Shoppers see the section on what is kept and why, and only while daily reading is on.
+
 ## Settings
 
 All under <span class="sidebar-path">Settings → Store Settings</span>.
@@ -162,10 +214,11 @@ All under <span class="sidebar-path">Settings → Store Settings</span>.
 | `LOYALTY_REFERRAL_MAX_FRIENDS` | How many friends one customer is rewarded for. | 20 |
 | `LOYALTY_QUIZ_POINTS` | Points for finishing the quiz of a blog post, once per customer and post. At 0, none. | 0 |
 | `LOYALTY_QUIZ_DAILY_LIMIT` | How many quizzes a customer is rewarded for in one day. At 0, none. | 1 |
+| The five settings of daily reading | The reward for reading your Blog every day: see [Daily reading](#daily-reading). | Off |
 | `LOYALTY_REFUND_ALLOWS_NEGATIVE_BALANCE` | See "Negative balance" above. | On |
 | `B2B_LOYALTY_ENABLED` | Whether wholesale-priced orders earn and redeem points. | Off |
 
-`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved.
+`LOYALTY_XP_PER_LEVEL` and the redemption rate (`LOYALTY_REDEMPTION_RATIO_EUR`) must be greater than zero; a zero or negative value is refused when saved. The three `LOYALTY_REFERRAL_*` and the two `LOYALTY_QUIZ_*` settings take whole numbers from 0 up; a negative number is refused when saved. So do **Points for daily reading** and **Days a reader can miss**; **Reading days for a reward** takes a whole number from 1 up.
 
 On each product's page, the **Points Coefficient** multiplies its points (0 = no points) and **Bonus Points** adds a fixed number. See [Products](/admin/catalog/products).
 
