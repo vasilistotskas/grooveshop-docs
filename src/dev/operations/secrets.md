@@ -113,9 +113,12 @@ placeholders may be present at build time. The same applies to any
 - **Any key**: edit the plaintext, reseal, commit, push, sync; Reloader
   rolls the pods. Runbook: `grooveshop-infrastructure/docs/missing-secrets-runbook.md`.
 - **`SECRET_KEY`**: seal the old value as `SECRET_KEY_FALLBACK`, deploy,
-  seal the new `SECRET_KEY`, deploy, remove the fallback once sessions,
-  Knox tokens, password-reset links and signed cookies have re-issued.
-  `src/settings/env.py` reads both.
+  seal the new `SECRET_KEY`, deploy, and remove the fallback after 30 days.
+  A customer's session keeps its name and takes the new hash with the first
+  request that carries the session itself; one that sent only API-token
+  requests does not, and ends with the fallback. No login is older than 30
+  days without a new sign-in (`docs/allauth-schema.md` in the Django
+  repository). `src/settings/env.py` reads both.
 - **The sealing key itself**: the controller's active RSA key in the
   `sealed-secrets` namespace is the one secret that decrypts every other.
   `grooveshop-infrastructure/scripts/backup-sealed-secrets-keys.sh` saves
@@ -165,5 +168,6 @@ placeholders may be present at build time. The same applies to any
 | `grooveshop-infrastructure/docs/tenant-onboarding.md` | Tenant-row credential reference |
 | `grooveshop-infrastructure/scripts/backup-sealed-secrets-keys.sh` | Key backup to Bitwarden |
 | `grooveshop-django-api/src/settings/env.py` | `SECRET_KEY`, `SECRET_KEY_FALLBACKS`, production guards |
+| `grooveshop-django-api/src/core/session_store.py`, `src/core/api/tokens.py` (`KNOX_ABSOLUTE_MAX_AGE`) | A session after a replaced secret key, and how old a login gets |
 | `grooveshop-django-api/src/tenant/credentials.py` | Per-tenant credential access, no fallback |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/ci.yml`, `docker.yml` | Build-time env hygiene |

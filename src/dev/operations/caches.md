@@ -78,9 +78,10 @@ the old entries are never read again and expire on the timeout each
 `cache_methods` decorator was given. Before this, a release that changed an endpoint's
 shape kept serving the old cached body until it expired: on 2026-09-24 a
 blog list cached before the SEO move still lacked its SEO fields. Only the
-response cache is scoped this way. Sessions, throttle counters and locks
+response cache is scoped this way. Throttle counters and locks
 share `CACHES["default"]` and must survive a deploy, so the backend's own
-`KEY_PREFIX`/`VERSION` stay fixed. The `*<Class>ViewSet_*` purge patterns
+`KEY_PREFIX`/`VERSION` stay fixed. Sessions are not in the cache: they are rows
+of the database alone (`src/core/session_store.py`). The `*<Class>ViewSet_*` purge patterns
 match inside the key and reach every release's entries.
 
 ## Layer 2: cache surfaces and `CacheService`
@@ -105,7 +106,7 @@ Django patterns against `CustomCache`, posts the Nuxt patterns to the
 storefront's purge endpoint, calls the gateway's feed invalidation for
 catalogue surfaces, filters out anything matching
 `src/core/cache/protected.py: PROTECTED_FRAGMENTS` (throttles, allauth state,
-Knox, sessions, bull queues, image cache, circuit breakers, dj-stripe,
+Knox, a staff ticket's note of its session, bull queues, image cache, circuit breakers, dj-stripe,
 carrier tokens, celery results) **after** SCAN so a misregistered surface
 can never wipe security state, and writes a `CachePurgeLog` row
 (`src/core/cache/models.py`) with actor, surfaces, counts and detail.
@@ -127,7 +128,13 @@ stock alerts stay out. A commit only
 adds its stale surfaces to a per-schema Redis set and queues one
 `invalidate_cache_surfaces_task` 10 seconds later, which every commit in
 that window rides, so a catalogue import costs one purge and an edit shows
-within about ten seconds (plus the edge purge that follows it). A save
+within about ten seconds (plus the edge purge that follows it). What a backend
+could not purge and may purge later (no answer, a 408, 429 or 5xx) goes back
+into that set for it alone (`products:gateway`), and
+`fanout_queue_owed_cache_purges`, once a minute, queues the purge of every store
+whose set holds something. An edit saved while Redis is away waits in the
+message of `add_purge_names_task`. A backend that fails for two minutes is one
+ERROR (Django's `docs/deferred-dispatch.md`). A save
 whose `update_fields` fall inside the surface's `ignored_update_fields` is
 skipped: every order's `save(update_fields=["stock", "updated_at"])` would
 otherwise empty the store's product cache on each sale, and the account's
@@ -319,8 +326,9 @@ pages after the epoch moves) lists the cache once and matches every
 pattern in memory: a listing is a full `SCAN` of the keyspace, and one per
 pattern took the purge past Django's 5 s timeout (storefront #574). The
 Redis driver scans `CACHE_KEY_BATCH` (500) keys a step, matched keys are
-removed that many at a time, and a listing that fails answers 503, which
-Django logs as a failed purge.
+removed that many at a time. What a dropped Redis connection refused is sent
+again for up to 2.5 s; if a listing still fails, or a key or an epoch is left,
+the answer is 503, never a 200 over a loss.
 
 The purge endpoint is `POST /api/admin/cache/purge`
 (`server/api/admin/cache/purge.post.ts`), authenticated by the
@@ -861,6 +869,8 @@ PageSpeed runs while Traefik's counters never moved.
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/core/cache_backend.py` | `CustomCache`, resilience options, SCAN helpers |
+| `grooveshop-django-api/src/core/session_store.py` | Sessions, in the database alone |
+| `grooveshop-django-api/src/core/cache/backends.py`, `src/core/tasks.py` (`fanout_queue_owed_cache_purges`, `add_purge_names_task`) | What a failed purge means for the next one; the sweep, and the edit saved while Redis is away |
 | `grooveshop-django-api/src/tenant/cache.py`, `src/tenant/signals.py`, `src/tenant/models/tenant.py` | `make_tenant_key`, `tenant_resolve_key`, `tenant_domains_key`, `bump_cache_generation`, `Tenant.cache_generation` |
 | `grooveshop-django-api/src/core/cache/registry.py`, `surfaces.py`, `service.py`, `invalidation.py`, `protected.py`, `nuxt.py`, `gateway.py`, `models.py` | Surface registry, purge service, signal wiring, Nuxt and gateway clients, `CachePurgeLog` |
 | `grooveshop-django-api/src/country/cache_surfaces.py`, `src/shipping/cache_surfaces.py`, `src/loyalty/cache_surfaces.py`, `src/texts/cache_surfaces.py` | The countries and regions, shipping, loyalty tiers and store texts surfaces, and the models that invalidate them |
