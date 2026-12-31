@@ -168,5 +168,6 @@ placeholders may be present at build time. The same applies to any
 | `grooveshop-infrastructure/docs/tenant-onboarding.md` | Tenant-row credential reference |
 | `grooveshop-infrastructure/scripts/backup-sealed-secrets-keys.sh` | Key backup to Bitwarden |
 | `grooveshop-django-api/src/settings/env.py` | `SECRET_KEY`, `SECRET_KEY_FALLBACKS`, production guards |
+| `grooveshop-django-api/src/core/session_store.py`, `src/core/api/tokens.py` (`KNOX_ABSOLUTE_MAX_AGE`) | A session after a replaced secret key, and how old a login gets |
 | `grooveshop-django-api/src/tenant/credentials.py` | Per-tenant credential access, no fallback |
 | `grooveshop-storefront-ui-node-nuxt/.github/workflows/ci.yml`, `docker.yml` | Build-time env hygiene |

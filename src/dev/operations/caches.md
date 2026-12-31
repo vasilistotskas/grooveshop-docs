@@ -869,6 +869,8 @@ PageSpeed runs while Traefik's counters never moved.
 | File | Role |
 |---|---|
 | `grooveshop-django-api/src/core/cache_backend.py` | `CustomCache`, resilience options, SCAN helpers |
+| `grooveshop-django-api/src/core/session_store.py` | Sessions, in the database alone |
+| `grooveshop-django-api/src/core/cache/backends.py`, `src/core/tasks.py` (`fanout_queue_owed_cache_purges`, `add_purge_names_task`) | What a failed purge means for the next one; the sweep, and the edit saved while Redis is away |
 | `grooveshop-django-api/src/tenant/cache.py`, `src/tenant/signals.py`, `src/tenant/models/tenant.py` | `make_tenant_key`, `tenant_resolve_key`, `tenant_domains_key`, `bump_cache_generation`, `Tenant.cache_generation` |
 | `grooveshop-django-api/src/core/cache/registry.py`, `surfaces.py`, `service.py`, `invalidation.py`, `protected.py`, `nuxt.py`, `gateway.py`, `models.py` | Surface registry, purge service, signal wiring, Nuxt and gateway clients, `CachePurgeLog` |
 | `grooveshop-django-api/src/country/cache_surfaces.py`, `src/shipping/cache_surfaces.py`, `src/loyalty/cache_surfaces.py`, `src/texts/cache_surfaces.py` | The countries and regions, shipping, loyalty tiers and store texts surfaces, and the models that invalidate them |
