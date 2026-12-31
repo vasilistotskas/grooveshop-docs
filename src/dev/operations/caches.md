@@ -128,7 +128,13 @@ stock alerts stay out. A commit only
 adds its stale surfaces to a per-schema Redis set and queues one
 `invalidate_cache_surfaces_task` 10 seconds later, which every commit in
 that window rides, so a catalogue import costs one purge and an edit shows
-within about ten seconds (plus the edge purge that follows it). A save
+within about ten seconds (plus the edge purge that follows it). What a backend
+could not purge and may purge later (no answer, a 408, 429 or 5xx) goes back
+into that set for it alone (`products:gateway`), and
+`fanout_queue_owed_cache_purges`, once a minute, queues the purge of every store
+whose set holds something. An edit saved while Redis is away waits in the
+message of `add_purge_names_task`. A backend that fails for two minutes is one
+ERROR (Django's `docs/deferred-dispatch.md`). A save
 whose `update_fields` fall inside the surface's `ignored_update_fields` is
 skipped: every order's `save(update_fields=["stock", "updated_at"])` would
 otherwise empty the store's product cache on each sale, and the account's
