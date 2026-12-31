@@ -25,11 +25,11 @@ This applies today.
 
 ### A parcel that comes back undelivered
 
-From 1 January 2027, if you declared the movement of a parcel and it comes back without having been delivered, issue a quantity receipt (document type 10.2) for the goods that came back, linked to the first document, and send it to myDATA. Then mark the movement as completed in myDATA.
+From 1 April 2027, if you declared the movement of a parcel and it comes back without having been delivered, issue a quantity receipt (document type 10.2) for the goods that came back, linked to the first document, and send it to myDATA. Then mark the movement as completed in myDATA.
 
 ## Goods you receive from suppliers
 
-This is for every store, whoever issues its receipts: the platform does none of it. It applies from 1 January 2027.
+This is for every store, whoever issues its receipts: the platform does none of it. It is compulsory from 1 April 2027. Until then you may send these to myDATA, but you do not have to.
 
 - **From a supplier in Greece**, confirm that you received the goods by scanning the QR code on the supplier's movement document, when you finish taking them in.
 - **If you find more or fewer** than the document lists, send a quantity receipt to myDATA within 15 days of receiving the goods.
@@ -116,9 +116,9 @@ Sometimes myDATA does not find the receipt at all with the store's current myDAT
 
 ## When a parcel comes back undelivered
 
-From 1 January 2027 the law asks the store to declare that the goods came back, when a parcel whose receipt carried a movement returns without having been delivered. The platform sends myDATA a **return receipt** (document type 10.2) that lists the goods of the original receipt, and then closes the movement. It moves no money: the refund and its credit document are separate, and neither waits for the other. The return receipt is for your books; the customer does not get it.
+From 1 April 2027 the law asks the store to declare that the goods came back, when a parcel whose receipt carried a movement returns without having been delivered. The platform sends myDATA a **return receipt** (document type 10.2) that lists the goods of the original receipt, and then closes the movement. It moves no money: the refund and its credit document are separate, and neither waits for the other. The return receipt is for your books; the customer does not get it.
 
-It needs a receipt with movement of goods that myDATA has registered. Before 1 January 2027, the button below only tells you the date. A parcel that came back before that day gets no return receipt by itself, though you can still issue one.
+It needs a receipt with movement of goods that myDATA has registered. Before 1 April 2027, the button below only tells you the date. A parcel that came back before that day gets no return receipt by itself, though you can still issue one.
 
 ### What happens by itself
 
@@ -162,7 +162,7 @@ Open the return receipt and press **Cancel in myDATA (issued in error)**. After 
 
 - **Turnover** still counts the sale when the parcel leaves, not on the receipt's date. A voucher made in the last days of a month whose parcel leaves in the next one puts the receipt in myDATA's earlier month and the sale in the Turnover report's later one. [Turnover](/admin/sales/turnover#receipts-and-months) names every such order under **Receipts and months**.
 - An order no carrier takes keeps the plain receipt, issued when the order ships.
-- An order cancelled after its parcel left, or whose goods come back, goes through the refund and credit documents as usual. From 2027 a parcel that comes back undelivered also gets a return receipt (above).
+- An order cancelled after its parcel left, or whose goods come back, goes through the refund and credit documents as usual. From 1 April 2027 a parcel that comes back undelivered also gets a return receipt (above).
 
 ## Related
 

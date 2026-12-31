@@ -1256,7 +1256,7 @@ so its note gives staff the day: they may want to write to them. A dry run unles
 
 ### A returned parcel and its myDATA return receipt
 
-From `MYDATA_RETURN_RECEIPTS_FROM` (2027-01-01 by default) a receipt that carried
+From `MYDATA_RETURN_RECEIPTS_FROM` (2027-04-01 by default) a receipt that carried
 the movement of goods, whose parcel came back undelivered, owes a return receipt
 (10.2) and the close of its movement. The reference is the Django repo's
 `docs/order/fiscal-return-receipts.md`; the rule is `return_receipt_refusal` in
@@ -1291,7 +1291,7 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   and a 10.2 AADE never registered is dated anew when it goes later. The 10.2
   does not close the movement: `ConfirmDeliveryReturn` does, once the courier
   has declared the failed delivery. The results, and what to test again from 1
-  January 2027, are in the Django repo's
+  April 2027, are in the Django repo's
   `docs/order/fiscal-return-receipts.md`.
 
 ### COD payout reconciliation
