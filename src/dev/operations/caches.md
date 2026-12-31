@@ -319,8 +319,9 @@ pages after the epoch moves) lists the cache once and matches every
 pattern in memory: a listing is a full `SCAN` of the keyspace, and one per
 pattern took the purge past Django's 5 s timeout (storefront #574). The
 Redis driver scans `CACHE_KEY_BATCH` (500) keys a step, matched keys are
-removed that many at a time, and a listing that fails answers 503, which
-Django logs as a failed purge.
+removed that many at a time. What a dropped Redis connection refused is sent
+again for up to 2.5 s; if a listing still fails, or a key or an epoch is left,
+the answer is 503, never a 200 over a loss.
 
 The purge endpoint is `POST /api/admin/cache/purge`
 (`server/api/admin/cache/purge.post.ts`), authenticated by the
