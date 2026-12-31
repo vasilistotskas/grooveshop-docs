@@ -1291,7 +1291,7 @@ the movement of goods, whose parcel came back undelivered, owes a return receipt
   and a 10.2 AADE never registered is dated anew when it goes later. The 10.2
   does not close the movement: `ConfirmDeliveryReturn` does, once the courier
   has declared the failed delivery. The results, and what to test again from 1
-  January 2027, are in the Django repo's
+  April 2027, are in the Django repo's
   `docs/order/fiscal-return-receipts.md`.
 
 ### COD payout reconciliation
