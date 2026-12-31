@@ -78,9 +78,10 @@ the old entries are never read again and expire on the timeout each
 `cache_methods` decorator was given. Before this, a release that changed an endpoint's
 shape kept serving the old cached body until it expired: on 2026-09-24 a
 blog list cached before the SEO move still lacked its SEO fields. Only the
-response cache is scoped this way. Sessions, throttle counters and locks
+response cache is scoped this way. Throttle counters and locks
 share `CACHES["default"]` and must survive a deploy, so the backend's own
-`KEY_PREFIX`/`VERSION` stay fixed. The `*<Class>ViewSet_*` purge patterns
+`KEY_PREFIX`/`VERSION` stay fixed. Sessions are not in the cache: they are rows
+of the database alone (`src/core/session_store.py`). The `*<Class>ViewSet_*` purge patterns
 match inside the key and reach every release's entries.
 
 ## Layer 2: cache surfaces and `CacheService`
@@ -105,7 +106,7 @@ Django patterns against `CustomCache`, posts the Nuxt patterns to the
 storefront's purge endpoint, calls the gateway's feed invalidation for
 catalogue surfaces, filters out anything matching
 `src/core/cache/protected.py: PROTECTED_FRAGMENTS` (throttles, allauth state,
-Knox, sessions, bull queues, image cache, circuit breakers, dj-stripe,
+Knox, a staff ticket's note of its session, bull queues, image cache, circuit breakers, dj-stripe,
 carrier tokens, celery results) **after** SCAN so a misregistered surface
 can never wipe security state, and writes a `CachePurgeLog` row
 (`src/core/cache/models.py`) with actor, surfaces, counts and detail.
