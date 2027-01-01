@@ -73,6 +73,18 @@ that breaks this. The ACS pickup list, for example, retries only
 `AcsRetryableError`: an unprinted-voucher refusal returns `blocked_unprinted`
 and notes the orders, and any other ACS refusal fails the task without a retry
 (`src/shipping_acs/tasks/maintenance.py`).
+**A store that cannot be opened has a policy of its own.** `TenantTask` opens the
+store before it runs the body: a session for the store's lock, the lock, the
+store's row. Celery's own retry wraps only the body, so a task that a missing
+database keeps out of its store is published again by `TenantTask`, up to ten times, 30 seconds at most for the first wait, doubling to ten
+minutes (`DB_OUTAGE_*` in `src/core/retry.py`): longer than a restart or a planned
+move of the database. The body has not run, so nothing can happen twice. This is
+for every task that declares `autoretry_for`, whichever errors it names, or its own
+`max_retries`. A task that declares neither fails, and its schedule runs it again,
+so **a task that nobody repeats declares one of the two**. These tries are counted
+in a header (`STORE_ENTRY_TRIES`), never in `request.retries`, which stays the
+body's own count.
+
 `task_acks_late=True` plus `CELERY_TASK_REJECT_ON_WORKER_LOST = True` means
 a task killed mid-run is redelivered, so a body must be safe to run twice
 ([Copies of one dispatch](#copies-of-one-dispatch)).
