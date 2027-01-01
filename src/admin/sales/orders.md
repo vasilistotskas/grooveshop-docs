@@ -140,6 +140,11 @@ When the money for a bank-transfer order is in your account:
 3. In **Bank transaction reference**, enter the bank's id for the transfer. One transfer cannot pay two orders, so a reference that is already recorded is refused.
 4. Confirm. The order is marked paid, and a **Pending** order moves to **Processing**.
 
+- **The window says that the courier collects cash for the order.** Its ACS or BoxNow parcel is paid on delivery, so the money would be counted twice: ACS pays you by bank transfer too. If the customer really paid by transfer:
+  - **The parcel has not left yet.** Cancel the voucher, then press **Confirm payment received**. The new voucher collects nothing, because the order's payment method is a bank transfer.
+  - **An ACS parcel has left.** Call ACS so that it does not ask for the cash. Once it is delivered, press **Record COD received outside ACS** on the shipment: the order is marked paid.
+  - **A BoxNow parcel has left.** The locker opens only after the customer pays there, and that marks the order paid. Give the transfer back to them yourself.
+
 The order's history keeps who confirmed it, when, and how much. Card payments are never confirmed by hand: the payment provider records them. If you later refund this order, you pay the money back yourself, as for cash on delivery; see [Refunds and disputes](/admin/sales/refunds-and-disputes).
 
 ### Another courier company collected the cash
@@ -293,6 +298,14 @@ A goodwill refund always gives back the extra payment first. A refund of product
 The refund goes back against the order's payments oldest first; you cannot choose which payment it goes to. To give back one particular payment, refund it in your Viva Wallet or Stripe account instead: such a refund reaches the order on its own (see [Refunds and disputes](/admin/sales/refunds-and-disputes)).
 
 Once the refunds bring what you hold back to the order's total, the flag clears by itself and the order leaves the dashboard row. There is nothing to tick off.
+
+### The first payment went back, and then a courier collected cash
+
+You refunded an order that was paid by card, sent it all the same for cash on delivery, and the courier collected the money. The cash is recorded on the order, and the order is flagged, because after the full refund it is for nothing any more.
+
+**Ask the customer before you refund it.** If they kept the products, this cash is what they paid for them: keep it, and issue a receipt for it yourself. The order then stays on the list. If they did not, give the money back to them first, and then record it as above: no money leaves from here for cash, and the refund asks how you paid it back. See [Refund a cash-on-delivery order](/admin/sales/refunds-and-disputes#refund-a-cash-on-delivery-order).
+
+For the next sale, place a new order instead of sending one you have refunded.
 
 ## A payment that does not match its order
 
