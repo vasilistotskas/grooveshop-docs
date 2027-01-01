@@ -81,9 +81,11 @@ minutes (`DB_OUTAGE_*` in `src/core/retry.py`): longer than a restart or a plann
 move of the database. The body has not run, so nothing can happen twice. This is
 for every task that declares `autoretry_for`, whichever errors it names, or its own
 `max_retries`. A task that declares neither fails, and its schedule runs it again,
-so **a task that nobody repeats declares one of the two**. These tries are counted
-in a header (`STORE_ENTRY_TRIES`), never in `request.retries`, which stays the
-body's own count.
+so **a task that nobody repeats declares one of the two**. Two exceptions are not
+tried again: a task with `max_retries=0`, and an error its `dont_autoretry_for`
+names. These tries are counted in a header of their own (`STORE_ENTRY_TRIES`). The
+message's `retries` includes them; the body does not see them, since `TenantTask`
+takes them off `request.retries` right before it runs the body.
 
 `task_acks_late=True` plus `CELERY_TASK_REJECT_ON_WORKER_LOST = True` means
 a task killed mid-run is redelivered, so a body must be safe to run twice
