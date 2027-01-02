@@ -105,7 +105,7 @@ Before you refund cash on delivery that came late, find out from the customer wh
 ### The customer kept the goods
 Sometimes an order closes unpaid although the sale did happen. You sent a second parcel, the customer received the first one after all and refused the second, and you marked the order **Returned**. Days later the courier pays you the cash of the first parcel. Ask the customer if you are not sure.
 
-1. Open the order and press **The customer kept the goods**. The button is there while you hold cash that a courier collected for an order that closed unpaid.
+1. Open the order and press **The customer kept the goods**. The button is there while you hold cash that a courier collected for an order that had closed unpaid, or whose payment had all gone back.
 2. Read the window: how much you hold, which receipt the sale gets, and what the customer already has back, for example money on their gift card. Nothing is taken from the card or the points again.
 3. If the window asks how many units of a product came back to you, write the number. It asks when you had put units back in stock that no refund by product names, whether you refunded an amount or nothing yet: only you know whether those units came back.
 4. Press **Yes, put the sale back**.
