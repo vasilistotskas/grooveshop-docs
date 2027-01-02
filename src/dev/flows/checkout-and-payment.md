@@ -1260,14 +1260,16 @@ is section 3.4 of [Order system: what an order records when it is created](/djan
   sibling event resolves by `payment_id`, which only `mark_as_paid`
   writes.
 - **Payment fails.** `handle_payment_failed` writes
-  `payment_status=FAILED` and nothing else: no email and no toast, since a
-  card order is announced only once it is confirmed. The stock this order holds
-  is **not** returned at that moment; only
-  `auto_cancel_stuck_pending_orders` releases it, after
-  `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES`. See
+  `payment_status=FAILED`. The failure sends no email or toast and leaves
+  stock held. After `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES`,
+  `auto_cancel_stuck_pending_orders` checks pending orders with a failed
+  payment and an online or missing pay way. Cancellation releases the stock.
+  Switching to cash on delivery or bank transfer takes the order out of
+  the sweep. See
   [Order lifecycle](/flows/order-lifecycle).
 - **Shopper abandons the hosted page.** The order sits PENDING with a
-  live cart. `auto_cancel_stuck_pending_orders` closes it once the
+  live cart. If it still awaits online payment,
+  `auto_cancel_stuck_pending_orders` checks it once the
   payment link has expired (`Order.payment_hold_expires_at`, from
   `ORDER_ONLINE_PAYMENT_HOLD_MINUTES`) plus
   `ORDER_ONLINE_PAYMENT_GRACE_MINUTES`; see

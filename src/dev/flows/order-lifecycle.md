@@ -60,8 +60,9 @@ stateDiagram-v2
 ```
 
 The edge back into PENDING is real: `payment_intent.requires_action`
-relaxes PROCESSING or PENDING back to PENDING. A FAILED payment stays FAILED
-until a new attempt settles it: the shopper opens a new hosted link for the
+relaxes PROCESSING or PENDING back to PENDING. Changing the pay way resets
+a FAILED payment to PENDING. The shopper can also retry with the same
+pay way by opening a new hosted link for the
 same order (`POST /api/v1/order/{id}/create_checkout_session`, Pay now), and
 its webhook moves the payment on. Nothing leaves COMPLETED except a
 refund, and PARTIALLY_REFUNDED leaves only through further refunds, any
@@ -979,15 +980,22 @@ of [the payment ledger page](/django/reference/order/payment-ledger).
 
 `src/order/tasks/periodic.py: auto_cancel_stuck_pending_orders` runs every 15 minutes
 through the tenant fanout (`src/settings/schedule.py`, beat entry
-`auto-cancel-stuck-pending-orders`). Two buckets, and only the second is
-restricted to online settlement:
+`auto-cancel-stuck-pending-orders`). Both buckets select orders with an
+online pay way. The failed-payment bucket also includes orders whose pay
+way was deleted.
 
 | Bucket | Selector | Window |
 |---|---|---|
-| Failed payment | `status=PENDING`, `payment_status=FAILED`, `updated_at` older than the cutoff. No settlement filter | `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES`, default 30 |
+| Failed payment | `status=PENDING`, `payment_status=FAILED`, `updated_at` older than the cutoff, and either `pay_way__settlement=online` or no pay way (`src/order/payments/payment_hold.py: expired_failed_payment_orders`) | `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES`, default 30 |
 | Never completed | `status=PENDING`, `payment_status=PENDING`, `pay_way__settlement=online`, and the payment hold over (`src/order/payments/payment_hold.py: expired_unpaid_online_orders`) | `Order.payment_hold_expires_at` (else `created_at` plus `ORDER_ONLINE_PAYMENT_HOLD_MINUTES`, default 30) plus `ORDER_ONLINE_PAYMENT_GRACE_MINUTES`, default 5 |
 
-Note which timestamp each bucket reads: the failed bucket measures the
+Staff change the pay way through `src/order/lifecycle/pay_way_change.py`.
+Before cancelling, the sweep compares the current payment and pay way under
+the order row lock with the `OpenPayment` it read before contacting the
+provider (`src/order/payments/provider.py`). If either changed, it skips
+the order.
+
+The failed bucket measures the
 grace window from `updated_at`, so it runs from the failure, while the
 never-completed bucket reads the payment's own expiry. Every path that
 opens a payment (the hosted Viva payment order or Stripe Checkout Session,
@@ -1005,12 +1013,11 @@ the order open for its webhook. After each sweep, `ORDER_UNPAID_ONLINE_ALERT_THR
 Both windows are `EXTRA_SETTINGS_DEFAULTS` rows (`src/settings/store_settings.py`), read
 through `Setting.get`, so a merchant can change them without a deploy.
 
-Collect-on-delivery orders are excluded from the **never-completed**
-bucket by its positive settlement filter, which also excludes orders
-whose `pay_way` is null; they legitimately sit PENDING until the carrier
-remits. The failed-payment bucket carries no such filter, but an offline
-order has nothing that can report a FAILED payment, so it does not select
-one in practice. Orders carrying `AMOUNT_MISMATCH_FLAG` that are still undecided
+Both buckets exclude offline pay ways, including orders staff switched
+from a card to collection on delivery or bank transfer. Payment can stay
+PENDING until the carrier remits the money or the transfer arrives.
+
+Orders carrying `AMOUNT_MISMATCH_FLAG` that are still undecided
 (`payment_review_orders`: PENDING, and the charge not accepted, payment not
 COMPLETED, a refund in full or in part included) are excluded from both
 buckets and listed in a warning — a charged customer must not be
@@ -1021,7 +1028,7 @@ PaymentReviewFilter`) and the dashboard's `payments_to_review` count
 never cleared, so a flagged order the store has since accepted, fulfilled
 or canceled is no longer excluded or listed.
 
-Before either bucket cancels an order, the provider is read for a payment
+When a provider is configured, both buckets check it for a payment
 whose webhook never landed (`src/order/payments/settlement.py:
 settle_landed_payment`). Viva lists the payment order's transactions
 (`VivaWalletPaymentProvider.landed_charges`): a finished one is applied as
@@ -1031,9 +1038,7 @@ its 1796 (`viva_settlement.apply_event`), and one refunded or disputed since
 PaymentIntent, then the recorded Checkout Session
 (`src/order/payments/stripe_settlement.py: settle_landed_payment`). A paid
 order is settled through its webhook's code and counted `settled`; a
-provider that cannot be read keeps the order for the next run. The cancel
-then happens only while the order still records the payment that was read
-(`OpenPayment`, compared under the row lock). The sweep
+provider that cannot be read keeps the order for the next run. The sweep
 selects through `payment_hold.swept_orders`, the definition
 `paymentDecidedBy` on the order detail is computed from, so the two cannot
 drift. `paymentDecidedBy` is null when nothing will decide the order: it is
@@ -1047,7 +1052,7 @@ Each cancel re-fetches under `select_for_update(skip_locked=True)`, so
 two beat workers cannot both close the same order, and delegates to
 `cancel_order` with `refund_payment=False`.
 
-Nothing happens at the moment an online payment fails: the stock stays held
+An online payment failure leaves the stock held
 until this task cancels the order, a changed checkout of the same cart
 replaces it (`src/order/checkout/supersede.py`), or a person cancels it.
 
