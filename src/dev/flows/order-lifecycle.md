@@ -1366,6 +1366,7 @@ shown while the store's newsletter feature is on).
 | `grooveshop-django-api/src/order/lifecycle/service.py` | `OrderLifecycleService`: `update_order_status` and `ALLOWED_TRANSITIONS`, `confirm`, `suppress_customer_status_notifications`, `maybe_advance_to_completed` and the order lookups |
 | `grooveshop-django-api/src/order/lifecycle/cancel.py` | `OrderCancellation`: `cancel_order`, `cancel_for_dead_shipment`, `_refund_canceled_order` |
 | `grooveshop-django-api/src/order/lifecycle/shipment_cancel.py` | `ShipmentCancellation`: `_ask_courier_to_cancel`, `_note_shipment_canceled_without_order`, `cancel_attached_shipment` |
+| `grooveshop-django-api/src/order/lifecycle/pay_way_change.py` | `change_pay_way`: staff change how an unpaid order will be paid |
 | `grooveshop-django-api/src/order/lifecycle/reorder.py` | `OrderReorder.reorder_to_cart` |
 | `grooveshop-django-api/src/order/payments/service.py` | `PaymentSettlementService`: `settle_paid`, `handle_payment_succeeded`, `handle_payment_failed`, `_bound_order_uuid` |
 | `grooveshop-django-api/src/order/payments/offline_settlement.py` | `OfflineSettlementService`: `why_not_confirmed`, `confirm_offline_payment`, `settle_cod_payment`, `follow_collection` |

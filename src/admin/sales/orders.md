@@ -373,7 +373,7 @@ If the customer prefers cash on delivery or a bank transfer instead of a card, t
 2. Press **Change payment method**.
 3. In **Change how this order is paid**, choose cash on delivery or bank transfer under **New payment method** and press **Change payment method**.
 
-The shop ends the online payment first so the customer cannot pay twice. If the check finds that the customer has paid or is paying, the payment method stays the same and you see why. If the customer has already paid the full amount, the shop records the payment.
+The shop ends the online payment first so the customer cannot pay twice. If the check finds that the customer has paid or is paying, the payment method stays the same and you see why. If the customer has already paid the full amount, the shop records the payment and asks the courier for the voucher. If the change is refused for another reason after you cancelled a voucher, and you still send the order as it was, issue a new one from its shipment (**Issue ACS voucher now** or **Create BoxNow parcel now**).
 
 Once you make the change, the order is confirmed and the customer and your team get their emails. If the order was already confirmed, no new email goes out. Tell the customer yourself in that case. For an unshipped order with a courier, the shop requests a voucher.
 
