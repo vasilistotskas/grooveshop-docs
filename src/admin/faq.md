@@ -105,11 +105,11 @@ Check the payment in your Viva Wallet or Stripe account. If it shows as paid the
 
 ### A customer cannot place a new order because others are "waiting for their payment"
 
-They already have as many unpaid online-payment orders as `ORDER_MAX_UNPAID_ONLINE_ORDERS` allows (5 by default). An order whose card payment failed counts until it is paid or cancelled automatically. They must pay for or cancel one, or choose an offline method such as cash on delivery. See [Store settings](/admin/settings/store-settings).
+They already have as many unpaid online-payment orders as `ORDER_MAX_UNPAID_ONLINE_ORDERS` allows (5 by default). After a card payment fails, the order counts while it is pending and still awaits online payment. It stops counting if you switch it to cash on delivery or bank transfer. They must pay for or cancel one, or choose an offline method such as cash on delivery. See [Store settings](/admin/settings/store-settings).
 
 ### Stock looks wrong after a failed payment
 
-Stock returns when the order is canceled. The store checks every fifteen minutes and cancels orders with a failed payment after `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES` minutes. Wait, or cancel it yourself. See [Automatic tasks](/admin/help/automatic-tasks).
+Stock returns when the order is canceled. The store checks every fifteen minutes and cancels pending orders still awaiting online payment after a failed attempt. The wait is `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES` minutes. Wait, or cancel it yourself. See [Automatic tasks](/admin/help/automatic-tasks).
 
 ### Why is the receipt number not the next one I expected?
 

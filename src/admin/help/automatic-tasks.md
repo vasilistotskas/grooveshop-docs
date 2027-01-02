@@ -17,7 +17,7 @@ Automatic tasks have no screen of their own. You see their result on orders, on 
 
 | What happens | When | Setting |
 |---|---|---|
-| An online order whose payment failed is cancelled. Its stock comes back. | every 15 minutes | `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES` (30 minutes) |
+| After a failed payment, the shop cancels a pending order if it still awaits online payment. Its stock comes back. | every 15 minutes | `ORDER_AUTO_CANCEL_FAILED_PAYMENT_MINUTES` (30 minutes) |
 | An online order that was never paid is cancelled once its payment window has passed. Its stock comes back. | every 15 minutes | `ORDER_ONLINE_PAYMENT_HOLD_MINUTES` (30 minutes), `ORDER_ONLINE_PAYMENT_GRACE_MINUTES` (5 minutes), `ORDER_ONLINE_PAYMENT_MAX_HOLD_MINUTES` (60 minutes) |
 | Stock held for a customer at checkout is released if they did not finish the order. | as soon as the time runs out | `STOCK_RESERVATION_TTL_MINUTES` (30 minutes) |
 | Shoppers who left checkout without ordering get the [cart reminder](/admin/sales/carts#cart-reminders) emails due. A guest is first sent the [email about their consent](/admin/sales/carts#guests-are-told-of-their-consent-first), unless their address already confirmed one of your newsletters. | every hour | `CHECKOUT_ABANDONMENT_REMINDER_HOURS` (`[]`, off) |
