@@ -303,9 +303,9 @@ Once the refunds bring what you hold back to the order's total, the flag clears 
 
 You refunded an order that was paid by card, sent it all the same for cash on delivery, and the courier collected the money. The cash is recorded on the order, and the order is flagged, because after the full refund it is for nothing any more.
 
-**Ask the customer before you refund it.** If they kept the products, this cash is what they paid for them: keep it, and issue a receipt for it yourself. The order then stays on the list. If they did not, give the money back to them first, and then record it as above: no money leaves from here for cash, and the refund asks how you paid it back. See [Refund a cash-on-delivery order](/admin/sales/refunds-and-disputes#refund-a-cash-on-delivery-order).
+**Ask the customer before you refund it.** If they kept the products, this cash is what they paid for them: press **The customer kept the goods** on the order's page. The sale counts again, in this month's turnover, and the order leaves the list. The window says what follows with its receipt (see [The customer kept the goods](/admin/sales/refunds-and-disputes#the-customer-kept-the-goods)). If they did not keep them, give the money back to them first, and then record it as above: no money leaves from here for cash, and the refund asks how you paid it back. See [Refund a cash-on-delivery order](/admin/sales/refunds-and-disputes#refund-a-cash-on-delivery-order).
 
-For the next sale, place a new order instead of sending one you have refunded.
+For the next sale, place a new order instead of sending one you have refunded. The shop asks the courier for no voucher for an order whose money went back.
 
 ## A payment that does not match its order
 
@@ -318,7 +318,7 @@ When Viva Wallet or Stripe takes an amount that is not the order's total (most o
 The order keeps its stock until you decide it. Agree with the customer, then:
 
 - **Keep the order**: settle the difference with the customer, then move the order forward by hand (see [Move an order forward by hand](#move-an-order-forward-by-hand)).
-- **Give the money back**: refund the payment in your Viva Wallet or Stripe account. The refund reaches the order on its own (see [Refunds and disputes](/admin/sales/refunds-and-disputes)), and the order stays on the list: then cancel it (see [Cancel an order](#cancel-an-order)), which frees its stock. The customer places a new order.
+- **Give the money back**: refund the payment in your Viva Wallet or Stripe account. The refund reaches the order on its own (see [Refunds and disputes](/admin/sales/refunds-and-disputes)), and the order stays on the list: then cancel it (see [Cancel an order](#cancel-an-order)), which frees its stock. The customer places a new order. Until you cancel it, its payment reads **Pending**, because nobody has paid the order. If you send it for cash on delivery instead, the cash pays the whole order.
 
 The order leaves the list once it is no longer **Pending**, or its payment is **Completed**. There is nothing to tick off.
 
